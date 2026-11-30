@@ -362,6 +362,7 @@ lsof_matches() {
             } else if (path !~ /^\//) {
                 # Kernel/network object names are not filesystem paths. Unix sockets may have paths,
                 # so only their non-path addresses are exempt; unknown names may hide a target file.
+                if (kind != "" && kind != "cwd" && type ~ /^(rte|ndrv)$/) next
                 if (kind != "cwd" && type ~ /^(PIPE|NPOLICY|NEXUS|KQUEUE|IPv4|IPv6|systm|CHAN)$/) next
                 if (kind != "cwd" && type == "unix" && path ~ /^(->0x[[:xdigit:]]+|->\(none\)|@.*|[[:alnum:]_.-]*)$/) next
                 # Linux anonymous objects have typed pseudo-names, not filesystem paths.
@@ -372,6 +373,8 @@ lsof_matches() {
                     # Anonymous-inode names are kernel objects whatever the reported type (for example a
                     # memory-mapped `anon_inode:[io_uring]` is type REG), so the name alone exempts them.
                     if (path ~ /^(anon_inode:)?\[[[:alnum:]_]+(:[0-9]+(,[0-9]+)*)?\]$/) next
+                    # lsof truncates long names, leaving a digit/comma list ending in `...` with no closing bracket.
+                    if (path ~ /^(anon_inode:)?\[[[:alnum:]_]+:[0-9,]*\.\.\.$/) next
                     if (type == "a_inode" && path ~ /^(anon_inode:)?[[:alnum:]_]+$/) next
                     if (type == "unix" && path ~ /^type=[[:upper:]]+( \([[:upper:]]+\))?$/) next
                     if (type == "netlink" && path ~ /^[[:upper:]_]+$/) next
