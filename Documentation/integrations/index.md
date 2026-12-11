@@ -119,6 +119,11 @@ the persisted ID and display name. `externalservices.Define` plus
 
 - `HTTP(url)` selects an HTTP endpoint. `WithHeader`, `WithBasicAuth`,
   `WithBearerToken` and `WithOAuth` configure it.
+- `GRPC(url)` selects a gRPC endpoint a capture can call a method on, with the same
+  authorization and headers as HTTP (the headers are sent as call metadata). A capture
+  names the method as its route, `package.Service/Method`, and the kernel reads the
+  method's types through the server's reflection, so the server must have gRPC server
+  reflection enabled. It needs a kernel with gRPC external services.
 - `MSSQL(Database{...})` and `PostgreSQL(Database{...})` select database endpoints.
   `Database` carries `Host`, `Port`, `Name`, `Username`, `Password` and copied
   `Options`. Port zero leaves the provider default; otherwise use 1–65535.

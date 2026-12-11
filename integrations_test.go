@@ -252,6 +252,11 @@ func TestExternalServiceWireAndSecretOwnership(t *testing.T) {
 			if !proto.Equal(d.Endpoint, want) {
 				t.Error("HTTP definition differs")
 			}
+		case "spectrum":
+			want := &servicecontracts.ExternalServiceEndpoint{Type: servicecontracts.ExternalServiceEndpointType(3), Http: &servicecontracts.HttpEndpointConfiguration{Url: "https://spectrum.test", Headers: map[string]string{"x-tenant": "acme"}, Authorization: &servicecontracts.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization{Value1: &servicecontracts.BearerTokenAuthorization{Token: "token"}}}}
+			if !proto.Equal(d.Endpoint, want) {
+				t.Error("gRPC definition differs")
+			}
 		case "database":
 			want := &servicecontracts.ExternalServiceEndpoint{Type: servicecontracts.ExternalServiceEndpointType_PostgreSql, Database: &servicecontracts.DatabaseEndpointConfiguration{Host: "db", Database: "data", Username: "user", Password: "secret", Options: map[string]string{"ssl": "require", "extra": "value"}}}
 			if !proto.Equal(d.Endpoint, want) {
@@ -269,6 +274,9 @@ func TestExternalServiceWireAndSecretOwnership(t *testing.T) {
 	if err = service.Register(t.Context(), "api", externalservices.HTTP("https://example.test"), externalservices.WithBasicAuth("user", "secret"), externalservices.WithHeader("x-secret", "header")); err != nil {
 		t.Fatal(err)
 	}
+	if err = service.Register(t.Context(), "spectrum", externalservices.GRPC("https://spectrum.test"), externalservices.WithBearerToken("token"), externalservices.WithHeader("x-tenant", "acme")); err != nil {
+		t.Fatal(err)
+	}
 	options := map[string]string{"ssl": "require"}
 	database := externalservices.Database{Host: "db", Name: "data", Username: "user", Password: "secret", Options: options}
 	option := externalservices.PostgreSQL(database)
@@ -284,7 +292,7 @@ func TestExternalServiceWireAndSecretOwnership(t *testing.T) {
 	if strings.Contains(fmt.Sprintf("%#v %+v", d, database), "secret") {
 		t.Fatal("credentials exposed by formatting")
 	}
-	for _, bad := range []externalservices.Option{externalservices.MSSQL(externalservices.Database{Host: "db", Name: "name", Port: 65536}), externalservices.HTTP("https://user:secret@example.test")} {
+	for _, bad := range []externalservices.Option{externalservices.MSSQL(externalservices.Database{Host: "db", Name: "name", Port: 65536}), externalservices.HTTP("https://user:secret@example.test"), externalservices.GRPC("spectrum:50051")} {
 		if _, err = externalservices.Define("bad", bad); !errors.Is(err, faults.ErrInvalidConfiguration) || strings.Contains(err.Error(), "secret") {
 			t.Fatal("unsafe validation", err)
 		}
