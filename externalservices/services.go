@@ -1,7 +1,7 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-// Package externalservices declares kernel-owned HTTP and database integrations.
+// Package externalservices declares kernel-owned HTTP, gRPC and database integrations.
 // No HTTP client, database driver, credential acquisition or background worker is
 // installed in the SDK. Secrets are submitted to the kernel, never logged here.
 package externalservices
@@ -60,10 +60,26 @@ type configuration struct {
 	invalid  bool
 }
 
+// endpointTypeGrpc is the kernel's gRPC endpoint type. The pinned contracts predate it, and protobuf keeps an enum
+// value it does not name, so it is spelled here until they are regenerated and name it as ExternalServiceEndpointType_Grpc.
+const endpointTypeGrpc = contracts.ExternalServiceEndpointType(3)
+
 // HTTP selects an HTTP endpoint. URLs must be absolute HTTP(S) without userinfo.
 func HTTP(target string) Option {
 	return func(c *configuration) {
 		c.endpoint.Type = contracts.ExternalServiceEndpointType_Http
+		c.http.Url = target
+	}
+}
+
+// GRPC selects a gRPC endpoint a capture can call a method on. URLs must be absolute HTTP(S) without userinfo.
+// Authorization and headers (WithHeader, WithBasicAuth, WithBearerToken, WithOAuth) apply as for an HTTP endpoint, the
+// headers being sent as call metadata. A capture on it names the method to call as its route, package.Service/Method,
+// and the kernel reads the method's types from the server's reflection, so the server must have it enabled.
+// Needs a kernel with gRPC external services.
+func GRPC(target string) Option {
+	return func(c *configuration) {
+		c.endpoint.Type = endpointTypeGrpc
 		c.http.Url = target
 	}
 }
@@ -91,7 +107,7 @@ func databaseOption(kind contracts.ExternalServiceEndpointType, d Database) Opti
 	}
 }
 
-// WithHeader adds or replaces an HTTP header.
+// WithHeader adds or replaces an HTTP header, or the call metadata of a gRPC endpoint.
 func WithHeader(key, value string) Option {
 	return func(c *configuration) { c.http.Headers[key] = value }
 }
@@ -141,7 +157,7 @@ func Define(name string, options ...Option) (Definition, error) {
 		}
 		option(&c)
 	}
-	if c.endpoint.Type == contracts.ExternalServiceEndpointType_Http {
+	if c.endpoint.Type == contracts.ExternalServiceEndpointType_Http || c.endpoint.Type == endpointTypeGrpc {
 		u, err := url.Parse(c.http.Url)
 		if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") || u.User != nil {
 			return Definition{}, invalid("absolute HTTP(S) URL without userinfo required")

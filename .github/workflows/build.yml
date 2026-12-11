@@ -104,6 +104,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: ${{ hashFiles(format('{0}/go.sum', matrix.module.dir)) != '' }}
           cache-dependency-path: ${{ matrix.module.dir }}/go.sum
       - run: go test -race -count=1 -timeout=3m ./...
@@ -158,6 +159,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: ${{ hashFiles(format('{0}/go.sum', matrix.module.dir)) != '' }}
           cache-dependency-path: ${{ matrix.module.dir }}/go.sum
       - name: Install pinned govulncheck
@@ -175,6 +177,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.27.x'
+          check-latest: true
           cache: false
       - name: Install actionlint
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
