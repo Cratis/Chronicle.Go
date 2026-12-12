@@ -115,12 +115,19 @@ All mutations require an explicit caller request and context.
 | --- | --- |
 | `Replay(ctx, id, sequence)` | The server returned a real `jobs.Handle` with a nonzero job UUID |
 | `ReplayPartition(ctx, id, sequence, partition)` | The partition replay command was acknowledged; this RPC returns no job ID |
-| `RetryPartition(ctx, id, sequence, partition)` | One of `RecoveryStarted`, `PartitionNotFound`, `ObserverQuarantined`, `PartitionQuarantined` |
-| `ClearPartitionQuarantine(ctx, id, sequence, partition, retryImmediately)` | The clearing outcome; retry outcome is meaningful only when requested and the fence was cleared |
+| `RetryPartition(ctx, id, sequence, partition)` | One of `RecoveryStarted`, `PartitionNotFound`, `ObserverQuarantined`, `PartitionQuarantined` or `RecoveryAccepted` |
+| `ClearPartitionQuarantine(ctx, id, sequence, partition, retryImmediately)` | The clearing outcome, or `QuarantineAccepted`; retry outcome is meaningful only when requested and the fence was cleared |
 | `ClearObserverQuarantine(ctx, id, sequence)` | The observer-level clearing command was acknowledged |
 | `ClearFailedPartitions(ctx, id, sequence)` | The failure-clearing command was acknowledged, not the underlying problem repaired |
 | `Remove(ctx, id)` | Resolve the stored sequence, then return `Removed`, `ObserverNotFound`, `ObserverActive` or `ObserverSubscribed`, with a blocking namespace when supplied |
 | `RemoveFrom(ctx, id, sequence)` / `information.Remove(ctx)` | Validate the explicit/snapshot sequence against the current definition before requesting the same store-wide removal |
+
+Since Chronicle 19.240.0 the kernel accepts `RetryPartition`,
+`ClearPartitionQuarantine` and `FastForward` as jobs and answers at once with
+`RecoveryAccepted`, `QuarantineAccepted` or `FastForwardAccepted`. Acceptance
+does not say what became of the request: the job carries it out when the
+observer can serve it, so observe the failed partitions or the observer state
+for the effect.
 
 Supply the observer's declared source sequence for replay and recovery. Go does
 not use C# reactor replay's empty-sequence inference. An invalid replay job ID is
