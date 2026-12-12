@@ -9,7 +9,7 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env:
       GOWORK: 'off'
       GOTOOLCHAIN: local
@@ -36,7 +36,10 @@ jobs:
         env:
           CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
           CHRONICLE_INTEGRATION_CONTAINER: ${{ job.services.chronicle.id }}
-        run: go test -tags=integration -count=1 -timeout=6m ./internal/integration ./chronicletest/...
+        # Against kernel 19.240.0 the suite takes longer than 6 minutes: the client
+        # now waits for projection registrations the kernel applies in the
+        # background, and each PII erasure covers every event store the suite adds.
+        run: go test -tags=integration -count=1 -timeout=10m ./internal/integration ./chronicletest/...
       - name: Kernel diagnostics on failure
         if: failure()
         env:
