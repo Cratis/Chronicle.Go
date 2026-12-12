@@ -29,6 +29,7 @@ For short-lived producers or on-demand operations, read [one-shot and process ow
 - [Decision reads](read-models/decision-reads.md): admitted optimistic projection guards and owner-controlled commits.
 - [Read-model reactors](read-model-reactors.md): Added/Modified/Removed callbacks with scoped effects.
 - [Patterns](patterns.md): contextual and usual-action questions with honest empty answers.
+- [Rehearsals and branches](rehearsals.md): leased branches, rehearsal event stores, merges and where an event was appended.
 - [Parity and limitations](parity.md): executable evidence and deliberate C# differences.
 - [Release policy](releases.md): module versioning and compatibility.
 

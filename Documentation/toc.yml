@@ -84,6 +84,8 @@
       href: integrations/captures.md
     - name: Webhook authentication evidence
       href: integrations/authentication-evidence.md
+- name: Rehearsals and branches
+  href: rehearsals.md
 - name: Testing with scenarios
   href: testing-with-scenarios.md
 - name: Parity and limitations

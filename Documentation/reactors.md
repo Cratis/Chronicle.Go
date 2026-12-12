@@ -32,6 +32,10 @@ use `reactors.WithHandler(reactors.On(...))`; a typed returned-event callback us
 `reactors.WithHandler(reactors.Returning(...))`. To register only returned-event
 callbacks, use `chronicle.RegisterReactorHandlers(registry, id, []reactors.Handler{...})`.
 
+Reactors run in rehearsals as in production, but not in branches. To run a
+reactor in branches with a given name, add `reactors.RunsInBranch(name)`; see
+[rehearsals and branches](rehearsals.md#reactors).
+
 ## Delivery, failure and shutdown
 
 After checking registration errors, the [complete program](https://github.com/Cratis/Chronicle.Go/blob/main/examples/reactors/main.go) constructs a client with the registry, opens its event store, appends an order, checks the append result, waits for the handler's signal and closes the client. Use [lifecycle/readiness](connection-strings/lifecycle.md) for connection choices; keep the registration-sent and kernel-version limits below in view before appending.

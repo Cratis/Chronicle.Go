@@ -21,6 +21,7 @@ import (
 	"github.com/cratis/chronicle.go/contracts/eventstores"
 	"github.com/cratis/chronicle.go/contracts/eventtypes"
 	"github.com/cratis/chronicle.go/contracts/namespaces"
+	"github.com/cratis/chronicle.go/contracts/sequences"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/test/bufconn"
@@ -34,6 +35,13 @@ type branchKernel struct {
 	requests []any
 	branches map[string]*branchcontracts.BranchInformationResponse
 	failNext string
+	appends  []*sequences.AppendRequest
+}
+
+func (k *branchKernel) appended() []*sequences.AppendRequest {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return append([]*sequences.AppendRequest(nil), k.appends...)
 }
 
 func (k *branchKernel) record(request any) *branchcontracts.CommandResult {
@@ -129,12 +137,19 @@ func branchesFixture(t *testing.T) (*chronicle.EventStore, *branchKernel) {
 	t.Helper()
 	listener := bufconn.Listen(1 << 20)
 	server := grpc.NewServer()
-	kernel, branchesKernel := &fakeKernel{}, &branchKernel{branches: map[string]*branchcontracts.BranchInformationResponse{}}
+	branchesKernel := &branchKernel{branches: map[string]*branchcontracts.BranchInformationResponse{}}
+	kernel := &fakeKernel{append: func(_ context.Context, request *sequences.AppendRequest) (*sequences.CommandResult_AppendResponse, error) {
+		branchesKernel.mu.Lock()
+		defer branchesKernel.mu.Unlock()
+		branchesKernel.appends = append(branchesKernel.appends, request)
+		return success(request, 42), nil
+	}}
 	clients.RegisterConnectionServiceServer(server, kernel)
 	eventstores.RegisterEventStoresServer(server, kernel)
 	eventtypes.RegisterEventTypesServer(server, kernel)
 	constraintcontracts.RegisterConstraintsServer(server, kernel)
 	namespaces.RegisterNamespacesServer(server, kernel)
+	sequences.RegisterEventSequencesServer(server, kernel)
 	branchcontracts.RegisterBranchesServer(server, branchesKernel)
 	done := make(chan struct{})
 	t.Cleanup(func() { server.Stop(); _ = listener.Close(); <-done })
@@ -150,7 +165,11 @@ func branchesFixture(t *testing.T) (*chronicle.EventStore, *branchKernel) {
 			t.Error(err)
 		}
 	})
-	client, err := chronicle.NewClient(chronicle.WithGRPCConnection(conn), chronicle.WithNoAuthentication())
+	registry := chronicle.NewRegistry()
+	if _, err := chronicle.RegisterEvent[SimulatedPriceChanged](registry); err != nil {
+		t.Fatal(err)
+	}
+	client, err := chronicle.NewClient(chronicle.WithGRPCConnection(conn), chronicle.WithNoAuthentication(), chronicle.WithRegistry(registry))
 	if err != nil {
 		t.Fatal(err)
 	}
