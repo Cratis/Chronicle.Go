@@ -11,6 +11,8 @@ import (
 	chronicle "github.com/cratis/chronicle.go"
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/readmodels"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type CatalogPerson struct {
@@ -35,13 +37,16 @@ func TestKernelReadModelRegistrationAndAbsence(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// Since Chronicle 19.240.0 the kernel refuses reads of a read model that no
+		// projection or reducer produces, as if access were denied. The client must
+		// surface the refusal, never report it as an absent instance.
 		typed, err := readmodels.For(store.ReadModels(), model).Get(fixture.ctx, "never-created")
-		if err != nil || typed.Exists || typed.LastHandled != nil {
-			t.Fatalf("typed absence in %s: %+v %v", namespace, typed, err)
+		if status.Code(err) != codes.PermissionDenied || typed.Exists || typed.LastHandled != nil {
+			t.Fatalf("typed read without producer in %s: %+v %v", namespace, typed, err)
 		}
 		raw, err := store.ReadModels().Get(fixture.ctx, model.Identifier(), "never-created")
-		if err != nil || raw.Exists || raw.Value != nil || raw.LastHandled != nil {
-			t.Fatalf("raw absence in %s: %+v %v", namespace, raw, err)
+		if status.Code(err) != codes.PermissionDenied || raw.Exists || raw.Value != nil || raw.LastHandled != nil {
+			t.Fatalf("raw read without producer in %s: %+v %v", namespace, raw, err)
 		}
 	}
 	definitions, err := contracts.NewReadModelsClient(fixture.conn).GetDefinitions(fixture.ctx, &contracts.GetDefinitionsRequest{EventStore: string(fixture.storeName)})
