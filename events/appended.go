@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/identities"
 	"github.com/cratis/chronicle.go/metadata"
 )
@@ -81,6 +82,21 @@ type Context struct {
 	// which zero means "none", so a compensation of the event at position zero
 	// cannot be told apart from an ordinary event and reads as nil.
 	CompensationFor *SequenceNumber
+	// Rehearsal is the rehearsal the event was appended in. It is empty for an
+	// event appended in production, including all events from older kernels.
+	Rehearsal branches.RehearsalName
+	// Branch is the branch the event was appended in, or nil for an event that was
+	// not appended in a branch, including all events from older kernels.
+	Branch *branches.Reference
+}
+
+// BranchTarget converts the wire's branch name and id to the optional reference
+// of Context.Branch. An empty name means the event was not appended in a branch.
+func BranchTarget(name, id string) *branches.Reference {
+	if name == "" {
+		return nil
+	}
+	return &branches.Reference{Name: branches.Name(name), ID: branches.ID(id)}
 }
 
 // CompensationTarget converts the wire's compensation position to its optional

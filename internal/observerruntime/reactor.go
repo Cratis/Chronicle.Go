@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/cratis/chronicle.go/branches"
 	contracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/identities"
@@ -208,7 +209,7 @@ func eventContext(c *contracts.EventContext, store metadata.StoreName, namespace
 	if err != nil {
 		return events.Context{}, faults.ErrProtocol
 	}
-	ec := events.Context{Store: store, Namespace: namespace, Sequence: sequence, EventType: events.TypeRef{ID: events.TypeID(c.EventType.Id), Generation: events.Generation(c.EventType.Generation)}, AppendedGeneration: events.Generation(c.AppendedGeneration), Tombstone: c.EventType.Tombstone, SourceID: events.SourceID(c.EventSourceId), SourceType: events.SourceType(c.EventSourceType), EventSource: events.SourceName(c.EventSource), StreamID: events.StreamID(c.EventStreamId), StreamType: events.StreamType(c.EventStreamType), SequenceNumber: events.SequenceNumber(c.SequenceNumber), Occurred: occurred, CorrelationID: wire.Correlation(c.CorrelationId), Subject: events.Subject(c.Subject), Hash: c.Hash, ObservationState: events.ObservationState(c.ObservationState), CompensationFor: events.CompensationTarget(c.CompensationFor), CausedBy: identity(c.CausedBy)}
+	ec := events.Context{Store: store, Namespace: namespace, Sequence: sequence, EventType: events.TypeRef{ID: events.TypeID(c.EventType.Id), Generation: events.Generation(c.EventType.Generation)}, AppendedGeneration: events.Generation(c.AppendedGeneration), Tombstone: c.EventType.Tombstone, SourceID: events.SourceID(c.EventSourceId), SourceType: events.SourceType(c.EventSourceType), EventSource: events.SourceName(c.EventSource), StreamID: events.StreamID(c.EventStreamId), StreamType: events.StreamType(c.EventStreamType), SequenceNumber: events.SequenceNumber(c.SequenceNumber), Occurred: occurred, CorrelationID: wire.Correlation(c.CorrelationId), Subject: events.Subject(c.Subject), Hash: c.Hash, ObservationState: events.ObservationState(c.ObservationState), CompensationFor: events.CompensationTarget(c.CompensationFor), CausedBy: identity(c.CausedBy), Rehearsal: branches.RehearsalName(c.Rehearsal), Branch: events.BranchTarget(c.GetBranch().GetName(), c.GetBranch().GetId())}
 	if ec.Subject == "" {
 		ec.Subject = events.Subject(ec.SourceID)
 	}

@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"sync"
 
+	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/constraints"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/graphs"
@@ -45,6 +46,8 @@ type Client struct {
 	storeConstraints map[StoreName][]constraints.Definition
 	stores           map[storeKey]*EventStore // Lookup and automatic registration membership only.
 	storeOwners      map[storeKey]*storeOwner // Resource ownership, retained until client shutdown.
+	// Branch names of branch namespaces opened through their handle, deciding which reactors run there.
+	branchNames map[storeKey]branches.Name
 	definitions      map[StoreName]*definitionCoordinator
 	current          *generation
 	supervisor       *supervision

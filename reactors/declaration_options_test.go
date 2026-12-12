@@ -23,6 +23,7 @@ func TestDeclarationOptionValidationOrder(t *testing.T) {
 		{"blank source type", []Option{func(c *configuration) { c.sourceType = " " }}, "invalid reactor options"},
 		{"source store and sequence", []Option{WithSourceStore("store"), WithEventSequence("log")}, "invalid reactor options"},
 		{"invalid option", []Option{WithLogger(nil)}, "invalid reactor options"},
+		{"blank branch", []Option{RunsInBranch("Simulation"), RunsInBranch(" ")}, "invalid reactor options"},
 		{"blank tag", []Option{WithTags(" ")}, "blank reactor tag or filter"},
 		{"blank filter", []Option{WithEventTagFilter(" ")}, "blank reactor tag or filter"},
 	} {

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/cratis/chronicle.go/branches"
 	contracts "github.com/cratis/chronicle.go/contracts/readmodelexplorer"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/identities"
@@ -36,6 +37,7 @@ func (s *Service) snapshotEvent(model Descriptor, event *contracts.Event) (event
 		SequenceNumber: events.SequenceNumber(c.SequenceNumber), StreamType: events.StreamType(c.EventStreamType), StreamID: events.StreamID(c.EventStreamId),
 		Occurred: occurred, CorrelationID: wire.Correlation(c.CorrelationId), CausedBy: snapshotIdentity(c.CausedBy),
 		Hash: c.Hash, ObservationState: events.ObservationState(c.ObservationState), CompensationFor: events.CompensationTarget(c.CompensationFor), Subject: events.Subject(c.Subject),
+		Rehearsal: branches.RehearsalName(c.Rehearsal), Branch: events.BranchTarget(c.BranchName, c.BranchId),
 	}}
 	if result.Context.Subject == "" {
 		result.Context.Subject = events.Subject(c.EventSourceId)

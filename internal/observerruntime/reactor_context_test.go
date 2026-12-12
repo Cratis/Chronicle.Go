@@ -8,9 +8,12 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/cratis/chronicle.go/branches"
 	contracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
+	reducercontracts "github.com/cratis/chronicle.go/contracts/observation/reducers"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestEventContextRejectsInvalidEnvelope(t *testing.T) {
@@ -131,5 +134,41 @@ func TestDecodePartitionKeepsEventsBeforeProtocolFailure(t *testing.T) {
 		if decoded.FailedAt != 3 || len(decoded.Events) != 1 {
 			t.Fatalf("partition = %+v", decoded)
 		}
+	}
+}
+
+func TestDeliveredEventsCarryTheRehearsalAndBranchTheyWereAppendedIn(t *testing.T) {
+	reactor, reducer := deliveryPlans(t, events.Compatibility)
+	for _, tc := range []struct {
+		name      string
+		rehearsal string
+		branch    *contracts.BranchReference
+		want      *branches.Reference
+	}{
+		{"production", "", nil, nil},
+		{"rehearsal", "Staging", nil, nil},
+		{"branch without a name", "", &contracts.BranchReference{}, nil},
+		{"branch of a rehearsal", "Staging", &contracts.BranchReference{Name: "Simulation", Id: "42"}, &branches.Reference{Name: "Simulation", ID: "42"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := appended("PageInput", "source", 1)
+			input.Context.Rehearsal, input.Context.Branch = tc.rehearsal, tc.branch
+			ec, _, err := reactor.decode(input)
+			if err != nil || ec.Rehearsal != branches.RehearsalName(tc.rehearsal) || !reflect.DeepEqual(ec.Branch, tc.want) {
+				t.Fatalf("reactor context = %+v, error = %v", ec, err)
+			}
+			data, err := proto.Marshal(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reducerInput := &reducercontracts.AppendedEvent{}
+			if err := proto.Unmarshal(data, reducerInput); err != nil {
+				t.Fatal(err)
+			}
+			decoded, err := reducer.decode(reducerInput)
+			if err != nil || decoded.Context.Rehearsal != branches.RehearsalName(tc.rehearsal) || !reflect.DeepEqual(decoded.Context.Branch, tc.want) {
+				t.Fatalf("reducer context = %+v, error = %v", decoded.Context, err)
+			}
+		})
 	}
 }

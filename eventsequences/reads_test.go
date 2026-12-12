@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	chronicle "github.com/cratis/chronicle.go"
+	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
@@ -150,6 +151,28 @@ func TestReadPreservesEnvelopeMetadataAndGenerations(t *testing.T) {
 	got.Context.Causation[0].Properties["name"] = "changed"
 	if event.Context.Causation[0].Properties["name"] != "open" {
 		t.Fatal("shared mutable response")
+	}
+}
+
+func TestReadCarriesTheRehearsalAndBranchTheEventWasAppendedIn(t *testing.T) {
+	production, rehearsed, branched := readEvent("source", 0), readEvent("source", 1), readEvent("source", 2)
+	rehearsed.Context.Rehearsal = "Staging"
+	branched.Context.Rehearsal, branched.Context.BranchName, branched.Context.BranchId = "Staging", "Simulation", "42"
+	sequence, _ := sequenceFixture(t, map[string]rpcHandler{"FromSequenceNumber": func(context.Context, any) (any, error) {
+		return readResponse(production, rehearsed, branched), nil
+	}})
+	loaded, err := sequence.ReadFrom(testContext(t), 0, eventsequences.FromFilter{})
+	if err != nil || len(loaded) != 3 {
+		t.Fatalf("%+v %v", loaded, err)
+	}
+	if loaded[0].Context.Rehearsal != "" || loaded[0].Context.Branch != nil {
+		t.Fatalf("production = %+v", loaded[0].Context)
+	}
+	if loaded[1].Context.Rehearsal != "Staging" || loaded[1].Context.Branch != nil {
+		t.Fatalf("rehearsal = %+v", loaded[1].Context)
+	}
+	if loaded[2].Context.Rehearsal != "Staging" || !reflect.DeepEqual(loaded[2].Context.Branch, &branches.Reference{Name: "Simulation", ID: "42"}) {
+		t.Fatalf("branch = %+v", loaded[2].Context)
 	}
 }
 
