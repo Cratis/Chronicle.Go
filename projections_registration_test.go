@@ -6,6 +6,7 @@ package chronicle
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -25,6 +26,16 @@ type projectionKernel struct {
 	contracts.UnimplementedProjectionsServer
 	register func(context.Context, *contracts.RegisterRequest) error
 	preview  func(context.Context, *contracts.PreviewProjectionRequest) (*contracts.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors, error)
+	// status answers GetRegistrationStatus; nil behaves as a kernel that
+	// applies registrations before it answers and has no status.
+	status func(context.Context, *contracts.GetRegistrationStatusRequest) (*contracts.RegistrationStatus, error)
+}
+
+func (k *projectionKernel) GetRegistrationStatus(ctx context.Context, r *contracts.GetRegistrationStatusRequest) (*contracts.RegistrationStatus, error) {
+	if k.status == nil {
+		return k.UnimplementedProjectionsServer.GetRegistrationStatus(ctx, r)
+	}
+	return k.status(ctx, r)
 }
 
 func (k *projectionKernel) Register(ctx context.Context, r *contracts.RegisterRequest) (*emptypb.Empty, error) {
@@ -205,6 +216,52 @@ func TestProjectionFailureCannotPublishReadiness(t *testing.T) {
 	var registration *RegistrationError
 	if store != nil || !errors.Is(err, ErrUnsupported) || !errors.As(err, &registration) || registration.Outcome.IsSuccess() || registration.Outcome.Artifacts[5].Failure == nil {
 		t.Fatalf("%v %v", store, err)
+	}
+}
+
+// Since Chronicle 19.240.0 the kernel answers Register once it has taken the
+// projections in and applies them in the background. Registration is complete
+// only once the kernel reports them applied, and fails if it could not apply them.
+func TestProjectionRegistrationWaitsUntilTheKernelAppliesIt(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		final   contracts.RegistrationState
+		applied bool
+	}{
+		{"applied", contracts.RegistrationState_Applied, true},
+		{"failed", contracts.RegistrationState_Failed, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			registry, _ := projectionRegistry(t)
+			var polls atomic.Int32
+			kernel := &supervisedKernel{readModels: &readModelKernel{register: func(context.Context, *modelcontracts.RegisterManyRequest) error { return nil }}, projections: &projectionKernel{
+				register: func(context.Context, *contracts.RegisterRequest) error { return nil },
+				status: func(_ context.Context, r *contracts.GetRegistrationStatusRequest) (*contracts.RegistrationStatus, error) {
+					if r.EventStore != "store" || r.Registrant != "" {
+						t.Error("status asked for another registration")
+					}
+					if polls.Add(1) < 3 {
+						return &contracts.RegistrationStatus{State: contracts.RegistrationState_Pending}, nil
+					}
+					return &contracts.RegistrationStatus{State: tc.final, Failure: "PRIVATE kernel reason"}, nil
+				},
+			}}
+			client, ctx := supervisionClient(t, kernel, WithRegistry(registry))
+			store, err := client.EventStore(ctx, "store")
+			if polls.Load() != 3 {
+				t.Fatalf("polls=%d", polls.Load())
+			}
+			if tc.applied {
+				if err != nil || store == nil {
+					t.Fatal(err)
+				}
+				return
+			}
+			var notApplied *ProjectionRegistrationNotAppliedError
+			if store != nil || !errors.As(err, &notApplied) || notApplied.Reason != "PRIVATE kernel reason" || strings.Contains(err.Error(), "PRIVATE") {
+				t.Fatalf("%v %v", store, err)
+			}
+		})
 	}
 }
 func TestProjectionExplicitDeclarationsAndStoreOverrides(t *testing.T) {
