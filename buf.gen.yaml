@@ -11,6 +11,9 @@ managed:
       path: alerts.proto
       value: github.com/cratis/chronicle.go/contracts/alerts
     - file_option: go_package
+      path: branches.proto
+      value: github.com/cratis/chronicle.go/contracts/branches
+    - file_option: go_package
       path: captures.proto
       value: github.com/cratis/chronicle.go/contracts/captures
     - file_option: go_package

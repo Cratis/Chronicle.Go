@@ -169,6 +169,58 @@ func (ValidationResultSeverity) EnumDescriptor() ([]byte, []int) {
 	return file_captures_proto_rawDescGZIP(), []int{2}
 }
 
+type BranchReference struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=Name,proto3" json:"Name,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=Id,proto3" json:"Id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BranchReference) Reset() {
+	*x = BranchReference{}
+	mi := &file_captures_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BranchReference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BranchReference) ProtoMessage() {}
+
+func (x *BranchReference) ProtoReflect() protoreflect.Message {
+	mi := &file_captures_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BranchReference.ProtoReflect.Descriptor instead.
+func (*BranchReference) Descriptor() ([]byte, []int) {
+	return file_captures_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *BranchReference) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BranchReference) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
 type CaptureDetailsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=Id,proto3" json:"Id,omitempty"`
@@ -181,7 +233,7 @@ type CaptureDetailsResponse struct {
 
 func (x *CaptureDetailsResponse) Reset() {
 	*x = CaptureDetailsResponse{}
-	mi := &file_captures_proto_msgTypes[0]
+	mi := &file_captures_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -193,7 +245,7 @@ func (x *CaptureDetailsResponse) String() string {
 func (*CaptureDetailsResponse) ProtoMessage() {}
 
 func (x *CaptureDetailsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[0]
+	mi := &file_captures_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -206,7 +258,7 @@ func (x *CaptureDetailsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CaptureDetailsResponse.ProtoReflect.Descriptor instead.
 func (*CaptureDetailsResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{0}
+	return file_captures_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *CaptureDetailsResponse) GetId() string {
@@ -248,7 +300,7 @@ type CaptureValidationMessage struct {
 
 func (x *CaptureValidationMessage) Reset() {
 	*x = CaptureValidationMessage{}
-	mi := &file_captures_proto_msgTypes[1]
+	mi := &file_captures_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -260,7 +312,7 @@ func (x *CaptureValidationMessage) String() string {
 func (*CaptureValidationMessage) ProtoMessage() {}
 
 func (x *CaptureValidationMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[1]
+	mi := &file_captures_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -273,7 +325,7 @@ func (x *CaptureValidationMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CaptureValidationMessage.ProtoReflect.Descriptor instead.
 func (*CaptureValidationMessage) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{1}
+	return file_captures_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CaptureValidationMessage) GetMessage() string {
@@ -308,7 +360,7 @@ type CapturedEventResponse struct {
 
 func (x *CapturedEventResponse) Reset() {
 	*x = CapturedEventResponse{}
-	mi := &file_captures_proto_msgTypes[2]
+	mi := &file_captures_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -320,7 +372,7 @@ func (x *CapturedEventResponse) String() string {
 func (*CapturedEventResponse) ProtoMessage() {}
 
 func (x *CapturedEventResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[2]
+	mi := &file_captures_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -333,7 +385,7 @@ func (x *CapturedEventResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CapturedEventResponse.ProtoReflect.Descriptor instead.
 func (*CapturedEventResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{2}
+	return file_captures_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CapturedEventResponse) GetContext() *EventContext {
@@ -369,7 +421,7 @@ type CapturedEventsRequest struct {
 
 func (x *CapturedEventsRequest) Reset() {
 	*x = CapturedEventsRequest{}
-	mi := &file_captures_proto_msgTypes[3]
+	mi := &file_captures_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -381,7 +433,7 @@ func (x *CapturedEventsRequest) String() string {
 func (*CapturedEventsRequest) ProtoMessage() {}
 
 func (x *CapturedEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[3]
+	mi := &file_captures_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -394,7 +446,7 @@ func (x *CapturedEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CapturedEventsRequest.ProtoReflect.Descriptor instead.
 func (*CapturedEventsRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{3}
+	return file_captures_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CapturedEventsRequest) GetEventStore() string {
@@ -436,7 +488,7 @@ type Causation struct {
 
 func (x *Causation) Reset() {
 	*x = Causation{}
-	mi := &file_captures_proto_msgTypes[4]
+	mi := &file_captures_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -448,7 +500,7 @@ func (x *Causation) String() string {
 func (*Causation) ProtoMessage() {}
 
 func (x *Causation) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[4]
+	mi := &file_captures_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -461,7 +513,7 @@ func (x *Causation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Causation.ProtoReflect.Descriptor instead.
 func (*Causation) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{4}
+	return file_captures_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Causation) GetOccurred() *SerializableDateTimeOffset {
@@ -499,7 +551,7 @@ type CommandResult struct {
 
 func (x *CommandResult) Reset() {
 	*x = CommandResult{}
-	mi := &file_captures_proto_msgTypes[5]
+	mi := &file_captures_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -511,7 +563,7 @@ func (x *CommandResult) String() string {
 func (*CommandResult) ProtoMessage() {}
 
 func (x *CommandResult) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[5]
+	mi := &file_captures_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -524,7 +576,7 @@ func (x *CommandResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommandResult.ProtoReflect.Descriptor instead.
 func (*CommandResult) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{5}
+	return file_captures_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CommandResult) GetCorrelationId() *bcl.Guid {
@@ -584,7 +636,7 @@ type CommandResult_SaveCaptureResponse struct {
 
 func (x *CommandResult_SaveCaptureResponse) Reset() {
 	*x = CommandResult_SaveCaptureResponse{}
-	mi := &file_captures_proto_msgTypes[6]
+	mi := &file_captures_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -596,7 +648,7 @@ func (x *CommandResult_SaveCaptureResponse) String() string {
 func (*CommandResult_SaveCaptureResponse) ProtoMessage() {}
 
 func (x *CommandResult_SaveCaptureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[6]
+	mi := &file_captures_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -609,7 +661,7 @@ func (x *CommandResult_SaveCaptureResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CommandResult_SaveCaptureResponse.ProtoReflect.Descriptor instead.
 func (*CommandResult_SaveCaptureResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{6}
+	return file_captures_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CommandResult_SaveCaptureResponse) GetCorrelationId() *bcl.Guid {
@@ -676,7 +728,7 @@ type CommandResult_StartCaptureResponse struct {
 
 func (x *CommandResult_StartCaptureResponse) Reset() {
 	*x = CommandResult_StartCaptureResponse{}
-	mi := &file_captures_proto_msgTypes[7]
+	mi := &file_captures_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -688,7 +740,7 @@ func (x *CommandResult_StartCaptureResponse) String() string {
 func (*CommandResult_StartCaptureResponse) ProtoMessage() {}
 
 func (x *CommandResult_StartCaptureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[7]
+	mi := &file_captures_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -701,7 +753,7 @@ func (x *CommandResult_StartCaptureResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CommandResult_StartCaptureResponse.ProtoReflect.Descriptor instead.
 func (*CommandResult_StartCaptureResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{7}
+	return file_captures_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CommandResult_StartCaptureResponse) GetCorrelationId() *bcl.Guid {
@@ -768,7 +820,7 @@ type CommandResult_ValidateCaptureDeclarationResponse struct {
 
 func (x *CommandResult_ValidateCaptureDeclarationResponse) Reset() {
 	*x = CommandResult_ValidateCaptureDeclarationResponse{}
-	mi := &file_captures_proto_msgTypes[8]
+	mi := &file_captures_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -780,7 +832,7 @@ func (x *CommandResult_ValidateCaptureDeclarationResponse) String() string {
 func (*CommandResult_ValidateCaptureDeclarationResponse) ProtoMessage() {}
 
 func (x *CommandResult_ValidateCaptureDeclarationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[8]
+	mi := &file_captures_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -793,7 +845,7 @@ func (x *CommandResult_ValidateCaptureDeclarationResponse) ProtoReflect() protor
 
 // Deprecated: Use CommandResult_ValidateCaptureDeclarationResponse.ProtoReflect.Descriptor instead.
 func (*CommandResult_ValidateCaptureDeclarationResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{8}
+	return file_captures_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CommandResult_ValidateCaptureDeclarationResponse) GetCorrelationId() *bcl.Guid {
@@ -855,7 +907,7 @@ type DeleteCaptureRequest struct {
 
 func (x *DeleteCaptureRequest) Reset() {
 	*x = DeleteCaptureRequest{}
-	mi := &file_captures_proto_msgTypes[9]
+	mi := &file_captures_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -867,7 +919,7 @@ func (x *DeleteCaptureRequest) String() string {
 func (*DeleteCaptureRequest) ProtoMessage() {}
 
 func (x *DeleteCaptureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[9]
+	mi := &file_captures_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -880,7 +932,7 @@ func (x *DeleteCaptureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteCaptureRequest.ProtoReflect.Descriptor instead.
 func (*DeleteCaptureRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{9}
+	return file_captures_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeleteCaptureRequest) GetEventStore() string {
@@ -919,13 +971,15 @@ type EventContext struct {
 	EventSource        string                      `protobuf:"bytes,18,opt,name=EventSource,proto3" json:"EventSource,omitempty"`
 	AppendedGeneration uint32                      `protobuf:"varint,19,opt,name=AppendedGeneration,proto3" json:"AppendedGeneration,omitempty"`
 	CompensationFor    uint64                      `protobuf:"varint,20,opt,name=CompensationFor,proto3" json:"CompensationFor,omitempty"`
+	Rehearsal          string                      `protobuf:"bytes,21,opt,name=Rehearsal,proto3" json:"Rehearsal,omitempty"`
+	Branch             *BranchReference            `protobuf:"bytes,22,opt,name=Branch,proto3" json:"Branch,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EventContext) Reset() {
 	*x = EventContext{}
-	mi := &file_captures_proto_msgTypes[10]
+	mi := &file_captures_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -937,7 +991,7 @@ func (x *EventContext) String() string {
 func (*EventContext) ProtoMessage() {}
 
 func (x *EventContext) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[10]
+	mi := &file_captures_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -950,7 +1004,7 @@ func (x *EventContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventContext.ProtoReflect.Descriptor instead.
 func (*EventContext) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{10}
+	return file_captures_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *EventContext) GetEventType() *EventType {
@@ -1093,6 +1147,20 @@ func (x *EventContext) GetCompensationFor() uint64 {
 	return 0
 }
 
+func (x *EventContext) GetRehearsal() string {
+	if x != nil {
+		return x.Rehearsal
+	}
+	return ""
+}
+
+func (x *EventContext) GetBranch() *BranchReference {
+	if x != nil {
+		return x.Branch
+	}
+	return nil
+}
+
 type EventType struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=Id,proto3" json:"Id,omitempty"`
@@ -1104,7 +1172,7 @@ type EventType struct {
 
 func (x *EventType) Reset() {
 	*x = EventType{}
-	mi := &file_captures_proto_msgTypes[11]
+	mi := &file_captures_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1116,7 +1184,7 @@ func (x *EventType) String() string {
 func (*EventType) ProtoMessage() {}
 
 func (x *EventType) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[11]
+	mi := &file_captures_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1129,7 +1197,7 @@ func (x *EventType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventType.ProtoReflect.Descriptor instead.
 func (*EventType) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{11}
+	return file_captures_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EventType) GetId() string {
@@ -1162,7 +1230,7 @@ type GetCapturesRequest struct {
 
 func (x *GetCapturesRequest) Reset() {
 	*x = GetCapturesRequest{}
-	mi := &file_captures_proto_msgTypes[12]
+	mi := &file_captures_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1174,7 +1242,7 @@ func (x *GetCapturesRequest) String() string {
 func (*GetCapturesRequest) ProtoMessage() {}
 
 func (x *GetCapturesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[12]
+	mi := &file_captures_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1187,7 +1255,7 @@ func (x *GetCapturesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCapturesRequest.ProtoReflect.Descriptor instead.
 func (*GetCapturesRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{12}
+	return file_captures_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetCapturesRequest) GetEventStore() string {
@@ -1209,7 +1277,7 @@ type Identity struct {
 
 func (x *Identity) Reset() {
 	*x = Identity{}
-	mi := &file_captures_proto_msgTypes[13]
+	mi := &file_captures_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1221,7 +1289,7 @@ func (x *Identity) String() string {
 func (*Identity) ProtoMessage() {}
 
 func (x *Identity) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[13]
+	mi := &file_captures_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1234,7 +1302,7 @@ func (x *Identity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Identity.ProtoReflect.Descriptor instead.
 func (*Identity) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{13}
+	return file_captures_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *Identity) GetSubject() string {
@@ -1275,7 +1343,7 @@ type NamedTag struct {
 
 func (x *NamedTag) Reset() {
 	*x = NamedTag{}
-	mi := &file_captures_proto_msgTypes[14]
+	mi := &file_captures_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1287,7 +1355,7 @@ func (x *NamedTag) String() string {
 func (*NamedTag) ProtoMessage() {}
 
 func (x *NamedTag) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[14]
+	mi := &file_captures_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1300,7 +1368,7 @@ func (x *NamedTag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedTag.ProtoReflect.Descriptor instead.
 func (*NamedTag) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{14}
+	return file_captures_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *NamedTag) GetName() string {
@@ -1326,7 +1394,7 @@ type ObserveCapturesRequest struct {
 
 func (x *ObserveCapturesRequest) Reset() {
 	*x = ObserveCapturesRequest{}
-	mi := &file_captures_proto_msgTypes[15]
+	mi := &file_captures_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1338,7 +1406,7 @@ func (x *ObserveCapturesRequest) String() string {
 func (*ObserveCapturesRequest) ProtoMessage() {}
 
 func (x *ObserveCapturesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[15]
+	mi := &file_captures_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1351,7 +1419,7 @@ func (x *ObserveCapturesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserveCapturesRequest.ProtoReflect.Descriptor instead.
 func (*ObserveCapturesRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{15}
+	return file_captures_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ObserveCapturesRequest) GetEventStore() string {
@@ -1375,7 +1443,7 @@ type QueryResult_IEnumerable_CaptureDetailsResponse struct {
 
 func (x *QueryResult_IEnumerable_CaptureDetailsResponse) Reset() {
 	*x = QueryResult_IEnumerable_CaptureDetailsResponse{}
-	mi := &file_captures_proto_msgTypes[16]
+	mi := &file_captures_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1387,7 +1455,7 @@ func (x *QueryResult_IEnumerable_CaptureDetailsResponse) String() string {
 func (*QueryResult_IEnumerable_CaptureDetailsResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_CaptureDetailsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[16]
+	mi := &file_captures_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1400,7 +1468,7 @@ func (x *QueryResult_IEnumerable_CaptureDetailsResponse) ProtoReflect() protoref
 
 // Deprecated: Use QueryResult_IEnumerable_CaptureDetailsResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_CaptureDetailsResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{16}
+	return file_captures_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *QueryResult_IEnumerable_CaptureDetailsResponse) GetCorrelationId() *bcl.Guid {
@@ -1459,7 +1527,7 @@ type QueryResult_IEnumerable_CapturedEventResponse struct {
 
 func (x *QueryResult_IEnumerable_CapturedEventResponse) Reset() {
 	*x = QueryResult_IEnumerable_CapturedEventResponse{}
-	mi := &file_captures_proto_msgTypes[17]
+	mi := &file_captures_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1471,7 +1539,7 @@ func (x *QueryResult_IEnumerable_CapturedEventResponse) String() string {
 func (*QueryResult_IEnumerable_CapturedEventResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_CapturedEventResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[17]
+	mi := &file_captures_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1484,7 +1552,7 @@ func (x *QueryResult_IEnumerable_CapturedEventResponse) ProtoReflect() protorefl
 
 // Deprecated: Use QueryResult_IEnumerable_CapturedEventResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_CapturedEventResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{17}
+	return file_captures_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *QueryResult_IEnumerable_CapturedEventResponse) GetCorrelationId() *bcl.Guid {
@@ -1540,7 +1608,7 @@ type SaveCaptureRequest struct {
 
 func (x *SaveCaptureRequest) Reset() {
 	*x = SaveCaptureRequest{}
-	mi := &file_captures_proto_msgTypes[18]
+	mi := &file_captures_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1552,7 +1620,7 @@ func (x *SaveCaptureRequest) String() string {
 func (*SaveCaptureRequest) ProtoMessage() {}
 
 func (x *SaveCaptureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[18]
+	mi := &file_captures_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1565,7 +1633,7 @@ func (x *SaveCaptureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveCaptureRequest.ProtoReflect.Descriptor instead.
 func (*SaveCaptureRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{18}
+	return file_captures_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SaveCaptureRequest) GetEventStore() string {
@@ -1599,7 +1667,7 @@ type SaveCaptureResponse struct {
 
 func (x *SaveCaptureResponse) Reset() {
 	*x = SaveCaptureResponse{}
-	mi := &file_captures_proto_msgTypes[19]
+	mi := &file_captures_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1611,7 +1679,7 @@ func (x *SaveCaptureResponse) String() string {
 func (*SaveCaptureResponse) ProtoMessage() {}
 
 func (x *SaveCaptureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[19]
+	mi := &file_captures_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1624,7 +1692,7 @@ func (x *SaveCaptureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveCaptureResponse.ProtoReflect.Descriptor instead.
 func (*SaveCaptureResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{19}
+	return file_captures_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SaveCaptureResponse) GetCapture() *CaptureDetailsResponse {
@@ -1651,7 +1719,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_captures_proto_msgTypes[20]
+	mi := &file_captures_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1663,7 +1731,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[20]
+	mi := &file_captures_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1676,7 +1744,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{20}
+	return file_captures_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -1696,7 +1764,7 @@ type StartCaptureRequest struct {
 
 func (x *StartCaptureRequest) Reset() {
 	*x = StartCaptureRequest{}
-	mi := &file_captures_proto_msgTypes[21]
+	mi := &file_captures_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1708,7 +1776,7 @@ func (x *StartCaptureRequest) String() string {
 func (*StartCaptureRequest) ProtoMessage() {}
 
 func (x *StartCaptureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[21]
+	mi := &file_captures_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1721,7 +1789,7 @@ func (x *StartCaptureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartCaptureRequest.ProtoReflect.Descriptor instead.
 func (*StartCaptureRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{21}
+	return file_captures_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *StartCaptureRequest) GetEventStore() string {
@@ -1747,7 +1815,7 @@ type StartCaptureResponse struct {
 
 func (x *StartCaptureResponse) Reset() {
 	*x = StartCaptureResponse{}
-	mi := &file_captures_proto_msgTypes[22]
+	mi := &file_captures_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1759,7 +1827,7 @@ func (x *StartCaptureResponse) String() string {
 func (*StartCaptureResponse) ProtoMessage() {}
 
 func (x *StartCaptureResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[22]
+	mi := &file_captures_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1772,7 +1840,7 @@ func (x *StartCaptureResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartCaptureResponse.ProtoReflect.Descriptor instead.
 func (*StartCaptureResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{22}
+	return file_captures_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *StartCaptureResponse) GetMessages() []*CaptureValidationMessage {
@@ -1792,7 +1860,7 @@ type StopCaptureRequest struct {
 
 func (x *StopCaptureRequest) Reset() {
 	*x = StopCaptureRequest{}
-	mi := &file_captures_proto_msgTypes[23]
+	mi := &file_captures_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1804,7 +1872,7 @@ func (x *StopCaptureRequest) String() string {
 func (*StopCaptureRequest) ProtoMessage() {}
 
 func (x *StopCaptureRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[23]
+	mi := &file_captures_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1817,7 +1885,7 @@ func (x *StopCaptureRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopCaptureRequest.ProtoReflect.Descriptor instead.
 func (*StopCaptureRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{23}
+	return file_captures_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *StopCaptureRequest) GetEventStore() string {
@@ -1844,7 +1912,7 @@ type ValidateCaptureDeclarationRequest struct {
 
 func (x *ValidateCaptureDeclarationRequest) Reset() {
 	*x = ValidateCaptureDeclarationRequest{}
-	mi := &file_captures_proto_msgTypes[24]
+	mi := &file_captures_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1856,7 +1924,7 @@ func (x *ValidateCaptureDeclarationRequest) String() string {
 func (*ValidateCaptureDeclarationRequest) ProtoMessage() {}
 
 func (x *ValidateCaptureDeclarationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[24]
+	mi := &file_captures_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1869,7 +1937,7 @@ func (x *ValidateCaptureDeclarationRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ValidateCaptureDeclarationRequest.ProtoReflect.Descriptor instead.
 func (*ValidateCaptureDeclarationRequest) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{24}
+	return file_captures_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ValidateCaptureDeclarationRequest) GetEventStore() string {
@@ -1895,7 +1963,7 @@ type ValidateCaptureDeclarationResponse struct {
 
 func (x *ValidateCaptureDeclarationResponse) Reset() {
 	*x = ValidateCaptureDeclarationResponse{}
-	mi := &file_captures_proto_msgTypes[25]
+	mi := &file_captures_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1907,7 +1975,7 @@ func (x *ValidateCaptureDeclarationResponse) String() string {
 func (*ValidateCaptureDeclarationResponse) ProtoMessage() {}
 
 func (x *ValidateCaptureDeclarationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[25]
+	mi := &file_captures_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1920,7 +1988,7 @@ func (x *ValidateCaptureDeclarationResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ValidateCaptureDeclarationResponse.ProtoReflect.Descriptor instead.
 func (*ValidateCaptureDeclarationResponse) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{25}
+	return file_captures_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ValidateCaptureDeclarationResponse) GetMessages() []*CaptureValidationMessage {
@@ -1941,7 +2009,7 @@ type ValidationResult struct {
 
 func (x *ValidationResult) Reset() {
 	*x = ValidationResult{}
-	mi := &file_captures_proto_msgTypes[26]
+	mi := &file_captures_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1953,7 +2021,7 @@ func (x *ValidationResult) String() string {
 func (*ValidationResult) ProtoMessage() {}
 
 func (x *ValidationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_captures_proto_msgTypes[26]
+	mi := &file_captures_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1966,7 +2034,7 @@ func (x *ValidationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
 func (*ValidationResult) Descriptor() ([]byte, []int) {
-	return file_captures_proto_rawDescGZIP(), []int{26}
+	return file_captures_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
@@ -1994,7 +2062,10 @@ var File_captures_proto protoreflect.FileDescriptor
 
 const file_captures_proto_rawDesc = "" +
 	"\n" +
-	"\x0ecaptures.proto\x12#Cratis.Chronicle.Contracts.Captures\x1a\x16protobuf-net/bcl.proto\"\xaa\x01\n" +
+	"\x0ecaptures.proto\x12#Cratis.Chronicle.Contracts.Captures\x1a\x16protobuf-net/bcl.proto\"5\n" +
+	"\x0fBranchReference\x12\x12\n" +
+	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x0e\n" +
+	"\x02Id\x18\x02 \x01(\tR\x02Id\"\xaa\x01\n" +
 	"\x16CaptureDetailsResponse\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12\x12\n" +
 	"\x04Name\x18\x02 \x01(\tR\x04Name\x12 \n" +
@@ -2059,7 +2130,7 @@ const file_captures_proto_rawDesc = "" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
 	"EventStore\x12'\n" +
-	"\tCaptureId\x18\x02 \x01(\v2\t.bcl.GuidR\tCaptureId\"\xfc\a\n" +
+	"\tCaptureId\x18\x02 \x01(\v2\t.bcl.GuidR\tCaptureId\"\xe8\b\n" +
 	"\fEventContext\x12L\n" +
 	"\tEventType\x18\x01 \x01(\v2..Cratis.Chronicle.Contracts.Captures.EventTypeR\tEventType\x12(\n" +
 	"\x0fEventSourceType\x18\x02 \x01(\tR\x0fEventSourceType\x12$\n" +
@@ -2083,7 +2154,9 @@ const file_captures_proto_rawDesc = "" +
 	"\tNamedTags\x18\x11 \x03(\v2-.Cratis.Chronicle.Contracts.Captures.NamedTagR\tNamedTags\x12 \n" +
 	"\vEventSource\x18\x12 \x01(\tR\vEventSource\x12.\n" +
 	"\x12AppendedGeneration\x18\x13 \x01(\rR\x12AppendedGeneration\x12(\n" +
-	"\x0fCompensationFor\x18\x14 \x01(\x04R\x0fCompensationFor\"Y\n" +
+	"\x0fCompensationFor\x18\x14 \x01(\x04R\x0fCompensationFor\x12\x1c\n" +
+	"\tRehearsal\x18\x15 \x01(\tR\tRehearsal\x12L\n" +
+	"\x06Branch\x18\x16 \x01(\v24.Cratis.Chronicle.Contracts.Captures.BranchReferenceR\x06Branch\"Y\n" +
 	"\tEventType\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12\x1e\n" +
 	"\n" +
@@ -2193,101 +2266,103 @@ func file_captures_proto_rawDescGZIP() []byte {
 }
 
 var file_captures_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_captures_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_captures_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_captures_proto_goTypes = []any{
 	(CaptureStatus)(0),                                       // 0: Cratis.Chronicle.Contracts.Captures.CaptureStatus
 	(EventObservationState)(0),                               // 1: Cratis.Chronicle.Contracts.Captures.EventObservationState
 	(ValidationResultSeverity)(0),                            // 2: Cratis.Chronicle.Contracts.Captures.ValidationResultSeverity
-	(*CaptureDetailsResponse)(nil),                           // 3: Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse
-	(*CaptureValidationMessage)(nil),                         // 4: Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
-	(*CapturedEventResponse)(nil),                            // 5: Cratis.Chronicle.Contracts.Captures.CapturedEventResponse
-	(*CapturedEventsRequest)(nil),                            // 6: Cratis.Chronicle.Contracts.Captures.CapturedEventsRequest
-	(*Causation)(nil),                                        // 7: Cratis.Chronicle.Contracts.Captures.Causation
-	(*CommandResult)(nil),                                    // 8: Cratis.Chronicle.Contracts.Captures.CommandResult
-	(*CommandResult_SaveCaptureResponse)(nil),                // 9: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse
-	(*CommandResult_StartCaptureResponse)(nil),               // 10: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse
-	(*CommandResult_ValidateCaptureDeclarationResponse)(nil), // 11: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse
-	(*DeleteCaptureRequest)(nil),                             // 12: Cratis.Chronicle.Contracts.Captures.DeleteCaptureRequest
-	(*EventContext)(nil),                                     // 13: Cratis.Chronicle.Contracts.Captures.EventContext
-	(*EventType)(nil),                                        // 14: Cratis.Chronicle.Contracts.Captures.EventType
-	(*GetCapturesRequest)(nil),                               // 15: Cratis.Chronicle.Contracts.Captures.GetCapturesRequest
-	(*Identity)(nil),                                         // 16: Cratis.Chronicle.Contracts.Captures.Identity
-	(*NamedTag)(nil),                                         // 17: Cratis.Chronicle.Contracts.Captures.NamedTag
-	(*ObserveCapturesRequest)(nil),                           // 18: Cratis.Chronicle.Contracts.Captures.ObserveCapturesRequest
-	(*QueryResult_IEnumerable_CaptureDetailsResponse)(nil),   // 19: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse
-	(*QueryResult_IEnumerable_CapturedEventResponse)(nil),    // 20: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse
-	(*SaveCaptureRequest)(nil),                               // 21: Cratis.Chronicle.Contracts.Captures.SaveCaptureRequest
-	(*SaveCaptureResponse)(nil),                              // 22: Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse
-	(*SerializableDateTimeOffset)(nil),                       // 23: Cratis.Chronicle.Contracts.Captures.SerializableDateTimeOffset
-	(*StartCaptureRequest)(nil),                              // 24: Cratis.Chronicle.Contracts.Captures.StartCaptureRequest
-	(*StartCaptureResponse)(nil),                             // 25: Cratis.Chronicle.Contracts.Captures.StartCaptureResponse
-	(*StopCaptureRequest)(nil),                               // 26: Cratis.Chronicle.Contracts.Captures.StopCaptureRequest
-	(*ValidateCaptureDeclarationRequest)(nil),                // 27: Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationRequest
-	(*ValidateCaptureDeclarationResponse)(nil),               // 28: Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationResponse
-	(*ValidationResult)(nil),                                 // 29: Cratis.Chronicle.Contracts.Captures.ValidationResult
-	nil,                                                      // 30: Cratis.Chronicle.Contracts.Captures.Causation.PropertiesEntry
-	(*bcl.Guid)(nil),                                         // 31: bcl.Guid
+	(*BranchReference)(nil),                                  // 3: Cratis.Chronicle.Contracts.Captures.BranchReference
+	(*CaptureDetailsResponse)(nil),                           // 4: Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse
+	(*CaptureValidationMessage)(nil),                         // 5: Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
+	(*CapturedEventResponse)(nil),                            // 6: Cratis.Chronicle.Contracts.Captures.CapturedEventResponse
+	(*CapturedEventsRequest)(nil),                            // 7: Cratis.Chronicle.Contracts.Captures.CapturedEventsRequest
+	(*Causation)(nil),                                        // 8: Cratis.Chronicle.Contracts.Captures.Causation
+	(*CommandResult)(nil),                                    // 9: Cratis.Chronicle.Contracts.Captures.CommandResult
+	(*CommandResult_SaveCaptureResponse)(nil),                // 10: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse
+	(*CommandResult_StartCaptureResponse)(nil),               // 11: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse
+	(*CommandResult_ValidateCaptureDeclarationResponse)(nil), // 12: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse
+	(*DeleteCaptureRequest)(nil),                             // 13: Cratis.Chronicle.Contracts.Captures.DeleteCaptureRequest
+	(*EventContext)(nil),                                     // 14: Cratis.Chronicle.Contracts.Captures.EventContext
+	(*EventType)(nil),                                        // 15: Cratis.Chronicle.Contracts.Captures.EventType
+	(*GetCapturesRequest)(nil),                               // 16: Cratis.Chronicle.Contracts.Captures.GetCapturesRequest
+	(*Identity)(nil),                                         // 17: Cratis.Chronicle.Contracts.Captures.Identity
+	(*NamedTag)(nil),                                         // 18: Cratis.Chronicle.Contracts.Captures.NamedTag
+	(*ObserveCapturesRequest)(nil),                           // 19: Cratis.Chronicle.Contracts.Captures.ObserveCapturesRequest
+	(*QueryResult_IEnumerable_CaptureDetailsResponse)(nil),   // 20: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse
+	(*QueryResult_IEnumerable_CapturedEventResponse)(nil),    // 21: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse
+	(*SaveCaptureRequest)(nil),                               // 22: Cratis.Chronicle.Contracts.Captures.SaveCaptureRequest
+	(*SaveCaptureResponse)(nil),                              // 23: Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse
+	(*SerializableDateTimeOffset)(nil),                       // 24: Cratis.Chronicle.Contracts.Captures.SerializableDateTimeOffset
+	(*StartCaptureRequest)(nil),                              // 25: Cratis.Chronicle.Contracts.Captures.StartCaptureRequest
+	(*StartCaptureResponse)(nil),                             // 26: Cratis.Chronicle.Contracts.Captures.StartCaptureResponse
+	(*StopCaptureRequest)(nil),                               // 27: Cratis.Chronicle.Contracts.Captures.StopCaptureRequest
+	(*ValidateCaptureDeclarationRequest)(nil),                // 28: Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationRequest
+	(*ValidateCaptureDeclarationResponse)(nil),               // 29: Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationResponse
+	(*ValidationResult)(nil),                                 // 30: Cratis.Chronicle.Contracts.Captures.ValidationResult
+	nil,                                                      // 31: Cratis.Chronicle.Contracts.Captures.Causation.PropertiesEntry
+	(*bcl.Guid)(nil),                                         // 32: bcl.Guid
 }
 var file_captures_proto_depIdxs = []int32{
 	0,  // 0: Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse.Status:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureStatus
-	13, // 1: Cratis.Chronicle.Contracts.Captures.CapturedEventResponse.Context:type_name -> Cratis.Chronicle.Contracts.Captures.EventContext
-	23, // 2: Cratis.Chronicle.Contracts.Captures.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Captures.SerializableDateTimeOffset
-	30, // 3: Cratis.Chronicle.Contracts.Captures.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Captures.Causation.PropertiesEntry
-	31, // 4: Cratis.Chronicle.Contracts.Captures.CommandResult.CorrelationId:type_name -> bcl.Guid
-	29, // 5: Cratis.Chronicle.Contracts.Captures.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
-	31, // 6: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse.CorrelationId:type_name -> bcl.Guid
-	29, // 7: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
-	22, // 8: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse.Response:type_name -> Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse
-	31, // 9: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse.CorrelationId:type_name -> bcl.Guid
-	29, // 10: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
-	25, // 11: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse.Response:type_name -> Cratis.Chronicle.Contracts.Captures.StartCaptureResponse
-	31, // 12: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse.CorrelationId:type_name -> bcl.Guid
-	29, // 13: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
-	28, // 14: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse.Response:type_name -> Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationResponse
-	31, // 15: Cratis.Chronicle.Contracts.Captures.DeleteCaptureRequest.CaptureId:type_name -> bcl.Guid
-	14, // 16: Cratis.Chronicle.Contracts.Captures.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Captures.EventType
-	23, // 17: Cratis.Chronicle.Contracts.Captures.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Captures.SerializableDateTimeOffset
-	31, // 18: Cratis.Chronicle.Contracts.Captures.EventContext.CorrelationId:type_name -> bcl.Guid
-	7,  // 19: Cratis.Chronicle.Contracts.Captures.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Captures.Causation
-	16, // 20: Cratis.Chronicle.Contracts.Captures.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Captures.Identity
+	14, // 1: Cratis.Chronicle.Contracts.Captures.CapturedEventResponse.Context:type_name -> Cratis.Chronicle.Contracts.Captures.EventContext
+	24, // 2: Cratis.Chronicle.Contracts.Captures.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Captures.SerializableDateTimeOffset
+	31, // 3: Cratis.Chronicle.Contracts.Captures.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Captures.Causation.PropertiesEntry
+	32, // 4: Cratis.Chronicle.Contracts.Captures.CommandResult.CorrelationId:type_name -> bcl.Guid
+	30, // 5: Cratis.Chronicle.Contracts.Captures.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
+	32, // 6: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 7: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
+	23, // 8: Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse.Response:type_name -> Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse
+	32, // 9: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 10: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
+	26, // 11: Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse.Response:type_name -> Cratis.Chronicle.Contracts.Captures.StartCaptureResponse
+	32, // 12: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 13: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
+	29, // 14: Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse.Response:type_name -> Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationResponse
+	32, // 15: Cratis.Chronicle.Contracts.Captures.DeleteCaptureRequest.CaptureId:type_name -> bcl.Guid
+	15, // 16: Cratis.Chronicle.Contracts.Captures.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Captures.EventType
+	24, // 17: Cratis.Chronicle.Contracts.Captures.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Captures.SerializableDateTimeOffset
+	32, // 18: Cratis.Chronicle.Contracts.Captures.EventContext.CorrelationId:type_name -> bcl.Guid
+	8,  // 19: Cratis.Chronicle.Contracts.Captures.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Captures.Causation
+	17, // 20: Cratis.Chronicle.Contracts.Captures.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Captures.Identity
 	1,  // 21: Cratis.Chronicle.Contracts.Captures.EventContext.ObservationState:type_name -> Cratis.Chronicle.Contracts.Captures.EventObservationState
-	17, // 22: Cratis.Chronicle.Contracts.Captures.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Captures.NamedTag
-	16, // 23: Cratis.Chronicle.Contracts.Captures.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Captures.Identity
-	31, // 24: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse.CorrelationId:type_name -> bcl.Guid
-	29, // 25: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
-	3,  // 26: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse.Data:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse
-	31, // 27: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse.CorrelationId:type_name -> bcl.Guid
-	29, // 28: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
-	5,  // 29: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse.Data:type_name -> Cratis.Chronicle.Contracts.Captures.CapturedEventResponse
-	31, // 30: Cratis.Chronicle.Contracts.Captures.SaveCaptureRequest.Id:type_name -> bcl.Guid
-	3,  // 31: Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse.Capture:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse
-	4,  // 32: Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse.Messages:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
-	31, // 33: Cratis.Chronicle.Contracts.Captures.StartCaptureRequest.CaptureId:type_name -> bcl.Guid
-	4,  // 34: Cratis.Chronicle.Contracts.Captures.StartCaptureResponse.Messages:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
-	31, // 35: Cratis.Chronicle.Contracts.Captures.StopCaptureRequest.CaptureId:type_name -> bcl.Guid
-	4,  // 36: Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationResponse.Messages:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
-	2,  // 37: Cratis.Chronicle.Contracts.Captures.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResultSeverity
-	6,  // 38: Cratis.Chronicle.Contracts.Captures.Captures.CapturedEvents:input_type -> Cratis.Chronicle.Contracts.Captures.CapturedEventsRequest
-	12, // 39: Cratis.Chronicle.Contracts.Captures.Captures.DeleteCapture:input_type -> Cratis.Chronicle.Contracts.Captures.DeleteCaptureRequest
-	15, // 40: Cratis.Chronicle.Contracts.Captures.Captures.GetCaptures:input_type -> Cratis.Chronicle.Contracts.Captures.GetCapturesRequest
-	18, // 41: Cratis.Chronicle.Contracts.Captures.Captures.ObserveCaptures:input_type -> Cratis.Chronicle.Contracts.Captures.ObserveCapturesRequest
-	21, // 42: Cratis.Chronicle.Contracts.Captures.Captures.SaveCapture:input_type -> Cratis.Chronicle.Contracts.Captures.SaveCaptureRequest
-	24, // 43: Cratis.Chronicle.Contracts.Captures.Captures.StartCapture:input_type -> Cratis.Chronicle.Contracts.Captures.StartCaptureRequest
-	26, // 44: Cratis.Chronicle.Contracts.Captures.Captures.StopCapture:input_type -> Cratis.Chronicle.Contracts.Captures.StopCaptureRequest
-	27, // 45: Cratis.Chronicle.Contracts.Captures.Captures.ValidateCaptureDeclaration:input_type -> Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationRequest
-	20, // 46: Cratis.Chronicle.Contracts.Captures.Captures.CapturedEvents:output_type -> Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse
-	8,  // 47: Cratis.Chronicle.Contracts.Captures.Captures.DeleteCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult
-	19, // 48: Cratis.Chronicle.Contracts.Captures.Captures.GetCaptures:output_type -> Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse
-	19, // 49: Cratis.Chronicle.Contracts.Captures.Captures.ObserveCaptures:output_type -> Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse
-	9,  // 50: Cratis.Chronicle.Contracts.Captures.Captures.SaveCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse
-	10, // 51: Cratis.Chronicle.Contracts.Captures.Captures.StartCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse
-	8,  // 52: Cratis.Chronicle.Contracts.Captures.Captures.StopCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult
-	11, // 53: Cratis.Chronicle.Contracts.Captures.Captures.ValidateCaptureDeclaration:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse
-	46, // [46:54] is the sub-list for method output_type
-	38, // [38:46] is the sub-list for method input_type
-	38, // [38:38] is the sub-list for extension type_name
-	38, // [38:38] is the sub-list for extension extendee
-	0,  // [0:38] is the sub-list for field type_name
+	18, // 22: Cratis.Chronicle.Contracts.Captures.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Captures.NamedTag
+	3,  // 23: Cratis.Chronicle.Contracts.Captures.EventContext.Branch:type_name -> Cratis.Chronicle.Contracts.Captures.BranchReference
+	17, // 24: Cratis.Chronicle.Contracts.Captures.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Captures.Identity
+	32, // 25: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 26: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
+	4,  // 27: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse.Data:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse
+	32, // 28: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 29: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResult
+	6,  // 30: Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse.Data:type_name -> Cratis.Chronicle.Contracts.Captures.CapturedEventResponse
+	32, // 31: Cratis.Chronicle.Contracts.Captures.SaveCaptureRequest.Id:type_name -> bcl.Guid
+	4,  // 32: Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse.Capture:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureDetailsResponse
+	5,  // 33: Cratis.Chronicle.Contracts.Captures.SaveCaptureResponse.Messages:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
+	32, // 34: Cratis.Chronicle.Contracts.Captures.StartCaptureRequest.CaptureId:type_name -> bcl.Guid
+	5,  // 35: Cratis.Chronicle.Contracts.Captures.StartCaptureResponse.Messages:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
+	32, // 36: Cratis.Chronicle.Contracts.Captures.StopCaptureRequest.CaptureId:type_name -> bcl.Guid
+	5,  // 37: Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationResponse.Messages:type_name -> Cratis.Chronicle.Contracts.Captures.CaptureValidationMessage
+	2,  // 38: Cratis.Chronicle.Contracts.Captures.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Captures.ValidationResultSeverity
+	7,  // 39: Cratis.Chronicle.Contracts.Captures.Captures.CapturedEvents:input_type -> Cratis.Chronicle.Contracts.Captures.CapturedEventsRequest
+	13, // 40: Cratis.Chronicle.Contracts.Captures.Captures.DeleteCapture:input_type -> Cratis.Chronicle.Contracts.Captures.DeleteCaptureRequest
+	16, // 41: Cratis.Chronicle.Contracts.Captures.Captures.GetCaptures:input_type -> Cratis.Chronicle.Contracts.Captures.GetCapturesRequest
+	19, // 42: Cratis.Chronicle.Contracts.Captures.Captures.ObserveCaptures:input_type -> Cratis.Chronicle.Contracts.Captures.ObserveCapturesRequest
+	22, // 43: Cratis.Chronicle.Contracts.Captures.Captures.SaveCapture:input_type -> Cratis.Chronicle.Contracts.Captures.SaveCaptureRequest
+	25, // 44: Cratis.Chronicle.Contracts.Captures.Captures.StartCapture:input_type -> Cratis.Chronicle.Contracts.Captures.StartCaptureRequest
+	27, // 45: Cratis.Chronicle.Contracts.Captures.Captures.StopCapture:input_type -> Cratis.Chronicle.Contracts.Captures.StopCaptureRequest
+	28, // 46: Cratis.Chronicle.Contracts.Captures.Captures.ValidateCaptureDeclaration:input_type -> Cratis.Chronicle.Contracts.Captures.ValidateCaptureDeclarationRequest
+	21, // 47: Cratis.Chronicle.Contracts.Captures.Captures.CapturedEvents:output_type -> Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CapturedEventResponse
+	9,  // 48: Cratis.Chronicle.Contracts.Captures.Captures.DeleteCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult
+	20, // 49: Cratis.Chronicle.Contracts.Captures.Captures.GetCaptures:output_type -> Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse
+	20, // 50: Cratis.Chronicle.Contracts.Captures.Captures.ObserveCaptures:output_type -> Cratis.Chronicle.Contracts.Captures.QueryResult_IEnumerable_CaptureDetailsResponse
+	10, // 51: Cratis.Chronicle.Contracts.Captures.Captures.SaveCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult_SaveCaptureResponse
+	11, // 52: Cratis.Chronicle.Contracts.Captures.Captures.StartCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult_StartCaptureResponse
+	9,  // 53: Cratis.Chronicle.Contracts.Captures.Captures.StopCapture:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult
+	12, // 54: Cratis.Chronicle.Contracts.Captures.Captures.ValidateCaptureDeclaration:output_type -> Cratis.Chronicle.Contracts.Captures.CommandResult_ValidateCaptureDeclarationResponse
+	47, // [47:55] is the sub-list for method output_type
+	39, // [39:47] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_captures_proto_init() }
@@ -2301,7 +2376,7 @@ func file_captures_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_captures_proto_rawDesc), len(file_captures_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   28,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

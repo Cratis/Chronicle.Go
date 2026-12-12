@@ -355,6 +355,58 @@ func (x *AppendedEvent) GetGenerationalContent() map[int32]string {
 	return nil
 }
 
+type BranchReference struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=Name,proto3" json:"Name,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=Id,proto3" json:"Id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BranchReference) Reset() {
+	*x = BranchReference{}
+	mi := &file_observation_reducers_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BranchReference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BranchReference) ProtoMessage() {}
+
+func (x *BranchReference) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_reducers_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BranchReference.ProtoReflect.Descriptor instead.
+func (*BranchReference) Descriptor() ([]byte, []int) {
+	return file_observation_reducers_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BranchReference) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BranchReference) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
 type Causation struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Occurred      *SerializableDateTimeOffset `protobuf:"bytes,1,opt,name=Occurred,proto3" json:"Occurred,omitempty"`
@@ -366,7 +418,7 @@ type Causation struct {
 
 func (x *Causation) Reset() {
 	*x = Causation{}
-	mi := &file_observation_reducers_proto_msgTypes[1]
+	mi := &file_observation_reducers_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -378,7 +430,7 @@ func (x *Causation) String() string {
 func (*Causation) ProtoMessage() {}
 
 func (x *Causation) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[1]
+	mi := &file_observation_reducers_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -391,7 +443,7 @@ func (x *Causation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Causation.ProtoReflect.Descriptor instead.
 func (*Causation) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{1}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Causation) GetOccurred() *SerializableDateTimeOffset {
@@ -437,13 +489,15 @@ type EventContext struct {
 	EventSource        string                      `protobuf:"bytes,18,opt,name=EventSource,proto3" json:"EventSource,omitempty"`
 	AppendedGeneration uint32                      `protobuf:"varint,19,opt,name=AppendedGeneration,proto3" json:"AppendedGeneration,omitempty"`
 	CompensationFor    uint64                      `protobuf:"varint,20,opt,name=CompensationFor,proto3" json:"CompensationFor,omitempty"`
+	Rehearsal          string                      `protobuf:"bytes,21,opt,name=Rehearsal,proto3" json:"Rehearsal,omitempty"`
+	Branch             *BranchReference            `protobuf:"bytes,22,opt,name=Branch,proto3" json:"Branch,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EventContext) Reset() {
 	*x = EventContext{}
-	mi := &file_observation_reducers_proto_msgTypes[2]
+	mi := &file_observation_reducers_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -455,7 +509,7 @@ func (x *EventContext) String() string {
 func (*EventContext) ProtoMessage() {}
 
 func (x *EventContext) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[2]
+	mi := &file_observation_reducers_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -468,7 +522,7 @@ func (x *EventContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventContext.ProtoReflect.Descriptor instead.
 func (*EventContext) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{2}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *EventContext) GetEventType() *EventType {
@@ -611,6 +665,20 @@ func (x *EventContext) GetCompensationFor() uint64 {
 	return 0
 }
 
+func (x *EventContext) GetRehearsal() string {
+	if x != nil {
+		return x.Rehearsal
+	}
+	return ""
+}
+
+func (x *EventContext) GetBranch() *BranchReference {
+	if x != nil {
+		return x.Branch
+	}
+	return nil
+}
+
 type EventRevision struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Generation    uint32                      `protobuf:"varint,1,opt,name=Generation,proto3" json:"Generation,omitempty"`
@@ -624,7 +692,7 @@ type EventRevision struct {
 
 func (x *EventRevision) Reset() {
 	*x = EventRevision{}
-	mi := &file_observation_reducers_proto_msgTypes[3]
+	mi := &file_observation_reducers_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +704,7 @@ func (x *EventRevision) String() string {
 func (*EventRevision) ProtoMessage() {}
 
 func (x *EventRevision) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[3]
+	mi := &file_observation_reducers_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +717,7 @@ func (x *EventRevision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventRevision.ProtoReflect.Descriptor instead.
 func (*EventRevision) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{3}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *EventRevision) GetGeneration() uint32 {
@@ -698,7 +766,7 @@ type EventType struct {
 
 func (x *EventType) Reset() {
 	*x = EventType{}
-	mi := &file_observation_reducers_proto_msgTypes[4]
+	mi := &file_observation_reducers_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -710,7 +778,7 @@ func (x *EventType) String() string {
 func (*EventType) ProtoMessage() {}
 
 func (x *EventType) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[4]
+	mi := &file_observation_reducers_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -723,7 +791,7 @@ func (x *EventType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventType.ProtoReflect.Descriptor instead.
 func (*EventType) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{4}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EventType) GetId() string {
@@ -757,7 +825,7 @@ type EventTypeWithKeyExpression struct {
 
 func (x *EventTypeWithKeyExpression) Reset() {
 	*x = EventTypeWithKeyExpression{}
-	mi := &file_observation_reducers_proto_msgTypes[5]
+	mi := &file_observation_reducers_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -769,7 +837,7 @@ func (x *EventTypeWithKeyExpression) String() string {
 func (*EventTypeWithKeyExpression) ProtoMessage() {}
 
 func (x *EventTypeWithKeyExpression) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[5]
+	mi := &file_observation_reducers_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -782,7 +850,7 @@ func (x *EventTypeWithKeyExpression) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeWithKeyExpression.ProtoReflect.Descriptor instead.
 func (*EventTypeWithKeyExpression) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{5}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EventTypeWithKeyExpression) GetEventType() *EventType {
@@ -811,7 +879,7 @@ type Identity struct {
 
 func (x *Identity) Reset() {
 	*x = Identity{}
-	mi := &file_observation_reducers_proto_msgTypes[6]
+	mi := &file_observation_reducers_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -823,7 +891,7 @@ func (x *Identity) String() string {
 func (*Identity) ProtoMessage() {}
 
 func (x *Identity) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[6]
+	mi := &file_observation_reducers_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -836,7 +904,7 @@ func (x *Identity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Identity.ProtoReflect.Descriptor instead.
 func (*Identity) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{6}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Identity) GetSubject() string {
@@ -877,7 +945,7 @@ type NamedTag struct {
 
 func (x *NamedTag) Reset() {
 	*x = NamedTag{}
-	mi := &file_observation_reducers_proto_msgTypes[7]
+	mi := &file_observation_reducers_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -889,7 +957,7 @@ func (x *NamedTag) String() string {
 func (*NamedTag) ProtoMessage() {}
 
 func (x *NamedTag) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[7]
+	mi := &file_observation_reducers_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -902,7 +970,7 @@ func (x *NamedTag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedTag.ProtoReflect.Descriptor instead.
 func (*NamedTag) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{7}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *NamedTag) GetName() string {
@@ -930,7 +998,7 @@ type ObserverFilters struct {
 
 func (x *ObserverFilters) Reset() {
 	*x = ObserverFilters{}
-	mi := &file_observation_reducers_proto_msgTypes[8]
+	mi := &file_observation_reducers_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -942,7 +1010,7 @@ func (x *ObserverFilters) String() string {
 func (*ObserverFilters) ProtoMessage() {}
 
 func (x *ObserverFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[8]
+	mi := &file_observation_reducers_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -955,7 +1023,7 @@ func (x *ObserverFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserverFilters.ProtoReflect.Descriptor instead.
 func (*ObserverFilters) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{8}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ObserverFilters) GetFilterTags() []string {
@@ -989,7 +1057,7 @@ type OneOf_RegisterReducer_ReducerResult struct {
 
 func (x *OneOf_RegisterReducer_ReducerResult) Reset() {
 	*x = OneOf_RegisterReducer_ReducerResult{}
-	mi := &file_observation_reducers_proto_msgTypes[9]
+	mi := &file_observation_reducers_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1001,7 +1069,7 @@ func (x *OneOf_RegisterReducer_ReducerResult) String() string {
 func (*OneOf_RegisterReducer_ReducerResult) ProtoMessage() {}
 
 func (x *OneOf_RegisterReducer_ReducerResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[9]
+	mi := &file_observation_reducers_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1014,7 +1082,7 @@ func (x *OneOf_RegisterReducer_ReducerResult) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use OneOf_RegisterReducer_ReducerResult.ProtoReflect.Descriptor instead.
 func (*OneOf_RegisterReducer_ReducerResult) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{9}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *OneOf_RegisterReducer_ReducerResult) GetValue0() *RegisterReducer {
@@ -1043,7 +1111,7 @@ type PageDelivery struct {
 
 func (x *PageDelivery) Reset() {
 	*x = PageDelivery{}
-	mi := &file_observation_reducers_proto_msgTypes[10]
+	mi := &file_observation_reducers_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1055,7 +1123,7 @@ func (x *PageDelivery) String() string {
 func (*PageDelivery) ProtoMessage() {}
 
 func (x *PageDelivery) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[10]
+	mi := &file_observation_reducers_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1068,7 +1136,7 @@ func (x *PageDelivery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageDelivery.ProtoReflect.Descriptor instead.
 func (*PageDelivery) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{10}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *PageDelivery) GetEnabled() bool {
@@ -1114,7 +1182,7 @@ type PartitionResult struct {
 
 func (x *PartitionResult) Reset() {
 	*x = PartitionResult{}
-	mi := &file_observation_reducers_proto_msgTypes[11]
+	mi := &file_observation_reducers_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1126,7 +1194,7 @@ func (x *PartitionResult) String() string {
 func (*PartitionResult) ProtoMessage() {}
 
 func (x *PartitionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[11]
+	mi := &file_observation_reducers_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1139,7 +1207,7 @@ func (x *PartitionResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartitionResult.ProtoReflect.Descriptor instead.
 func (*PartitionResult) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{11}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PartitionResult) GetPartition() string {
@@ -1208,7 +1276,7 @@ type ReduceOperationMessage struct {
 
 func (x *ReduceOperationMessage) Reset() {
 	*x = ReduceOperationMessage{}
-	mi := &file_observation_reducers_proto_msgTypes[12]
+	mi := &file_observation_reducers_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1220,7 +1288,7 @@ func (x *ReduceOperationMessage) String() string {
 func (*ReduceOperationMessage) ProtoMessage() {}
 
 func (x *ReduceOperationMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[12]
+	mi := &file_observation_reducers_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1233,7 +1301,7 @@ func (x *ReduceOperationMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReduceOperationMessage.ProtoReflect.Descriptor instead.
 func (*ReduceOperationMessage) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{12}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ReduceOperationMessage) GetPartition() string {
@@ -1316,7 +1384,7 @@ type ReducerDefinition struct {
 
 func (x *ReducerDefinition) Reset() {
 	*x = ReducerDefinition{}
-	mi := &file_observation_reducers_proto_msgTypes[13]
+	mi := &file_observation_reducers_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1328,7 +1396,7 @@ func (x *ReducerDefinition) String() string {
 func (*ReducerDefinition) ProtoMessage() {}
 
 func (x *ReducerDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[13]
+	mi := &file_observation_reducers_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1341,7 +1409,7 @@ func (x *ReducerDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReducerDefinition.ProtoReflect.Descriptor instead.
 func (*ReducerDefinition) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{13}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ReducerDefinition) GetReducerId() string {
@@ -1416,7 +1484,7 @@ type ReducerMessage struct {
 
 func (x *ReducerMessage) Reset() {
 	*x = ReducerMessage{}
-	mi := &file_observation_reducers_proto_msgTypes[14]
+	mi := &file_observation_reducers_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1428,7 +1496,7 @@ func (x *ReducerMessage) String() string {
 func (*ReducerMessage) ProtoMessage() {}
 
 func (x *ReducerMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[14]
+	mi := &file_observation_reducers_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1441,7 +1509,7 @@ func (x *ReducerMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReducerMessage.ProtoReflect.Descriptor instead.
 func (*ReducerMessage) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{14}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ReducerMessage) GetContent() *OneOf_RegisterReducer_ReducerResult {
@@ -1463,7 +1531,7 @@ type ReducerPartition struct {
 
 func (x *ReducerPartition) Reset() {
 	*x = ReducerPartition{}
-	mi := &file_observation_reducers_proto_msgTypes[15]
+	mi := &file_observation_reducers_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1475,7 +1543,7 @@ func (x *ReducerPartition) String() string {
 func (*ReducerPartition) ProtoMessage() {}
 
 func (x *ReducerPartition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[15]
+	mi := &file_observation_reducers_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,7 +1556,7 @@ func (x *ReducerPartition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReducerPartition.ProtoReflect.Descriptor instead.
 func (*ReducerPartition) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{15}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ReducerPartition) GetPartition() string {
@@ -1536,7 +1604,7 @@ type ReducerResult struct {
 
 func (x *ReducerResult) Reset() {
 	*x = ReducerResult{}
-	mi := &file_observation_reducers_proto_msgTypes[16]
+	mi := &file_observation_reducers_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1548,7 +1616,7 @@ func (x *ReducerResult) String() string {
 func (*ReducerResult) ProtoMessage() {}
 
 func (x *ReducerResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[16]
+	mi := &file_observation_reducers_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1561,7 +1629,7 @@ func (x *ReducerResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReducerResult.ProtoReflect.Descriptor instead.
 func (*ReducerResult) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{16}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ReducerResult) GetPartition() string {
@@ -1641,7 +1709,7 @@ type RegisterReducer struct {
 
 func (x *RegisterReducer) Reset() {
 	*x = RegisterReducer{}
-	mi := &file_observation_reducers_proto_msgTypes[17]
+	mi := &file_observation_reducers_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1653,7 +1721,7 @@ func (x *RegisterReducer) String() string {
 func (*RegisterReducer) ProtoMessage() {}
 
 func (x *RegisterReducer) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[17]
+	mi := &file_observation_reducers_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1666,7 +1734,7 @@ func (x *RegisterReducer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterReducer.ProtoReflect.Descriptor instead.
 func (*RegisterReducer) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{17}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *RegisterReducer) GetConnectionId() string {
@@ -1721,7 +1789,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_observation_reducers_proto_msgTypes[18]
+	mi := &file_observation_reducers_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1733,7 +1801,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[18]
+	mi := &file_observation_reducers_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,7 +1814,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{18}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -1765,7 +1833,7 @@ type StateCaching struct {
 
 func (x *StateCaching) Reset() {
 	*x = StateCaching{}
-	mi := &file_observation_reducers_proto_msgTypes[19]
+	mi := &file_observation_reducers_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1777,7 +1845,7 @@ func (x *StateCaching) String() string {
 func (*StateCaching) ProtoMessage() {}
 
 func (x *StateCaching) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reducers_proto_msgTypes[19]
+	mi := &file_observation_reducers_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1790,7 +1858,7 @@ func (x *StateCaching) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StateCaching.ProtoReflect.Descriptor instead.
 func (*StateCaching) Descriptor() ([]byte, []int) {
-	return file_observation_reducers_proto_rawDescGZIP(), []int{19}
+	return file_observation_reducers_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *StateCaching) GetEnabled() bool {
@@ -1813,7 +1881,10 @@ const file_observation_reducers_proto_rawDesc = "" +
 	"\x13GenerationalContent\x18\x05 \x03(\v2W.Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContentEntryR\x13GenerationalContent\x1aF\n" +
 	"\x18GenerationalContentEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb3\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"5\n" +
+	"\x0fBranchReference\x12\x12\n" +
+	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x0e\n" +
+	"\x02Id\x18\x02 \x01(\tR\x02Id\"\xb3\x02\n" +
 	"\tCausation\x12g\n" +
 	"\bOccurred\x18\x01 \x01(\v2K.Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffsetR\bOccurred\x12\x12\n" +
 	"\x04Type\x18\x02 \x01(\tR\x04Type\x12j\n" +
@@ -1822,7 +1893,7 @@ const file_observation_reducers_proto_rawDesc = "" +
 	"Properties\x1a=\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc4\b\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbc\t\n" +
 	"\fEventContext\x12X\n" +
 	"\tEventType\x18\x01 \x01(\v2:.Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeR\tEventType\x12(\n" +
 	"\x0fEventSourceType\x18\x02 \x01(\tR\x0fEventSourceType\x12$\n" +
@@ -1846,7 +1917,9 @@ const file_observation_reducers_proto_rawDesc = "" +
 	"\tNamedTags\x18\x11 \x03(\v29.Cratis.Chronicle.Contracts.Observation.Reducers.NamedTagR\tNamedTags\x12 \n" +
 	"\vEventSource\x18\x12 \x01(\tR\vEventSource\x12.\n" +
 	"\x12AppendedGeneration\x18\x13 \x01(\rR\x12AppendedGeneration\x12(\n" +
-	"\x0fCompensationFor\x18\x14 \x01(\x04R\x0fCompensationFor\"\xaf\x02\n" +
+	"\x0fCompensationFor\x18\x14 \x01(\x04R\x0fCompensationFor\x12\x1c\n" +
+	"\tRehearsal\x18\x15 \x01(\tR\tRehearsal\x12X\n" +
+	"\x06Branch\x18\x16 \x01(\v2@.Cratis.Chronicle.Contracts.Observation.Reducers.BranchReferenceR\x06Branch\"\xaf\x02\n" +
 	"\rEventRevision\x12\x1e\n" +
 	"\n" +
 	"Generation\x18\x01 \x01(\rR\n" +
@@ -2002,7 +2075,7 @@ func file_observation_reducers_proto_rawDescGZIP() []byte {
 }
 
 var file_observation_reducers_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_observation_reducers_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_observation_reducers_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_observation_reducers_proto_goTypes = []any{
 	(EventGenerationDelivery)(0),                // 0: Cratis.Chronicle.Contracts.Observation.Reducers.EventGenerationDelivery
 	(EventObservationState)(0),                  // 1: Cratis.Chronicle.Contracts.Observation.Reducers.EventObservationState
@@ -2010,70 +2083,72 @@ var file_observation_reducers_proto_goTypes = []any{
 	(ObservationState)(0),                       // 3: Cratis.Chronicle.Contracts.Observation.Reducers.ObservationState
 	(ReplayState)(0),                            // 4: Cratis.Chronicle.Contracts.Observation.Reducers.ReplayState
 	(*AppendedEvent)(nil),                       // 5: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent
-	(*Causation)(nil),                           // 6: Cratis.Chronicle.Contracts.Observation.Reducers.Causation
-	(*EventContext)(nil),                        // 7: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext
-	(*EventRevision)(nil),                       // 8: Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision
-	(*EventType)(nil),                           // 9: Cratis.Chronicle.Contracts.Observation.Reducers.EventType
-	(*EventTypeWithKeyExpression)(nil),          // 10: Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeWithKeyExpression
-	(*Identity)(nil),                            // 11: Cratis.Chronicle.Contracts.Observation.Reducers.Identity
-	(*NamedTag)(nil),                            // 12: Cratis.Chronicle.Contracts.Observation.Reducers.NamedTag
-	(*ObserverFilters)(nil),                     // 13: Cratis.Chronicle.Contracts.Observation.Reducers.ObserverFilters
-	(*OneOf_RegisterReducer_ReducerResult)(nil), // 14: Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult
-	(*PageDelivery)(nil),                        // 15: Cratis.Chronicle.Contracts.Observation.Reducers.PageDelivery
-	(*PartitionResult)(nil),                     // 16: Cratis.Chronicle.Contracts.Observation.Reducers.PartitionResult
-	(*ReduceOperationMessage)(nil),              // 17: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage
-	(*ReducerDefinition)(nil),                   // 18: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition
-	(*ReducerMessage)(nil),                      // 19: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerMessage
-	(*ReducerPartition)(nil),                    // 20: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartition
-	(*ReducerResult)(nil),                       // 21: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult
-	(*RegisterReducer)(nil),                     // 22: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer
-	(*SerializableDateTimeOffset)(nil),          // 23: Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
-	(*StateCaching)(nil),                        // 24: Cratis.Chronicle.Contracts.Observation.Reducers.StateCaching
-	nil,                                         // 25: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContentEntry
-	nil,                                         // 26: Cratis.Chronicle.Contracts.Observation.Reducers.Causation.PropertiesEntry
-	(*bcl.Guid)(nil),                            // 27: bcl.Guid
+	(*BranchReference)(nil),                     // 6: Cratis.Chronicle.Contracts.Observation.Reducers.BranchReference
+	(*Causation)(nil),                           // 7: Cratis.Chronicle.Contracts.Observation.Reducers.Causation
+	(*EventContext)(nil),                        // 8: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext
+	(*EventRevision)(nil),                       // 9: Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision
+	(*EventType)(nil),                           // 10: Cratis.Chronicle.Contracts.Observation.Reducers.EventType
+	(*EventTypeWithKeyExpression)(nil),          // 11: Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeWithKeyExpression
+	(*Identity)(nil),                            // 12: Cratis.Chronicle.Contracts.Observation.Reducers.Identity
+	(*NamedTag)(nil),                            // 13: Cratis.Chronicle.Contracts.Observation.Reducers.NamedTag
+	(*ObserverFilters)(nil),                     // 14: Cratis.Chronicle.Contracts.Observation.Reducers.ObserverFilters
+	(*OneOf_RegisterReducer_ReducerResult)(nil), // 15: Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult
+	(*PageDelivery)(nil),                        // 16: Cratis.Chronicle.Contracts.Observation.Reducers.PageDelivery
+	(*PartitionResult)(nil),                     // 17: Cratis.Chronicle.Contracts.Observation.Reducers.PartitionResult
+	(*ReduceOperationMessage)(nil),              // 18: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage
+	(*ReducerDefinition)(nil),                   // 19: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition
+	(*ReducerMessage)(nil),                      // 20: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerMessage
+	(*ReducerPartition)(nil),                    // 21: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartition
+	(*ReducerResult)(nil),                       // 22: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult
+	(*RegisterReducer)(nil),                     // 23: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer
+	(*SerializableDateTimeOffset)(nil),          // 24: Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
+	(*StateCaching)(nil),                        // 25: Cratis.Chronicle.Contracts.Observation.Reducers.StateCaching
+	nil,                                         // 26: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContentEntry
+	nil,                                         // 27: Cratis.Chronicle.Contracts.Observation.Reducers.Causation.PropertiesEntry
+	(*bcl.Guid)(nil),                            // 28: bcl.Guid
 }
 var file_observation_reducers_proto_depIdxs = []int32{
-	7,  // 0: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.Context:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventContext
-	8,  // 1: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.Revisions:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision
-	25, // 2: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContent:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContentEntry
-	23, // 3: Cratis.Chronicle.Contracts.Observation.Reducers.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
-	26, // 4: Cratis.Chronicle.Contracts.Observation.Reducers.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Causation.PropertiesEntry
-	9,  // 5: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventType
-	23, // 6: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
-	27, // 7: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.CorrelationId:type_name -> bcl.Guid
-	6,  // 8: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Causation
-	11, // 9: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Identity
+	8,  // 0: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.Context:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventContext
+	9,  // 1: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.Revisions:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision
+	26, // 2: Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContent:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent.GenerationalContentEntry
+	24, // 3: Cratis.Chronicle.Contracts.Observation.Reducers.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
+	27, // 4: Cratis.Chronicle.Contracts.Observation.Reducers.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Causation.PropertiesEntry
+	10, // 5: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventType
+	24, // 6: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
+	28, // 7: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.CorrelationId:type_name -> bcl.Guid
+	7,  // 8: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Causation
+	12, // 9: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Identity
 	1,  // 10: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.ObservationState:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventObservationState
-	12, // 11: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.NamedTag
-	11, // 12: Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Identity
-	23, // 13: Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
-	9,  // 14: Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeWithKeyExpression.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventType
-	11, // 15: Cratis.Chronicle.Contracts.Observation.Reducers.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Identity
-	22, // 16: Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult.Value0:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer
-	21, // 17: Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult.Value1:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult
-	3,  // 18: Cratis.Chronicle.Contracts.Observation.Reducers.PartitionResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObservationState
-	5,  // 19: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent
-	4,  // 20: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.ReplayState:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReplayState
-	20, // 21: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartition
-	2,  // 22: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.Origin:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObservationOrigin
-	10, // 23: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeWithKeyExpression
-	13, // 24: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition.Filters:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObserverFilters
-	0,  // 25: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventGenerationDelivery
-	14, // 26: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerMessage.Content:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult
-	5,  // 27: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartition.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent
-	3,  // 28: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObservationState
-	16, // 29: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.PartitionResult
-	18, // 30: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer.Reducer:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition
-	15, // 31: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer.PageDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.PageDelivery
-	24, // 32: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer.StateCaching:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.StateCaching
-	19, // 33: Cratis.Chronicle.Contracts.Observation.Reducers.Reducers.Observe:input_type -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerMessage
-	17, // 34: Cratis.Chronicle.Contracts.Observation.Reducers.Reducers.Observe:output_type -> Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage
-	34, // [34:35] is the sub-list for method output_type
-	33, // [33:34] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	13, // 11: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.NamedTag
+	6,  // 12: Cratis.Chronicle.Contracts.Observation.Reducers.EventContext.Branch:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.BranchReference
+	12, // 13: Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Identity
+	24, // 14: Cratis.Chronicle.Contracts.Observation.Reducers.EventRevision.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.SerializableDateTimeOffset
+	10, // 15: Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeWithKeyExpression.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventType
+	12, // 16: Cratis.Chronicle.Contracts.Observation.Reducers.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.Identity
+	23, // 17: Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult.Value0:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer
+	22, // 18: Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult.Value1:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult
+	3,  // 19: Cratis.Chronicle.Contracts.Observation.Reducers.PartitionResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObservationState
+	5,  // 20: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent
+	4,  // 21: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.ReplayState:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReplayState
+	21, // 22: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartition
+	2,  // 23: Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage.Origin:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObservationOrigin
+	11, // 24: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventTypeWithKeyExpression
+	14, // 25: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition.Filters:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObserverFilters
+	0,  // 26: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.EventGenerationDelivery
+	15, // 27: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerMessage.Content:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.OneOf_RegisterReducer_ReducerResult
+	5,  // 28: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartition.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.AppendedEvent
+	3,  // 29: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ObservationState
+	17, // 30: Cratis.Chronicle.Contracts.Observation.Reducers.ReducerResult.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.PartitionResult
+	19, // 31: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer.Reducer:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerDefinition
+	16, // 32: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer.PageDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.PageDelivery
+	25, // 33: Cratis.Chronicle.Contracts.Observation.Reducers.RegisterReducer.StateCaching:type_name -> Cratis.Chronicle.Contracts.Observation.Reducers.StateCaching
+	20, // 34: Cratis.Chronicle.Contracts.Observation.Reducers.Reducers.Observe:input_type -> Cratis.Chronicle.Contracts.Observation.Reducers.ReducerMessage
+	18, // 35: Cratis.Chronicle.Contracts.Observation.Reducers.Reducers.Observe:output_type -> Cratis.Chronicle.Contracts.Observation.Reducers.ReduceOperationMessage
+	35, // [35:36] is the sub-list for method output_type
+	34, // [34:35] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_observation_reducers_proto_init() }
@@ -2087,7 +2162,7 @@ func file_observation_reducers_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_observation_reducers_proto_rawDesc), len(file_observation_reducers_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   22,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

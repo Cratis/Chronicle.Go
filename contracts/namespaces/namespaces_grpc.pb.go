@@ -19,20 +19,32 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Namespaces_AllNamespaces_FullMethodName     = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/AllNamespaces"
-	Namespaces_EnsureNamespace_FullMethodName   = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/EnsureNamespace"
-	Namespaces_ObserveNamespaces_FullMethodName = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/ObserveNamespaces"
-	Namespaces_RemoveNamespace_FullMethodName   = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/RemoveNamespace"
+	Namespaces_AbortNamespaceRemoval_FullMethodName      = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/AbortNamespaceRemoval"
+	Namespaces_AllNamespaces_FullMethodName              = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/AllNamespaces"
+	Namespaces_EnsureNamespace_FullMethodName            = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/EnsureNamespace"
+	Namespaces_GetNamespaceRemovalStatus_FullMethodName  = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/GetNamespaceRemovalStatus"
+	Namespaces_LookupNamespaceBinding_FullMethodName     = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/LookupNamespaceBinding"
+	Namespaces_ObserveNamespaces_FullMethodName          = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/ObserveNamespaces"
+	Namespaces_ReconcileNamespaceRemoval_FullMethodName  = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/ReconcileNamespaceRemoval"
+	Namespaces_RemoveNamespace_FullMethodName            = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/RemoveNamespace"
+	Namespaces_RemoveNamespaceIncarnation_FullMethodName = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/RemoveNamespaceIncarnation"
+	Namespaces_ResumeNamespaceRemoval_FullMethodName     = "/Cratis.Chronicle.Contracts.Namespaces.Namespaces/ResumeNamespaceRemoval"
 )
 
 // NamespacesClient is the client API for Namespaces service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type NamespacesClient interface {
+	AbortNamespaceRemoval(ctx context.Context, in *AbortNamespaceRemovalRequest, opts ...grpc.CallOption) (*CommandResult, error)
 	AllNamespaces(ctx context.Context, in *AllNamespacesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_NamespaceNamesResponse, error)
 	EnsureNamespace(ctx context.Context, in *EnsureNamespaceRequest, opts ...grpc.CallOption) (*CommandResult, error)
+	GetNamespaceRemovalStatus(ctx context.Context, in *GetNamespaceRemovalStatusRequest, opts ...grpc.CallOption) (*QueryResult_NamespaceRemovalStatusResponse, error)
+	LookupNamespaceBinding(ctx context.Context, in *LookupNamespaceBindingRequest, opts ...grpc.CallOption) (*QueryResult_NamespaceBindingResponse, error)
 	ObserveNamespaces(ctx context.Context, in *ObserveNamespacesRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[QueryResult_IEnumerable_NamespaceNamesResponse], error)
+	ReconcileNamespaceRemoval(ctx context.Context, in *ReconcileNamespaceRemovalRequest, opts ...grpc.CallOption) (*CommandResult, error)
 	RemoveNamespace(ctx context.Context, in *RemoveNamespaceRequest, opts ...grpc.CallOption) (*CommandResult, error)
+	RemoveNamespaceIncarnation(ctx context.Context, in *RemoveNamespaceIncarnationRequest, opts ...grpc.CallOption) (*CommandResult, error)
+	ResumeNamespaceRemoval(ctx context.Context, in *ResumeNamespaceRemovalRequest, opts ...grpc.CallOption) (*CommandResult, error)
 }
 
 type namespacesClient struct {
@@ -41,6 +53,16 @@ type namespacesClient struct {
 
 func NewNamespacesClient(cc grpc.ClientConnInterface) NamespacesClient {
 	return &namespacesClient{cc}
+}
+
+func (c *namespacesClient) AbortNamespaceRemoval(ctx context.Context, in *AbortNamespaceRemovalRequest, opts ...grpc.CallOption) (*CommandResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult)
+	err := c.cc.Invoke(ctx, Namespaces_AbortNamespaceRemoval_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *namespacesClient) AllNamespaces(ctx context.Context, in *AllNamespacesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_NamespaceNamesResponse, error) {
@@ -57,6 +79,26 @@ func (c *namespacesClient) EnsureNamespace(ctx context.Context, in *EnsureNamesp
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult)
 	err := c.cc.Invoke(ctx, Namespaces_EnsureNamespace_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *namespacesClient) GetNamespaceRemovalStatus(ctx context.Context, in *GetNamespaceRemovalStatusRequest, opts ...grpc.CallOption) (*QueryResult_NamespaceRemovalStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_NamespaceRemovalStatusResponse)
+	err := c.cc.Invoke(ctx, Namespaces_GetNamespaceRemovalStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *namespacesClient) LookupNamespaceBinding(ctx context.Context, in *LookupNamespaceBindingRequest, opts ...grpc.CallOption) (*QueryResult_NamespaceBindingResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_NamespaceBindingResponse)
+	err := c.cc.Invoke(ctx, Namespaces_LookupNamespaceBinding_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -82,6 +124,16 @@ func (c *namespacesClient) ObserveNamespaces(ctx context.Context, in *ObserveNam
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type Namespaces_ObserveNamespacesClient = grpc.ServerStreamingClient[QueryResult_IEnumerable_NamespaceNamesResponse]
 
+func (c *namespacesClient) ReconcileNamespaceRemoval(ctx context.Context, in *ReconcileNamespaceRemovalRequest, opts ...grpc.CallOption) (*CommandResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult)
+	err := c.cc.Invoke(ctx, Namespaces_ReconcileNamespaceRemoval_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *namespacesClient) RemoveNamespace(ctx context.Context, in *RemoveNamespaceRequest, opts ...grpc.CallOption) (*CommandResult, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult)
@@ -92,14 +144,40 @@ func (c *namespacesClient) RemoveNamespace(ctx context.Context, in *RemoveNamesp
 	return out, nil
 }
 
+func (c *namespacesClient) RemoveNamespaceIncarnation(ctx context.Context, in *RemoveNamespaceIncarnationRequest, opts ...grpc.CallOption) (*CommandResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult)
+	err := c.cc.Invoke(ctx, Namespaces_RemoveNamespaceIncarnation_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *namespacesClient) ResumeNamespaceRemoval(ctx context.Context, in *ResumeNamespaceRemovalRequest, opts ...grpc.CallOption) (*CommandResult, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult)
+	err := c.cc.Invoke(ctx, Namespaces_ResumeNamespaceRemoval_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NamespacesServer is the server API for Namespaces service.
 // All implementations must embed UnimplementedNamespacesServer
 // for forward compatibility.
 type NamespacesServer interface {
+	AbortNamespaceRemoval(context.Context, *AbortNamespaceRemovalRequest) (*CommandResult, error)
 	AllNamespaces(context.Context, *AllNamespacesRequest) (*QueryResult_IEnumerable_NamespaceNamesResponse, error)
 	EnsureNamespace(context.Context, *EnsureNamespaceRequest) (*CommandResult, error)
+	GetNamespaceRemovalStatus(context.Context, *GetNamespaceRemovalStatusRequest) (*QueryResult_NamespaceRemovalStatusResponse, error)
+	LookupNamespaceBinding(context.Context, *LookupNamespaceBindingRequest) (*QueryResult_NamespaceBindingResponse, error)
 	ObserveNamespaces(*ObserveNamespacesRequest, grpc.ServerStreamingServer[QueryResult_IEnumerable_NamespaceNamesResponse]) error
+	ReconcileNamespaceRemoval(context.Context, *ReconcileNamespaceRemovalRequest) (*CommandResult, error)
 	RemoveNamespace(context.Context, *RemoveNamespaceRequest) (*CommandResult, error)
+	RemoveNamespaceIncarnation(context.Context, *RemoveNamespaceIncarnationRequest) (*CommandResult, error)
+	ResumeNamespaceRemoval(context.Context, *ResumeNamespaceRemovalRequest) (*CommandResult, error)
 	mustEmbedUnimplementedNamespacesServer()
 }
 
@@ -110,17 +188,35 @@ type NamespacesServer interface {
 // pointer dereference when methods are called.
 type UnimplementedNamespacesServer struct{}
 
+func (UnimplementedNamespacesServer) AbortNamespaceRemoval(context.Context, *AbortNamespaceRemovalRequest) (*CommandResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method AbortNamespaceRemoval not implemented")
+}
 func (UnimplementedNamespacesServer) AllNamespaces(context.Context, *AllNamespacesRequest) (*QueryResult_IEnumerable_NamespaceNamesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AllNamespaces not implemented")
 }
 func (UnimplementedNamespacesServer) EnsureNamespace(context.Context, *EnsureNamespaceRequest) (*CommandResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method EnsureNamespace not implemented")
 }
+func (UnimplementedNamespacesServer) GetNamespaceRemovalStatus(context.Context, *GetNamespaceRemovalStatusRequest) (*QueryResult_NamespaceRemovalStatusResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetNamespaceRemovalStatus not implemented")
+}
+func (UnimplementedNamespacesServer) LookupNamespaceBinding(context.Context, *LookupNamespaceBindingRequest) (*QueryResult_NamespaceBindingResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method LookupNamespaceBinding not implemented")
+}
 func (UnimplementedNamespacesServer) ObserveNamespaces(*ObserveNamespacesRequest, grpc.ServerStreamingServer[QueryResult_IEnumerable_NamespaceNamesResponse]) error {
 	return status.Error(codes.Unimplemented, "method ObserveNamespaces not implemented")
 }
+func (UnimplementedNamespacesServer) ReconcileNamespaceRemoval(context.Context, *ReconcileNamespaceRemovalRequest) (*CommandResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReconcileNamespaceRemoval not implemented")
+}
 func (UnimplementedNamespacesServer) RemoveNamespace(context.Context, *RemoveNamespaceRequest) (*CommandResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveNamespace not implemented")
+}
+func (UnimplementedNamespacesServer) RemoveNamespaceIncarnation(context.Context, *RemoveNamespaceIncarnationRequest) (*CommandResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveNamespaceIncarnation not implemented")
+}
+func (UnimplementedNamespacesServer) ResumeNamespaceRemoval(context.Context, *ResumeNamespaceRemovalRequest) (*CommandResult, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResumeNamespaceRemoval not implemented")
 }
 func (UnimplementedNamespacesServer) mustEmbedUnimplementedNamespacesServer() {}
 func (UnimplementedNamespacesServer) testEmbeddedByValue()                    {}
@@ -141,6 +237,24 @@ func RegisterNamespacesServer(s grpc.ServiceRegistrar, srv NamespacesServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Namespaces_ServiceDesc, srv)
+}
+
+func _Namespaces_AbortNamespaceRemoval_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AbortNamespaceRemovalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NamespacesServer).AbortNamespaceRemoval(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Namespaces_AbortNamespaceRemoval_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NamespacesServer).AbortNamespaceRemoval(ctx, req.(*AbortNamespaceRemovalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Namespaces_AllNamespaces_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -179,6 +293,42 @@ func _Namespaces_EnsureNamespace_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Namespaces_GetNamespaceRemovalStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetNamespaceRemovalStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NamespacesServer).GetNamespaceRemovalStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Namespaces_GetNamespaceRemovalStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NamespacesServer).GetNamespaceRemovalStatus(ctx, req.(*GetNamespaceRemovalStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Namespaces_LookupNamespaceBinding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LookupNamespaceBindingRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NamespacesServer).LookupNamespaceBinding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Namespaces_LookupNamespaceBinding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NamespacesServer).LookupNamespaceBinding(ctx, req.(*LookupNamespaceBindingRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Namespaces_ObserveNamespaces_Handler(srv interface{}, stream grpc.ServerStream) error {
 	m := new(ObserveNamespacesRequest)
 	if err := stream.RecvMsg(m); err != nil {
@@ -189,6 +339,24 @@ func _Namespaces_ObserveNamespaces_Handler(srv interface{}, stream grpc.ServerSt
 
 // This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
 type Namespaces_ObserveNamespacesServer = grpc.ServerStreamingServer[QueryResult_IEnumerable_NamespaceNamesResponse]
+
+func _Namespaces_ReconcileNamespaceRemoval_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReconcileNamespaceRemovalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NamespacesServer).ReconcileNamespaceRemoval(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Namespaces_ReconcileNamespaceRemoval_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NamespacesServer).ReconcileNamespaceRemoval(ctx, req.(*ReconcileNamespaceRemovalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
 
 func _Namespaces_RemoveNamespace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(RemoveNamespaceRequest)
@@ -208,6 +376,42 @@ func _Namespaces_RemoveNamespace_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Namespaces_RemoveNamespaceIncarnation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveNamespaceIncarnationRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NamespacesServer).RemoveNamespaceIncarnation(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Namespaces_RemoveNamespaceIncarnation_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NamespacesServer).RemoveNamespaceIncarnation(ctx, req.(*RemoveNamespaceIncarnationRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Namespaces_ResumeNamespaceRemoval_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResumeNamespaceRemovalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NamespacesServer).ResumeNamespaceRemoval(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Namespaces_ResumeNamespaceRemoval_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NamespacesServer).ResumeNamespaceRemoval(ctx, req.(*ResumeNamespaceRemovalRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Namespaces_ServiceDesc is the grpc.ServiceDesc for Namespaces service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -215,6 +419,10 @@ var Namespaces_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "Cratis.Chronicle.Contracts.Namespaces.Namespaces",
 	HandlerType: (*NamespacesServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "AbortNamespaceRemoval",
+			Handler:    _Namespaces_AbortNamespaceRemoval_Handler,
+		},
 		{
 			MethodName: "AllNamespaces",
 			Handler:    _Namespaces_AllNamespaces_Handler,
@@ -224,8 +432,28 @@ var Namespaces_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Namespaces_EnsureNamespace_Handler,
 		},
 		{
+			MethodName: "GetNamespaceRemovalStatus",
+			Handler:    _Namespaces_GetNamespaceRemovalStatus_Handler,
+		},
+		{
+			MethodName: "LookupNamespaceBinding",
+			Handler:    _Namespaces_LookupNamespaceBinding_Handler,
+		},
+		{
+			MethodName: "ReconcileNamespaceRemoval",
+			Handler:    _Namespaces_ReconcileNamespaceRemoval_Handler,
+		},
+		{
 			MethodName: "RemoveNamespace",
 			Handler:    _Namespaces_RemoveNamespace_Handler,
+		},
+		{
+			MethodName: "RemoveNamespaceIncarnation",
+			Handler:    _Namespaces_RemoveNamespaceIncarnation_Handler,
+		},
+		{
+			MethodName: "ResumeNamespaceRemoval",
+			Handler:    _Namespaces_ResumeNamespaceRemoval_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

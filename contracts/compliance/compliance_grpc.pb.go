@@ -25,6 +25,7 @@ const (
 	Compliance_DeleteEncryptionKey_FullMethodName               = "/Cratis.Chronicle.Contracts.Compliance.Compliance/DeleteEncryptionKey"
 	Compliance_DeleteEncryptionKeyWithCoverage_FullMethodName   = "/Cratis.Chronicle.Contracts.Compliance.Compliance/DeleteEncryptionKeyWithCoverage"
 	Compliance_Release_FullMethodName                           = "/Cratis.Chronicle.Contracts.Compliance.Compliance/Release"
+	Compliance_ReleaseMany_FullMethodName                       = "/Cratis.Chronicle.Contracts.Compliance.Compliance/ReleaseMany"
 )
 
 // ComplianceClient is the client API for Compliance service.
@@ -36,6 +37,7 @@ type ComplianceClient interface {
 	DeleteEncryptionKey(ctx context.Context, in *DeleteEncryptionKeyRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	DeleteEncryptionKeyWithCoverage(ctx context.Context, in *DeleteEncryptionKeyRequest, opts ...grpc.CallOption) (*DeleteEncryptionKeyResponse, error)
 	Release(ctx context.Context, in *ReleaseRequest, opts ...grpc.CallOption) (*ReleaseResponse, error)
+	ReleaseMany(ctx context.Context, in *ReleaseManyRequest, opts ...grpc.CallOption) (*ReleaseManyResponse, error)
 }
 
 type complianceClient struct {
@@ -96,6 +98,16 @@ func (c *complianceClient) Release(ctx context.Context, in *ReleaseRequest, opts
 	return out, nil
 }
 
+func (c *complianceClient) ReleaseMany(ctx context.Context, in *ReleaseManyRequest, opts ...grpc.CallOption) (*ReleaseManyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReleaseManyResponse)
+	err := c.cc.Invoke(ctx, Compliance_ReleaseMany_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ComplianceServer is the server API for Compliance service.
 // All implementations must embed UnimplementedComplianceServer
 // for forward compatibility.
@@ -105,6 +117,7 @@ type ComplianceServer interface {
 	DeleteEncryptionKey(context.Context, *DeleteEncryptionKeyRequest) (*emptypb.Empty, error)
 	DeleteEncryptionKeyWithCoverage(context.Context, *DeleteEncryptionKeyRequest) (*DeleteEncryptionKeyResponse, error)
 	Release(context.Context, *ReleaseRequest) (*ReleaseResponse, error)
+	ReleaseMany(context.Context, *ReleaseManyRequest) (*ReleaseManyResponse, error)
 	mustEmbedUnimplementedComplianceServer()
 }
 
@@ -129,6 +142,9 @@ func (UnimplementedComplianceServer) DeleteEncryptionKeyWithCoverage(context.Con
 }
 func (UnimplementedComplianceServer) Release(context.Context, *ReleaseRequest) (*ReleaseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Release not implemented")
+}
+func (UnimplementedComplianceServer) ReleaseMany(context.Context, *ReleaseManyRequest) (*ReleaseManyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReleaseMany not implemented")
 }
 func (UnimplementedComplianceServer) mustEmbedUnimplementedComplianceServer() {}
 func (UnimplementedComplianceServer) testEmbeddedByValue()                    {}
@@ -241,6 +257,24 @@ func _Compliance_Release_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Compliance_ReleaseMany_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReleaseManyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ComplianceServer).ReleaseMany(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Compliance_ReleaseMany_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ComplianceServer).ReleaseMany(ctx, req.(*ReleaseManyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Compliance_ServiceDesc is the grpc.ServiceDesc for Compliance service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -267,6 +301,10 @@ var Compliance_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Release",
 			Handler:    _Compliance_Release_Handler,
+		},
+		{
+			MethodName: "ReleaseMany",
+			Handler:    _Compliance_ReleaseMany_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

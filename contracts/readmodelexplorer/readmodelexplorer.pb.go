@@ -338,6 +338,9 @@ type EventContext struct {
 	NamedTags        []*NamedTag                 `protobuf:"bytes,15,rep,name=NamedTags,proto3" json:"NamedTags,omitempty"`
 	EventSource      string                      `protobuf:"bytes,16,opt,name=EventSource,proto3" json:"EventSource,omitempty"`
 	CompensationFor  uint64                      `protobuf:"varint,17,opt,name=CompensationFor,proto3" json:"CompensationFor,omitempty"`
+	Rehearsal        string                      `protobuf:"bytes,18,opt,name=Rehearsal,proto3" json:"Rehearsal,omitempty"`
+	BranchName       string                      `protobuf:"bytes,19,opt,name=BranchName,proto3" json:"BranchName,omitempty"`
+	BranchId         string                      `protobuf:"bytes,20,opt,name=BranchId,proto3" json:"BranchId,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -489,6 +492,27 @@ func (x *EventContext) GetCompensationFor() uint64 {
 		return x.CompensationFor
 	}
 	return 0
+}
+
+func (x *EventContext) GetRehearsal() string {
+	if x != nil {
+		return x.Rehearsal
+	}
+	return ""
+}
+
+func (x *EventContext) GetBranchName() string {
+	if x != nil {
+		return x.BranchName
+	}
+	return ""
+}
+
+func (x *EventContext) GetBranchId() string {
+	if x != nil {
+		return x.BranchId
+	}
+	return ""
 }
 
 type EventType struct {
@@ -953,7 +977,7 @@ const file_readmodelexplorer_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"w\n" +
 	"\x05Event\x12T\n" +
 	"\aContext\x18\x01 \x01(\v2:.Cratis.Chronicle.Contracts.ReadModelExplorer.EventContextR\aContext\x12\x18\n" +
-	"\aContent\x18\x02 \x01(\tR\aContent\"\xc4\a\n" +
+	"\aContent\x18\x02 \x01(\tR\aContent\"\x9e\b\n" +
 	"\fEventContext\x12U\n" +
 	"\tEventType\x18\x01 \x01(\v27.Cratis.Chronicle.Contracts.ReadModelExplorer.EventTypeR\tEventType\x12(\n" +
 	"\x0fEventSourceType\x18\x02 \x01(\tR\x0fEventSourceType\x12$\n" +
@@ -972,7 +996,12 @@ const file_readmodelexplorer_proto_rawDesc = "" +
 	"\aSubject\x18\x0e \x01(\tR\aSubject\x12T\n" +
 	"\tNamedTags\x18\x0f \x03(\v26.Cratis.Chronicle.Contracts.ReadModelExplorer.NamedTagR\tNamedTags\x12 \n" +
 	"\vEventSource\x18\x10 \x01(\tR\vEventSource\x12(\n" +
-	"\x0fCompensationFor\x18\x11 \x01(\x04R\x0fCompensationFor\"Y\n" +
+	"\x0fCompensationFor\x18\x11 \x01(\x04R\x0fCompensationFor\x12\x1c\n" +
+	"\tRehearsal\x18\x12 \x01(\tR\tRehearsal\x12\x1e\n" +
+	"\n" +
+	"BranchName\x18\x13 \x01(\tR\n" +
+	"BranchName\x12\x1a\n" +
+	"\bBranchId\x18\x14 \x01(\tR\bBranchId\"Y\n" +
 	"\tEventType\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12\x1e\n" +
 	"\n" +

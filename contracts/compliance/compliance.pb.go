@@ -238,6 +238,178 @@ func (x *DeleteEncryptionKeyResponse) GetNotCoveredEventStores() []string {
 	return nil
 }
 
+type ReleaseManyItem struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subject       string                 `protobuf:"bytes,1,opt,name=Subject,proto3" json:"Subject,omitempty"`
+	Payload       string                 `protobuf:"bytes,2,opt,name=Payload,proto3" json:"Payload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseManyItem) Reset() {
+	*x = ReleaseManyItem{}
+	mi := &file_compliance_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseManyItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseManyItem) ProtoMessage() {}
+
+func (x *ReleaseManyItem) ProtoReflect() protoreflect.Message {
+	mi := &file_compliance_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseManyItem.ProtoReflect.Descriptor instead.
+func (*ReleaseManyItem) Descriptor() ([]byte, []int) {
+	return file_compliance_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ReleaseManyItem) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *ReleaseManyItem) GetPayload() string {
+	if x != nil {
+		return x.Payload
+	}
+	return ""
+}
+
+type ReleaseManyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	Schema        string                 `protobuf:"bytes,3,opt,name=Schema,proto3" json:"Schema,omitempty"`
+	Items         []*ReleaseManyItem     `protobuf:"bytes,4,rep,name=Items,proto3" json:"Items,omitempty"`
+	Strict        bool                   `protobuf:"varint,5,opt,name=Strict,proto3" json:"Strict,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseManyRequest) Reset() {
+	*x = ReleaseManyRequest{}
+	mi := &file_compliance_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseManyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseManyRequest) ProtoMessage() {}
+
+func (x *ReleaseManyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_compliance_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseManyRequest.ProtoReflect.Descriptor instead.
+func (*ReleaseManyRequest) Descriptor() ([]byte, []int) {
+	return file_compliance_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ReleaseManyRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *ReleaseManyRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *ReleaseManyRequest) GetSchema() string {
+	if x != nil {
+		return x.Schema
+	}
+	return ""
+}
+
+func (x *ReleaseManyRequest) GetItems() []*ReleaseManyItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ReleaseManyRequest) GetStrict() bool {
+	if x != nil {
+		return x.Strict
+	}
+	return false
+}
+
+type ReleaseManyResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Results       []*ReleaseResponse     `protobuf:"bytes,1,rep,name=Results,proto3" json:"Results,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReleaseManyResponse) Reset() {
+	*x = ReleaseManyResponse{}
+	mi := &file_compliance_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReleaseManyResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReleaseManyResponse) ProtoMessage() {}
+
+func (x *ReleaseManyResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_compliance_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReleaseManyResponse.ProtoReflect.Descriptor instead.
+func (*ReleaseManyResponse) Descriptor() ([]byte, []int) {
+	return file_compliance_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ReleaseManyResponse) GetResults() []*ReleaseResponse {
+	if x != nil {
+		return x.Results
+	}
+	return nil
+}
+
 type ReleaseRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -252,7 +424,7 @@ type ReleaseRequest struct {
 
 func (x *ReleaseRequest) Reset() {
 	*x = ReleaseRequest{}
-	mi := &file_compliance_proto_msgTypes[4]
+	mi := &file_compliance_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -264,7 +436,7 @@ func (x *ReleaseRequest) String() string {
 func (*ReleaseRequest) ProtoMessage() {}
 
 func (x *ReleaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_compliance_proto_msgTypes[4]
+	mi := &file_compliance_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -277,7 +449,7 @@ func (x *ReleaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseRequest) Descriptor() ([]byte, []int) {
-	return file_compliance_proto_rawDescGZIP(), []int{4}
+	return file_compliance_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ReleaseRequest) GetEventStore() string {
@@ -335,7 +507,7 @@ type ReleaseResponse struct {
 
 func (x *ReleaseResponse) Reset() {
 	*x = ReleaseResponse{}
-	mi := &file_compliance_proto_msgTypes[5]
+	mi := &file_compliance_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +519,7 @@ func (x *ReleaseResponse) String() string {
 func (*ReleaseResponse) ProtoMessage() {}
 
 func (x *ReleaseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_compliance_proto_msgTypes[5]
+	mi := &file_compliance_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +532,7 @@ func (x *ReleaseResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseResponse.ProtoReflect.Descriptor instead.
 func (*ReleaseResponse) Descriptor() ([]byte, []int) {
-	return file_compliance_proto_rawDescGZIP(), []int{5}
+	return file_compliance_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ReleaseResponse) GetPayload() string {
@@ -423,7 +595,20 @@ const file_compliance_proto_rawDesc = "" +
 	"Identifier\x12\x1c\n" +
 	"\tRequestId\x18\x04 \x01(\tR\tRequestId\"S\n" +
 	"\x1bDeleteEncryptionKeyResponse\x124\n" +
-	"\x15NotCoveredEventStores\x18\x01 \x03(\tR\x15NotCoveredEventStores\"\xb2\x01\n" +
+	"\x15NotCoveredEventStores\x18\x01 \x03(\tR\x15NotCoveredEventStores\"E\n" +
+	"\x0fReleaseManyItem\x12\x18\n" +
+	"\aSubject\x18\x01 \x01(\tR\aSubject\x12\x18\n" +
+	"\aPayload\x18\x02 \x01(\tR\aPayload\"\xd0\x01\n" +
+	"\x12ReleaseManyRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\x16\n" +
+	"\x06Schema\x18\x03 \x01(\tR\x06Schema\x12L\n" +
+	"\x05Items\x18\x04 \x03(\v26.Cratis.Chronicle.Contracts.Compliance.ReleaseManyItemR\x05Items\x12\x16\n" +
+	"\x06Strict\x18\x05 \x01(\bR\x06Strict\"g\n" +
+	"\x13ReleaseManyResponse\x12P\n" +
+	"\aResults\x18\x01 \x03(\v26.Cratis.Chronicle.Contracts.Compliance.ReleaseResponseR\aResults\"\xb2\x01\n" +
 	"\x0eReleaseRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -438,14 +623,15 @@ const file_compliance_proto_rawDesc = "" +
 	"\bHasError\x18\x02 \x01(\bR\bHasError\x12\x14\n" +
 	"\x05Error\x18\x03 \x01(\tR\x05Error\x12*\n" +
 	"\x10FailedProperties\x18\x04 \x03(\tR\x10FailedProperties\x12\x16\n" +
-	"\x06Strict\x18\x05 \x01(\bR\x06Strict2\xca\x05\n" +
+	"\x06Strict\x18\x05 \x01(\bR\x06Strict2\xd1\x06\n" +
 	"\n" +
 	"Compliance\x12t\n" +
 	"\x15AllowNewEncryptionKey\x12C.Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest\x1a\x16.google.protobuf.Empty\x12\xae\x01\n" +
 	"!AllowNewEncryptionKeyWithCoverage\x12C.Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest\x1aD.Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyResponse\x12p\n" +
 	"\x13DeleteEncryptionKey\x12A.Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest\x1a\x16.google.protobuf.Empty\x12\xa8\x01\n" +
 	"\x1fDeleteEncryptionKeyWithCoverage\x12A.Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest\x1aB.Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyResponse\x12x\n" +
-	"\aRelease\x125.Cratis.Chronicle.Contracts.Compliance.ReleaseRequest\x1a6.Cratis.Chronicle.Contracts.Compliance.ReleaseResponseB\xa9\x02\n" +
+	"\aRelease\x125.Cratis.Chronicle.Contracts.Compliance.ReleaseRequest\x1a6.Cratis.Chronicle.Contracts.Compliance.ReleaseResponse\x12\x84\x01\n" +
+	"\vReleaseMany\x129.Cratis.Chronicle.Contracts.Compliance.ReleaseManyRequest\x1a:.Cratis.Chronicle.Contracts.Compliance.ReleaseManyResponseB\xa9\x02\n" +
 	")com.Cratis.Chronicle.Contracts.ComplianceB\x0fComplianceProtoP\x01Z3github.com/cratis/chronicle.go/contracts/compliance\xa2\x02\x04CCCC\xaa\x02%Cratis.Chronicle.Contracts.Compliance\xca\x02%Cratis\\Chronicle\\Contracts\\Compliance\xe2\x021Cratis\\Chronicle\\Contracts\\Compliance\\GPBMetadata\xea\x02(Cratis::Chronicle::Contracts::Complianceb\x06proto3"
 
 var (
@@ -460,32 +646,39 @@ func file_compliance_proto_rawDescGZIP() []byte {
 	return file_compliance_proto_rawDescData
 }
 
-var file_compliance_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_compliance_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_compliance_proto_goTypes = []any{
 	(*AllowNewEncryptionKeyRequest)(nil),  // 0: Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest
 	(*AllowNewEncryptionKeyResponse)(nil), // 1: Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyResponse
 	(*DeleteEncryptionKeyRequest)(nil),    // 2: Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest
 	(*DeleteEncryptionKeyResponse)(nil),   // 3: Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyResponse
-	(*ReleaseRequest)(nil),                // 4: Cratis.Chronicle.Contracts.Compliance.ReleaseRequest
-	(*ReleaseResponse)(nil),               // 5: Cratis.Chronicle.Contracts.Compliance.ReleaseResponse
-	(*emptypb.Empty)(nil),                 // 6: google.protobuf.Empty
+	(*ReleaseManyItem)(nil),               // 4: Cratis.Chronicle.Contracts.Compliance.ReleaseManyItem
+	(*ReleaseManyRequest)(nil),            // 5: Cratis.Chronicle.Contracts.Compliance.ReleaseManyRequest
+	(*ReleaseManyResponse)(nil),           // 6: Cratis.Chronicle.Contracts.Compliance.ReleaseManyResponse
+	(*ReleaseRequest)(nil),                // 7: Cratis.Chronicle.Contracts.Compliance.ReleaseRequest
+	(*ReleaseResponse)(nil),               // 8: Cratis.Chronicle.Contracts.Compliance.ReleaseResponse
+	(*emptypb.Empty)(nil),                 // 9: google.protobuf.Empty
 }
 var file_compliance_proto_depIdxs = []int32{
-	0, // 0: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKey:input_type -> Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest
-	0, // 1: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKeyWithCoverage:input_type -> Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest
-	2, // 2: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKey:input_type -> Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest
-	2, // 3: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKeyWithCoverage:input_type -> Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest
-	4, // 4: Cratis.Chronicle.Contracts.Compliance.Compliance.Release:input_type -> Cratis.Chronicle.Contracts.Compliance.ReleaseRequest
-	6, // 5: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKey:output_type -> google.protobuf.Empty
-	1, // 6: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKeyWithCoverage:output_type -> Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyResponse
-	6, // 7: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKey:output_type -> google.protobuf.Empty
-	3, // 8: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKeyWithCoverage:output_type -> Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyResponse
-	5, // 9: Cratis.Chronicle.Contracts.Compliance.Compliance.Release:output_type -> Cratis.Chronicle.Contracts.Compliance.ReleaseResponse
-	5, // [5:10] is the sub-list for method output_type
-	0, // [0:5] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	4, // 0: Cratis.Chronicle.Contracts.Compliance.ReleaseManyRequest.Items:type_name -> Cratis.Chronicle.Contracts.Compliance.ReleaseManyItem
+	8, // 1: Cratis.Chronicle.Contracts.Compliance.ReleaseManyResponse.Results:type_name -> Cratis.Chronicle.Contracts.Compliance.ReleaseResponse
+	0, // 2: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKey:input_type -> Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest
+	0, // 3: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKeyWithCoverage:input_type -> Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyRequest
+	2, // 4: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKey:input_type -> Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest
+	2, // 5: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKeyWithCoverage:input_type -> Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyRequest
+	7, // 6: Cratis.Chronicle.Contracts.Compliance.Compliance.Release:input_type -> Cratis.Chronicle.Contracts.Compliance.ReleaseRequest
+	5, // 7: Cratis.Chronicle.Contracts.Compliance.Compliance.ReleaseMany:input_type -> Cratis.Chronicle.Contracts.Compliance.ReleaseManyRequest
+	9, // 8: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKey:output_type -> google.protobuf.Empty
+	1, // 9: Cratis.Chronicle.Contracts.Compliance.Compliance.AllowNewEncryptionKeyWithCoverage:output_type -> Cratis.Chronicle.Contracts.Compliance.AllowNewEncryptionKeyResponse
+	9, // 10: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKey:output_type -> google.protobuf.Empty
+	3, // 11: Cratis.Chronicle.Contracts.Compliance.Compliance.DeleteEncryptionKeyWithCoverage:output_type -> Cratis.Chronicle.Contracts.Compliance.DeleteEncryptionKeyResponse
+	8, // 12: Cratis.Chronicle.Contracts.Compliance.Compliance.Release:output_type -> Cratis.Chronicle.Contracts.Compliance.ReleaseResponse
+	6, // 13: Cratis.Chronicle.Contracts.Compliance.Compliance.ReleaseMany:output_type -> Cratis.Chronicle.Contracts.Compliance.ReleaseManyResponse
+	8, // [8:14] is the sub-list for method output_type
+	2, // [2:8] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_compliance_proto_init() }
@@ -499,7 +692,7 @@ func file_compliance_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_compliance_proto_rawDesc), len(file_compliance_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
