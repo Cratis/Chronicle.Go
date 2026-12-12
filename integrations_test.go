@@ -233,6 +233,10 @@ func TestWebhookWireAuthorizationReadbackAndRemoval(t *testing.T) {
 	if err != nil || len(got) != 1 || got[0].KernelDefinition().Target.Authorization != nil {
 		t.Fatal("readback fabricated authorization", err)
 	}
+	// An older kernel still returns header values; they are discarded after their presence is derived.
+	if headers, set := got[0].Headers(), got[0].HeaderValuesSet(); headers["secret"] != "" || got[0].KernelDefinition().Target.Headers["secret"] != "" || len(headers) != 1 || !set["secret"] || len(set) != 1 {
+		t.Fatal("readback kept a legacy header value or lost its presence")
+	}
 	if err = service.Remove(t.Context(), "notify"); err != nil {
 		t.Fatal(err)
 	}
