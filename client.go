@@ -46,8 +46,6 @@ type Client struct {
 	storeConstraints map[StoreName][]constraints.Definition
 	stores           map[storeKey]*EventStore // Lookup and automatic registration membership only.
 	storeOwners      map[storeKey]*storeOwner // Resource ownership, retained until client shutdown.
-	// Branch names of branch namespaces opened through their handle, deciding which reactors run there.
-	branchNames map[storeKey]branches.Name
 	definitions      map[StoreName]*definitionCoordinator
 	current          *generation
 	supervisor       *supervision
@@ -70,6 +68,9 @@ type Client struct {
 	seeds             seeding.Definition
 	storeSeeds        map[StoreName]seeding.Definition
 	readModelReactors readModelReactorCatalogs
+
+	// Branch names of branch namespaces opened through their handle, deciding which reactors run there.
+	branchNames map[storeKey]branches.Name
 }
 
 // String describes the client without revealing endpoints or credentials.
