@@ -17,6 +17,7 @@ import (
 	"github.com/cratis/chronicle.go/contracts/projections"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )
@@ -29,10 +30,35 @@ var (
 	ErrScope   = errors.New("chronicle: explicit scope conflicts with decision protection")
 )
 
-// Supported deliberately recognizes only the characterized release. Descriptor
-// compatibility, a newer version and skipped preflight are not positive evidence.
+// Supported admits decision reads only on the release line the contracts are
+// generated from, after a passed compatibility preflight. Decision guards rely
+// on kernel behavior that descriptor compatibility does not prove: session
+// reads, explicit no-match scopes and eventless plain-batch validation. That
+// behavior is characterized on the pinned release. Chronicle releases new
+// behavior as minor versions and fixes as patch versions, and the preflight has
+// already checked the wire contract, so both the server version and the
+// protocol version must have the pinned major.minor and at least its patch.
+// Older releases, a newer minor or major and unparseable versions are refused.
+// A "-development" image counts as its release; any other pre-release counts
+// only when its patch is newer than the pinned one, because it precedes its own
+// release.
 func Supported(version, protocol string) bool {
-	return (version == contracts.ProtocolVersion || version == contracts.ProtocolVersion+"-development") && protocol == contracts.ProtocolVersion
+	return onPinnedLine(version) && onPinnedLine(protocol)
+}
+
+func onPinnedLine(reported string) bool {
+	pinned, ok := kernelcapability.ParseRelease(contracts.ProtocolVersion)
+	if !ok {
+		return false
+	}
+	release, ok := kernelcapability.ParseRelease(reported)
+	if !ok || release.Major != pinned.Major || release.Minor != pinned.Minor {
+		return false
+	}
+	if release.Prerelease {
+		return release.Patch > pinned.Patch
+	}
+	return release.Patch >= pinned.Patch
 }
 
 // Target includes client identity, not merely wire coordinates.

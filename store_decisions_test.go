@@ -6,6 +6,7 @@ package chronicle
 import (
 	"context"
 	"errors"
+	"fmt"
 	"sync/atomic"
 	"testing"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/decision"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/transactions"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -45,12 +47,15 @@ func (c *decisionProfileConn) Invoke(ctx context.Context, method string, args, r
 }
 
 func TestDecisionCapabilitiesRequireVerifiedVersionAndPreflight(t *testing.T) {
+	pin, _ := kernelcapability.ParseRelease(pinnedProtocol)
+	patchRelease := fmt.Sprintf("%d.%d.%d", pin.Major, pin.Minor, pin.Patch+1)
 	for _, tc := range []struct {
 		name, version, protocol string
 		skip, supported         bool
 	}{
 		{"pinned", pinnedProtocol, pinnedProtocol, false, true},
 		{"development", pinnedProtocol + "-development", pinnedProtocol, false, true},
+		{"patch-release", patchRelease, patchRelease, false, true},
 		{"old-compatible", "19.28.0", "19.28.0", false, false},
 		{"future-compatible", "20.0.0", pinnedProtocol, false, false},
 		{"unknown", "", pinnedProtocol, false, false},

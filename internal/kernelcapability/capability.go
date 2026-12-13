@@ -45,37 +45,55 @@ func FromVersion(version string) Capabilities {
 }
 
 func atLeast(version, minimum string) bool {
-	core, suffix, prerelease := strings.Cut(version, "-")
-	if prerelease && suffix == "development" {
-		prerelease = false
-	}
-	have, ok := parse(core)
+	have, ok := ParseRelease(version)
 	if !ok {
 		return false
 	}
-	want, _ := parse(minimum)
-	for i := range have {
-		if have[i] != want[i] {
-			return have[i] > want[i]
-		}
+	want, _ := ParseRelease(minimum)
+	if have.Core != want.Core {
+		return have.newerThan(want.Core)
 	}
-	return !prerelease
+	return !have.Prerelease
 }
 
-func parse(version string) ([3]int, bool) {
-	var result [3]int
-	parts := strings.Split(version, ".")
-	if len(parts) != 3 {
-		return result, false
+// Core is the numeric major.minor.patch of a kernel or protocol version.
+type Core struct{ Major, Minor, Patch int }
+
+func (c Core) newerThan(other Core) bool {
+	if c.Major != other.Major {
+		return c.Major > other.Major
 	}
+	if c.Minor != other.Minor {
+		return c.Minor > other.Minor
+	}
+	return c.Patch > other.Patch
+}
+
+// Release is a parsed kernel or protocol version. Prerelease is set for every
+// suffix except "-development": a development image counts as its release.
+type Release struct {
+	Core
+	Prerelease bool
+}
+
+// ParseRelease parses "major.minor.patch" with an optional "-suffix". Anything
+// else, such as leading zeros or "+build" directly on the numbers, is not a
+// release.
+func ParseRelease(version string) (Release, bool) {
+	core, suffix, prerelease := strings.Cut(version, "-")
+	parts := strings.Split(core, ".")
+	if len(parts) != 3 {
+		return Release{}, false
+	}
+	var numbers [3]int
 	for i, part := range parts {
 		n, err := strconv.Atoi(part)
 		if err != nil || n < 0 || strconv.Itoa(n) != part {
-			return result, false
+			return Release{}, false
 		}
-		result[i] = n
+		numbers[i] = n
 	}
-	return result, true
+	return Release{Core: Core{numbers[0], numbers[1], numbers[2]}, Prerelease: prerelease && suffix != "development"}, true
 }
 
 // Provider reports the capabilities of the connection an operation will most
