@@ -3128,6 +3128,82 @@ func (x *WaitForObserverCompletionResponse) GetOutstandingObservers() []string {
 	return nil
 }
 
+type WaitForObserversCaughtUpRequest struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	EventStore          string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace           string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	EventSequenceId     string                 `protobuf:"bytes,3,opt,name=EventSequenceId,proto3" json:"EventSequenceId,omitempty"`
+	ObserverIds         []string               `protobuf:"bytes,4,rep,name=ObserverIds,proto3" json:"ObserverIds,omitempty"`
+	TimeoutMilliseconds int64                  `protobuf:"varint,5,opt,name=TimeoutMilliseconds,proto3" json:"TimeoutMilliseconds,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *WaitForObserversCaughtUpRequest) Reset() {
+	*x = WaitForObserversCaughtUpRequest{}
+	mi := &file_observation_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WaitForObserversCaughtUpRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WaitForObserversCaughtUpRequest) ProtoMessage() {}
+
+func (x *WaitForObserversCaughtUpRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WaitForObserversCaughtUpRequest.ProtoReflect.Descriptor instead.
+func (*WaitForObserversCaughtUpRequest) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *WaitForObserversCaughtUpRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *WaitForObserversCaughtUpRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *WaitForObserversCaughtUpRequest) GetEventSequenceId() string {
+	if x != nil {
+		return x.EventSequenceId
+	}
+	return ""
+}
+
+func (x *WaitForObserversCaughtUpRequest) GetObserverIds() []string {
+	if x != nil {
+		return x.ObserverIds
+	}
+	return nil
+}
+
+func (x *WaitForObserversCaughtUpRequest) GetTimeoutMilliseconds() int64 {
+	if x != nil {
+		return x.TimeoutMilliseconds
+	}
+	return 0
+}
+
 var File_observation_proto protoreflect.FileDescriptor
 
 const file_observation_proto_rawDesc = "" +
@@ -3394,7 +3470,15 @@ const file_observation_proto_rawDesc = "" +
 	"\tIsSuccess\x18\x01 \x01(\bR\tIsSuccess\x12c\n" +
 	"\x10FailedPartitions\x18\x02 \x03(\v27.Cratis.Chronicle.Contracts.Observation.FailedPartitionR\x10FailedPartitions\x12\x1a\n" +
 	"\bTimedOut\x18\x03 \x01(\bR\bTimedOut\x122\n" +
-	"\x14OutstandingObservers\x18\x04 \x03(\tR\x14OutstandingObservers*\x81\x01\n" +
+	"\x14OutstandingObservers\x18\x04 \x03(\tR\x14OutstandingObservers\"\xdd\x01\n" +
+	"\x1fWaitForObserversCaughtUpRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12(\n" +
+	"\x0fEventSequenceId\x18\x03 \x01(\tR\x0fEventSequenceId\x12 \n" +
+	"\vObserverIds\x18\x04 \x03(\tR\vObserverIds\x120\n" +
+	"\x13TimeoutMilliseconds\x18\x05 \x01(\x03R\x13TimeoutMilliseconds*\x81\x01\n" +
 	"\x1fClearPartitionQuarantineOutcome\x12\v\n" +
 	"\aCleared\x10\x00\x12\f\n" +
 	"\bNotFound\x10\x01\x12\x12\n" +
@@ -3466,7 +3550,7 @@ const file_observation_proto_rawDesc = "" +
 	"\x13GetFailedPartitions\x12B.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest\x1aC.Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition\x12\xa4\x01\n" +
 	"\x17ObserveFailedPartitions\x12B.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest\x1aC.Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition0\x012\xad\x01\n" +
 	"\x10ObserverProgress\x12\x98\x01\n" +
-	"\x0eGetObserverLag\x12=.Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest\x1aG.Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse2\x9f\x11\n" +
+	"\x0eGetObserverLag\x12=.Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest\x1aG.Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse2\xc7\x12\n" +
 	"\tObservers\x12n\n" +
 	"\x15ClearFailedPartitions\x12=.Cratis.Chronicle.Contracts.Observation.ClearFailedPartitions\x1a\x16.google.protobuf.Empty\x12r\n" +
 	"\x17ClearObserverQuarantine\x12?.Cratis.Chronicle.Contracts.Observation.ClearObserverQuarantine\x1a\x16.google.protobuf.Empty\x12\xa6\x01\n" +
@@ -3481,7 +3565,8 @@ const file_observation_proto_rawDesc = "" +
 	"\x06Replay\x12..Cratis.Chronicle.Contracts.Observation.Replay\x1a6.Cratis.Chronicle.Contracts.Observation.ReplayResponse\x12b\n" +
 	"\x0fReplayPartition\x127.Cratis.Chronicle.Contracts.Observation.ReplayPartition\x1a\x16.google.protobuf.Empty\x12\x9d\x01\n" +
 	"\x15RetryFailedPartitions\x12=.Cratis.Chronicle.Contracts.Observation.RetryFailedPartitions\x1aE.Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse\x12\x88\x01\n" +
-	"\x0eRetryPartition\x126.Cratis.Chronicle.Contracts.Observation.RetryPartition\x1a>.Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse\x12\xa8\x01\n" +
+	"\x0eRetryPartition\x126.Cratis.Chronicle.Contracts.Observation.RetryPartition\x1a>.Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse\x12\xa5\x01\n" +
+	"\x0fWaitForCaughtUp\x12G.Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest\x1aI.Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse\x12\xa8\x01\n" +
 	"\x11WaitForCompletion\x12H.Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest\x1aI.Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponseB\xb0\x02\n" +
 	"*com.Cratis.Chronicle.Contracts.ObservationB\x10ObservationProtoP\x01Z4github.com/cratis/chronicle.go/contracts/observation\xa2\x02\x04CCCO\xaa\x02&Cratis.Chronicle.Contracts.Observation\xca\x02&Cratis\\Chronicle\\Contracts\\Observation\xe2\x022Cratis\\Chronicle\\Contracts\\Observation\\GPBMetadata\xea\x02)Cratis::Chronicle::Contracts::Observationb\x06proto3"
 
@@ -3498,7 +3583,7 @@ func file_observation_proto_rawDescGZIP() []byte {
 }
 
 var file_observation_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
-var file_observation_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
+var file_observation_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_observation_proto_goTypes = []any{
 	(ClearPartitionQuarantineOutcome)(0),               // 0: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineOutcome
 	(FailureKind)(0),                                   // 1: Cratis.Chronicle.Contracts.Observation.FailureKind
@@ -3548,15 +3633,16 @@ var file_observation_proto_goTypes = []any{
 	(*ValidationResult)(nil),                           // 45: Cratis.Chronicle.Contracts.Observation.ValidationResult
 	(*WaitForObserverCompletionRequest)(nil),           // 46: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
 	(*WaitForObserverCompletionResponse)(nil),          // 47: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
-	(*bcl.Guid)(nil),                                   // 48: bcl.Guid
-	(*emptypb.Empty)(nil),                              // 49: google.protobuf.Empty
+	(*WaitForObserversCaughtUpRequest)(nil),            // 48: Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest
+	(*bcl.Guid)(nil),                                   // 49: bcl.Guid
+	(*emptypb.Empty)(nil),                              // 50: google.protobuf.Empty
 }
 var file_observation_proto_depIdxs = []int32{
 	18, // 0: Cratis.Chronicle.Contracts.Observation.AppendedEventTypeTail.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.EventType
 	0,  // 1: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineOutcome
 	9,  // 2: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse.RetryOutcome:type_name -> Cratis.Chronicle.Contracts.Observation.PartitionRecoveryOutcome
 	44, // 3: Cratis.Chronicle.Contracts.Observation.ConnectedClient.LastSeen:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	48, // 4: Cratis.Chronicle.Contracts.Observation.FailedPartition.Id:type_name -> bcl.Guid
+	49, // 4: Cratis.Chronicle.Contracts.Observation.FailedPartition.Id:type_name -> bcl.Guid
 	20, // 5: Cratis.Chronicle.Contracts.Observation.FailedPartition.Attempts:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt
 	44, // 6: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
 	1,  // 7: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt.Kind:type_name -> Cratis.Chronicle.Contracts.Observation.FailureKind
@@ -3579,7 +3665,7 @@ var file_observation_proto_depIdxs = []int32{
 	33, // 24: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Distance:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
 	44, // 25: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.SampledAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
 	44, // 26: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.ExpiresAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	48, // 27: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.CorrelationId:type_name -> bcl.Guid
+	49, // 27: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.CorrelationId:type_name -> bcl.Guid
 	45, // 28: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResult
 	32, // 29: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.Data:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagResponse
 	6,  // 30: Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverRemovalOutcome
@@ -3604,27 +3690,29 @@ var file_observation_proto_depIdxs = []int32{
 	38, // 49: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:input_type -> Cratis.Chronicle.Contracts.Observation.ReplayPartition
 	40, // 50: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitions
 	42, // 51: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:input_type -> Cratis.Chronicle.Contracts.Observation.RetryPartition
-	46, // 52: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
-	29, // 53: Cratis.Chronicle.Contracts.Observation.FailedPartitions.GetFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
-	29, // 54: Cratis.Chronicle.Contracts.Observation.FailedPartitions.ObserveFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
-	34, // 55: Cratis.Chronicle.Contracts.Observation.ObserverProgress.GetObserverLag:output_type -> Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse
-	49, // 56: Cratis.Chronicle.Contracts.Observation.Observers.ClearFailedPartitions:output_type -> google.protobuf.Empty
-	49, // 57: Cratis.Chronicle.Contracts.Observation.Observers.ClearObserverQuarantine:output_type -> google.protobuf.Empty
-	16, // 58: Cratis.Chronicle.Contracts.Observation.Observers.ClearPartitionQuarantine:output_type -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse
-	22, // 59: Cratis.Chronicle.Contracts.Observation.Observers.FastForward:output_type -> Cratis.Chronicle.Contracts.Observation.FastForwardResponse
-	28, // 60: Cratis.Chronicle.Contracts.Observation.Observers.GetConnectedClientsForObserver:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient
-	31, // 61: Cratis.Chronicle.Contracts.Observation.Observers.GetObserverInformation:output_type -> Cratis.Chronicle.Contracts.Observation.ObserverInformation
-	30, // 62: Cratis.Chronicle.Contracts.Observation.Observers.GetObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	30, // 63: Cratis.Chronicle.Contracts.Observation.Observers.GetReplayableObserversForEventTypes:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	30, // 64: Cratis.Chronicle.Contracts.Observation.Observers.ObserveObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	36, // 65: Cratis.Chronicle.Contracts.Observation.Observers.RemoveObserver:output_type -> Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse
-	39, // 66: Cratis.Chronicle.Contracts.Observation.Observers.Replay:output_type -> Cratis.Chronicle.Contracts.Observation.ReplayResponse
-	49, // 67: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:output_type -> google.protobuf.Empty
-	41, // 68: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse
-	43, // 69: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:output_type -> Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse
-	47, // 70: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
-	53, // [53:71] is the sub-list for method output_type
-	35, // [35:53] is the sub-list for method input_type
+	48, // 52: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCaughtUp:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest
+	46, // 53: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
+	29, // 54: Cratis.Chronicle.Contracts.Observation.FailedPartitions.GetFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
+	29, // 55: Cratis.Chronicle.Contracts.Observation.FailedPartitions.ObserveFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
+	34, // 56: Cratis.Chronicle.Contracts.Observation.ObserverProgress.GetObserverLag:output_type -> Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse
+	50, // 57: Cratis.Chronicle.Contracts.Observation.Observers.ClearFailedPartitions:output_type -> google.protobuf.Empty
+	50, // 58: Cratis.Chronicle.Contracts.Observation.Observers.ClearObserverQuarantine:output_type -> google.protobuf.Empty
+	16, // 59: Cratis.Chronicle.Contracts.Observation.Observers.ClearPartitionQuarantine:output_type -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse
+	22, // 60: Cratis.Chronicle.Contracts.Observation.Observers.FastForward:output_type -> Cratis.Chronicle.Contracts.Observation.FastForwardResponse
+	28, // 61: Cratis.Chronicle.Contracts.Observation.Observers.GetConnectedClientsForObserver:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient
+	31, // 62: Cratis.Chronicle.Contracts.Observation.Observers.GetObserverInformation:output_type -> Cratis.Chronicle.Contracts.Observation.ObserverInformation
+	30, // 63: Cratis.Chronicle.Contracts.Observation.Observers.GetObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	30, // 64: Cratis.Chronicle.Contracts.Observation.Observers.GetReplayableObserversForEventTypes:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	30, // 65: Cratis.Chronicle.Contracts.Observation.Observers.ObserveObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	36, // 66: Cratis.Chronicle.Contracts.Observation.Observers.RemoveObserver:output_type -> Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse
+	39, // 67: Cratis.Chronicle.Contracts.Observation.Observers.Replay:output_type -> Cratis.Chronicle.Contracts.Observation.ReplayResponse
+	50, // 68: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:output_type -> google.protobuf.Empty
+	41, // 69: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse
+	43, // 70: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:output_type -> Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse
+	47, // 71: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCaughtUp:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
+	47, // 72: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
+	54, // [54:73] is the sub-list for method output_type
+	35, // [35:54] is the sub-list for method input_type
 	35, // [35:35] is the sub-list for extension type_name
 	35, // [35:35] is the sub-list for extension extendee
 	0,  // [0:35] is the sub-list for field type_name
@@ -3641,7 +3729,7 @@ func file_observation_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_observation_proto_rawDesc), len(file_observation_proto_rawDesc)),
 			NumEnums:      11,
-			NumMessages:   37,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

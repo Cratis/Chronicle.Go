@@ -81,11 +81,13 @@ fail with `branches.ErrNotFound`. A failed kernel envelope is returned as
 `*chronicle.EnvelopeError`.
 
 The kernel removes what a branch stored before `Discard` returns. Kernels
-19.240.0 to at least 19.242.0 can stall that removal while the branch's
-projections are still catching up on its events. The discard then fails after
-the kernel's 30-second call timeout, but the branch is discarded all the same.
-After such a failure, read the branch with `Get` before acting on it again,
-and give `Discard` a context deadline beyond 30 seconds.
+19.240.0 to 19.242.0 can stall that removal while the branch's projections are
+still catching up on its events
+([Chronicle#6811](https://github.com/Cratis/Chronicle/pull/6811) fixed it in
+19.242.1). The discard then fails after the kernel's 30-second call timeout, but
+the branch is discarded all the same. On such a kernel, read the branch with
+`Get` after a failure before acting on it again, and give `Discard` a context
+deadline beyond 30 seconds.
 
 | Status | Meaning |
 | --- | --- |

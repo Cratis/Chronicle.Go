@@ -19,8 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	Branches_AllBranches_FullMethodName       = "/Cratis.Chronicle.Contracts.Branches.Branches/AllBranches"
 	Branches_DiscardBranch_FullMethodName     = "/Cratis.Chronicle.Contracts.Branches.Branches/DiscardBranch"
 	Branches_GetBranch_FullMethodName         = "/Cratis.Chronicle.Contracts.Branches.Branches/GetBranch"
+	Branches_GetBranchHistory_FullMethodName  = "/Cratis.Chronicle.Contracts.Branches.Branches/GetBranchHistory"
 	Branches_GetOpenBranches_FullMethodName   = "/Cratis.Chronicle.Contracts.Branches.Branches/GetOpenBranches"
 	Branches_MergeBranch_FullMethodName       = "/Cratis.Chronicle.Contracts.Branches.Branches/MergeBranch"
 	Branches_MergeRehearsal_FullMethodName    = "/Cratis.Chronicle.Contracts.Branches.Branches/MergeRehearsal"
@@ -33,8 +35,10 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type BranchesClient interface {
+	AllBranches(ctx context.Context, in *AllBranchesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchInformationResponse, error)
 	DiscardBranch(ctx context.Context, in *DiscardBranchRequest, opts ...grpc.CallOption) (*CommandResult, error)
 	GetBranch(ctx context.Context, in *GetBranchRequest, opts ...grpc.CallOption) (*QueryResult_BranchInformationResponse, error)
+	GetBranchHistory(ctx context.Context, in *GetBranchHistoryRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchHistoryEntryResponse, error)
 	GetOpenBranches(ctx context.Context, in *GetOpenBranchesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchInformationResponse, error)
 	MergeBranch(ctx context.Context, in *MergeBranchRequest, opts ...grpc.CallOption) (*CommandResult, error)
 	MergeRehearsal(ctx context.Context, in *MergeRehearsalRequest, opts ...grpc.CallOption) (*CommandResult, error)
@@ -51,6 +55,16 @@ func NewBranchesClient(cc grpc.ClientConnInterface) BranchesClient {
 	return &branchesClient{cc}
 }
 
+func (c *branchesClient) AllBranches(ctx context.Context, in *AllBranchesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchInformationResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_IEnumerable_BranchInformationResponse)
+	err := c.cc.Invoke(ctx, Branches_AllBranches_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *branchesClient) DiscardBranch(ctx context.Context, in *DiscardBranchRequest, opts ...grpc.CallOption) (*CommandResult, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult)
@@ -65,6 +79,16 @@ func (c *branchesClient) GetBranch(ctx context.Context, in *GetBranchRequest, op
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(QueryResult_BranchInformationResponse)
 	err := c.cc.Invoke(ctx, Branches_GetBranch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *branchesClient) GetBranchHistory(ctx context.Context, in *GetBranchHistoryRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchHistoryEntryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_IEnumerable_BranchHistoryEntryResponse)
+	err := c.cc.Invoke(ctx, Branches_GetBranchHistory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -135,8 +159,10 @@ func (c *branchesClient) StartBranch(ctx context.Context, in *StartBranchRequest
 // All implementations must embed UnimplementedBranchesServer
 // for forward compatibility.
 type BranchesServer interface {
+	AllBranches(context.Context, *AllBranchesRequest) (*QueryResult_IEnumerable_BranchInformationResponse, error)
 	DiscardBranch(context.Context, *DiscardBranchRequest) (*CommandResult, error)
 	GetBranch(context.Context, *GetBranchRequest) (*QueryResult_BranchInformationResponse, error)
+	GetBranchHistory(context.Context, *GetBranchHistoryRequest) (*QueryResult_IEnumerable_BranchHistoryEntryResponse, error)
 	GetOpenBranches(context.Context, *GetOpenBranchesRequest) (*QueryResult_IEnumerable_BranchInformationResponse, error)
 	MergeBranch(context.Context, *MergeBranchRequest) (*CommandResult, error)
 	MergeRehearsal(context.Context, *MergeRehearsalRequest) (*CommandResult, error)
@@ -153,11 +179,17 @@ type BranchesServer interface {
 // pointer dereference when methods are called.
 type UnimplementedBranchesServer struct{}
 
+func (UnimplementedBranchesServer) AllBranches(context.Context, *AllBranchesRequest) (*QueryResult_IEnumerable_BranchInformationResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AllBranches not implemented")
+}
 func (UnimplementedBranchesServer) DiscardBranch(context.Context, *DiscardBranchRequest) (*CommandResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method DiscardBranch not implemented")
 }
 func (UnimplementedBranchesServer) GetBranch(context.Context, *GetBranchRequest) (*QueryResult_BranchInformationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetBranch not implemented")
+}
+func (UnimplementedBranchesServer) GetBranchHistory(context.Context, *GetBranchHistoryRequest) (*QueryResult_IEnumerable_BranchHistoryEntryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetBranchHistory not implemented")
 }
 func (UnimplementedBranchesServer) GetOpenBranches(context.Context, *GetOpenBranchesRequest) (*QueryResult_IEnumerable_BranchInformationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetOpenBranches not implemented")
@@ -198,6 +230,24 @@ func RegisterBranchesServer(s grpc.ServiceRegistrar, srv BranchesServer) {
 	s.RegisterService(&Branches_ServiceDesc, srv)
 }
 
+func _Branches_AllBranches_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AllBranchesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BranchesServer).AllBranches(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Branches_AllBranches_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BranchesServer).AllBranches(ctx, req.(*AllBranchesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Branches_DiscardBranch_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DiscardBranchRequest)
 	if err := dec(in); err != nil {
@@ -230,6 +280,24 @@ func _Branches_GetBranch_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(BranchesServer).GetBranch(ctx, req.(*GetBranchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Branches_GetBranchHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetBranchHistoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BranchesServer).GetBranchHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Branches_GetBranchHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BranchesServer).GetBranchHistory(ctx, req.(*GetBranchHistoryRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -350,12 +418,20 @@ var Branches_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*BranchesServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
+			MethodName: "AllBranches",
+			Handler:    _Branches_AllBranches_Handler,
+		},
+		{
 			MethodName: "DiscardBranch",
 			Handler:    _Branches_DiscardBranch_Handler,
 		},
 		{
 			MethodName: "GetBranch",
 			Handler:    _Branches_GetBranch_Handler,
+		},
+		{
+			MethodName: "GetBranchHistory",
+			Handler:    _Branches_GetBranchHistory_Handler,
 		},
 		{
 			MethodName: "GetOpenBranches",

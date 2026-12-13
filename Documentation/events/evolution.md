@@ -170,7 +170,7 @@ generation for the original subject. The event's current representation, and
 projections built from it, release correctly before and after erasure. Up to
 19.32.3 the kernel released **only** that current representation: other
 generations in `GenerationalContent` reached the client as ciphertext. Chronicle
-19.240.0, the pinned kernel, fixes this
+19.240.0 fixes this
 ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)): reads release
 every generation, and erasing the subject empties its personal data in each.
 The SDK has not lifted its guard yet. It still refuses protected

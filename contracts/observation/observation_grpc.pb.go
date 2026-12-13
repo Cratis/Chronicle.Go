@@ -280,6 +280,7 @@ const (
 	Observers_ReplayPartition_FullMethodName                     = "/Cratis.Chronicle.Contracts.Observation.Observers/ReplayPartition"
 	Observers_RetryFailedPartitions_FullMethodName               = "/Cratis.Chronicle.Contracts.Observation.Observers/RetryFailedPartitions"
 	Observers_RetryPartition_FullMethodName                      = "/Cratis.Chronicle.Contracts.Observation.Observers/RetryPartition"
+	Observers_WaitForCaughtUp_FullMethodName                     = "/Cratis.Chronicle.Contracts.Observation.Observers/WaitForCaughtUp"
 	Observers_WaitForCompletion_FullMethodName                   = "/Cratis.Chronicle.Contracts.Observation.Observers/WaitForCompletion"
 )
 
@@ -301,6 +302,7 @@ type ObserversClient interface {
 	ReplayPartition(ctx context.Context, in *ReplayPartition, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	RetryFailedPartitions(ctx context.Context, in *RetryFailedPartitions, opts ...grpc.CallOption) (*RetryFailedPartitionsResponse, error)
 	RetryPartition(ctx context.Context, in *RetryPartition, opts ...grpc.CallOption) (*RetryPartitionResponse, error)
+	WaitForCaughtUp(ctx context.Context, in *WaitForObserversCaughtUpRequest, opts ...grpc.CallOption) (*WaitForObserverCompletionResponse, error)
 	WaitForCompletion(ctx context.Context, in *WaitForObserverCompletionRequest, opts ...grpc.CallOption) (*WaitForObserverCompletionResponse, error)
 }
 
@@ -461,6 +463,16 @@ func (c *observersClient) RetryPartition(ctx context.Context, in *RetryPartition
 	return out, nil
 }
 
+func (c *observersClient) WaitForCaughtUp(ctx context.Context, in *WaitForObserversCaughtUpRequest, opts ...grpc.CallOption) (*WaitForObserverCompletionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WaitForObserverCompletionResponse)
+	err := c.cc.Invoke(ctx, Observers_WaitForCaughtUp_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *observersClient) WaitForCompletion(ctx context.Context, in *WaitForObserverCompletionRequest, opts ...grpc.CallOption) (*WaitForObserverCompletionResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(WaitForObserverCompletionResponse)
@@ -489,6 +501,7 @@ type ObserversServer interface {
 	ReplayPartition(context.Context, *ReplayPartition) (*emptypb.Empty, error)
 	RetryFailedPartitions(context.Context, *RetryFailedPartitions) (*RetryFailedPartitionsResponse, error)
 	RetryPartition(context.Context, *RetryPartition) (*RetryPartitionResponse, error)
+	WaitForCaughtUp(context.Context, *WaitForObserversCaughtUpRequest) (*WaitForObserverCompletionResponse, error)
 	WaitForCompletion(context.Context, *WaitForObserverCompletionRequest) (*WaitForObserverCompletionResponse, error)
 	mustEmbedUnimplementedObserversServer()
 }
@@ -541,6 +554,9 @@ func (UnimplementedObserversServer) RetryFailedPartitions(context.Context, *Retr
 }
 func (UnimplementedObserversServer) RetryPartition(context.Context, *RetryPartition) (*RetryPartitionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RetryPartition not implemented")
+}
+func (UnimplementedObserversServer) WaitForCaughtUp(context.Context, *WaitForObserversCaughtUpRequest) (*WaitForObserverCompletionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WaitForCaughtUp not implemented")
 }
 func (UnimplementedObserversServer) WaitForCompletion(context.Context, *WaitForObserverCompletionRequest) (*WaitForObserverCompletionResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method WaitForCompletion not implemented")
@@ -811,6 +827,24 @@ func _Observers_RetryPartition_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Observers_WaitForCaughtUp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WaitForObserversCaughtUpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ObserversServer).WaitForCaughtUp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Observers_WaitForCaughtUp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ObserversServer).WaitForCaughtUp(ctx, req.(*WaitForObserversCaughtUpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Observers_WaitForCompletion_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(WaitForObserverCompletionRequest)
 	if err := dec(in); err != nil {
@@ -887,6 +921,10 @@ var Observers_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RetryPartition",
 			Handler:    _Observers_RetryPartition_Handler,
+		},
+		{
+			MethodName: "WaitForCaughtUp",
+			Handler:    _Observers_WaitForCaughtUp_Handler,
 		},
 		{
 			MethodName: "WaitForCompletion",
