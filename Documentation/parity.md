@@ -19,13 +19,13 @@ Chronicle.Go is a v0.x client for Chronicle, a component of Cratis Platform. You
 | Reactors, reducers and projections | **Conditional/restricted**: event reactors, local/passive reducer folds, kernel materialization and bounded projection authoring | Handler effects can repeat after a retry: make them idempotent. Reducer body changes need an explicit `WithVersion`; no C# IL-hash equivalence is implied. Use the [reactor](#reactors-part-1), [reducer](#reducers) and projection profiles below, not a blanket parity claim. Open kernel defect [Chronicle#4583](https://github.com/Cratis/Chronicle/issues/4583): an observer-wide catch-up across partitions can skip an event, so a reactor can miss a side effect and a reducer can keep stale state. Waiting for `Active` does not prevent it. See the [catch-up limitation](reactors.md#known-limitation-catch-up-across-partitions). |
 | Graph projections | **Conditional/restricted**: declaration, validation and registration of nodes and edges; the kernel runs the observer and stores the graph | The client has no graph read API and no model-bound tag form; read the graph with the database tooling. Graph views are declared, validated and emitted as a canonical definition, but not executed: no read host exists for Go yet. Neo4j needs kernel-side configuration; the in-memory graph sink needs none. See [graph projections](projections/graphs.md) and the [parity map](#graph-projections) |
 | Read-model watches | **Conditional/restricted** for unclassified models; classified projection and local-reducer Watch are **unavailable/refused** | Watch readiness is not a current snapshot; interruptions are terminal. See [watch contracts and protection limits](#read-model-watches-and-reactions). Classified decision admission does not enable classified Watch. |
-| Decision reads and owned commits | **Conditional/restricted**: server version exactly `19.240.0` or `19.240.0-development`, **and** protocol exactly `19.240.0`, plus admitted projection shape and ownership | This is an exact allowlist, not a minimum version. Skipped compatibility cannot enable decisions. Guards are optimistic SDK evidence, not authenticated read proofs. See [decision prerequisites and limits](read-models/decision-reads.md). |
+| Decision reads and owned commits | **Conditional/restricted**: server version exactly `19.243.0` or `19.243.0-development`, **and** protocol exactly `19.243.0`, plus admitted projection shape and ownership | This is an exact allowlist, not a minimum version. Skipped compatibility cannot enable decisions. Guards are optimistic SDK evidence, not authenticated read proofs. See [decision prerequisites and limits](read-models/decision-reads.md). |
 | Normal-session recovery | **Available in source**: generation replacement and registration replay for normal logical sessions. Shared definition passes use the generation lifetime and `WithRegistrationRetry` attempt timeout/backoff; caller deadlines bound only waiting, including on-demand registration after reconnect. Retirement and shutdown cancel and join owned passes. Explicit runtime mutation acknowledgements retain caller cancellation and authorization context | Registration sent is not observer attachment or catch-up, and a generation can fail later. Recovery does not replay ambiguous appends. `TestRegistrationPassCallerCancellationOnlyStopsWaiting`, `TestRegistrationPassFailureIsSharedWithoutJoinerRetries`, `TestRegistrationPassRetirementCancelsAndJoins` and `TestGenerationRegistrationCloseAndShutdownCancelAndJoin` cover ownership with deterministic fake transport, not real-kernel throttling. See [lifecycle and readiness](connection-strings/lifecycle.md). |
 | Short-lived clients without a logical session | **Conditional/restricted**: `WithSkipKeepAlive` omits the application session, heartbeat and watchdog | Configured reactors, all reducers including passive reducers, read-model reactors and explicit keepalive timeout are refused. Transport reconnection alone does not guarantee registration replay. See [one-shot and process ownership](connection-strings/lifecycle.md#short-lived-clients-and-process-ownership). |
 | Protected data and event evolution | **Conditional/restricted** to the documented route and generation profiles | Classified Watch, protected child shapes and other-generation protected reads must not inherit support from an unrelated successful route. The SDK refuses protected alternate-generation decoding and historical protected observers with `ErrUnsupported` until Chronicle#4623 is fixed. See [compliance](#compliance-and-confidentiality) and [event evolution](#event-evolution). |
 | Sequence numbers | **Available in source**: unsigned values, reserved sentinels and checked pure arithmetic | Sentinels are not actual positions; retain range checks instead of narrowing values to signed integers. See the sequence-number row in [baselines and evidence](#baselines-and-evidence). |
 
-Generated contracts come from Chronicle **19.240.0**, and real-kernel tests run against **19.240.0-development**. That pin is not a supported kernel range. To start a kernel, see [getting started](clients/go/getting-started.md). The normal-client example there is not a runnable `WithSkipKeepAlive` example.
+Generated contracts come from Chronicle **19.243.0**, and real-kernel tests run against **19.243.0-development**. That pin is not a supported kernel range. To start a kernel, see [getting started](clients/go/getting-started.md). The normal-client example there is not a runnable `WithSkipKeepAlive` example.
 
 ## Identity display-name observation
 
@@ -139,7 +139,7 @@ interceptors, retries or stronger write-outcome guarantees are added. The pinned
 
 ## Baselines and evidence
 
-C# reference: `Cratis/Chronicle` revision `2e31b0dfba489159b3db323238f16d0f277056b4`, paths below relative to `Source/Clients/`. Generated contracts independently pin Chronicle **19.240.0**, commit `20c8921a0a271b7925f2112ee8c3150b5abd81b4`. They include generated `contracts/alerts` and `contracts/eventsources` packages and `EventSource` fields on append requests and event contexts; the SDK exposes unary alert queries, explicit event-source registration, and named append/import attribution as described below. Real-kernel tests run against **19.240.0-development**, including test-owned TLS/TCP connection interruption and recovery against a running kernel. The same-container restart witness, `TestKernelRestartAutomaticallyReattachesReactor`, is pending isolated CI. A real multi-node deployment remains unverified. SDK release numbers are independent of protocol versions.
+C# reference: `Cratis/Chronicle` revision `2e31b0dfba489159b3db323238f16d0f277056b4`, paths below relative to `Source/Clients/`. Generated contracts independently pin Chronicle **19.243.0**, commit `9c2affd0dafcc7d7ef145807551108c4eda4b5e7`. They include generated `contracts/alerts` and `contracts/eventsources` packages and `EventSource` fields on append requests and event contexts; the SDK exposes unary alert queries, explicit event-source registration, and named append/import attribution as described below. Real-kernel tests run against **19.243.0-development**, including test-owned TLS/TCP connection interruption and recovery against a running kernel. The same-container restart witness, `TestKernelRestartAutomaticallyReattachesReactor`, is pending isolated CI. A real multi-node deployment remains unverified. SDK release numbers are independent of protocol versions.
 
 Registration, namespace, serialization and concurrency corrections follow **v19.29.4** (`ae5e00a8`): `Source/Clients/DotNET/Events/EventTypes.cs`, `Source/Clients/DotNET/EventStoreNamespaceName.cs`, `Source/Infrastructure/Schemas/{TypeFormats,JsonSchemaExtensions}.cs`, `Source/Infrastructure/Json/ExpandoObjectConverter.cs`, `Source/Kernel/Storage.MongoDB/ExpandoObjectConverter.cs`, and `Source/Kernel/Core/{EventTypes/EventTypeRegistrar,EventSequences/Concurrency/ConcurrencyValidator}.cs` (repository-root paths).
 
@@ -444,7 +444,7 @@ The positive raw-MongoDB witnesses above run against CI's `19.153.0-development`
 This requirement is documented, not an SDK admission gate; it does not change the
 existing route checks below.
 
-Decision reads require server version exactly `19.240.0` or `19.240.0-development` and protocol exactly `19.240.0`, after successful compatibility preflight. `WithSkipCompatibilityCheck` leaves them disabled. This gate is separate from the historical per-route fix profiles below; neither is a whole-client support matrix.
+Decision reads require server version exactly `19.243.0` or `19.243.0-development` and protocol exactly `19.243.0`, after successful compatibility preflight. `WithSkipCompatibilityCheck` leaves them disabled. This gate is separate from the historical per-route fix profiles below; neither is a whole-client support matrix.
 
 Historical Chronicle 19.32.0 through 19.32.3 share wire contracts, so compatibility alone
 does not show which kernel fixes are present. The client records them from the
@@ -483,7 +483,7 @@ kernel; call it again (`TestProtectedReviseOnIncapableKernelRefusesBeforeProvide
 | Revising an event with a protected replacement | 19.32.2 | [Chronicle#4525](https://github.com/Cratis/Chronicle/issues/4525) |
 | Classified models on projection replay, history, hydration sessions and immediate reads | 19.32.2 | [Chronicle#4561](https://github.com/Cratis/Chronicle/issues/4561) |
 | Registering protection beneath maps or on list- or map-valued array elements | 19.32.2 | [Chronicle#4551](https://github.com/Cratis/Chronicle/issues/4551), [Chronicle#4552](https://github.com/Cratis/Chronicle/issues/4552) |
-| Decision reads (admitted models only) | Server exactly 19.240.0 or 19.240.0-development AND protocol exactly 19.240.0 | Current enforced admission; see [decision prerequisites](read-models/decision-reads.md) |
+| Decision reads (admitted models only) | Server exactly 19.243.0 or 19.243.0-development AND protocol exactly 19.243.0 | Current enforced admission; see [decision prerequisites](read-models/decision-reads.md) |
 
 ## Definition factories
 
@@ -1455,15 +1455,16 @@ The [operations guide](operations.md#remove-a-namespace) describes safe use.
 ## Rehearsals and branches
 
 References are pinned to Chronicle 19.240.0
-[`20c8921a0a271b7925f2112ee8c3150b5abd81b4`](https://github.com/Cratis/Chronicle/tree/20c8921a0a271b7925f2112ee8c3150b5abd81b4),
-the source for the generated contracts and the CI kernel image
-`19.240.0-development`. Paths below are relative to `Source/Clients/DotNET/`.
+[`20c8921a0a271b7925f2112ee8c3150b5abd81b4`](https://github.com/Cratis/Chronicle/tree/20c8921a0a271b7925f2112ee8c3150b5abd81b4).
+The generated contracts and the CI kernel image have since moved to 19.243.0,
+which changes no message these rows use. Paths below are relative to
+`Source/Clients/DotNET/`.
 The [rehearsals guide](rehearsals.md) describes use. Part of
 [Chronicle#6756](https://github.com/Cratis/Chronicle/issues/6756).
 
 | Contract and pinned source | Go surface and evidence | Boundary |
 | --- | --- | --- |
-| `Events/EventContext.cs` (`Rehearsal`, `Branch`) and `Events/EventContextConverters.cs` | **Implemented**: `events.Context.Rehearsal` (`branches.RehearsalName`, empty for production) and `events.Context.Branch` (`*branches.Reference`, nil unless the wire carries a branch name), filled from observer deliveries, event sequence reads and read-model snapshots. `TestDeliveredEventsCarryTheRehearsalAndBranchTheyWereAppendedIn` covers reactors and reducers; `TestReadCarriesTheRehearsalAndBranchTheEventWasAppendedIn` covers reads | The client never sends these fields; the kernel sets them |
+| `Events/EventContext.cs` (`Rehearsal`, `Branch`) and `Events/EventContextConverters.cs` | **Implemented**: `events.Context.Rehearsal` (`branches.RehearsalName`, empty for production) and `events.Context.Branch` (`*branches.Reference`, nil unless the wire carries a branch name), filled from observer deliveries, event sequence reads and read-model snapshots. `TestDeliveredEventsCarryTheRehearsalAndBranchTheyWereAppendedIn` covers reactors and reducers; `TestReadCarriesTheRehearsalAndBranchTheEventWasAppendedIn` covers reads | The client never sends these fields; the kernel sets them. Up to at least 19.243.0 the kernel sends no branch: `Branch` stays nil, also for a branch's own events. `Rehearsal` arrives |
 | `Branches/RehearsalName.cs`, `BranchName.cs`, `BranchId.cs`, `BranchReference.cs`, `BranchLease.cs`, `BranchStatus.cs` | **Implemented** in package `branches`: `RehearsalName` with `IsValid`, `Validate` and case-insensitive `Equal`; `Name`, `ID` and `IDFromUUID`; `Reference`; `Lease` with `Validate`; `Status`. `TestRehearsalNamesFollowTheSharedRules`, `TestLeasesRequireAPositiveDurationAndGracePeriod` | **Go-specific**: invalid names and leases are errors wrapping `ErrInvalidConfiguration`, not exception types. `Lease` uses `time.Duration`, sent as `TimeSpan` ticks (`TestTimeSpanIsSentInTicks`, `TestDurationReadsEveryTimeSpanScale`) |
 | `Branches/IBranches.cs`, `Branches.cs` | **Implemented** as `store.Branches()`: `RegisterRehearsal(ctx, name, allowMerge)`, `Start`, `StartFromRehearsal`, `Get`, `ListOpen`, `ForRehearsal`, `MergeRehearsal`. The `TestStartingABranch*`, `TestGettingAnUnknownBranchReportsItAsNotFound`, `TestListingOpenBranchesLeavesOutRehearsals`, `TestRehearsalsAreRegisteredAndMergedForTheNamespace` and `TestInvalidBranchInputIsRefusedBeforeReachingTheKernel` bufconn tests check the requests and conversions | **Go-specific names**: the two `Start` overloads are `Start` and `StartFromRehearsal`; `Get` returns `(branch, found, err)` instead of null; `GetOpen` is `ListOpen`. Blank branch names and ids are refused locally |
 | `Branches/IBranch.cs`, `Branch.cs` | **Implemented** as `*chronicle.Branch` with accessor methods and `Renew`, `Discard`, `Merge(ctx, sequenceNumbers...)` and `EventStore(ctx)`; commands read the branch back as .NET does. `TestBranchCommandsReturnTheBranchAsTheKernelReportsItAfterwards`, `TestBranchCommandsReportAFailedEnvelopeAndAVanishedBranch` | A missing branch after a command is `branches.ErrNotFound` |
@@ -1471,8 +1472,8 @@ The [rehearsals guide](rehearsals.md) describes use. Part of
 | `ChronicleClient.cs` (`OpenScope`), `EventStore.cs` (`ScopeOpener`), `Branches/BranchNamespaces.cs` | **Implemented**: `ForRehearsal` opens `{namespace}~{lowercased rehearsal}` and `Branch.EventStore` opens the namespace the kernel reports, both as cached `*chronicle.EventStore` handles. Like .NET, opening a scoped store never ensures its namespace; the kernel refuses names containing `~` from 19.240.0. Every other registration stage runs. `TestWorkingInARehearsalOrBranchOpensItsScopedNamespace`, `TestWorkingInARehearsalOrBranchNeverEnsuresItsScopedNamespace`, `TestRehearsalExamplesWorkAgainstTheKernelContract` (appends land in the branch namespace) and the kernel-backed `TestKernelWorkInARehearsalAndABranch` | Every event store comes from a client, so .NET's `BranchesNotSupported` has no Go counterpart. The read-model overlay is the kernel's. .NET never ensures a namespace; Go still ensures unscoped namespaces when a store opens |
 | `Branches/RunsInBranchAttribute.cs`, `Reactors/Reactors.cs` (`Admits`), `EventStore.Preparation.cs` (`RunInBranch`) | **Implemented** as `reactors.RunsInBranch(name)` and `Plan.RunsInBranch`. A branch namespace admits only reactors that opted in for the branch name recorded by `Branch.EventStore`; rehearsals and production admit all. `TestReactorsRunInBranchesOnlyWhenTheyOptInForTheBranchName` | **Go-specific**: an option instead of an attribute. A branch namespace handle cached before `Branch.EventStore` keeps running no reactors, as in .NET |
 
-No kernel-backed round trip ran for this slice; CI's integration job runs the
-existing suite against `19.240.0-development`.
+CI's integration job runs `TestKernelWorkInARehearsalAndABranch` and the rest
+of the suite against `19.243.0-development`.
 
 ## Page delivery and batch methods
 
@@ -1501,7 +1502,7 @@ drives the production observer runtime with protocol messages, not a kernel.
 
 References below are `Source/Clients/Testing/` and `Testing.Specs/` at Chronicle
 `2e31b0dfba489159b3db323238f16d0f277056b4`. Kernel sibling cases use
-`cratis/chronicle:19.240.0-development`. The Go fixture package is
+`cratis/chronicle:19.243.0-development`. The Go fixture package is
 [`chronicletest`](testing-with-scenarios.md); these rows do not claim that a Go
 substitute executes C# kernel code. Root admission remains explicit; all registered
 conventions use the production compilation pipeline.

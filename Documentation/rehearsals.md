@@ -81,11 +81,13 @@ fail with `branches.ErrNotFound`. A failed kernel envelope is returned as
 `*chronicle.EnvelopeError`.
 
 The kernel removes what a branch stored before `Discard` returns. Kernels
-19.240.0 to at least 19.242.0 can stall that removal while the branch's
-projections are still catching up on its events. The discard then fails after
-the kernel's 30-second call timeout, but the branch is discarded all the same.
-After such a failure, read the branch with `Get` before acting on it again,
-and give `Discard` a context deadline beyond 30 seconds.
+19.240.0 to 19.242.0 can stall that removal while the branch's projections are
+still catching up on its events
+([Chronicle#6811](https://github.com/Cratis/Chronicle/pull/6811) fixed it in
+19.242.1). The discard then fails after the kernel's 30-second call timeout, but
+the branch is discarded all the same. On such a kernel, read the branch with
+`Get` after a failure before acting on it again, and give `Discard` a context
+deadline beyond 30 seconds.
 
 | Status | Meaning |
 | --- | --- |
@@ -206,6 +208,11 @@ rehearsal deletes it; the next use recreates it fresh and empty.
 reactors, reducers, event sequence reads and read-model snapshots. `Rehearsal` is
 empty and `Branch` is nil for production, and for every event from an older
 kernel.
+
+Up to at least kernel 19.243.0 the kernel sends no branch with an event, so
+`Branch` is nil even for the events appended in a branch. `Rehearsal` arrives.
+To know that you work in a branch, keep the `*chronicle.Branch` you opened the
+store from.
 
 ```go
 func describe(eventContext events.Context) string {
