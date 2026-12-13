@@ -6,7 +6,6 @@
 package integration_test
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"slices"
@@ -16,6 +15,7 @@ import (
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/branches"
+	contracts "github.com/cratis/chronicle.go/contracts/observation"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/google/uuid"
@@ -25,6 +25,7 @@ import (
 // 19.240.0 refuse to ensure a namespace containing '~', so opening the scoped
 // store must not ensure its namespace (Chronicle#6756). Appends in the rehearsal
 // and the branch are read back from their own store and stay out of production.
+// Discarding the settled branch ends it.
 func TestKernelWorkInARehearsalAndABranch(t *testing.T) {
 	fixture := newKernelFixture(t)
 	// The kernel keeps a scope in the MongoDB database
@@ -55,14 +56,6 @@ func TestKernelWorkInARehearsalAndABranch(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		// The test context is canceled before cleanup; keep its credentials.
-		ctx, cancel := context.WithTimeout(context.WithoutCancel(fixture.ctx), 10*time.Second)
-		defer cancel()
-		if _, err := branch.Discard(ctx); err != nil {
-			t.Error(err)
-		}
-	})
 	simulation, err := branch.EventStore(fixture.ctx)
 	if err != nil {
 		t.Fatalf("opening the branch: %v", err)
@@ -76,6 +69,45 @@ func TestKernelWorkInARehearsalAndABranch(t *testing.T) {
 	assertCustomerNames(t, fixture, rehearsal, "production", "rehearsal")
 	assertCustomerNames(t, fixture, simulation, "production", "branch")
 	assertCustomerNames(t, fixture, production, "production")
+
+	awaitBranchSettled(t, fixture, branch.Namespace())
+	discarded, err := branch.Discard(fixture.ctx)
+	if err != nil {
+		fatalEnvelope(t, "discarding the branch", err)
+	}
+	if discarded.Status() != branches.Discarded {
+		t.Fatalf("discarded branch status = %s", discarded.Status())
+	}
+}
+
+// awaitBranchSettled waits until the branch's event-log statistics observer has
+// handled the branch's events. Kernels 19.240.0 to at least 19.242.0 remove a
+// branch's storage inside the branch catalog's turn, and removal deactivates the
+// branch's projection observer subscribers. A subscriber that is still catching
+// up waits on the catalog for fork points, so a discard sent then fails after the
+// kernel's 30-second call timeout, although the branch ends up discarded.
+func awaitBranchSettled(t *testing.T, fixture *kernelFixture, namespace chronicle.Namespace) {
+	t.Helper()
+	client := contracts.NewObserversClient(fixture.conn)
+	request := &contracts.GetObserverInformationRequest{EventStore: string(fixture.storeName), Namespace: string(namespace), EventSequenceId: "event-log", ObserverId: eventLogStatisticsObservers[0]}
+	ticker := time.NewTicker(50 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		info, err := client.GetObserverInformation(fixture.ctx, request)
+		if err != nil {
+			t.Fatalf("branch observer state: %v", err)
+		}
+		tail := events.SequenceNumber(info.GetTailEventSequenceNumber())
+		if info.GetIsSubscribed() && info.GetRunningState() == contracts.ObserverRunningState_Active &&
+			tail.IsActualValue() && events.SequenceNumber(info.GetNextEventSequenceNumber()) > tail {
+			return
+		}
+		select {
+		case <-fixture.ctx.Done():
+			t.Fatalf("branch observer did not settle: %v; last state: %v", fixture.ctx.Err(), info)
+		case <-ticker.C:
+		}
+	}
 }
 
 func fatalEnvelope(t *testing.T, operation string, err error) {
