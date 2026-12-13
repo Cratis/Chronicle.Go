@@ -246,6 +246,11 @@ const (
 	FastForwardReplaying
 	// FastForwardNotAvailable means the observer is retired or removed, so nothing changed.
 	FastForwardNotAvailable
+	// FastForwardAccepted means the fast forward was accepted as a job that is
+	// carried out when the observer can serve it; the job reports what became of
+	// it. PreviousNext and Next are then unavailable. Chronicle 19.240.0 and later
+	// accept every fast forward this way.
+	FastForwardAccepted
 )
 
 // FastForwardResult is an owned value describing a fast forward.
@@ -269,7 +274,7 @@ func (s *Service) FastForward(ctx context.Context, id ID, sequence events.Sequen
 		return FastForwardResult{}, err
 	}
 	r, err := s.client.FastForward(ctx, &contracts.FastForward{EventStore: string(s.store), Namespace: string(s.namespace), ObserverId: string(id), EventSequenceId: string(sequence)})
-	if err == nil && (r == nil || r.Outcome < 0 || r.Outcome > 3) {
+	if err == nil && (r == nil || r.Outcome < 0 || r.Outcome > contracts.FastForwardOutcome_FAST_FORWARD_OUTCOME_Accepted) {
 		err = faults.ErrProtocol
 	}
 	if err != nil {
@@ -290,6 +295,10 @@ const (
 	ObserverQuarantined
 	// PartitionQuarantined means the partition fence prevented recovery.
 	PartitionQuarantined
+	// RecoveryAccepted means the request was accepted as a job that is carried
+	// out when the observer can serve it; the job reports what became of it.
+	// Chronicle 19.240.0 and later accept every partition retry this way.
+	RecoveryAccepted
 )
 
 // RetryPartition explicitly requests recovery of one failed partition without
@@ -299,7 +308,7 @@ func (s *Service) RetryPartition(ctx context.Context, id ID, sequence events.Seq
 		return 0, err
 	}
 	r, err := s.client.RetryPartition(ctx, &contracts.RetryPartition{EventStore: string(s.store), Namespace: string(s.namespace), ObserverId: string(id), EventSequenceId: string(sequence), Partition: string(partition)})
-	if err == nil && (r == nil || r.Outcome < 0 || r.Outcome > 3) {
+	if err == nil && (r == nil || r.Outcome < 0 || r.Outcome > contracts.PartitionRecoveryOutcome_PARTITION_RECOVERY_OUTCOME_Accepted) {
 		err = faults.ErrProtocol
 	}
 	if err != nil {
@@ -318,6 +327,10 @@ const (
 	QuarantineNotFound
 	// NotQuarantined means the partition was not quarantined.
 	NotQuarantined
+	// QuarantineAccepted means the clearing was accepted as a job that is carried
+	// out when the observer can serve it; the job reports what became of it.
+	// Chronicle 19.240.0 and later accept every clearing this way.
+	QuarantineAccepted
 )
 
 // QuarantineResult is an owned value. RetryRequested qualifies RetryOutcome;
@@ -338,7 +351,7 @@ func (s *Service) ClearPartitionQuarantine(ctx context.Context, id ID, sequence 
 		return QuarantineResult{}, err
 	}
 	r, err := s.client.ClearPartitionQuarantine(ctx, &contracts.ClearPartitionQuarantine{EventStore: string(s.store), Namespace: string(s.namespace), ObserverId: string(id), EventSequenceId: string(sequence), Partition: string(partition), RetryImmediately: retryImmediately})
-	if err == nil && (r == nil || r.Outcome < 0 || r.Outcome > 2 || r.RetryOutcome < 0 || r.RetryOutcome > 3) {
+	if err == nil && (r == nil || r.Outcome < 0 || r.Outcome > contracts.ClearPartitionQuarantineOutcome_CLEAR_PARTITION_QUARANTINE_OUTCOME_Accepted || r.RetryOutcome < 0 || r.RetryOutcome > contracts.PartitionRecoveryOutcome_PARTITION_RECOVERY_OUTCOME_Accepted) {
 		err = faults.ErrProtocol
 	}
 	if err != nil {

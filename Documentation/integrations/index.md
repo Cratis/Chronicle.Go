@@ -94,10 +94,16 @@ None/Basic/Bearer requests without claiming kernel authentication behavior.
 
 Targets must be absolute HTTP(S) URLs without userinfo. Put credentials in the
 authorization options, not the URL. Returned definitions expose `Identifier`,
-`EventSequence`, `EventTypes`, `TargetURL`, `Headers`, `IsActive` and `IsReplayable`.
-Authorization is intentionally **not reconstructed** on read-back: the kernel
-never returns the credentials. Do not reuse read-back as a credential-preserving
-update template.
+`EventSequence`, `EventTypes`, `TargetURL`, `Headers`, `HeaderValuesSet`,
+`IsActive` and `IsReplayable`. Authorization is intentionally **not
+reconstructed** on read-back: the kernel never returns the credentials.
+
+Header values are write-only, as in C#. Read-back keeps each header's name with
+an empty value, and `HeaderValuesSet` tells whether a non-empty value is
+configured. From Chronicle 19.240.0 the kernel never returns the values; the
+SDK also discards any value an older kernel still returns. Do not reuse
+read-back as a credential-preserving update template: registering it replaces
+the configured header values with empty ones.
 
 The SDK sends explicit false fields to preserve C# protobuf defaults.
 

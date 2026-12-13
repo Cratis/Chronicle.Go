@@ -10,6 +10,7 @@ import (
 	"reflect"
 	"sync"
 
+	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/constraints"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/graphs"
@@ -67,6 +68,9 @@ type Client struct {
 	seeds             seeding.Definition
 	storeSeeds        map[StoreName]seeding.Definition
 	readModelReactors readModelReactorCatalogs
+
+	// Branch names of branch namespaces opened through their handle, deciding which reactors run there.
+	branchNames map[storeKey]branches.Name
 }
 
 // String describes the client without revealing endpoints or credentials.

@@ -355,6 +355,58 @@ func (x *AppendedEvent) GetGenerationalContent() map[int32]string {
 	return nil
 }
 
+type BranchReference struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=Name,proto3" json:"Name,omitempty"`
+	Id            string                 `protobuf:"bytes,2,opt,name=Id,proto3" json:"Id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BranchReference) Reset() {
+	*x = BranchReference{}
+	mi := &file_observation_reactors_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BranchReference) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BranchReference) ProtoMessage() {}
+
+func (x *BranchReference) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_reactors_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BranchReference.ProtoReflect.Descriptor instead.
+func (*BranchReference) Descriptor() ([]byte, []int) {
+	return file_observation_reactors_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BranchReference) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *BranchReference) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
 type Causation struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Occurred      *SerializableDateTimeOffset `protobuf:"bytes,1,opt,name=Occurred,proto3" json:"Occurred,omitempty"`
@@ -366,7 +418,7 @@ type Causation struct {
 
 func (x *Causation) Reset() {
 	*x = Causation{}
-	mi := &file_observation_reactors_proto_msgTypes[1]
+	mi := &file_observation_reactors_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -378,7 +430,7 @@ func (x *Causation) String() string {
 func (*Causation) ProtoMessage() {}
 
 func (x *Causation) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[1]
+	mi := &file_observation_reactors_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -391,7 +443,7 @@ func (x *Causation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Causation.ProtoReflect.Descriptor instead.
 func (*Causation) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{1}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Causation) GetOccurred() *SerializableDateTimeOffset {
@@ -437,13 +489,15 @@ type EventContext struct {
 	EventSource        string                      `protobuf:"bytes,18,opt,name=EventSource,proto3" json:"EventSource,omitempty"`
 	AppendedGeneration uint32                      `protobuf:"varint,19,opt,name=AppendedGeneration,proto3" json:"AppendedGeneration,omitempty"`
 	CompensationFor    uint64                      `protobuf:"varint,20,opt,name=CompensationFor,proto3" json:"CompensationFor,omitempty"`
+	Rehearsal          string                      `protobuf:"bytes,21,opt,name=Rehearsal,proto3" json:"Rehearsal,omitempty"`
+	Branch             *BranchReference            `protobuf:"bytes,22,opt,name=Branch,proto3" json:"Branch,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *EventContext) Reset() {
 	*x = EventContext{}
-	mi := &file_observation_reactors_proto_msgTypes[2]
+	mi := &file_observation_reactors_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -455,7 +509,7 @@ func (x *EventContext) String() string {
 func (*EventContext) ProtoMessage() {}
 
 func (x *EventContext) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[2]
+	mi := &file_observation_reactors_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -468,7 +522,7 @@ func (x *EventContext) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventContext.ProtoReflect.Descriptor instead.
 func (*EventContext) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{2}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *EventContext) GetEventType() *EventType {
@@ -611,6 +665,20 @@ func (x *EventContext) GetCompensationFor() uint64 {
 	return 0
 }
 
+func (x *EventContext) GetRehearsal() string {
+	if x != nil {
+		return x.Rehearsal
+	}
+	return ""
+}
+
+func (x *EventContext) GetBranch() *BranchReference {
+	if x != nil {
+		return x.Branch
+	}
+	return nil
+}
+
 type EventRevision struct {
 	state         protoimpl.MessageState      `protogen:"open.v1"`
 	Generation    uint32                      `protobuf:"varint,1,opt,name=Generation,proto3" json:"Generation,omitempty"`
@@ -624,7 +692,7 @@ type EventRevision struct {
 
 func (x *EventRevision) Reset() {
 	*x = EventRevision{}
-	mi := &file_observation_reactors_proto_msgTypes[3]
+	mi := &file_observation_reactors_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +704,7 @@ func (x *EventRevision) String() string {
 func (*EventRevision) ProtoMessage() {}
 
 func (x *EventRevision) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[3]
+	mi := &file_observation_reactors_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +717,7 @@ func (x *EventRevision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventRevision.ProtoReflect.Descriptor instead.
 func (*EventRevision) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{3}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *EventRevision) GetGeneration() uint32 {
@@ -698,7 +766,7 @@ type EventType struct {
 
 func (x *EventType) Reset() {
 	*x = EventType{}
-	mi := &file_observation_reactors_proto_msgTypes[4]
+	mi := &file_observation_reactors_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -710,7 +778,7 @@ func (x *EventType) String() string {
 func (*EventType) ProtoMessage() {}
 
 func (x *EventType) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[4]
+	mi := &file_observation_reactors_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -723,7 +791,7 @@ func (x *EventType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventType.ProtoReflect.Descriptor instead.
 func (*EventType) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{4}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *EventType) GetId() string {
@@ -757,7 +825,7 @@ type EventTypeWithKeyExpression struct {
 
 func (x *EventTypeWithKeyExpression) Reset() {
 	*x = EventTypeWithKeyExpression{}
-	mi := &file_observation_reactors_proto_msgTypes[5]
+	mi := &file_observation_reactors_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -769,7 +837,7 @@ func (x *EventTypeWithKeyExpression) String() string {
 func (*EventTypeWithKeyExpression) ProtoMessage() {}
 
 func (x *EventTypeWithKeyExpression) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[5]
+	mi := &file_observation_reactors_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -782,7 +850,7 @@ func (x *EventTypeWithKeyExpression) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeWithKeyExpression.ProtoReflect.Descriptor instead.
 func (*EventTypeWithKeyExpression) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{5}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EventTypeWithKeyExpression) GetEventType() *EventType {
@@ -814,7 +882,7 @@ type EventsToObserve struct {
 
 func (x *EventsToObserve) Reset() {
 	*x = EventsToObserve{}
-	mi := &file_observation_reactors_proto_msgTypes[6]
+	mi := &file_observation_reactors_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -826,7 +894,7 @@ func (x *EventsToObserve) String() string {
 func (*EventsToObserve) ProtoMessage() {}
 
 func (x *EventsToObserve) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[6]
+	mi := &file_observation_reactors_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -839,7 +907,7 @@ func (x *EventsToObserve) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventsToObserve.ProtoReflect.Descriptor instead.
 func (*EventsToObserve) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{6}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *EventsToObserve) GetPartition() string {
@@ -902,7 +970,7 @@ type HasReactorRequest struct {
 
 func (x *HasReactorRequest) Reset() {
 	*x = HasReactorRequest{}
-	mi := &file_observation_reactors_proto_msgTypes[7]
+	mi := &file_observation_reactors_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -914,7 +982,7 @@ func (x *HasReactorRequest) String() string {
 func (*HasReactorRequest) ProtoMessage() {}
 
 func (x *HasReactorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[7]
+	mi := &file_observation_reactors_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -927,7 +995,7 @@ func (x *HasReactorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HasReactorRequest.ProtoReflect.Descriptor instead.
 func (*HasReactorRequest) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{7}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *HasReactorRequest) GetEventStore() string {
@@ -961,7 +1029,7 @@ type HasReactorResponse struct {
 
 func (x *HasReactorResponse) Reset() {
 	*x = HasReactorResponse{}
-	mi := &file_observation_reactors_proto_msgTypes[8]
+	mi := &file_observation_reactors_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -973,7 +1041,7 @@ func (x *HasReactorResponse) String() string {
 func (*HasReactorResponse) ProtoMessage() {}
 
 func (x *HasReactorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[8]
+	mi := &file_observation_reactors_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -986,7 +1054,7 @@ func (x *HasReactorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HasReactorResponse.ProtoReflect.Descriptor instead.
 func (*HasReactorResponse) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{8}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *HasReactorResponse) GetExists() bool {
@@ -1015,7 +1083,7 @@ type Identity struct {
 
 func (x *Identity) Reset() {
 	*x = Identity{}
-	mi := &file_observation_reactors_proto_msgTypes[9]
+	mi := &file_observation_reactors_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1027,7 +1095,7 @@ func (x *Identity) String() string {
 func (*Identity) ProtoMessage() {}
 
 func (x *Identity) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[9]
+	mi := &file_observation_reactors_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1040,7 +1108,7 @@ func (x *Identity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Identity.ProtoReflect.Descriptor instead.
 func (*Identity) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{9}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Identity) GetSubject() string {
@@ -1081,7 +1149,7 @@ type NamedTag struct {
 
 func (x *NamedTag) Reset() {
 	*x = NamedTag{}
-	mi := &file_observation_reactors_proto_msgTypes[10]
+	mi := &file_observation_reactors_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1093,7 +1161,7 @@ func (x *NamedTag) String() string {
 func (*NamedTag) ProtoMessage() {}
 
 func (x *NamedTag) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[10]
+	mi := &file_observation_reactors_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1106,7 +1174,7 @@ func (x *NamedTag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedTag.ProtoReflect.Descriptor instead.
 func (*NamedTag) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{10}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *NamedTag) GetName() string {
@@ -1134,7 +1202,7 @@ type ObserverFilters struct {
 
 func (x *ObserverFilters) Reset() {
 	*x = ObserverFilters{}
-	mi := &file_observation_reactors_proto_msgTypes[11]
+	mi := &file_observation_reactors_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1146,7 +1214,7 @@ func (x *ObserverFilters) String() string {
 func (*ObserverFilters) ProtoMessage() {}
 
 func (x *ObserverFilters) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[11]
+	mi := &file_observation_reactors_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1159,7 +1227,7 @@ func (x *ObserverFilters) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserverFilters.ProtoReflect.Descriptor instead.
 func (*ObserverFilters) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{11}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ObserverFilters) GetFilterTags() []string {
@@ -1193,7 +1261,7 @@ type OneOf_RegisterReactor_ReactorResult struct {
 
 func (x *OneOf_RegisterReactor_ReactorResult) Reset() {
 	*x = OneOf_RegisterReactor_ReactorResult{}
-	mi := &file_observation_reactors_proto_msgTypes[12]
+	mi := &file_observation_reactors_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1205,7 +1273,7 @@ func (x *OneOf_RegisterReactor_ReactorResult) String() string {
 func (*OneOf_RegisterReactor_ReactorResult) ProtoMessage() {}
 
 func (x *OneOf_RegisterReactor_ReactorResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[12]
+	mi := &file_observation_reactors_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1218,7 +1286,7 @@ func (x *OneOf_RegisterReactor_ReactorResult) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use OneOf_RegisterReactor_ReactorResult.ProtoReflect.Descriptor instead.
 func (*OneOf_RegisterReactor_ReactorResult) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{12}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *OneOf_RegisterReactor_ReactorResult) GetValue0() *RegisterReactor {
@@ -1247,7 +1315,7 @@ type PageDelivery struct {
 
 func (x *PageDelivery) Reset() {
 	*x = PageDelivery{}
-	mi := &file_observation_reactors_proto_msgTypes[13]
+	mi := &file_observation_reactors_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1259,7 +1327,7 @@ func (x *PageDelivery) String() string {
 func (*PageDelivery) ProtoMessage() {}
 
 func (x *PageDelivery) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[13]
+	mi := &file_observation_reactors_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1272,7 +1340,7 @@ func (x *PageDelivery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PageDelivery.ProtoReflect.Descriptor instead.
 func (*PageDelivery) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{13}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PageDelivery) GetEnabled() bool {
@@ -1313,7 +1381,7 @@ type PartitionEvents struct {
 
 func (x *PartitionEvents) Reset() {
 	*x = PartitionEvents{}
-	mi := &file_observation_reactors_proto_msgTypes[14]
+	mi := &file_observation_reactors_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1325,7 +1393,7 @@ func (x *PartitionEvents) String() string {
 func (*PartitionEvents) ProtoMessage() {}
 
 func (x *PartitionEvents) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[14]
+	mi := &file_observation_reactors_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1338,7 +1406,7 @@ func (x *PartitionEvents) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartitionEvents.ProtoReflect.Descriptor instead.
 func (*PartitionEvents) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{14}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *PartitionEvents) GetPartition() string {
@@ -1370,7 +1438,7 @@ type PartitionResult struct {
 
 func (x *PartitionResult) Reset() {
 	*x = PartitionResult{}
-	mi := &file_observation_reactors_proto_msgTypes[15]
+	mi := &file_observation_reactors_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1382,7 +1450,7 @@ func (x *PartitionResult) String() string {
 func (*PartitionResult) ProtoMessage() {}
 
 func (x *PartitionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[15]
+	mi := &file_observation_reactors_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1395,7 +1463,7 @@ func (x *PartitionResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PartitionResult.ProtoReflect.Descriptor instead.
 func (*PartitionResult) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{15}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *PartitionResult) GetPartition() string {
@@ -1464,7 +1532,7 @@ type ReactorDefinition struct {
 
 func (x *ReactorDefinition) Reset() {
 	*x = ReactorDefinition{}
-	mi := &file_observation_reactors_proto_msgTypes[16]
+	mi := &file_observation_reactors_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1476,7 +1544,7 @@ func (x *ReactorDefinition) String() string {
 func (*ReactorDefinition) ProtoMessage() {}
 
 func (x *ReactorDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[16]
+	mi := &file_observation_reactors_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1489,7 +1557,7 @@ func (x *ReactorDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactorDefinition.ProtoReflect.Descriptor instead.
 func (*ReactorDefinition) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{16}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ReactorDefinition) GetReactorId() string {
@@ -1564,7 +1632,7 @@ type ReactorMessage struct {
 
 func (x *ReactorMessage) Reset() {
 	*x = ReactorMessage{}
-	mi := &file_observation_reactors_proto_msgTypes[17]
+	mi := &file_observation_reactors_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1576,7 +1644,7 @@ func (x *ReactorMessage) String() string {
 func (*ReactorMessage) ProtoMessage() {}
 
 func (x *ReactorMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[17]
+	mi := &file_observation_reactors_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1589,7 +1657,7 @@ func (x *ReactorMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactorMessage.ProtoReflect.Descriptor instead.
 func (*ReactorMessage) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{17}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ReactorMessage) GetContent() *OneOf_RegisterReactor_ReactorResult {
@@ -1615,7 +1683,7 @@ type ReactorResult struct {
 
 func (x *ReactorResult) Reset() {
 	*x = ReactorResult{}
-	mi := &file_observation_reactors_proto_msgTypes[18]
+	mi := &file_observation_reactors_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1627,7 +1695,7 @@ func (x *ReactorResult) String() string {
 func (*ReactorResult) ProtoMessage() {}
 
 func (x *ReactorResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[18]
+	mi := &file_observation_reactors_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1640,7 +1708,7 @@ func (x *ReactorResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactorResult.ProtoReflect.Descriptor instead.
 func (*ReactorResult) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{18}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ReactorResult) GetPartition() string {
@@ -1712,7 +1780,7 @@ type RegisterReactor struct {
 
 func (x *RegisterReactor) Reset() {
 	*x = RegisterReactor{}
-	mi := &file_observation_reactors_proto_msgTypes[19]
+	mi := &file_observation_reactors_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1724,7 +1792,7 @@ func (x *RegisterReactor) String() string {
 func (*RegisterReactor) ProtoMessage() {}
 
 func (x *RegisterReactor) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[19]
+	mi := &file_observation_reactors_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1737,7 +1805,7 @@ func (x *RegisterReactor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterReactor.ProtoReflect.Descriptor instead.
 func (*RegisterReactor) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{19}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RegisterReactor) GetConnectionId() string {
@@ -1785,7 +1853,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_observation_reactors_proto_msgTypes[20]
+	mi := &file_observation_reactors_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1797,7 +1865,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_reactors_proto_msgTypes[20]
+	mi := &file_observation_reactors_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1810,7 +1878,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_observation_reactors_proto_rawDescGZIP(), []int{20}
+	return file_observation_reactors_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -1833,7 +1901,10 @@ const file_observation_reactors_proto_rawDesc = "" +
 	"\x13GenerationalContent\x18\x05 \x03(\v2W.Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContentEntryR\x13GenerationalContent\x1aF\n" +
 	"\x18GenerationalContentEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x05R\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb3\x02\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"5\n" +
+	"\x0fBranchReference\x12\x12\n" +
+	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x0e\n" +
+	"\x02Id\x18\x02 \x01(\tR\x02Id\"\xb3\x02\n" +
 	"\tCausation\x12g\n" +
 	"\bOccurred\x18\x01 \x01(\v2K.Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffsetR\bOccurred\x12\x12\n" +
 	"\x04Type\x18\x02 \x01(\tR\x04Type\x12j\n" +
@@ -1842,7 +1913,7 @@ const file_observation_reactors_proto_rawDesc = "" +
 	"Properties\x1a=\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc4\b\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xbc\t\n" +
 	"\fEventContext\x12X\n" +
 	"\tEventType\x18\x01 \x01(\v2:.Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeR\tEventType\x12(\n" +
 	"\x0fEventSourceType\x18\x02 \x01(\tR\x0fEventSourceType\x12$\n" +
@@ -1866,7 +1937,9 @@ const file_observation_reactors_proto_rawDesc = "" +
 	"\tNamedTags\x18\x11 \x03(\v29.Cratis.Chronicle.Contracts.Observation.Reactors.NamedTagR\tNamedTags\x12 \n" +
 	"\vEventSource\x18\x12 \x01(\tR\vEventSource\x12.\n" +
 	"\x12AppendedGeneration\x18\x13 \x01(\rR\x12AppendedGeneration\x12(\n" +
-	"\x0fCompensationFor\x18\x14 \x01(\x04R\x0fCompensationFor\"\xaf\x02\n" +
+	"\x0fCompensationFor\x18\x14 \x01(\x04R\x0fCompensationFor\x12\x1c\n" +
+	"\tRehearsal\x18\x15 \x01(\tR\tRehearsal\x12X\n" +
+	"\x06Branch\x18\x16 \x01(\v2@.Cratis.Chronicle.Contracts.Observation.Reactors.BranchReferenceR\x06Branch\"\xaf\x02\n" +
 	"\rEventRevision\x12\x1e\n" +
 	"\n" +
 	"Generation\x18\x01 \x01(\rR\n" +
@@ -2024,7 +2097,7 @@ func file_observation_reactors_proto_rawDescGZIP() []byte {
 }
 
 var file_observation_reactors_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_observation_reactors_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_observation_reactors_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_observation_reactors_proto_goTypes = []any{
 	(EventGenerationDelivery)(0),                // 0: Cratis.Chronicle.Contracts.Observation.Reactors.EventGenerationDelivery
 	(EventObservationState)(0),                  // 1: Cratis.Chronicle.Contracts.Observation.Reactors.EventObservationState
@@ -2032,72 +2105,74 @@ var file_observation_reactors_proto_goTypes = []any{
 	(ObservationState)(0),                       // 3: Cratis.Chronicle.Contracts.Observation.Reactors.ObservationState
 	(ReplayState)(0),                            // 4: Cratis.Chronicle.Contracts.Observation.Reactors.ReplayState
 	(*AppendedEvent)(nil),                       // 5: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent
-	(*Causation)(nil),                           // 6: Cratis.Chronicle.Contracts.Observation.Reactors.Causation
-	(*EventContext)(nil),                        // 7: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext
-	(*EventRevision)(nil),                       // 8: Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision
-	(*EventType)(nil),                           // 9: Cratis.Chronicle.Contracts.Observation.Reactors.EventType
-	(*EventTypeWithKeyExpression)(nil),          // 10: Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeWithKeyExpression
-	(*EventsToObserve)(nil),                     // 11: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve
-	(*HasReactorRequest)(nil),                   // 12: Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorRequest
-	(*HasReactorResponse)(nil),                  // 13: Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorResponse
-	(*Identity)(nil),                            // 14: Cratis.Chronicle.Contracts.Observation.Reactors.Identity
-	(*NamedTag)(nil),                            // 15: Cratis.Chronicle.Contracts.Observation.Reactors.NamedTag
-	(*ObserverFilters)(nil),                     // 16: Cratis.Chronicle.Contracts.Observation.Reactors.ObserverFilters
-	(*OneOf_RegisterReactor_ReactorResult)(nil), // 17: Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult
-	(*PageDelivery)(nil),                        // 18: Cratis.Chronicle.Contracts.Observation.Reactors.PageDelivery
-	(*PartitionEvents)(nil),                     // 19: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEvents
-	(*PartitionResult)(nil),                     // 20: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionResult
-	(*ReactorDefinition)(nil),                   // 21: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition
-	(*ReactorMessage)(nil),                      // 22: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorMessage
-	(*ReactorResult)(nil),                       // 23: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult
-	(*RegisterReactor)(nil),                     // 24: Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor
-	(*SerializableDateTimeOffset)(nil),          // 25: Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
-	nil,                                         // 26: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContentEntry
-	nil,                                         // 27: Cratis.Chronicle.Contracts.Observation.Reactors.Causation.PropertiesEntry
-	(*bcl.Guid)(nil),                            // 28: bcl.Guid
+	(*BranchReference)(nil),                     // 6: Cratis.Chronicle.Contracts.Observation.Reactors.BranchReference
+	(*Causation)(nil),                           // 7: Cratis.Chronicle.Contracts.Observation.Reactors.Causation
+	(*EventContext)(nil),                        // 8: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext
+	(*EventRevision)(nil),                       // 9: Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision
+	(*EventType)(nil),                           // 10: Cratis.Chronicle.Contracts.Observation.Reactors.EventType
+	(*EventTypeWithKeyExpression)(nil),          // 11: Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeWithKeyExpression
+	(*EventsToObserve)(nil),                     // 12: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve
+	(*HasReactorRequest)(nil),                   // 13: Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorRequest
+	(*HasReactorResponse)(nil),                  // 14: Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorResponse
+	(*Identity)(nil),                            // 15: Cratis.Chronicle.Contracts.Observation.Reactors.Identity
+	(*NamedTag)(nil),                            // 16: Cratis.Chronicle.Contracts.Observation.Reactors.NamedTag
+	(*ObserverFilters)(nil),                     // 17: Cratis.Chronicle.Contracts.Observation.Reactors.ObserverFilters
+	(*OneOf_RegisterReactor_ReactorResult)(nil), // 18: Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult
+	(*PageDelivery)(nil),                        // 19: Cratis.Chronicle.Contracts.Observation.Reactors.PageDelivery
+	(*PartitionEvents)(nil),                     // 20: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEvents
+	(*PartitionResult)(nil),                     // 21: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionResult
+	(*ReactorDefinition)(nil),                   // 22: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition
+	(*ReactorMessage)(nil),                      // 23: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorMessage
+	(*ReactorResult)(nil),                       // 24: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult
+	(*RegisterReactor)(nil),                     // 25: Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor
+	(*SerializableDateTimeOffset)(nil),          // 26: Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
+	nil,                                         // 27: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContentEntry
+	nil,                                         // 28: Cratis.Chronicle.Contracts.Observation.Reactors.Causation.PropertiesEntry
+	(*bcl.Guid)(nil),                            // 29: bcl.Guid
 }
 var file_observation_reactors_proto_depIdxs = []int32{
-	7,  // 0: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.Context:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventContext
-	8,  // 1: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.Revisions:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision
-	26, // 2: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContent:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContentEntry
-	25, // 3: Cratis.Chronicle.Contracts.Observation.Reactors.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
-	27, // 4: Cratis.Chronicle.Contracts.Observation.Reactors.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Causation.PropertiesEntry
-	9,  // 5: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventType
-	25, // 6: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
-	28, // 7: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.CorrelationId:type_name -> bcl.Guid
-	6,  // 8: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Causation
-	14, // 9: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Identity
+	8,  // 0: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.Context:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventContext
+	9,  // 1: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.Revisions:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision
+	27, // 2: Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContent:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent.GenerationalContentEntry
+	26, // 3: Cratis.Chronicle.Contracts.Observation.Reactors.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
+	28, // 4: Cratis.Chronicle.Contracts.Observation.Reactors.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Causation.PropertiesEntry
+	10, // 5: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventType
+	26, // 6: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
+	29, // 7: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.CorrelationId:type_name -> bcl.Guid
+	7,  // 8: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Causation
+	15, // 9: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Identity
 	1,  // 10: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.ObservationState:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventObservationState
-	15, // 11: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.NamedTag
-	14, // 12: Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Identity
-	25, // 13: Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
-	9,  // 14: Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeWithKeyExpression.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventType
-	5,  // 15: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent
-	4,  // 16: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.ReplayState:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ReplayState
-	19, // 17: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEvents
-	2,  // 18: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.Origin:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObservationOrigin
-	14, // 19: Cratis.Chronicle.Contracts.Observation.Reactors.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Identity
-	24, // 20: Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult.Value0:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor
-	23, // 21: Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult.Value1:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult
-	5,  // 22: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEvents.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent
-	3,  // 23: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObservationState
-	10, // 24: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeWithKeyExpression
-	16, // 25: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition.Filters:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObserverFilters
-	0,  // 26: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventGenerationDelivery
-	17, // 27: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorMessage.Content:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult
-	3,  // 28: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObservationState
-	20, // 29: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.PartitionResult
-	21, // 30: Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor.Reactor:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition
-	18, // 31: Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor.PageDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.PageDelivery
-	12, // 32: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.HasReactor:input_type -> Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorRequest
-	22, // 33: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.Observe:input_type -> Cratis.Chronicle.Contracts.Observation.Reactors.ReactorMessage
-	13, // 34: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.HasReactor:output_type -> Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorResponse
-	11, // 35: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.Observe:output_type -> Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve
-	34, // [34:36] is the sub-list for method output_type
-	32, // [32:34] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	16, // 11: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.NamedTag
+	6,  // 12: Cratis.Chronicle.Contracts.Observation.Reactors.EventContext.Branch:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.BranchReference
+	15, // 13: Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision.CausedBy:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Identity
+	26, // 14: Cratis.Chronicle.Contracts.Observation.Reactors.EventRevision.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.SerializableDateTimeOffset
+	10, // 15: Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeWithKeyExpression.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventType
+	5,  // 16: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent
+	4,  // 17: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.ReplayState:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ReplayState
+	20, // 18: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEvents
+	2,  // 19: Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve.Origin:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObservationOrigin
+	15, // 20: Cratis.Chronicle.Contracts.Observation.Reactors.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.Identity
+	25, // 21: Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult.Value0:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor
+	24, // 22: Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult.Value1:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult
+	5,  // 23: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEvents.Events:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEvent
+	3,  // 24: Cratis.Chronicle.Contracts.Observation.Reactors.PartitionResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObservationState
+	11, // 25: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeWithKeyExpression
+	17, // 26: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition.Filters:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObserverFilters
+	0,  // 27: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.EventGenerationDelivery
+	18, // 28: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorMessage.Content:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.OneOf_RegisterReactor_ReactorResult
+	3,  // 29: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult.State:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ObservationState
+	21, // 30: Cratis.Chronicle.Contracts.Observation.Reactors.ReactorResult.Partitions:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.PartitionResult
+	22, // 31: Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor.Reactor:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.ReactorDefinition
+	19, // 32: Cratis.Chronicle.Contracts.Observation.Reactors.RegisterReactor.PageDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.Reactors.PageDelivery
+	13, // 33: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.HasReactor:input_type -> Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorRequest
+	23, // 34: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.Observe:input_type -> Cratis.Chronicle.Contracts.Observation.Reactors.ReactorMessage
+	14, // 35: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.HasReactor:output_type -> Cratis.Chronicle.Contracts.Observation.Reactors.HasReactorResponse
+	12, // 36: Cratis.Chronicle.Contracts.Observation.Reactors.Reactors.Observe:output_type -> Cratis.Chronicle.Contracts.Observation.Reactors.EventsToObserve
+	35, // [35:37] is the sub-list for method output_type
+	33, // [33:35] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_observation_reactors_proto_init() }
@@ -2111,7 +2186,7 @@ func file_observation_reactors_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_observation_reactors_proto_rawDesc), len(file_observation_reactors_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

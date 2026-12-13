@@ -44,16 +44,17 @@ func (*HistoricalProtectedPersonReactor) Observe(ProtectedPersonV1) {
 	panic("historical protected handler must not run")
 }
 
-// Characterizes kernel 19.32.3. Chronicle#4456 (fixed in 19.32.2) makes
+// Characterizes kernel 19.240.0. Chronicle#4456 (fixed in 19.32.2) makes
 // migrations transform plaintext and protect every generation for the original
 // subject: the event's current representation and projections built from it
-// release correctly, before and after erasure. The kernel still releases only
-// the current representation, though: other generations in GenerationalContent
-// reach clients as ciphertext (Chronicle#4623,
-// https://github.com/Cratis/Chronicle/issues/4623). The SDK now refuses protected
-// alternate-generation decoding and historical protected observers (Chronicle.Go#90).
-// Remove the guard per Chronicle.Go#96 once the kernel releases other generations;
-// this test checks the raw kernel content independently of the SDK refusal.
+// release correctly, before and after erasure. Up to 19.32.3 the kernel released
+// only the current representation; Chronicle#4623
+// (https://github.com/Cratis/Chronicle/issues/4623) is fixed by 19.240.0, so
+// every generation in GenerationalContent is now released, and erased with the
+// subject. The SDK still refuses protected alternate-generation decoding and
+// historical protected observers (Chronicle.Go#90) until that guard is lifted
+// deliberately per Chronicle.Go#96; this test checks the raw kernel content
+// independently of the SDK refusal.
 func TestKernelProtectedEventGenerationMigrationProfile(t *testing.T) {
 	f := newKernelFixture(t)
 	subject := uuid.NewString()
@@ -74,11 +75,12 @@ func TestKernelProtectedEventGenerationMigrationProfile(t *testing.T) {
 	assertProtectedPersonCurrent(t, catalog, readSource("new"))
 	reader := readmodels.For(store.ReadModels(), model)
 	assertProtectedPersonReplay(t, f.ctx, reader, subject)
-	assertProtectedPersonOtherGenerations(t, catalog, readSource)
+	assertProtectedPersonOtherGenerations(t, catalog, readSource, false)
 	if err := store.Compliance().ErasePII(f.ctx, subject); err != nil {
 		t.Fatal(err)
 	}
 	assertErasedProtectedPeople(t, catalog, readSource)
+	assertProtectedPersonOtherGenerations(t, catalog, readSource, true)
 	assertErasedProtectedPersonReplay(t, f.ctx, reader)
 }
 
@@ -196,18 +198,18 @@ func assertProtectedPersonReplay(t *testing.T, ctx context.Context, reader *read
 	}
 }
 
-func assertProtectedPersonOtherGenerations(t *testing.T, catalog *events.Catalog, readSource func(events.SourceID) events.Appended) {
+func assertProtectedPersonOtherGenerations(t *testing.T, catalog *events.Catalog, readSource func(events.SourceID) events.Appended, erased bool) {
 	t.Helper()
 	for _, source := range []events.SourceID{"old", "new"} {
 		appended := readSource(source)
-		assertProtectedPersonAlternateContent(t, source, appended)
+		assertProtectedPersonAlternateContent(t, source, appended, erased)
 		if _, err := events.Decode[ProtectedPersonV1](catalog, appended); !errors.Is(err, chronicle.ErrUnsupported) {
 			t.Fatalf("protected alternate-generation decode for %s: %v, want ErrUnsupported", source, err)
 		}
 	}
 }
 
-func assertProtectedPersonAlternateContent(t *testing.T, source events.SourceID, appended events.Appended) {
+func assertProtectedPersonAlternateContent(t *testing.T, source events.SourceID, appended events.Appended, erased bool) {
 	t.Helper()
 	if len(appended.GenerationalContent) == 0 {
 		t.Fatalf("kernel witness has no alternate generational content for %s", source)
@@ -220,27 +222,43 @@ func assertProtectedPersonAlternateContent(t *testing.T, source events.SourceID,
 	// The historical event may expose a different alternate generation. Inspect
 	// every supplied representation, not an SDK-decoded or invented fallback.
 	for generation, content := range appended.GenerationalContent {
-		assertProtectedPersonGenerationCiphertext(t, source, generation, content)
+		assertProtectedPersonGenerationReleased(t, source, generation, content, erased)
 	}
 }
 
-func assertProtectedPersonGenerationCiphertext(t *testing.T, source events.SourceID, generation events.Generation, content json.RawMessage) {
+// assertProtectedPersonGenerationReleased checks that the kernel releases each
+// generation's protected fields as their plaintext, with personal data emptied
+// once the subject is erased. Values are never printed.
+func assertProtectedPersonGenerationReleased(t *testing.T, source events.SourceID, generation events.Generation, content json.RawMessage, erased bool) {
 	t.Helper()
-	var fields []string
+	first, last, secret := "Ada", "Lovelace", "migrated-secret"
+	if source == "new" {
+		first, last, secret = "Grace", "Hopper", "current-secret"
+	}
+	if erased {
+		first, last = "", ""
+	}
+	var want map[string]string
 	switch generation {
 	case 1:
-		fields = []string{"Name", "Secret"}
+		name := first + " " + last
+		if erased {
+			name = ""
+		}
+		want = map[string]string{"Name": name, "Secret": secret}
 	case 2:
-		fields = []string{"FirstName", "LastName", "Secret"}
+		want = map[string]string{"FirstName": first, "LastName": last, "Secret": secret}
 	default:
 		t.Fatalf("kernel witness has unexpected alternate generation %d for %s", generation, source)
 	}
-	err := protectedGenerationContentError(content, fields)
-	if errors.Is(err, errProtectedPlaintext) {
-		t.Fatalf("Chronicle now releases generational content for %s; lift the protected-migration limit: generation %d", source, generation)
+	var document map[string]any
+	if err := json.Unmarshal(content, &document); err != nil || document == nil {
+		t.Fatalf("kernel witness has invalid alternate generation %d for %s", generation, source)
 	}
-	if err != nil {
-		t.Fatalf("kernel witness has invalid protected fields in alternate generation %d for %s: %v", generation, source, err)
+	for field, value := range want {
+		if released, ok := document[field].(string); !ok || released != value {
+			t.Fatalf("kernel does not release %s in alternate generation %d for %s (erased=%t)", field, generation, source, erased)
+		}
 	}
 }
 

@@ -10,8 +10,10 @@ import (
 	"fmt"
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 
+	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/diagnostics"
 	"github.com/cratis/chronicle.go/internal/faults"
@@ -51,6 +53,7 @@ type configuration struct {
 	batchMethods       map[string][]observation.Observed
 	key                func(context.Context, any, events.Context) (readmodels.Key, error)
 	logger             *slog.Logger
+	branches           []branches.Name
 	loggerSet          bool
 	invalid            bool
 }
@@ -109,6 +112,25 @@ func WithReadModelKey(resolve func(context.Context, any, events.Context) (readmo
 // ownership and redaction contract. Standalone declarations capture slog.Default.
 func WithLogger(logger *slog.Logger) Option {
 	return func(c *configuration) { c.logger, c.loggerSet = logger, true; c.invalid = c.invalid || logger == nil }
+}
+
+// RunsInBranch opts the reactor in to running in every branch with the name.
+// Reactors run in rehearsals like they run in production, but a branch is for
+// trying things out without effects: no reactor runs in a branch unless it opts in
+// for the branch's name and the branch's event store is opened through its handle.
+// Repeat the option for more names; a blank name is invalid. This mirrors .NET's
+// RunsInBranchAttribute.
+func RunsInBranch(name branches.Name) Option {
+	return func(c *configuration) {
+		c.branches = append(c.branches, name)
+		c.invalid = c.invalid || strings.TrimSpace(string(name)) == ""
+	}
+}
+
+// RunsInBranch reports whether the reactor opted in to running in branches with
+// the name. Names are compared exactly, as in .NET.
+func (p *Plan) RunsInBranch(name branches.Name) bool {
+	return slices.Contains(p.declaration.config.branches, name)
 }
 
 // WithHandler adds an explicit typed callback. Duplicate event bindings are errors,

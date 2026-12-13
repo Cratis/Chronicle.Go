@@ -1819,6 +1819,8 @@ type ObserveOccurrencesRequest struct {
 	Namespace        string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
 	Trigger          string                 `protobuf:"bytes,3,opt,name=Trigger,proto3" json:"Trigger,omitempty"`
 	ApplicationScope bool                   `protobuf:"varint,4,opt,name=ApplicationScope,proto3" json:"ApplicationScope,omitempty"`
+	WakeOnly         bool                   `protobuf:"varint,5,opt,name=WakeOnly,proto3" json:"WakeOnly,omitempty"`
+	Limit            int32                  `protobuf:"varint,6,opt,name=Limit,proto3" json:"Limit,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -1879,6 +1881,20 @@ func (x *ObserveOccurrencesRequest) GetApplicationScope() bool {
 		return x.ApplicationScope
 	}
 	return false
+}
+
+func (x *ObserveOccurrencesRequest) GetWakeOnly() bool {
+	if x != nil {
+		return x.WakeOnly
+	}
+	return false
+}
+
+func (x *ObserveOccurrencesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
 }
 
 type OccurrenceClaimDetails struct {
@@ -3450,14 +3466,16 @@ const file_occurrences_proto_rawDesc = "" +
 	"EventStore\x12\x1c\n" +
 	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\"\n" +
 	"\fOccurrenceId\x18\x03 \x01(\tR\fOccurrenceId\x12*\n" +
-	"\x10ApplicationScope\x18\x04 \x01(\bR\x10ApplicationScope\"\x9f\x01\n" +
+	"\x10ApplicationScope\x18\x04 \x01(\bR\x10ApplicationScope\"\xd1\x01\n" +
 	"\x19ObserveOccurrencesRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
 	"EventStore\x12\x1c\n" +
 	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\x18\n" +
 	"\aTrigger\x18\x03 \x01(\tR\aTrigger\x12*\n" +
-	"\x10ApplicationScope\x18\x04 \x01(\bR\x10ApplicationScope\"\xa2\x04\n" +
+	"\x10ApplicationScope\x18\x04 \x01(\bR\x10ApplicationScope\x12\x1a\n" +
+	"\bWakeOnly\x18\x05 \x01(\bR\bWakeOnly\x12\x14\n" +
+	"\x05Limit\x18\x06 \x01(\x05R\x05Limit\"\xa2\x04\n" +
 	"\x16OccurrenceClaimDetails\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12\x18\n" +
 	"\aTrigger\x18\x02 \x01(\tR\aTrigger\x12J\n" +

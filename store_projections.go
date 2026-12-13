@@ -6,12 +6,34 @@ package chronicle
 import (
 	"context"
 	"slices"
+	"time"
 
 	contracts "github.com/cratis/chronicle.go/contracts/projections"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/projections"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
+
+// Polling bounds for a projection registration the kernel applies in the
+// background, as in the .NET client's WaitForAcceptedRegistration.
+const (
+	projectionRegistrationFirstPoll = 50 * time.Millisecond
+	projectionRegistrationMaxPoll   = 2 * time.Second
+)
+
+// ProjectionRegistrationNotAppliedError reports projections the kernel accepted
+// but could not apply in the background. Reason is the kernel's description and
+// is kept out of Error because it is server-supplied.
+type ProjectionRegistrationNotAppliedError struct {
+	// Reason is the kernel's description of why it could not apply them.
+	Reason string
+}
+
+func (e *ProjectionRegistrationNotAppliedError) Error() string {
+	return "chronicle: the kernel accepted the projections but could not apply them"
+}
 
 // Projections returns a detached list of this store's immutable compiled
 // definitions. Use QueryProjection for kernel-executed, unregistered PDL queries.
@@ -53,6 +75,47 @@ func (s *EventStore) registerProjections(ctx context.Context, g *generation, roo
 		if response == nil {
 			return ErrProtocol
 		}
-		return nil
+		return s.awaitProjectionRegistration(ctx, g)
 	})
+}
+
+// awaitProjectionRegistration waits until the kernel has applied the projections
+// it accepted. Since Chronicle 19.240.0 the kernel answers Register once it has
+// taken the registration in and applies it in the background, so definitions,
+// decision reads and observers are only in place once the status says Applied.
+// The client registers without a registrant, so the status covers this store's
+// anonymous registrations. A kernel without the status applied the registration
+// before it answered.
+func (s *EventStore) awaitProjectionRegistration(ctx context.Context, g *generation) error {
+	client := contracts.NewProjectionsClient(g.transport)
+	delay := projectionRegistrationFirstPoll
+	for {
+		result, err := client.GetRegistrationStatus(ctx, &contracts.GetRegistrationStatusRequest{EventStore: string(s.name)})
+		if status.Code(err) == codes.Unimplemented {
+			return nil
+		}
+		if err != nil {
+			return wire.RPCError(err)
+		}
+		if result == nil {
+			return ErrProtocol
+		}
+		switch result.GetState() {
+		case contracts.RegistrationState_Applied:
+			return nil
+		case contracts.RegistrationState_Failed:
+			return &ProjectionRegistrationNotAppliedError{Reason: result.GetFailure()}
+		case contracts.RegistrationState_Pending:
+		default:
+			return ErrProtocol
+		}
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return ctx.Err()
+		case <-timer.C:
+		}
+		delay = min(delay*2, projectionRegistrationMaxPoll)
+	}
 }

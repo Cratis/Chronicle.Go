@@ -22,6 +22,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type NamespaceLifecycleStatus int32
+
+const (
+	NamespaceLifecycleStatus_Preparing        NamespaceLifecycleStatus = 0
+	NamespaceLifecycleStatus_Open             NamespaceLifecycleStatus = 1
+	NamespaceLifecycleStatus_Closing          NamespaceLifecycleStatus = 2
+	NamespaceLifecycleStatus_Removed          NamespaceLifecycleStatus = 3
+	NamespaceLifecycleStatus_RecoveryRequired NamespaceLifecycleStatus = 4
+)
+
+// Enum value maps for NamespaceLifecycleStatus.
+var (
+	NamespaceLifecycleStatus_name = map[int32]string{
+		0: "Preparing",
+		1: "Open",
+		2: "Closing",
+		3: "Removed",
+		4: "RecoveryRequired",
+	}
+	NamespaceLifecycleStatus_value = map[string]int32{
+		"Preparing":        0,
+		"Open":             1,
+		"Closing":          2,
+		"Removed":          3,
+		"RecoveryRequired": 4,
+	}
+)
+
+func (x NamespaceLifecycleStatus) Enum() *NamespaceLifecycleStatus {
+	p := new(NamespaceLifecycleStatus)
+	*p = x
+	return p
+}
+
+func (x NamespaceLifecycleStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (NamespaceLifecycleStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_namespaces_proto_enumTypes[0].Descriptor()
+}
+
+func (NamespaceLifecycleStatus) Type() protoreflect.EnumType {
+	return &file_namespaces_proto_enumTypes[0]
+}
+
+func (x NamespaceLifecycleStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use NamespaceLifecycleStatus.Descriptor instead.
+func (NamespaceLifecycleStatus) EnumDescriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{0}
+}
+
 type ValidationResultSeverity int32
 
 const (
@@ -58,11 +113,11 @@ func (x ValidationResultSeverity) String() string {
 }
 
 func (ValidationResultSeverity) Descriptor() protoreflect.EnumDescriptor {
-	return file_namespaces_proto_enumTypes[0].Descriptor()
+	return file_namespaces_proto_enumTypes[1].Descriptor()
 }
 
 func (ValidationResultSeverity) Type() protoreflect.EnumType {
-	return &file_namespaces_proto_enumTypes[0]
+	return &file_namespaces_proto_enumTypes[1]
 }
 
 func (x ValidationResultSeverity) Number() protoreflect.EnumNumber {
@@ -71,7 +126,75 @@ func (x ValidationResultSeverity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ValidationResultSeverity.Descriptor instead.
 func (ValidationResultSeverity) EnumDescriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{1}
+}
+
+type AbortNamespaceRemovalRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	EventStore       string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace        string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	OperationId      *bcl.Guid              `protobuf:"bytes,3,opt,name=OperationId,proto3" json:"OperationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	ExpectedRevision int64                  `protobuf:"varint,4,opt,name=ExpectedRevision,proto3" json:"ExpectedRevision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *AbortNamespaceRemovalRequest) Reset() {
+	*x = AbortNamespaceRemovalRequest{}
+	mi := &file_namespaces_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AbortNamespaceRemovalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AbortNamespaceRemovalRequest) ProtoMessage() {}
+
+func (x *AbortNamespaceRemovalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AbortNamespaceRemovalRequest.ProtoReflect.Descriptor instead.
+func (*AbortNamespaceRemovalRequest) Descriptor() ([]byte, []int) {
 	return file_namespaces_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *AbortNamespaceRemovalRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *AbortNamespaceRemovalRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *AbortNamespaceRemovalRequest) GetOperationId() *bcl.Guid {
+	if x != nil {
+		return x.OperationId
+	}
+	return nil
+}
+
+func (x *AbortNamespaceRemovalRequest) GetExpectedRevision() int64 {
+	if x != nil {
+		return x.ExpectedRevision
+	}
+	return 0
 }
 
 type AllNamespacesRequest struct {
@@ -83,7 +206,7 @@ type AllNamespacesRequest struct {
 
 func (x *AllNamespacesRequest) Reset() {
 	*x = AllNamespacesRequest{}
-	mi := &file_namespaces_proto_msgTypes[0]
+	mi := &file_namespaces_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -95,7 +218,7 @@ func (x *AllNamespacesRequest) String() string {
 func (*AllNamespacesRequest) ProtoMessage() {}
 
 func (x *AllNamespacesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[0]
+	mi := &file_namespaces_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -108,7 +231,7 @@ func (x *AllNamespacesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllNamespacesRequest.ProtoReflect.Descriptor instead.
 func (*AllNamespacesRequest) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{0}
+	return file_namespaces_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *AllNamespacesRequest) GetEventStore() string {
@@ -132,7 +255,7 @@ type CommandResult struct {
 
 func (x *CommandResult) Reset() {
 	*x = CommandResult{}
-	mi := &file_namespaces_proto_msgTypes[1]
+	mi := &file_namespaces_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -144,7 +267,7 @@ func (x *CommandResult) String() string {
 func (*CommandResult) ProtoMessage() {}
 
 func (x *CommandResult) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[1]
+	mi := &file_namespaces_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -157,7 +280,7 @@ func (x *CommandResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CommandResult.ProtoReflect.Descriptor instead.
 func (*CommandResult) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{1}
+	return file_namespaces_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CommandResult) GetCorrelationId() *bcl.Guid {
@@ -212,7 +335,7 @@ type EnsureNamespaceRequest struct {
 
 func (x *EnsureNamespaceRequest) Reset() {
 	*x = EnsureNamespaceRequest{}
-	mi := &file_namespaces_proto_msgTypes[2]
+	mi := &file_namespaces_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -224,7 +347,7 @@ func (x *EnsureNamespaceRequest) String() string {
 func (*EnsureNamespaceRequest) ProtoMessage() {}
 
 func (x *EnsureNamespaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[2]
+	mi := &file_namespaces_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -237,7 +360,7 @@ func (x *EnsureNamespaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnsureNamespaceRequest.ProtoReflect.Descriptor instead.
 func (*EnsureNamespaceRequest) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{2}
+	return file_namespaces_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *EnsureNamespaceRequest) GetEventStore() string {
@@ -254,6 +377,178 @@ func (x *EnsureNamespaceRequest) GetNamespace() string {
 	return ""
 }
 
+type GetNamespaceRemovalStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetNamespaceRemovalStatusRequest) Reset() {
+	*x = GetNamespaceRemovalStatusRequest{}
+	mi := &file_namespaces_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetNamespaceRemovalStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetNamespaceRemovalStatusRequest) ProtoMessage() {}
+
+func (x *GetNamespaceRemovalStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetNamespaceRemovalStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetNamespaceRemovalStatusRequest) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetNamespaceRemovalStatusRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *GetNamespaceRemovalStatusRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+type LookupNamespaceBindingRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LookupNamespaceBindingRequest) Reset() {
+	*x = LookupNamespaceBindingRequest{}
+	mi := &file_namespaces_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LookupNamespaceBindingRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LookupNamespaceBindingRequest) ProtoMessage() {}
+
+func (x *LookupNamespaceBindingRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LookupNamespaceBindingRequest.ProtoReflect.Descriptor instead.
+func (*LookupNamespaceBindingRequest) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *LookupNamespaceBindingRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *LookupNamespaceBindingRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+type NamespaceBindingResponse struct {
+	state           protoimpl.MessageState   `protogen:"open.v1"`
+	Namespace       string                   `protobuf:"bytes,1,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	Incarnation     *bcl.Guid                `protobuf:"bytes,2,opt,name=Incarnation,proto3" json:"Incarnation,omitempty"`
+	Status          NamespaceLifecycleStatus `protobuf:"varint,3,opt,name=Status,proto3,enum=Cratis.Chronicle.Contracts.Namespaces.NamespaceLifecycleStatus" json:"Status,omitempty"`
+	ProtocolVersion int32                    `protobuf:"varint,4,opt,name=ProtocolVersion,proto3" json:"ProtocolVersion,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *NamespaceBindingResponse) Reset() {
+	*x = NamespaceBindingResponse{}
+	mi := &file_namespaces_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NamespaceBindingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NamespaceBindingResponse) ProtoMessage() {}
+
+func (x *NamespaceBindingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NamespaceBindingResponse.ProtoReflect.Descriptor instead.
+func (*NamespaceBindingResponse) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *NamespaceBindingResponse) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *NamespaceBindingResponse) GetIncarnation() *bcl.Guid {
+	if x != nil {
+		return x.Incarnation
+	}
+	return nil
+}
+
+func (x *NamespaceBindingResponse) GetStatus() NamespaceLifecycleStatus {
+	if x != nil {
+		return x.Status
+	}
+	return NamespaceLifecycleStatus_Preparing
+}
+
+func (x *NamespaceBindingResponse) GetProtocolVersion() int32 {
+	if x != nil {
+		return x.ProtocolVersion
+	}
+	return 0
+}
+
 type NamespaceNamesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=Name,proto3" json:"Name,omitempty"`
@@ -264,7 +559,7 @@ type NamespaceNamesResponse struct {
 
 func (x *NamespaceNamesResponse) Reset() {
 	*x = NamespaceNamesResponse{}
-	mi := &file_namespaces_proto_msgTypes[3]
+	mi := &file_namespaces_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -276,7 +571,7 @@ func (x *NamespaceNamesResponse) String() string {
 func (*NamespaceNamesResponse) ProtoMessage() {}
 
 func (x *NamespaceNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[3]
+	mi := &file_namespaces_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -289,7 +584,7 @@ func (x *NamespaceNamesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamespaceNamesResponse.ProtoReflect.Descriptor instead.
 func (*NamespaceNamesResponse) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{3}
+	return file_namespaces_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *NamespaceNamesResponse) GetName() string {
@@ -306,6 +601,138 @@ func (x *NamespaceNamesResponse) GetId() string {
 	return ""
 }
 
+type NamespaceRemovalStatusResponse struct {
+	state                         protoimpl.MessageState `protogen:"open.v1"`
+	Namespace                     string                 `protobuf:"bytes,1,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	Status                        string                 `protobuf:"bytes,2,opt,name=Status,proto3" json:"Status,omitempty"`
+	OperationId                   *bcl.Guid              `protobuf:"bytes,3,opt,name=OperationId,proto3" json:"OperationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	Revision                      int64                  `protobuf:"varint,4,opt,name=Revision,proto3" json:"Revision,omitempty"`
+	Stage                         string                 `protobuf:"bytes,5,opt,name=Stage,proto3" json:"Stage,omitempty"`
+	StageAttempts                 int32                  `protobuf:"varint,6,opt,name=StageAttempts,proto3" json:"StageAttempts,omitempty"`
+	TotalAttempts                 int32                  `protobuf:"varint,7,opt,name=TotalAttempts,proto3" json:"TotalAttempts,omitempty"`
+	BudgetStartAttempts           int32                  `protobuf:"varint,8,opt,name=BudgetStartAttempts,proto3" json:"BudgetStartAttempts,omitempty"`
+	AttemptInProgress             bool                   `protobuf:"varint,9,opt,name=AttemptInProgress,proto3" json:"AttemptInProgress,omitempty"`
+	DestructiveAttemptOutstanding bool                   `protobuf:"varint,10,opt,name=DestructiveAttemptOutstanding,proto3" json:"DestructiveAttemptOutstanding,omitempty"`
+	DestructiveActionIssued       bool                   `protobuf:"varint,11,opt,name=DestructiveActionIssued,proto3" json:"DestructiveActionIssued,omitempty"`
+	LastFailure                   string                 `protobuf:"bytes,12,opt,name=LastFailure,proto3" json:"LastFailure,omitempty"`
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *NamespaceRemovalStatusResponse) Reset() {
+	*x = NamespaceRemovalStatusResponse{}
+	mi := &file_namespaces_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NamespaceRemovalStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NamespaceRemovalStatusResponse) ProtoMessage() {}
+
+func (x *NamespaceRemovalStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NamespaceRemovalStatusResponse.ProtoReflect.Descriptor instead.
+func (*NamespaceRemovalStatusResponse) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *NamespaceRemovalStatusResponse) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *NamespaceRemovalStatusResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *NamespaceRemovalStatusResponse) GetOperationId() *bcl.Guid {
+	if x != nil {
+		return x.OperationId
+	}
+	return nil
+}
+
+func (x *NamespaceRemovalStatusResponse) GetRevision() int64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *NamespaceRemovalStatusResponse) GetStage() string {
+	if x != nil {
+		return x.Stage
+	}
+	return ""
+}
+
+func (x *NamespaceRemovalStatusResponse) GetStageAttempts() int32 {
+	if x != nil {
+		return x.StageAttempts
+	}
+	return 0
+}
+
+func (x *NamespaceRemovalStatusResponse) GetTotalAttempts() int32 {
+	if x != nil {
+		return x.TotalAttempts
+	}
+	return 0
+}
+
+func (x *NamespaceRemovalStatusResponse) GetBudgetStartAttempts() int32 {
+	if x != nil {
+		return x.BudgetStartAttempts
+	}
+	return 0
+}
+
+func (x *NamespaceRemovalStatusResponse) GetAttemptInProgress() bool {
+	if x != nil {
+		return x.AttemptInProgress
+	}
+	return false
+}
+
+func (x *NamespaceRemovalStatusResponse) GetDestructiveAttemptOutstanding() bool {
+	if x != nil {
+		return x.DestructiveAttemptOutstanding
+	}
+	return false
+}
+
+func (x *NamespaceRemovalStatusResponse) GetDestructiveActionIssued() bool {
+	if x != nil {
+		return x.DestructiveActionIssued
+	}
+	return false
+}
+
+func (x *NamespaceRemovalStatusResponse) GetLastFailure() string {
+	if x != nil {
+		return x.LastFailure
+	}
+	return ""
+}
+
 type ObserveNamespacesRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -315,7 +742,7 @@ type ObserveNamespacesRequest struct {
 
 func (x *ObserveNamespacesRequest) Reset() {
 	*x = ObserveNamespacesRequest{}
-	mi := &file_namespaces_proto_msgTypes[4]
+	mi := &file_namespaces_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -327,7 +754,7 @@ func (x *ObserveNamespacesRequest) String() string {
 func (*ObserveNamespacesRequest) ProtoMessage() {}
 
 func (x *ObserveNamespacesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[4]
+	mi := &file_namespaces_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -340,7 +767,7 @@ func (x *ObserveNamespacesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserveNamespacesRequest.ProtoReflect.Descriptor instead.
 func (*ObserveNamespacesRequest) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{4}
+	return file_namespaces_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ObserveNamespacesRequest) GetEventStore() string {
@@ -364,7 +791,7 @@ type QueryResult_IEnumerable_NamespaceNamesResponse struct {
 
 func (x *QueryResult_IEnumerable_NamespaceNamesResponse) Reset() {
 	*x = QueryResult_IEnumerable_NamespaceNamesResponse{}
-	mi := &file_namespaces_proto_msgTypes[5]
+	mi := &file_namespaces_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -376,7 +803,7 @@ func (x *QueryResult_IEnumerable_NamespaceNamesResponse) String() string {
 func (*QueryResult_IEnumerable_NamespaceNamesResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_NamespaceNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[5]
+	mi := &file_namespaces_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -389,7 +816,7 @@ func (x *QueryResult_IEnumerable_NamespaceNamesResponse) ProtoReflect() protoref
 
 // Deprecated: Use QueryResult_IEnumerable_NamespaceNamesResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_NamespaceNamesResponse) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{5}
+	return file_namespaces_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *QueryResult_IEnumerable_NamespaceNamesResponse) GetCorrelationId() *bcl.Guid {
@@ -434,6 +861,302 @@ func (x *QueryResult_IEnumerable_NamespaceNamesResponse) GetData() []*NamespaceN
 	return nil
 }
 
+type QueryResult_NamespaceBindingResponse struct {
+	state               protoimpl.MessageState    `protogen:"open.v1"`
+	CorrelationId       *bcl.Guid                 `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized        bool                      `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults   []*ValidationResult       `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages   []string                  `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace string                    `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	Data                *NamespaceBindingResponse `protobuf:"bytes,6,opt,name=Data,proto3" json:"Data,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *QueryResult_NamespaceBindingResponse) Reset() {
+	*x = QueryResult_NamespaceBindingResponse{}
+	mi := &file_namespaces_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryResult_NamespaceBindingResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryResult_NamespaceBindingResponse) ProtoMessage() {}
+
+func (x *QueryResult_NamespaceBindingResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryResult_NamespaceBindingResponse.ProtoReflect.Descriptor instead.
+func (*QueryResult_NamespaceBindingResponse) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *QueryResult_NamespaceBindingResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *QueryResult_NamespaceBindingResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *QueryResult_NamespaceBindingResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *QueryResult_NamespaceBindingResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *QueryResult_NamespaceBindingResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *QueryResult_NamespaceBindingResponse) GetData() *NamespaceBindingResponse {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type QueryResult_NamespaceRemovalStatusResponse struct {
+	state               protoimpl.MessageState          `protogen:"open.v1"`
+	CorrelationId       *bcl.Guid                       `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized        bool                            `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults   []*ValidationResult             `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages   []string                        `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace string                          `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	Data                *NamespaceRemovalStatusResponse `protobuf:"bytes,6,opt,name=Data,proto3" json:"Data,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) Reset() {
+	*x = QueryResult_NamespaceRemovalStatusResponse{}
+	mi := &file_namespaces_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryResult_NamespaceRemovalStatusResponse) ProtoMessage() {}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryResult_NamespaceRemovalStatusResponse.ProtoReflect.Descriptor instead.
+func (*QueryResult_NamespaceRemovalStatusResponse) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *QueryResult_NamespaceRemovalStatusResponse) GetData() *NamespaceRemovalStatusResponse {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type ReconcileNamespaceRemovalRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	EventStore       string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace        string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	OperationId      *bcl.Guid              `protobuf:"bytes,3,opt,name=OperationId,proto3" json:"OperationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	ExpectedRevision int64                  `protobuf:"varint,4,opt,name=ExpectedRevision,proto3" json:"ExpectedRevision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ReconcileNamespaceRemovalRequest) Reset() {
+	*x = ReconcileNamespaceRemovalRequest{}
+	mi := &file_namespaces_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReconcileNamespaceRemovalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReconcileNamespaceRemovalRequest) ProtoMessage() {}
+
+func (x *ReconcileNamespaceRemovalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReconcileNamespaceRemovalRequest.ProtoReflect.Descriptor instead.
+func (*ReconcileNamespaceRemovalRequest) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ReconcileNamespaceRemovalRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *ReconcileNamespaceRemovalRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *ReconcileNamespaceRemovalRequest) GetOperationId() *bcl.Guid {
+	if x != nil {
+		return x.OperationId
+	}
+	return nil
+}
+
+func (x *ReconcileNamespaceRemovalRequest) GetExpectedRevision() int64 {
+	if x != nil {
+		return x.ExpectedRevision
+	}
+	return 0
+}
+
+type RemoveNamespaceIncarnationRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	Incarnation   *bcl.Guid              `protobuf:"bytes,3,opt,name=Incarnation,proto3" json:"Incarnation,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveNamespaceIncarnationRequest) Reset() {
+	*x = RemoveNamespaceIncarnationRequest{}
+	mi := &file_namespaces_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveNamespaceIncarnationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveNamespaceIncarnationRequest) ProtoMessage() {}
+
+func (x *RemoveNamespaceIncarnationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveNamespaceIncarnationRequest.ProtoReflect.Descriptor instead.
+func (*RemoveNamespaceIncarnationRequest) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *RemoveNamespaceIncarnationRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *RemoveNamespaceIncarnationRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *RemoveNamespaceIncarnationRequest) GetIncarnation() *bcl.Guid {
+	if x != nil {
+		return x.Incarnation
+	}
+	return nil
+}
+
 type RemoveNamespaceRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -444,7 +1167,7 @@ type RemoveNamespaceRequest struct {
 
 func (x *RemoveNamespaceRequest) Reset() {
 	*x = RemoveNamespaceRequest{}
-	mi := &file_namespaces_proto_msgTypes[6]
+	mi := &file_namespaces_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -456,7 +1179,7 @@ func (x *RemoveNamespaceRequest) String() string {
 func (*RemoveNamespaceRequest) ProtoMessage() {}
 
 func (x *RemoveNamespaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[6]
+	mi := &file_namespaces_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -469,7 +1192,7 @@ func (x *RemoveNamespaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveNamespaceRequest.ProtoReflect.Descriptor instead.
 func (*RemoveNamespaceRequest) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{6}
+	return file_namespaces_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RemoveNamespaceRequest) GetEventStore() string {
@@ -486,6 +1209,74 @@ func (x *RemoveNamespaceRequest) GetNamespace() string {
 	return ""
 }
 
+type ResumeNamespaceRemovalRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	EventStore       string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace        string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	OperationId      *bcl.Guid              `protobuf:"bytes,3,opt,name=OperationId,proto3" json:"OperationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	ExpectedRevision int64                  `protobuf:"varint,4,opt,name=ExpectedRevision,proto3" json:"ExpectedRevision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ResumeNamespaceRemovalRequest) Reset() {
+	*x = ResumeNamespaceRemovalRequest{}
+	mi := &file_namespaces_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResumeNamespaceRemovalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResumeNamespaceRemovalRequest) ProtoMessage() {}
+
+func (x *ResumeNamespaceRemovalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_namespaces_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResumeNamespaceRemovalRequest.ProtoReflect.Descriptor instead.
+func (*ResumeNamespaceRemovalRequest) Descriptor() ([]byte, []int) {
+	return file_namespaces_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ResumeNamespaceRemovalRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *ResumeNamespaceRemovalRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *ResumeNamespaceRemovalRequest) GetOperationId() *bcl.Guid {
+	if x != nil {
+		return x.OperationId
+	}
+	return nil
+}
+
+func (x *ResumeNamespaceRemovalRequest) GetExpectedRevision() int64 {
+	if x != nil {
+		return x.ExpectedRevision
+	}
+	return 0
+}
+
 type ValidationResult struct {
 	state         protoimpl.MessageState   `protogen:"open.v1"`
 	Severity      ValidationResultSeverity `protobuf:"varint,1,opt,name=Severity,proto3,enum=Cratis.Chronicle.Contracts.Namespaces.ValidationResultSeverity" json:"Severity,omitempty"` // default value could not be applied: Error
@@ -497,7 +1288,7 @@ type ValidationResult struct {
 
 func (x *ValidationResult) Reset() {
 	*x = ValidationResult{}
-	mi := &file_namespaces_proto_msgTypes[7]
+	mi := &file_namespaces_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -509,7 +1300,7 @@ func (x *ValidationResult) String() string {
 func (*ValidationResult) ProtoMessage() {}
 
 func (x *ValidationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_namespaces_proto_msgTypes[7]
+	mi := &file_namespaces_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -522,7 +1313,7 @@ func (x *ValidationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
 func (*ValidationResult) Descriptor() ([]byte, []int) {
-	return file_namespaces_proto_rawDescGZIP(), []int{7}
+	return file_namespaces_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
@@ -550,7 +1341,14 @@ var File_namespaces_proto protoreflect.FileDescriptor
 
 const file_namespaces_proto_rawDesc = "" +
 	"\n" +
-	"\x10namespaces.proto\x12%Cratis.Chronicle.Contracts.Namespaces\x1a\x16protobuf-net/bcl.proto\"6\n" +
+	"\x10namespaces.proto\x12%Cratis.Chronicle.Contracts.Namespaces\x1a\x16protobuf-net/bcl.proto\"\xb5\x01\n" +
+	"\x1cAbortNamespaceRemovalRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12+\n" +
+	"\vOperationId\x18\x03 \x01(\v2\t.bcl.GuidR\vOperationId\x12*\n" +
+	"\x10ExpectedRevision\x18\x04 \x01(\x03R\x10ExpectedRevision\"6\n" +
 	"\x14AllNamespacesRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -566,10 +1364,39 @@ const file_namespaces_proto_rawDesc = "" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
 	"EventStore\x12\x1c\n" +
-	"\tNamespace\x18\x02 \x01(\tR\tNamespace\"<\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\"`\n" +
+	" GetNamespaceRemovalStatusRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\"]\n" +
+	"\x1dLookupNamespaceBindingRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\"\xe8\x01\n" +
+	"\x18NamespaceBindingResponse\x12\x1c\n" +
+	"\tNamespace\x18\x01 \x01(\tR\tNamespace\x12+\n" +
+	"\vIncarnation\x18\x02 \x01(\v2\t.bcl.GuidR\vIncarnation\x12W\n" +
+	"\x06Status\x18\x03 \x01(\x0e2?.Cratis.Chronicle.Contracts.Namespaces.NamespaceLifecycleStatusR\x06Status\x12(\n" +
+	"\x0fProtocolVersion\x18\x04 \x01(\x05R\x0fProtocolVersion\"<\n" +
 	"\x16NamespaceNamesResponse\x12\x12\n" +
 	"\x04Name\x18\x01 \x01(\tR\x04Name\x12\x0e\n" +
-	"\x02Id\x18\x02 \x01(\tR\x02Id\":\n" +
+	"\x02Id\x18\x02 \x01(\tR\x02Id\"\x83\x04\n" +
+	"\x1eNamespaceRemovalStatusResponse\x12\x1c\n" +
+	"\tNamespace\x18\x01 \x01(\tR\tNamespace\x12\x16\n" +
+	"\x06Status\x18\x02 \x01(\tR\x06Status\x12+\n" +
+	"\vOperationId\x18\x03 \x01(\v2\t.bcl.GuidR\vOperationId\x12\x1a\n" +
+	"\bRevision\x18\x04 \x01(\x03R\bRevision\x12\x14\n" +
+	"\x05Stage\x18\x05 \x01(\tR\x05Stage\x12$\n" +
+	"\rStageAttempts\x18\x06 \x01(\x05R\rStageAttempts\x12$\n" +
+	"\rTotalAttempts\x18\a \x01(\x05R\rTotalAttempts\x120\n" +
+	"\x13BudgetStartAttempts\x18\b \x01(\x05R\x13BudgetStartAttempts\x12,\n" +
+	"\x11AttemptInProgress\x18\t \x01(\bR\x11AttemptInProgress\x12D\n" +
+	"\x1dDestructiveAttemptOutstanding\x18\n" +
+	" \x01(\bR\x1dDestructiveAttemptOutstanding\x128\n" +
+	"\x17DestructiveActionIssued\x18\v \x01(\bR\x17DestructiveActionIssued\x12 \n" +
+	"\vLastFailure\x18\f \x01(\tR\vLastFailure\":\n" +
 	"\x18ObserveNamespacesRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -580,27 +1407,73 @@ const file_namespaces_proto_rawDesc = "" +
 	"\x11ValidationResults\x18\x03 \x03(\v27.Cratis.Chronicle.Contracts.Namespaces.ValidationResultR\x11ValidationResults\x12,\n" +
 	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
 	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12Q\n" +
-	"\x04Data\x18\x06 \x03(\v2=.Cratis.Chronicle.Contracts.Namespaces.NamespaceNamesResponseR\x04Data\"V\n" +
+	"\x04Data\x18\x06 \x03(\v2=.Cratis.Chronicle.Contracts.Namespaces.NamespaceNamesResponseR\x04Data\"\x97\x03\n" +
+	"$QueryResult_NamespaceBindingResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12e\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v27.Cratis.Chronicle.Contracts.Namespaces.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12S\n" +
+	"\x04Data\x18\x06 \x01(\v2?.Cratis.Chronicle.Contracts.Namespaces.NamespaceBindingResponseR\x04Data\"\xa3\x03\n" +
+	"*QueryResult_NamespaceRemovalStatusResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12e\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v27.Cratis.Chronicle.Contracts.Namespaces.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12Y\n" +
+	"\x04Data\x18\x06 \x01(\v2E.Cratis.Chronicle.Contracts.Namespaces.NamespaceRemovalStatusResponseR\x04Data\"\xb9\x01\n" +
+	" ReconcileNamespaceRemovalRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12+\n" +
+	"\vOperationId\x18\x03 \x01(\v2\t.bcl.GuidR\vOperationId\x12*\n" +
+	"\x10ExpectedRevision\x18\x04 \x01(\x03R\x10ExpectedRevision\"\x8e\x01\n" +
+	"!RemoveNamespaceIncarnationRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12+\n" +
+	"\vIncarnation\x18\x03 \x01(\v2\t.bcl.GuidR\vIncarnation\"V\n" +
 	"\x16RemoveNamespaceRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
 	"EventStore\x12\x1c\n" +
-	"\tNamespace\x18\x02 \x01(\tR\tNamespace\"\xa3\x01\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\"\xb6\x01\n" +
+	"\x1dResumeNamespaceRemovalRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12+\n" +
+	"\vOperationId\x18\x03 \x01(\v2\t.bcl.GuidR\vOperationId\x12*\n" +
+	"\x10ExpectedRevision\x18\x04 \x01(\x03R\x10ExpectedRevision\"\xa3\x01\n" +
 	"\x10ValidationResult\x12[\n" +
 	"\bSeverity\x18\x01 \x01(\x0e2?.Cratis.Chronicle.Contracts.Namespaces.ValidationResultSeverityR\bSeverity\x12\x18\n" +
 	"\aMessage\x18\x02 \x01(\tR\aMessage\x12\x18\n" +
-	"\aMembers\x18\x03 \x03(\tR\aMembers*P\n" +
+	"\aMembers\x18\x03 \x03(\tR\aMembers*c\n" +
+	"\x18NamespaceLifecycleStatus\x12\r\n" +
+	"\tPreparing\x10\x00\x12\b\n" +
+	"\x04Open\x10\x01\x12\v\n" +
+	"\aClosing\x10\x02\x12\v\n" +
+	"\aRemoved\x10\x03\x12\x14\n" +
+	"\x10RecoveryRequired\x10\x04*P\n" +
 	"\x18ValidationResultSeverity\x12\v\n" +
 	"\aUnknown\x10\x00\x12\x0f\n" +
 	"\vInformation\x10\x01\x12\v\n" +
 	"\aWarning\x10\x02\x12\t\n" +
-	"\x05Error\x10\x032\xf4\x04\n" +
+	"\x05Error\x10\x032\xc4\f\n" +
 	"\n" +
-	"Namespaces\x12\xa3\x01\n" +
+	"Namespaces\x12\x92\x01\n" +
+	"\x15AbortNamespaceRemoval\x12C.Cratis.Chronicle.Contracts.Namespaces.AbortNamespaceRemovalRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResult\x12\xa3\x01\n" +
 	"\rAllNamespaces\x12;.Cratis.Chronicle.Contracts.Namespaces.AllNamespacesRequest\x1aU.Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse\x12\x86\x01\n" +
-	"\x0fEnsureNamespace\x12=.Cratis.Chronicle.Contracts.Namespaces.EnsureNamespaceRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResult\x12\xad\x01\n" +
-	"\x11ObserveNamespaces\x12?.Cratis.Chronicle.Contracts.Namespaces.ObserveNamespacesRequest\x1aU.Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse0\x01\x12\x86\x01\n" +
-	"\x0fRemoveNamespace\x12=.Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResultB\xa9\x02\n" +
+	"\x0fEnsureNamespace\x12=.Cratis.Chronicle.Contracts.Namespaces.EnsureNamespaceRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResult\x12\xb7\x01\n" +
+	"\x19GetNamespaceRemovalStatus\x12G.Cratis.Chronicle.Contracts.Namespaces.GetNamespaceRemovalStatusRequest\x1aQ.Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceRemovalStatusResponse\x12\xab\x01\n" +
+	"\x16LookupNamespaceBinding\x12D.Cratis.Chronicle.Contracts.Namespaces.LookupNamespaceBindingRequest\x1aK.Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceBindingResponse\x12\xad\x01\n" +
+	"\x11ObserveNamespaces\x12?.Cratis.Chronicle.Contracts.Namespaces.ObserveNamespacesRequest\x1aU.Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse0\x01\x12\x9a\x01\n" +
+	"\x19ReconcileNamespaceRemoval\x12G.Cratis.Chronicle.Contracts.Namespaces.ReconcileNamespaceRemovalRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResult\x12\x86\x01\n" +
+	"\x0fRemoveNamespace\x12=.Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResult\x12\x9c\x01\n" +
+	"\x1aRemoveNamespaceIncarnation\x12H.Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceIncarnationRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResult\x12\x94\x01\n" +
+	"\x16ResumeNamespaceRemoval\x12D.Cratis.Chronicle.Contracts.Namespaces.ResumeNamespaceRemovalRequest\x1a4.Cratis.Chronicle.Contracts.Namespaces.CommandResultB\xa9\x02\n" +
 	")com.Cratis.Chronicle.Contracts.NamespacesB\x0fNamespacesProtoP\x01Z3github.com/cratis/chronicle.go/contracts/namespaces\xa2\x02\x04CCCN\xaa\x02%Cratis.Chronicle.Contracts.Namespaces\xca\x02%Cratis\\Chronicle\\Contracts\\Namespaces\xe2\x021Cratis\\Chronicle\\Contracts\\Namespaces\\GPBMetadata\xea\x02(Cratis::Chronicle::Contracts::Namespacesb\x06proto3"
 
 var (
@@ -615,40 +1488,76 @@ func file_namespaces_proto_rawDescGZIP() []byte {
 	return file_namespaces_proto_rawDescData
 }
 
-var file_namespaces_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_namespaces_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_namespaces_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_namespaces_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_namespaces_proto_goTypes = []any{
-	(ValidationResultSeverity)(0),                          // 0: Cratis.Chronicle.Contracts.Namespaces.ValidationResultSeverity
-	(*AllNamespacesRequest)(nil),                           // 1: Cratis.Chronicle.Contracts.Namespaces.AllNamespacesRequest
-	(*CommandResult)(nil),                                  // 2: Cratis.Chronicle.Contracts.Namespaces.CommandResult
-	(*EnsureNamespaceRequest)(nil),                         // 3: Cratis.Chronicle.Contracts.Namespaces.EnsureNamespaceRequest
-	(*NamespaceNamesResponse)(nil),                         // 4: Cratis.Chronicle.Contracts.Namespaces.NamespaceNamesResponse
-	(*ObserveNamespacesRequest)(nil),                       // 5: Cratis.Chronicle.Contracts.Namespaces.ObserveNamespacesRequest
-	(*QueryResult_IEnumerable_NamespaceNamesResponse)(nil), // 6: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse
-	(*RemoveNamespaceRequest)(nil),                         // 7: Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceRequest
-	(*ValidationResult)(nil),                               // 8: Cratis.Chronicle.Contracts.Namespaces.ValidationResult
-	(*bcl.Guid)(nil),                                       // 9: bcl.Guid
+	(NamespaceLifecycleStatus)(0),                          // 0: Cratis.Chronicle.Contracts.Namespaces.NamespaceLifecycleStatus
+	(ValidationResultSeverity)(0),                          // 1: Cratis.Chronicle.Contracts.Namespaces.ValidationResultSeverity
+	(*AbortNamespaceRemovalRequest)(nil),                   // 2: Cratis.Chronicle.Contracts.Namespaces.AbortNamespaceRemovalRequest
+	(*AllNamespacesRequest)(nil),                           // 3: Cratis.Chronicle.Contracts.Namespaces.AllNamespacesRequest
+	(*CommandResult)(nil),                                  // 4: Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	(*EnsureNamespaceRequest)(nil),                         // 5: Cratis.Chronicle.Contracts.Namespaces.EnsureNamespaceRequest
+	(*GetNamespaceRemovalStatusRequest)(nil),               // 6: Cratis.Chronicle.Contracts.Namespaces.GetNamespaceRemovalStatusRequest
+	(*LookupNamespaceBindingRequest)(nil),                  // 7: Cratis.Chronicle.Contracts.Namespaces.LookupNamespaceBindingRequest
+	(*NamespaceBindingResponse)(nil),                       // 8: Cratis.Chronicle.Contracts.Namespaces.NamespaceBindingResponse
+	(*NamespaceNamesResponse)(nil),                         // 9: Cratis.Chronicle.Contracts.Namespaces.NamespaceNamesResponse
+	(*NamespaceRemovalStatusResponse)(nil),                 // 10: Cratis.Chronicle.Contracts.Namespaces.NamespaceRemovalStatusResponse
+	(*ObserveNamespacesRequest)(nil),                       // 11: Cratis.Chronicle.Contracts.Namespaces.ObserveNamespacesRequest
+	(*QueryResult_IEnumerable_NamespaceNamesResponse)(nil), // 12: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse
+	(*QueryResult_NamespaceBindingResponse)(nil),           // 13: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceBindingResponse
+	(*QueryResult_NamespaceRemovalStatusResponse)(nil),     // 14: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceRemovalStatusResponse
+	(*ReconcileNamespaceRemovalRequest)(nil),               // 15: Cratis.Chronicle.Contracts.Namespaces.ReconcileNamespaceRemovalRequest
+	(*RemoveNamespaceIncarnationRequest)(nil),              // 16: Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceIncarnationRequest
+	(*RemoveNamespaceRequest)(nil),                         // 17: Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceRequest
+	(*ResumeNamespaceRemovalRequest)(nil),                  // 18: Cratis.Chronicle.Contracts.Namespaces.ResumeNamespaceRemovalRequest
+	(*ValidationResult)(nil),                               // 19: Cratis.Chronicle.Contracts.Namespaces.ValidationResult
+	(*bcl.Guid)(nil),                                       // 20: bcl.Guid
 }
 var file_namespaces_proto_depIdxs = []int32{
-	9,  // 0: Cratis.Chronicle.Contracts.Namespaces.CommandResult.CorrelationId:type_name -> bcl.Guid
-	8,  // 1: Cratis.Chronicle.Contracts.Namespaces.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResult
-	9,  // 2: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse.CorrelationId:type_name -> bcl.Guid
-	8,  // 3: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResult
-	4,  // 4: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse.Data:type_name -> Cratis.Chronicle.Contracts.Namespaces.NamespaceNamesResponse
-	0,  // 5: Cratis.Chronicle.Contracts.Namespaces.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResultSeverity
-	1,  // 6: Cratis.Chronicle.Contracts.Namespaces.Namespaces.AllNamespaces:input_type -> Cratis.Chronicle.Contracts.Namespaces.AllNamespacesRequest
-	3,  // 7: Cratis.Chronicle.Contracts.Namespaces.Namespaces.EnsureNamespace:input_type -> Cratis.Chronicle.Contracts.Namespaces.EnsureNamespaceRequest
-	5,  // 8: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ObserveNamespaces:input_type -> Cratis.Chronicle.Contracts.Namespaces.ObserveNamespacesRequest
-	7,  // 9: Cratis.Chronicle.Contracts.Namespaces.Namespaces.RemoveNamespace:input_type -> Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceRequest
-	6,  // 10: Cratis.Chronicle.Contracts.Namespaces.Namespaces.AllNamespaces:output_type -> Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse
-	2,  // 11: Cratis.Chronicle.Contracts.Namespaces.Namespaces.EnsureNamespace:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
-	6,  // 12: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ObserveNamespaces:output_type -> Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse
-	2,  // 13: Cratis.Chronicle.Contracts.Namespaces.Namespaces.RemoveNamespace:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
-	10, // [10:14] is the sub-list for method output_type
-	6,  // [6:10] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	20, // 0: Cratis.Chronicle.Contracts.Namespaces.AbortNamespaceRemovalRequest.OperationId:type_name -> bcl.Guid
+	20, // 1: Cratis.Chronicle.Contracts.Namespaces.CommandResult.CorrelationId:type_name -> bcl.Guid
+	19, // 2: Cratis.Chronicle.Contracts.Namespaces.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResult
+	20, // 3: Cratis.Chronicle.Contracts.Namespaces.NamespaceBindingResponse.Incarnation:type_name -> bcl.Guid
+	0,  // 4: Cratis.Chronicle.Contracts.Namespaces.NamespaceBindingResponse.Status:type_name -> Cratis.Chronicle.Contracts.Namespaces.NamespaceLifecycleStatus
+	20, // 5: Cratis.Chronicle.Contracts.Namespaces.NamespaceRemovalStatusResponse.OperationId:type_name -> bcl.Guid
+	20, // 6: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse.CorrelationId:type_name -> bcl.Guid
+	19, // 7: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResult
+	9,  // 8: Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse.Data:type_name -> Cratis.Chronicle.Contracts.Namespaces.NamespaceNamesResponse
+	20, // 9: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceBindingResponse.CorrelationId:type_name -> bcl.Guid
+	19, // 10: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceBindingResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResult
+	8,  // 11: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceBindingResponse.Data:type_name -> Cratis.Chronicle.Contracts.Namespaces.NamespaceBindingResponse
+	20, // 12: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceRemovalStatusResponse.CorrelationId:type_name -> bcl.Guid
+	19, // 13: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceRemovalStatusResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResult
+	10, // 14: Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceRemovalStatusResponse.Data:type_name -> Cratis.Chronicle.Contracts.Namespaces.NamespaceRemovalStatusResponse
+	20, // 15: Cratis.Chronicle.Contracts.Namespaces.ReconcileNamespaceRemovalRequest.OperationId:type_name -> bcl.Guid
+	20, // 16: Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceIncarnationRequest.Incarnation:type_name -> bcl.Guid
+	20, // 17: Cratis.Chronicle.Contracts.Namespaces.ResumeNamespaceRemovalRequest.OperationId:type_name -> bcl.Guid
+	1,  // 18: Cratis.Chronicle.Contracts.Namespaces.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Namespaces.ValidationResultSeverity
+	2,  // 19: Cratis.Chronicle.Contracts.Namespaces.Namespaces.AbortNamespaceRemoval:input_type -> Cratis.Chronicle.Contracts.Namespaces.AbortNamespaceRemovalRequest
+	3,  // 20: Cratis.Chronicle.Contracts.Namespaces.Namespaces.AllNamespaces:input_type -> Cratis.Chronicle.Contracts.Namespaces.AllNamespacesRequest
+	5,  // 21: Cratis.Chronicle.Contracts.Namespaces.Namespaces.EnsureNamespace:input_type -> Cratis.Chronicle.Contracts.Namespaces.EnsureNamespaceRequest
+	6,  // 22: Cratis.Chronicle.Contracts.Namespaces.Namespaces.GetNamespaceRemovalStatus:input_type -> Cratis.Chronicle.Contracts.Namespaces.GetNamespaceRemovalStatusRequest
+	7,  // 23: Cratis.Chronicle.Contracts.Namespaces.Namespaces.LookupNamespaceBinding:input_type -> Cratis.Chronicle.Contracts.Namespaces.LookupNamespaceBindingRequest
+	11, // 24: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ObserveNamespaces:input_type -> Cratis.Chronicle.Contracts.Namespaces.ObserveNamespacesRequest
+	15, // 25: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ReconcileNamespaceRemoval:input_type -> Cratis.Chronicle.Contracts.Namespaces.ReconcileNamespaceRemovalRequest
+	17, // 26: Cratis.Chronicle.Contracts.Namespaces.Namespaces.RemoveNamespace:input_type -> Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceRequest
+	16, // 27: Cratis.Chronicle.Contracts.Namespaces.Namespaces.RemoveNamespaceIncarnation:input_type -> Cratis.Chronicle.Contracts.Namespaces.RemoveNamespaceIncarnationRequest
+	18, // 28: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ResumeNamespaceRemoval:input_type -> Cratis.Chronicle.Contracts.Namespaces.ResumeNamespaceRemovalRequest
+	4,  // 29: Cratis.Chronicle.Contracts.Namespaces.Namespaces.AbortNamespaceRemoval:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	12, // 30: Cratis.Chronicle.Contracts.Namespaces.Namespaces.AllNamespaces:output_type -> Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse
+	4,  // 31: Cratis.Chronicle.Contracts.Namespaces.Namespaces.EnsureNamespace:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	14, // 32: Cratis.Chronicle.Contracts.Namespaces.Namespaces.GetNamespaceRemovalStatus:output_type -> Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceRemovalStatusResponse
+	13, // 33: Cratis.Chronicle.Contracts.Namespaces.Namespaces.LookupNamespaceBinding:output_type -> Cratis.Chronicle.Contracts.Namespaces.QueryResult_NamespaceBindingResponse
+	12, // 34: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ObserveNamespaces:output_type -> Cratis.Chronicle.Contracts.Namespaces.QueryResult_IEnumerable_NamespaceNamesResponse
+	4,  // 35: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ReconcileNamespaceRemoval:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	4,  // 36: Cratis.Chronicle.Contracts.Namespaces.Namespaces.RemoveNamespace:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	4,  // 37: Cratis.Chronicle.Contracts.Namespaces.Namespaces.RemoveNamespaceIncarnation:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	4,  // 38: Cratis.Chronicle.Contracts.Namespaces.Namespaces.ResumeNamespaceRemoval:output_type -> Cratis.Chronicle.Contracts.Namespaces.CommandResult
+	29, // [29:39] is the sub-list for method output_type
+	19, // [19:29] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_namespaces_proto_init() }
@@ -661,8 +1570,8 @@ func file_namespaces_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_namespaces_proto_rawDesc), len(file_namespaces_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   8,
+			NumEnums:      2,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

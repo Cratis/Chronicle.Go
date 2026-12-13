@@ -164,6 +164,108 @@ var FailedPartitions_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
+	ObserverProgress_GetObserverLag_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.ObserverProgress/GetObserverLag"
+)
+
+// ObserverProgressClient is the client API for ObserverProgress service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type ObserverProgressClient interface {
+	GetObserverLag(ctx context.Context, in *GetObserverLagRequest, opts ...grpc.CallOption) (*QueryResult_ObserverLagResponse, error)
+}
+
+type observerProgressClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewObserverProgressClient(cc grpc.ClientConnInterface) ObserverProgressClient {
+	return &observerProgressClient{cc}
+}
+
+func (c *observerProgressClient) GetObserverLag(ctx context.Context, in *GetObserverLagRequest, opts ...grpc.CallOption) (*QueryResult_ObserverLagResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_ObserverLagResponse)
+	err := c.cc.Invoke(ctx, ObserverProgress_GetObserverLag_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// ObserverProgressServer is the server API for ObserverProgress service.
+// All implementations must embed UnimplementedObserverProgressServer
+// for forward compatibility.
+type ObserverProgressServer interface {
+	GetObserverLag(context.Context, *GetObserverLagRequest) (*QueryResult_ObserverLagResponse, error)
+	mustEmbedUnimplementedObserverProgressServer()
+}
+
+// UnimplementedObserverProgressServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedObserverProgressServer struct{}
+
+func (UnimplementedObserverProgressServer) GetObserverLag(context.Context, *GetObserverLagRequest) (*QueryResult_ObserverLagResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetObserverLag not implemented")
+}
+func (UnimplementedObserverProgressServer) mustEmbedUnimplementedObserverProgressServer() {}
+func (UnimplementedObserverProgressServer) testEmbeddedByValue()                          {}
+
+// UnsafeObserverProgressServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to ObserverProgressServer will
+// result in compilation errors.
+type UnsafeObserverProgressServer interface {
+	mustEmbedUnimplementedObserverProgressServer()
+}
+
+func RegisterObserverProgressServer(s grpc.ServiceRegistrar, srv ObserverProgressServer) {
+	// If the following call panics, it indicates UnimplementedObserverProgressServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&ObserverProgress_ServiceDesc, srv)
+}
+
+func _ObserverProgress_GetObserverLag_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetObserverLagRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ObserverProgressServer).GetObserverLag(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ObserverProgress_GetObserverLag_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ObserverProgressServer).GetObserverLag(ctx, req.(*GetObserverLagRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// ObserverProgress_ServiceDesc is the grpc.ServiceDesc for ObserverProgress service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var ObserverProgress_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "Cratis.Chronicle.Contracts.Observation.ObserverProgress",
+	HandlerType: (*ObserverProgressServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetObserverLag",
+			Handler:    _ObserverProgress_GetObserverLag_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "observation.proto",
+}
+
+const (
 	Observers_ClearFailedPartitions_FullMethodName               = "/Cratis.Chronicle.Contracts.Observation.Observers/ClearFailedPartitions"
 	Observers_ClearObserverQuarantine_FullMethodName             = "/Cratis.Chronicle.Contracts.Observation.Observers/ClearObserverQuarantine"
 	Observers_ClearPartitionQuarantine_FullMethodName            = "/Cratis.Chronicle.Contracts.Observation.Observers/ClearPartitionQuarantine"

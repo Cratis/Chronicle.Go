@@ -80,7 +80,9 @@ func TestKernelConfiguredFirstAppendRejectsConcurrentWriter(t *testing.T) {
 			t.Error(err)
 		}
 	}()
-	store, err := client.EventStore(ctx, chronicle.StoreName("go-first-append-"+uuid.NewString()))
+	// Chronicle composes MongoDB database names as "{store}+es+{namespace}", which
+	// MongoDB caps at 63 bytes; since 19.240.0 the kernel refuses longer ones.
+	store, err := client.EventStore(ctx, chronicle.StoreName("go-first-"+uuid.NewString()))
 	if err != nil {
 		t.Fatal(err)
 	}

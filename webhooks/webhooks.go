@@ -28,7 +28,10 @@ type ID string
 
 // Definition is an immutable webhook. Define supplies C# defaults; zero is invalid.
 // Formatting is redacted, including %#v. KernelDefinition explicitly exposes secrets.
-type Definition struct{ value *contracts.WebhookDefinition }
+type Definition struct {
+	value           *contracts.WebhookDefinition
+	headerValuesSet map[string]bool
+}
 
 // Option configures a definition. Scalar options are last-wins; event filters
 // accumulate as a set. Options are reusable; nil options fail definition creation.
@@ -126,7 +129,7 @@ func Define(catalog *events.Catalog, id ID, target string, options ...Option) (D
 			seen[ref] = true
 		}
 	}
-	return Definition{c.value}, nil
+	return Definition{value: c.value}, nil
 }
 
 // Identifier returns the persisted identity.
@@ -166,11 +169,20 @@ func (d Definition) TargetURL() string {
 }
 
 // Headers returns a detached map that may contain secrets. Do not log it.
+// Header values are write-only: a definition read back with GetAll has the
+// header names with empty values; use HeaderValuesSet for their presence.
 func (d Definition) Headers() map[string]string {
 	if d.value == nil {
 		return nil
 	}
 	return maps.Clone(d.value.Target.Headers)
+}
+
+// HeaderValuesSet reports, for a definition read back with GetAll, whether each
+// header has a non-empty configured value. It never includes the values. It is
+// nil for a definition made with Define.
+func (d Definition) HeaderValuesSet() map[string]bool {
+	return maps.Clone(d.headerValuesSet)
 }
 
 // IsActive reports whether delivery is enabled.
@@ -250,7 +262,11 @@ func (s *Service) RegisterDefinition(ctx context.Context, d Definition) error {
 
 // GetAll returns detached definitions. Authorization is deliberately absent,
 // matching C#: the server exposes its kind but not the original credentials.
-// Read-back definitions are not credential-preserving update templates.
+// Header values are write-only, as in C#: headers keep their names with empty
+// values, HeaderValuesSet tells which have a value, and any value an older
+// kernel still returns is discarded. Read-back definitions are not
+// credential-preserving update templates: registering one replaces the
+// configured header values with empty ones.
 func (s *Service) GetAll(ctx context.Context) ([]Definition, error) {
 	result, err := s.client.GetWebhooks(ctx, &contracts.GetWebhooksRequest{EventStore: string(s.store)})
 	if err != nil {
@@ -264,14 +280,20 @@ func (s *Service) GetAll(ctx context.Context) ([]Definition, error) {
 		if item == nil || item.Identifier == "" {
 			return nil, faults.ErrProtocol
 		}
-		value := &contracts.WebhookDefinition{Identifier: item.Identifier, EventSequenceId: item.EventSequenceId, IsReplayable: item.IsReplayable, IsActive: item.IsActive, Target: &contracts.WebhookTarget{Url: item.Url, Headers: maps.Clone(item.Headers)}}
+		headers, set := make(map[string]string, len(item.Headers)), make(map[string]bool, len(item.Headers))
+		for name, configured := range item.Headers {
+			headers[name] = ""
+			isSet, reported := item.HeaderValuesSet[name]
+			set[name] = isSet || (!reported && configured != "")
+		}
+		value := &contracts.WebhookDefinition{Identifier: item.Identifier, EventSequenceId: item.EventSequenceId, IsReplayable: item.IsReplayable, IsActive: item.IsActive, Target: &contracts.WebhookTarget{Url: item.Url, Headers: headers}}
 		for _, event := range item.EventTypes {
 			if event == nil || event.Id == "" || event.Generation == 0 {
 				return nil, faults.ErrProtocol
 			}
 			value.EventTypes = append(value.EventTypes, proto.Clone(event).(*contracts.EventType))
 		}
-		definitions = append(definitions, Definition{value})
+		definitions = append(definitions, Definition{value: value, headerValuesSet: set})
 	}
 	return definitions, nil
 }

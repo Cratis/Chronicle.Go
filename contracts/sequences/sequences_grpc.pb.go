@@ -24,12 +24,17 @@ const (
 	EventSequences_AppendedEvents_FullMethodName                         = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendedEvents"
 	EventSequences_AppendMany_FullMethodName                             = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendMany"
 	EventSequences_AppendManyForEventSources_FullMethodName              = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyForEventSources"
+	EventSequences_AppendManyForEventSourcesToNamespace_FullMethodName   = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyForEventSourcesToNamespace"
 	EventSequences_AppendManyForEventSourcesWithNamedTags_FullMethodName = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyForEventSourcesWithNamedTags"
 	EventSequences_AppendManyOnce_FullMethodName                         = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyOnce"
+	EventSequences_AppendManyOnceToNamespace_FullMethodName              = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyOnceToNamespace"
 	EventSequences_AppendManyOnceWithNamedTags_FullMethodName            = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyOnceWithNamedTags"
+	EventSequences_AppendManyToNamespace_FullMethodName                  = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyToNamespace"
 	EventSequences_AppendManyWithNamedTags_FullMethodName                = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendManyWithNamedTags"
 	EventSequences_AppendOnce_FullMethodName                             = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendOnce"
+	EventSequences_AppendOnceToNamespace_FullMethodName                  = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendOnceToNamespace"
 	EventSequences_AppendOnceWithNamedTags_FullMethodName                = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendOnceWithNamedTags"
+	EventSequences_AppendToNamespace_FullMethodName                      = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendToNamespace"
 	EventSequences_AppendWithNamedTags_FullMethodName                    = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendWithNamedTags"
 	EventSequences_ClosedStreams_FullMethodName                          = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/ClosedStreams"
 	EventSequences_Compensate_FullMethodName                             = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/Compensate"
@@ -67,12 +72,17 @@ type EventSequencesClient interface {
 	AppendedEvents(ctx context.Context, in *AppendedEventsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_AppendedEventResponse, error)
 	AppendMany(ctx context.Context, in *AppendManyRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error)
 	AppendManyForEventSources(ctx context.Context, in *AppendManyForEventSourcesRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error)
+	AppendManyForEventSourcesToNamespace(ctx context.Context, in *AppendManyForEventSourcesToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error)
 	AppendManyForEventSourcesWithNamedTags(ctx context.Context, in *AppendManyForEventSourcesWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error)
 	AppendManyOnce(ctx context.Context, in *AppendManyOnceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyOnceResponse, error)
+	AppendManyOnceToNamespace(ctx context.Context, in *AppendManyOnceToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyOnceResponse, error)
 	AppendManyOnceWithNamedTags(ctx context.Context, in *AppendManyOnceWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyOnceResponse, error)
+	AppendManyToNamespace(ctx context.Context, in *AppendManyToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error)
 	AppendManyWithNamedTags(ctx context.Context, in *AppendManyWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error)
 	AppendOnce(ctx context.Context, in *AppendOnceRequest, opts ...grpc.CallOption) (*CommandResult_AppendOnceResponse, error)
+	AppendOnceToNamespace(ctx context.Context, in *AppendOnceToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendOnceResponse, error)
 	AppendOnceWithNamedTags(ctx context.Context, in *AppendOnceWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendOnceResponse, error)
+	AppendToNamespace(ctx context.Context, in *AppendToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error)
 	AppendWithNamedTags(ctx context.Context, in *AppendWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error)
 	ClosedStreams(ctx context.Context, in *ClosedStreamsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_ClosedStreamResponse, error)
 	Compensate(ctx context.Context, in *CompensateRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error)
@@ -159,6 +169,16 @@ func (c *eventSequencesClient) AppendManyForEventSources(ctx context.Context, in
 	return out, nil
 }
 
+func (c *eventSequencesClient) AppendManyForEventSourcesToNamespace(ctx context.Context, in *AppendManyForEventSourcesToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_AppendManyResponse)
+	err := c.cc.Invoke(ctx, EventSequences_AppendManyForEventSourcesToNamespace_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *eventSequencesClient) AppendManyForEventSourcesWithNamedTags(ctx context.Context, in *AppendManyForEventSourcesWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult_AppendManyResponse)
@@ -179,10 +199,30 @@ func (c *eventSequencesClient) AppendManyOnce(ctx context.Context, in *AppendMan
 	return out, nil
 }
 
+func (c *eventSequencesClient) AppendManyOnceToNamespace(ctx context.Context, in *AppendManyOnceToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyOnceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_AppendManyOnceResponse)
+	err := c.cc.Invoke(ctx, EventSequences_AppendManyOnceToNamespace_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *eventSequencesClient) AppendManyOnceWithNamedTags(ctx context.Context, in *AppendManyOnceWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyOnceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult_AppendManyOnceResponse)
 	err := c.cc.Invoke(ctx, EventSequences_AppendManyOnceWithNamedTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventSequencesClient) AppendManyToNamespace(ctx context.Context, in *AppendManyToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendManyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_AppendManyResponse)
+	err := c.cc.Invoke(ctx, EventSequences_AppendManyToNamespace_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -209,10 +249,30 @@ func (c *eventSequencesClient) AppendOnce(ctx context.Context, in *AppendOnceReq
 	return out, nil
 }
 
+func (c *eventSequencesClient) AppendOnceToNamespace(ctx context.Context, in *AppendOnceToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendOnceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_AppendOnceResponse)
+	err := c.cc.Invoke(ctx, EventSequences_AppendOnceToNamespace_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *eventSequencesClient) AppendOnceWithNamedTags(ctx context.Context, in *AppendOnceWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendOnceResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult_AppendOnceResponse)
 	err := c.cc.Invoke(ctx, EventSequences_AppendOnceWithNamedTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventSequencesClient) AppendToNamespace(ctx context.Context, in *AppendToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_AppendResponse)
+	err := c.cc.Invoke(ctx, EventSequences_AppendToNamespace_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -488,12 +548,17 @@ type EventSequencesServer interface {
 	AppendedEvents(context.Context, *AppendedEventsRequest) (*QueryResult_IEnumerable_AppendedEventResponse, error)
 	AppendMany(context.Context, *AppendManyRequest) (*CommandResult_AppendManyResponse, error)
 	AppendManyForEventSources(context.Context, *AppendManyForEventSourcesRequest) (*CommandResult_AppendManyResponse, error)
+	AppendManyForEventSourcesToNamespace(context.Context, *AppendManyForEventSourcesToNamespaceRequest) (*CommandResult_AppendManyResponse, error)
 	AppendManyForEventSourcesWithNamedTags(context.Context, *AppendManyForEventSourcesWithNamedTagsRequest) (*CommandResult_AppendManyResponse, error)
 	AppendManyOnce(context.Context, *AppendManyOnceRequest) (*CommandResult_AppendManyOnceResponse, error)
+	AppendManyOnceToNamespace(context.Context, *AppendManyOnceToNamespaceRequest) (*CommandResult_AppendManyOnceResponse, error)
 	AppendManyOnceWithNamedTags(context.Context, *AppendManyOnceWithNamedTagsRequest) (*CommandResult_AppendManyOnceResponse, error)
+	AppendManyToNamespace(context.Context, *AppendManyToNamespaceRequest) (*CommandResult_AppendManyResponse, error)
 	AppendManyWithNamedTags(context.Context, *AppendManyWithNamedTagsRequest) (*CommandResult_AppendManyResponse, error)
 	AppendOnce(context.Context, *AppendOnceRequest) (*CommandResult_AppendOnceResponse, error)
+	AppendOnceToNamespace(context.Context, *AppendOnceToNamespaceRequest) (*CommandResult_AppendOnceResponse, error)
 	AppendOnceWithNamedTags(context.Context, *AppendOnceWithNamedTagsRequest) (*CommandResult_AppendOnceResponse, error)
+	AppendToNamespace(context.Context, *AppendToNamespaceRequest) (*CommandResult_AppendResponse, error)
 	AppendWithNamedTags(context.Context, *AppendWithNamedTagsRequest) (*CommandResult_AppendResponse, error)
 	ClosedStreams(context.Context, *ClosedStreamsRequest) (*QueryResult_IEnumerable_ClosedStreamResponse, error)
 	Compensate(context.Context, *CompensateRequest) (*CommandResult_AppendResponse, error)
@@ -545,14 +610,23 @@ func (UnimplementedEventSequencesServer) AppendMany(context.Context, *AppendMany
 func (UnimplementedEventSequencesServer) AppendManyForEventSources(context.Context, *AppendManyForEventSourcesRequest) (*CommandResult_AppendManyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendManyForEventSources not implemented")
 }
+func (UnimplementedEventSequencesServer) AppendManyForEventSourcesToNamespace(context.Context, *AppendManyForEventSourcesToNamespaceRequest) (*CommandResult_AppendManyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AppendManyForEventSourcesToNamespace not implemented")
+}
 func (UnimplementedEventSequencesServer) AppendManyForEventSourcesWithNamedTags(context.Context, *AppendManyForEventSourcesWithNamedTagsRequest) (*CommandResult_AppendManyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendManyForEventSourcesWithNamedTags not implemented")
 }
 func (UnimplementedEventSequencesServer) AppendManyOnce(context.Context, *AppendManyOnceRequest) (*CommandResult_AppendManyOnceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendManyOnce not implemented")
 }
+func (UnimplementedEventSequencesServer) AppendManyOnceToNamespace(context.Context, *AppendManyOnceToNamespaceRequest) (*CommandResult_AppendManyOnceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AppendManyOnceToNamespace not implemented")
+}
 func (UnimplementedEventSequencesServer) AppendManyOnceWithNamedTags(context.Context, *AppendManyOnceWithNamedTagsRequest) (*CommandResult_AppendManyOnceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendManyOnceWithNamedTags not implemented")
+}
+func (UnimplementedEventSequencesServer) AppendManyToNamespace(context.Context, *AppendManyToNamespaceRequest) (*CommandResult_AppendManyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AppendManyToNamespace not implemented")
 }
 func (UnimplementedEventSequencesServer) AppendManyWithNamedTags(context.Context, *AppendManyWithNamedTagsRequest) (*CommandResult_AppendManyResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendManyWithNamedTags not implemented")
@@ -560,8 +634,14 @@ func (UnimplementedEventSequencesServer) AppendManyWithNamedTags(context.Context
 func (UnimplementedEventSequencesServer) AppendOnce(context.Context, *AppendOnceRequest) (*CommandResult_AppendOnceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendOnce not implemented")
 }
+func (UnimplementedEventSequencesServer) AppendOnceToNamespace(context.Context, *AppendOnceToNamespaceRequest) (*CommandResult_AppendOnceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AppendOnceToNamespace not implemented")
+}
 func (UnimplementedEventSequencesServer) AppendOnceWithNamedTags(context.Context, *AppendOnceWithNamedTagsRequest) (*CommandResult_AppendOnceResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendOnceWithNamedTags not implemented")
+}
+func (UnimplementedEventSequencesServer) AppendToNamespace(context.Context, *AppendToNamespaceRequest) (*CommandResult_AppendResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AppendToNamespace not implemented")
 }
 func (UnimplementedEventSequencesServer) AppendWithNamedTags(context.Context, *AppendWithNamedTagsRequest) (*CommandResult_AppendResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendWithNamedTags not implemented")
@@ -752,6 +832,24 @@ func _EventSequences_AppendManyForEventSources_Handler(srv interface{}, ctx cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventSequences_AppendManyForEventSourcesToNamespace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendManyForEventSourcesToNamespaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).AppendManyForEventSourcesToNamespace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_AppendManyForEventSourcesToNamespace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).AppendManyForEventSourcesToNamespace(ctx, req.(*AppendManyForEventSourcesToNamespaceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EventSequences_AppendManyForEventSourcesWithNamedTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AppendManyForEventSourcesWithNamedTagsRequest)
 	if err := dec(in); err != nil {
@@ -788,6 +886,24 @@ func _EventSequences_AppendManyOnce_Handler(srv interface{}, ctx context.Context
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventSequences_AppendManyOnceToNamespace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendManyOnceToNamespaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).AppendManyOnceToNamespace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_AppendManyOnceToNamespace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).AppendManyOnceToNamespace(ctx, req.(*AppendManyOnceToNamespaceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EventSequences_AppendManyOnceWithNamedTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AppendManyOnceWithNamedTagsRequest)
 	if err := dec(in); err != nil {
@@ -802,6 +918,24 @@ func _EventSequences_AppendManyOnceWithNamedTags_Handler(srv interface{}, ctx co
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EventSequencesServer).AppendManyOnceWithNamedTags(ctx, req.(*AppendManyOnceWithNamedTagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventSequences_AppendManyToNamespace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendManyToNamespaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).AppendManyToNamespace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_AppendManyToNamespace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).AppendManyToNamespace(ctx, req.(*AppendManyToNamespaceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -842,6 +976,24 @@ func _EventSequences_AppendOnce_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventSequences_AppendOnceToNamespace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendOnceToNamespaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).AppendOnceToNamespace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_AppendOnceToNamespace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).AppendOnceToNamespace(ctx, req.(*AppendOnceToNamespaceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EventSequences_AppendOnceWithNamedTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(AppendOnceWithNamedTagsRequest)
 	if err := dec(in); err != nil {
@@ -856,6 +1008,24 @@ func _EventSequences_AppendOnceWithNamedTags_Handler(srv interface{}, ctx contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EventSequencesServer).AppendOnceWithNamedTags(ctx, req.(*AppendOnceWithNamedTagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventSequences_AppendToNamespace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AppendToNamespaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).AppendToNamespace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_AppendToNamespace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).AppendToNamespace(ctx, req.(*AppendToNamespaceRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1356,6 +1526,10 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _EventSequences_AppendManyForEventSources_Handler,
 		},
 		{
+			MethodName: "AppendManyForEventSourcesToNamespace",
+			Handler:    _EventSequences_AppendManyForEventSourcesToNamespace_Handler,
+		},
+		{
 			MethodName: "AppendManyForEventSourcesWithNamedTags",
 			Handler:    _EventSequences_AppendManyForEventSourcesWithNamedTags_Handler,
 		},
@@ -1364,8 +1538,16 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _EventSequences_AppendManyOnce_Handler,
 		},
 		{
+			MethodName: "AppendManyOnceToNamespace",
+			Handler:    _EventSequences_AppendManyOnceToNamespace_Handler,
+		},
+		{
 			MethodName: "AppendManyOnceWithNamedTags",
 			Handler:    _EventSequences_AppendManyOnceWithNamedTags_Handler,
+		},
+		{
+			MethodName: "AppendManyToNamespace",
+			Handler:    _EventSequences_AppendManyToNamespace_Handler,
 		},
 		{
 			MethodName: "AppendManyWithNamedTags",
@@ -1376,8 +1558,16 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _EventSequences_AppendOnce_Handler,
 		},
 		{
+			MethodName: "AppendOnceToNamespace",
+			Handler:    _EventSequences_AppendOnceToNamespace_Handler,
+		},
+		{
 			MethodName: "AppendOnceWithNamedTags",
 			Handler:    _EventSequences_AppendOnceWithNamedTags_Handler,
+		},
+		{
+			MethodName: "AppendToNamespace",
+			Handler:    _EventSequences_AppendToNamespace_Handler,
 		},
 		{
 			MethodName: "AppendWithNamedTags",

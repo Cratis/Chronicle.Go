@@ -13,7 +13,13 @@ import (
 	"github.com/cratis/chronicle.go/readmodels"
 )
 
+// reactorPlans returns the reactors admitted in this store's namespace; see
+// admittedReactors for branches.
 func (s *EventStore) reactorPlans() []*reactors.Plan {
+	return admittedReactors(s.registeredReactorPlans(), s.namespace, s.branch)
+}
+
+func (s *EventStore) registeredReactorPlans() []*reactors.Plan {
 	if s.reactorSnapshot != nil {
 		return s.reactorSnapshot
 	}
