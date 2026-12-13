@@ -96,8 +96,21 @@ A rehearsal or branch is worked in through an event store of its own:
 branch. The rehearsal's store uses the namespace `{namespace}~{rehearsal}`, with
 the rehearsal name lowercased. The branch's store uses the namespace the kernel
 reports for it. Both are ordinary cached `*chronicle.EventStore` handles.
-Everything appended through them lands in the rehearsal or branch, and their read
-models read the rehearsal or branch over its origin.
+Everything appended through them lands in the rehearsal or branch, and reads,
+including read models, see the rehearsal or branch over its origin.
+
+Opening such a store registers event types, read models, constraints and
+observers as for any store, but it does not ensure the namespace. The kernel
+refuses to ensure a namespace that contains `~`, and it already knows the
+rehearsal or branch from `RegisterRehearsal` or `Start`. Open the scoped store
+through `ForRehearsal` or `Branch.EventStore`, or with
+`chronicle.WithNamespace` and the scoped namespace. Do not pass a scoped
+namespace to `Namespaces().Ensure`.
+
+With MongoDB storage, the kernel keeps a rehearsal or branch in the database
+`{store}+es+{namespace}~{suffix}`, and MongoDB allows at most 63 bytes in a
+database name. Keep store and namespace names short enough for the longest
+rehearsal or branch suffix, or the kernel refuses to register or start it.
 
 Register event types, read models and observers in the client's registry as
 usual. They apply to every rehearsal and branch of the store.

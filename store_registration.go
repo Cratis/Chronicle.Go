@@ -21,10 +21,11 @@ import (
 func (s *EventStore) registerStages(ctx context.Context, g *generation, root *definitionRoot) ([]ArtifactRegistration, error) {
 	full := s.cumulativeRegistration(g, root)
 	var artifacts []ArtifactRegistration
-	stages := []struct {
+	type stage struct {
 		name string
 		run  func(context.Context) error
-	}{
+	}
+	stages := []stage{
 		{"store", func(ctx context.Context) error {
 			return s.sharedStage(ctx, g, "store", func(ctx context.Context) error {
 				result, err := eventstores.NewEventStoresClient(g.transport).EnsureEventStore(ctx, &eventstores.EnsureEventStoreRequest{Name: string(s.name)})
@@ -34,36 +35,33 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 				return wire.CheckEnvelope(result)
 			})
 		}},
-		{"namespace", func(ctx context.Context) error {
+	}
+	// A rehearsal or branch is not a namespace of its own: the kernel keeps it
+	// when the rehearsal is registered or the branch is started, and refuses to
+	// ensure a namespace containing '~'. Like .NET's OpenScope, a scoped store
+	// runs every other stage without ensuring its namespace.
+	if !isScopedNamespace(s.namespace) {
+		stages = append(stages, stage{"namespace", func(ctx context.Context) error {
 			result, err := namespaces.NewNamespacesClient(g.transport).EnsureNamespace(ctx, &namespaces.EnsureNamespaceRequest{EventStore: string(s.name), Namespace: string(s.namespace)})
 			if err != nil {
 				return err
 			}
 			return wire.CheckEnvelope(result)
-		}},
-		{"event-types", func(ctx context.Context) error {
-			return s.sharedStage(ctx, g, "event-types", func(ctx context.Context) error { return s.registerEventTypes(ctx, g) })
-		}},
+		}})
 	}
+	stages = append(stages, stage{"event-types", func(ctx context.Context) error {
+		return s.sharedStage(ctx, g, "event-types", func(ctx context.Context) error { return s.registerEventTypes(ctx, g) })
+	}})
 	// C# EventStore.RegisterAllArtifacts registers event types and read models
 	// first, then constraints and observers.
 	if registersReadModels(root.snapshot) {
-		stages = append(stages, struct {
-			name string
-			run  func(context.Context) error
-		}{"read-models", func(ctx context.Context) error { return s.registerReadModels(ctx, g, root, full) }})
+		stages = append(stages, stage{"read-models", func(ctx context.Context) error { return s.registerReadModels(ctx, g, root, full) }})
 	}
-	stages = append(stages, struct {
-		name string
-		run  func(context.Context) error
-	}{"constraints", func(ctx context.Context) error {
+	stages = append(stages, stage{"constraints", func(ctx context.Context) error {
 		return s.sharedStage(ctx, g, "constraints", func(ctx context.Context) error { return s.registerConstraints(ctx, g) })
 	}})
 	if registersProjections(root.snapshot) {
-		stages = append(stages, struct {
-			name string
-			run  func(context.Context) error
-		}{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
+		stages = append(stages, stage{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
 	}
 	for _, stage := range stages {
 		if err := ctx.Err(); err != nil {
