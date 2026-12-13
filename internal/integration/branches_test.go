@@ -69,6 +69,7 @@ func TestKernelWorkInARehearsalAndABranch(t *testing.T) {
 	assertCustomerNames(t, fixture, rehearsal, "production", "rehearsal")
 	assertCustomerNames(t, fixture, simulation, "production", "branch")
 	assertCustomerNames(t, fixture, production, "production")
+	assertRehearsalOfOwnEventsOnly(t, fixture, rehearsal, "Staging")
 
 	awaitBranchSettled(t, fixture, branch.Namespace())
 	discarded, err := branch.Discard(fixture.ctx)
@@ -117,6 +118,24 @@ func fatalEnvelope(t *testing.T, operation string, err error) {
 		t.Fatalf("%s: %v; exceptions: %v; validation: %v", operation, err, envelope.ExceptionMessages, envelope.ValidationResults)
 	}
 	t.Fatalf("%s: %v", operation, err)
+}
+
+// assertRehearsalOfOwnEventsOnly checks that the rehearsal's own event carries
+// the rehearsal and the production event it reads over carries none. The kernel
+// sends the rehearsal's physical, lowercased name. It sends no branch up to at
+// least 19.243.0, so a branch's own events are not checked here.
+func assertRehearsalOfOwnEventsOnly(t *testing.T, fixture *kernelFixture, store *chronicle.EventStore, rehearsal branches.RehearsalName) {
+	t.Helper()
+	history, err := store.EventLog().ReadSource(fixture.ctx, events.SourceID("customer"), eventsequences.SourceFilter{})
+	if err != nil || len(history) != 2 {
+		t.Fatalf("reading namespace %q: %d events, %v", store.Namespace(), len(history), err)
+	}
+	if got := history[0].Context.Rehearsal; got != "" {
+		t.Fatalf("production event read in the rehearsal carries rehearsal %q", got)
+	}
+	if got := history[1].Context.Rehearsal; !got.Equal(rehearsal) {
+		t.Fatalf("rehearsal event carries rehearsal %q, want %q", got, rehearsal)
+	}
 }
 
 func assertCustomerNames(t *testing.T, fixture *kernelFixture, store *chronicle.EventStore, want ...string) {

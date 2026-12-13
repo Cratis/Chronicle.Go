@@ -209,6 +209,11 @@ reactors, reducers, event sequence reads and read-model snapshots. `Rehearsal` i
 empty and `Branch` is nil for production, and for every event from an older
 kernel.
 
+Up to at least kernel 19.243.0 the kernel sends no branch with an event, so
+`Branch` is nil even for the events appended in a branch. `Rehearsal` arrives.
+To know that you work in a branch, keep the `*chronicle.Branch` you opened the
+store from.
+
 ```go
 func describe(eventContext events.Context) string {
     switch {
