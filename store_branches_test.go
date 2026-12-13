@@ -8,6 +8,7 @@ import (
 	"errors"
 	"net"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -36,6 +37,32 @@ type branchKernel struct {
 	branches map[string]*branchcontracts.BranchInformationResponse
 	failNext string
 	appends  []*sequences.AppendRequest
+	ensured  []string
+}
+
+// scopeRefusingNamespaces ensures namespaces as kernels from 19.240.0 do: a name
+// containing the branch separator is refused with the kernel's own message.
+type scopeRefusingNamespaces struct {
+	namespaces.NamespacesServer
+	kernel *branchKernel
+}
+
+func (n scopeRefusingNamespaces) EnsureNamespace(_ context.Context, request *namespaces.EnsureNamespaceRequest) (*namespaces.CommandResult, error) {
+	n.kernel.mu.Lock()
+	defer n.kernel.mu.Unlock()
+	n.kernel.ensured = append(n.kernel.ensured, request.Namespace)
+	if strings.Contains(request.Namespace, "~") {
+		return &namespaces.CommandResult{IsAuthorized: true, ValidationResults: []*namespaces.ValidationResult{{
+			Message: "The namespace name must not contain '~'. It separates a namespace from its rehearsals and branches in physical names.",
+		}}}, nil
+	}
+	return &namespaces.CommandResult{IsAuthorized: true}, nil
+}
+
+func (k *branchKernel) ensuredNamespaces() []string {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	return append([]string(nil), k.ensured...)
 }
 
 func (k *branchKernel) appended() []*sequences.AppendRequest {
@@ -148,7 +175,7 @@ func branchesFixture(t *testing.T) (*chronicle.EventStore, *branchKernel) {
 	eventstores.RegisterEventStoresServer(server, kernel)
 	eventtypes.RegisterEventTypesServer(server, kernel)
 	constraintcontracts.RegisterConstraintsServer(server, kernel)
-	namespaces.RegisterNamespacesServer(server, kernel)
+	namespaces.RegisterNamespacesServer(server, scopeRefusingNamespaces{NamespacesServer: kernel, kernel: branchesKernel})
 	sequences.RegisterEventSequencesServer(server, kernel)
 	branchcontracts.RegisterBranchesServer(server, branchesKernel)
 	done := make(chan struct{})
@@ -354,5 +381,38 @@ func TestWorkingInARehearsalOrBranchOpensItsScopedNamespace(t *testing.T) {
 	simulation, err := branch.EventStore(ctx)
 	if err != nil || simulation.Name() != "shop" || simulation.Namespace() != "Default~main~abcdefghij" {
 		t.Fatalf("simulation = %v, error = %v", simulation, err)
+	}
+}
+
+func TestWorkingInARehearsalOrBranchNeverEnsuresItsScopedNamespace(t *testing.T) {
+	store, kernel := branchesFixture(t)
+	ctx := testContext(t)
+	rehearsal, err := store.Branches().ForRehearsal(ctx, "Staging")
+	if err != nil {
+		t.Fatal(err)
+	}
+	branch, err := store.Branches().Start(ctx, "Simulation", "42", simulationLease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	simulation, err := branch.EventStore(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, scoped := range []*chronicle.EventStore{rehearsal, simulation} {
+		result, err := scoped.EventLog().Append(ctx, "product-1", SimulatedPriceChanged{Price: 9.5})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = result.Err(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if ensured := kernel.ensuredNamespaces(); !reflect.DeepEqual(ensured, []string{"Default"}) {
+		t.Fatalf("ensured namespaces = %v, want only the production namespace", ensured)
+	}
+	appended := kernel.appended()
+	if len(appended) != 2 || appended[0].Namespace != "Default~staging" || appended[1].Namespace != "Default~main~abcdefghij" {
+		t.Fatalf("appended = %v", appended)
 	}
 }

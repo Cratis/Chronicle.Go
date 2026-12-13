@@ -331,6 +331,13 @@ func (b *Branch) EventStore(ctx context.Context) (*EventStore, error) {
 	return client.EventStore(ctx, store.name, WithNamespace(b.namespace))
 }
 
+// isScopedNamespace reports whether the kernel addresses the namespace as a
+// rehearsal or branch of another: {namespace}~{rehearsal} or
+// {namespace}~{origin}~{branch}.
+func isScopedNamespace(namespace Namespace) bool {
+	return strings.Contains(string(namespace), branchSeparator)
+}
+
 // isBranchNamespace reports whether the kernel addresses the namespace as a
 // branch: {namespace}~{origin}~{branch}.
 func isBranchNamespace(namespace Namespace) bool {
