@@ -1,7 +1,7 @@
 {
   "repository": "Cratis/Chronicle",
-  "version": "19.244.0",
-  "commit": "335527dbefe60fb97f0bde3b4729c8b142fbe8cb",
+  "version": "19.245.0",
+  "commit": "ed3fa24c10445a556848a377c6d42de36e2f5880",
   "sourcePath": "Source/Kernel/Protobuf",
   "tools": {
     "buf": "1.73.0",
@@ -25,7 +25,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/captures"
     },
     "chronicle.desc": {
-      "sha256": "e018e4acf18c694854a151774c40e87888f08a9673393e97135ec3b5f6d81de0"
+      "sha256": "5e0fd1c403fed0c1d0a81405183036e2d59df3e7f0d06cc66d9646030a3b9be5"
     },
     "clients.proto": {
       "sha256": "a177040597f65243db473a6cc96df9a5722b970c5948ecea737b0eaeb78560e9",
@@ -173,7 +173,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/seeding"
     },
     "sequences.proto": {
-      "sha256": "d4bf4151f4bb49ed4036aa86054adf9e12e88fb57291c396f67faf9614666e39",
+      "sha256": "99bd11f8ffa9295ebab3ddd0ddcf94a9b5dcfaa79ab4cfbbf4f08530ee24e1d3",
       "package": "Cratis.Chronicle.Contracts.Sequences",
       "goPackage": "github.com/cratis/chronicle.go/contracts/sequences"
     },

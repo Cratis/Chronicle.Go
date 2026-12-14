@@ -26,6 +26,21 @@ func TestScheduledAppendsNeedChronicle19_244(t *testing.T) {
 	}
 }
 
+func TestAppendWithSchedulesNeedChronicle19_245(t *testing.T) {
+	for version, want := range map[string]bool{
+		"": false, "test-kernel": false, "19.244.0": false, "19.244.2": false, "19.245.0-rc.1": false,
+		"19.245.0": true, "19.245.0-development": true, "19.246.0": true, "20.0.0": true,
+	} {
+		if got := FromVersion(version).AppendWithSchedules; got != want {
+			t.Errorf("FromVersion(%q).AppendWithSchedules = %v, want %v", version, got, want)
+		}
+	}
+	err := Precheck(t.Context(), struct{}{}, NeedAppendWithSchedules)
+	if !errors.Is(err, faults.ErrUnsupported) || err.Error() != "chronicle: unsupported capability: scheduled appends committed with an append requires Chronicle 19.245.0 or later" {
+		t.Fatalf("refusal = %v", err)
+	}
+}
+
 func TestCapabilitiesFollowFixReleases(t *testing.T) {
 	for _, tc := range []struct {
 		version             string
