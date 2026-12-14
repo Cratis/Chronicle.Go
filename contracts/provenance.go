@@ -5,7 +5,7 @@
 package contracts
 
 // ProtocolVersion is the upstream Chronicle release.
-const ProtocolVersion = "19.243.0"
+const ProtocolVersion = "19.244.0"
 
 // ProtocolCommit is the immutable schema source revision.
-const ProtocolCommit = "9c2affd0dafcc7d7ef145807551108c4eda4b5e7"
+const ProtocolCommit = "335527dbefe60fb97f0bde3b4729c8b142fbe8cb"

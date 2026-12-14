@@ -26,12 +26,17 @@ type Capabilities struct {
 	// subject (Chronicle#4561), and metadata beneath maps and on collection-valued
 	// array elements is applied (Chronicle#4551, #4552); all fixed in 19.32.2.
 	ProtectedRelease bool
+	// ScheduledAppends means the kernel stores events to append at a due time and
+	// delivers them (Chronicle 19.244.0).
+	ScheduledAppends bool
 }
 
 // Minimum kernel releases for each capability.
 const (
 	MixedAllReplayVersion   = "19.32.1"
 	ProtectedReleaseVersion = "19.32.2"
+	// ScheduledAppendsVersion is the first release with scheduled appends.
+	ScheduledAppendsVersion = "19.244.0"
 )
 
 // FromVersion derives capabilities from a reported kernel version. Unknown or
@@ -41,6 +46,7 @@ func FromVersion(version string) Capabilities {
 	return Capabilities{
 		MixedAllReplay:   atLeast(version, MixedAllReplayVersion),
 		ProtectedRelease: atLeast(version, ProtectedReleaseVersion),
+		ScheduledAppends: atLeast(version, ScheduledAppendsVersion),
 	}
 }
 
@@ -123,6 +129,7 @@ type Need struct {
 // The capabilities gated operations depend on, with payload-free feature names.
 var (
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
+	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
