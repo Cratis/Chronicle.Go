@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/cratis/chronicle.go/constraints"
 	"github.com/cratis/chronicle.go/events"
@@ -39,11 +40,28 @@ type AppendError string
 // Kernels from 19.126 refuse governed appends for the whole rebuild.
 const ConstraintIndexUnavailable AppendError = "ConstraintIndexUnavailable"
 
+// SchedulesRefused means a scheduled append the append carried was refused (an invalid key,
+// an unregistered event type, personal or protected data). Nothing was appended or
+// scheduled; Errors beside it say why.
+const SchedulesRefused AppendError = "SchedulesRefused"
+
+// SchedulesDelivering means a key the append schedules is being delivered right now and
+// cannot be replaced. Nothing was appended or scheduled; retrying the append is safe.
+const SchedulesDelivering AppendError = "SchedulesDelivering"
+
+// SchedulesNotSupported means the kernel could not commit the scheduled appends with the
+// events. Nothing was appended or scheduled.
+const SchedulesNotSupported AppendError = "SchedulesNotSupported"
+
 // refusedWithoutStoring reports whether every error code is one the kernel
 // documents as a refusal that stored nothing. Any other code, including a future
 // one, leaves the outcome unknown.
 func refusedWithoutStoring(errs []AppendError) bool {
-	return len(errs) > 0 && !slices.ContainsFunc(errs, func(err AppendError) bool { return err != ConstraintIndexUnavailable })
+	return len(errs) > 0 && slices.ContainsFunc(errs, func(err AppendError) bool {
+		return err == ConstraintIndexUnavailable || err == SchedulesRefused || err == SchedulesDelivering || err == SchedulesNotSupported
+	}) && !slices.ContainsFunc(errs, func(err AppendError) bool {
+		return err != ConstraintIndexUnavailable && err != SchedulesRefused && err != SchedulesDelivering && err != SchedulesNotSupported && !strings.HasPrefix(string(err), "Scheduled append")
+	})
 }
 
 func (e AppendError) Error() string { return string(e) }

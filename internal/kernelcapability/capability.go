@@ -29,6 +29,9 @@ type Capabilities struct {
 	// ScheduledAppends means the kernel stores events to append at a due time and
 	// delivers them (Chronicle 19.244.0).
 	ScheduledAppends bool
+	// AppendWithSchedules means an append can carry scheduled appends that the kernel
+	// commits with its events or not at all (Chronicle 19.245.0).
+	AppendWithSchedules bool
 }
 
 // Minimum kernel releases for each capability.
@@ -37,6 +40,8 @@ const (
 	ProtectedReleaseVersion = "19.32.2"
 	// ScheduledAppendsVersion is the first release with scheduled appends.
 	ScheduledAppendsVersion = "19.244.0"
+	// AppendWithSchedulesVersion is the first release that commits scheduled appends with an append.
+	AppendWithSchedulesVersion = "19.245.0"
 )
 
 // FromVersion derives capabilities from a reported kernel version. Unknown or
@@ -47,6 +52,8 @@ func FromVersion(version string) Capabilities {
 		MixedAllReplay:   atLeast(version, MixedAllReplayVersion),
 		ProtectedRelease: atLeast(version, ProtectedReleaseVersion),
 		ScheduledAppends: atLeast(version, ScheduledAppendsVersion),
+
+		AppendWithSchedules: atLeast(version, AppendWithSchedulesVersion),
 	}
 }
 
@@ -130,6 +137,7 @@ type Need struct {
 var (
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
 	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
+	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
