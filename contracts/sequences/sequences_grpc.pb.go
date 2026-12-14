@@ -36,6 +36,7 @@ const (
 	EventSequences_AppendOnceWithNamedTags_FullMethodName                = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendOnceWithNamedTags"
 	EventSequences_AppendToNamespace_FullMethodName                      = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendToNamespace"
 	EventSequences_AppendWithNamedTags_FullMethodName                    = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/AppendWithNamedTags"
+	EventSequences_CancelScheduledAppend_FullMethodName                  = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/CancelScheduledAppend"
 	EventSequences_ClosedStreams_FullMethodName                          = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/ClosedStreams"
 	EventSequences_Compensate_FullMethodName                             = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/Compensate"
 	EventSequences_CompleteStream_FullMethodName                         = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/CompleteStream"
@@ -46,6 +47,8 @@ const (
 	EventSequences_ForEventSourceIdAndEventTypes_FullMethodName          = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/ForEventSourceIdAndEventTypes"
 	EventSequences_FromSequenceNumber_FullMethodName                     = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/FromSequenceNumber"
 	EventSequences_FromSequenceNumberWithErasedProperties_FullMethodName = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/FromSequenceNumberWithErasedProperties"
+	EventSequences_GetScheduledAppend_FullMethodName                     = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/GetScheduledAppend"
+	EventSequences_GetScheduledAppends_FullMethodName                    = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/GetScheduledAppends"
 	EventSequences_HasEventsForEventSourceId_FullMethodName              = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/HasEventsForEventSourceId"
 	EventSequences_IsStreamScopeCompleted_FullMethodName                 = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/IsStreamScopeCompleted"
 	EventSequences_MetadataAt_FullMethodName                             = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/MetadataAt"
@@ -57,6 +60,7 @@ const (
 	EventSequences_RedactForEventSource_FullMethodName                   = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/RedactForEventSource"
 	EventSequences_ReopenStreamScope_FullMethodName                      = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/ReopenStreamScope"
 	EventSequences_Revise_FullMethodName                                 = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/Revise"
+	EventSequences_ScheduleAppend_FullMethodName                         = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/ScheduleAppend"
 	EventSequences_SequenceHistogram_FullMethodName                      = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/SequenceHistogram"
 	EventSequences_SequenceHistogramWithNamedTags_FullMethodName         = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/SequenceHistogramWithNamedTags"
 	EventSequences_TailSequenceNumber_FullMethodName                     = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/TailSequenceNumber"
@@ -84,6 +88,7 @@ type EventSequencesClient interface {
 	AppendOnceWithNamedTags(ctx context.Context, in *AppendOnceWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendOnceResponse, error)
 	AppendToNamespace(ctx context.Context, in *AppendToNamespaceRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error)
 	AppendWithNamedTags(ctx context.Context, in *AppendWithNamedTagsRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error)
+	CancelScheduledAppend(ctx context.Context, in *CancelScheduledAppendRequest, opts ...grpc.CallOption) (*CommandResult_CancelScheduledAppendResponse, error)
 	ClosedStreams(ctx context.Context, in *ClosedStreamsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_ClosedStreamResponse, error)
 	Compensate(ctx context.Context, in *CompensateRequest, opts ...grpc.CallOption) (*CommandResult_AppendResponse, error)
 	CompleteStream(ctx context.Context, in *CompleteStreamRequest, opts ...grpc.CallOption) (*CommandResult_CompleteStreamResponse, error)
@@ -94,6 +99,8 @@ type EventSequencesClient interface {
 	ForEventSourceIdAndEventTypes(ctx context.Context, in *ForEventSourceIdAndEventTypesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_AppendedEventResponse, error)
 	FromSequenceNumber(ctx context.Context, in *FromSequenceNumberRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_AppendedEventResponse, error)
 	FromSequenceNumberWithErasedProperties(ctx context.Context, in *FromSequenceNumberWithErasedPropertiesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_AppendedEventResponse, error)
+	GetScheduledAppend(ctx context.Context, in *GetScheduledAppendRequest, opts ...grpc.CallOption) (*QueryResult_ScheduledAppendSnapshotResponse, error)
+	GetScheduledAppends(ctx context.Context, in *GetScheduledAppendsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_ScheduledAppendSnapshotResponse, error)
 	HasEventsForEventSourceId(ctx context.Context, in *HasEventsForEventSourceIdRequest, opts ...grpc.CallOption) (*QueryResult_EventSourceEventsResponse, error)
 	IsStreamScopeCompleted(ctx context.Context, in *IsStreamScopeCompletedRequest, opts ...grpc.CallOption) (*QueryResult_StreamScopeCompletionResponse, error)
 	MetadataAt(ctx context.Context, in *MetadataAtRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_EventMetadataResponse, error)
@@ -105,6 +112,7 @@ type EventSequencesClient interface {
 	RedactForEventSource(ctx context.Context, in *RedactForEventSourceRequest, opts ...grpc.CallOption) (*CommandResult, error)
 	ReopenStreamScope(ctx context.Context, in *ReopenStreamScopeRequest, opts ...grpc.CallOption) (*CommandResult_ReopenStreamScopeResponse, error)
 	Revise(ctx context.Context, in *ReviseRequest, opts ...grpc.CallOption) (*CommandResult, error)
+	ScheduleAppend(ctx context.Context, in *ScheduleAppendRequest, opts ...grpc.CallOption) (*CommandResult_ScheduleAppendResponse, error)
 	SequenceHistogram(ctx context.Context, in *SequenceHistogramRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error)
 	SequenceHistogramWithNamedTags(ctx context.Context, in *SequenceHistogramWithNamedTagsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error)
 	TailSequenceNumber(ctx context.Context, in *TailSequenceNumberRequest, opts ...grpc.CallOption) (*QueryResult_EventSequenceTailResponse, error)
@@ -289,6 +297,16 @@ func (c *eventSequencesClient) AppendWithNamedTags(ctx context.Context, in *Appe
 	return out, nil
 }
 
+func (c *eventSequencesClient) CancelScheduledAppend(ctx context.Context, in *CancelScheduledAppendRequest, opts ...grpc.CallOption) (*CommandResult_CancelScheduledAppendResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_CancelScheduledAppendResponse)
+	err := c.cc.Invoke(ctx, EventSequences_CancelScheduledAppend_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *eventSequencesClient) ClosedStreams(ctx context.Context, in *ClosedStreamsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_ClosedStreamResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(QueryResult_IEnumerable_ClosedStreamResponse)
@@ -383,6 +401,26 @@ func (c *eventSequencesClient) FromSequenceNumberWithErasedProperties(ctx contex
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(QueryResult_IEnumerable_AppendedEventResponse)
 	err := c.cc.Invoke(ctx, EventSequences_FromSequenceNumberWithErasedProperties_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventSequencesClient) GetScheduledAppend(ctx context.Context, in *GetScheduledAppendRequest, opts ...grpc.CallOption) (*QueryResult_ScheduledAppendSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_ScheduledAppendSnapshotResponse)
+	err := c.cc.Invoke(ctx, EventSequences_GetScheduledAppend_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventSequencesClient) GetScheduledAppends(ctx context.Context, in *GetScheduledAppendsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_ScheduledAppendSnapshotResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_IEnumerable_ScheduledAppendSnapshotResponse)
+	err := c.cc.Invoke(ctx, EventSequences_GetScheduledAppends_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -499,6 +537,16 @@ func (c *eventSequencesClient) Revise(ctx context.Context, in *ReviseRequest, op
 	return out, nil
 }
 
+func (c *eventSequencesClient) ScheduleAppend(ctx context.Context, in *ScheduleAppendRequest, opts ...grpc.CallOption) (*CommandResult_ScheduleAppendResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_ScheduleAppendResponse)
+	err := c.cc.Invoke(ctx, EventSequences_ScheduleAppend_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *eventSequencesClient) SequenceHistogram(ctx context.Context, in *SequenceHistogramRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(QueryResult_IEnumerable_SequenceHistogramBucketResponse)
@@ -560,6 +608,7 @@ type EventSequencesServer interface {
 	AppendOnceWithNamedTags(context.Context, *AppendOnceWithNamedTagsRequest) (*CommandResult_AppendOnceResponse, error)
 	AppendToNamespace(context.Context, *AppendToNamespaceRequest) (*CommandResult_AppendResponse, error)
 	AppendWithNamedTags(context.Context, *AppendWithNamedTagsRequest) (*CommandResult_AppendResponse, error)
+	CancelScheduledAppend(context.Context, *CancelScheduledAppendRequest) (*CommandResult_CancelScheduledAppendResponse, error)
 	ClosedStreams(context.Context, *ClosedStreamsRequest) (*QueryResult_IEnumerable_ClosedStreamResponse, error)
 	Compensate(context.Context, *CompensateRequest) (*CommandResult_AppendResponse, error)
 	CompleteStream(context.Context, *CompleteStreamRequest) (*CommandResult_CompleteStreamResponse, error)
@@ -570,6 +619,8 @@ type EventSequencesServer interface {
 	ForEventSourceIdAndEventTypes(context.Context, *ForEventSourceIdAndEventTypesRequest) (*QueryResult_IEnumerable_AppendedEventResponse, error)
 	FromSequenceNumber(context.Context, *FromSequenceNumberRequest) (*QueryResult_IEnumerable_AppendedEventResponse, error)
 	FromSequenceNumberWithErasedProperties(context.Context, *FromSequenceNumberWithErasedPropertiesRequest) (*QueryResult_IEnumerable_AppendedEventResponse, error)
+	GetScheduledAppend(context.Context, *GetScheduledAppendRequest) (*QueryResult_ScheduledAppendSnapshotResponse, error)
+	GetScheduledAppends(context.Context, *GetScheduledAppendsRequest) (*QueryResult_IEnumerable_ScheduledAppendSnapshotResponse, error)
 	HasEventsForEventSourceId(context.Context, *HasEventsForEventSourceIdRequest) (*QueryResult_EventSourceEventsResponse, error)
 	IsStreamScopeCompleted(context.Context, *IsStreamScopeCompletedRequest) (*QueryResult_StreamScopeCompletionResponse, error)
 	MetadataAt(context.Context, *MetadataAtRequest) (*QueryResult_IEnumerable_EventMetadataResponse, error)
@@ -581,6 +632,7 @@ type EventSequencesServer interface {
 	RedactForEventSource(context.Context, *RedactForEventSourceRequest) (*CommandResult, error)
 	ReopenStreamScope(context.Context, *ReopenStreamScopeRequest) (*CommandResult_ReopenStreamScopeResponse, error)
 	Revise(context.Context, *ReviseRequest) (*CommandResult, error)
+	ScheduleAppend(context.Context, *ScheduleAppendRequest) (*CommandResult_ScheduleAppendResponse, error)
 	SequenceHistogram(context.Context, *SequenceHistogramRequest) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error)
 	SequenceHistogramWithNamedTags(context.Context, *SequenceHistogramWithNamedTagsRequest) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error)
 	TailSequenceNumber(context.Context, *TailSequenceNumberRequest) (*QueryResult_EventSequenceTailResponse, error)
@@ -646,6 +698,9 @@ func (UnimplementedEventSequencesServer) AppendToNamespace(context.Context, *App
 func (UnimplementedEventSequencesServer) AppendWithNamedTags(context.Context, *AppendWithNamedTagsRequest) (*CommandResult_AppendResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AppendWithNamedTags not implemented")
 }
+func (UnimplementedEventSequencesServer) CancelScheduledAppend(context.Context, *CancelScheduledAppendRequest) (*CommandResult_CancelScheduledAppendResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelScheduledAppend not implemented")
+}
 func (UnimplementedEventSequencesServer) ClosedStreams(context.Context, *ClosedStreamsRequest) (*QueryResult_IEnumerable_ClosedStreamResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ClosedStreams not implemented")
 }
@@ -675,6 +730,12 @@ func (UnimplementedEventSequencesServer) FromSequenceNumber(context.Context, *Fr
 }
 func (UnimplementedEventSequencesServer) FromSequenceNumberWithErasedProperties(context.Context, *FromSequenceNumberWithErasedPropertiesRequest) (*QueryResult_IEnumerable_AppendedEventResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method FromSequenceNumberWithErasedProperties not implemented")
+}
+func (UnimplementedEventSequencesServer) GetScheduledAppend(context.Context, *GetScheduledAppendRequest) (*QueryResult_ScheduledAppendSnapshotResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetScheduledAppend not implemented")
+}
+func (UnimplementedEventSequencesServer) GetScheduledAppends(context.Context, *GetScheduledAppendsRequest) (*QueryResult_IEnumerable_ScheduledAppendSnapshotResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetScheduledAppends not implemented")
 }
 func (UnimplementedEventSequencesServer) HasEventsForEventSourceId(context.Context, *HasEventsForEventSourceIdRequest) (*QueryResult_EventSourceEventsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method HasEventsForEventSourceId not implemented")
@@ -708,6 +769,9 @@ func (UnimplementedEventSequencesServer) ReopenStreamScope(context.Context, *Reo
 }
 func (UnimplementedEventSequencesServer) Revise(context.Context, *ReviseRequest) (*CommandResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method Revise not implemented")
+}
+func (UnimplementedEventSequencesServer) ScheduleAppend(context.Context, *ScheduleAppendRequest) (*CommandResult_ScheduleAppendResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ScheduleAppend not implemented")
 }
 func (UnimplementedEventSequencesServer) SequenceHistogram(context.Context, *SequenceHistogramRequest) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SequenceHistogram not implemented")
@@ -1048,6 +1112,24 @@ func _EventSequences_AppendWithNamedTags_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventSequences_CancelScheduledAppend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelScheduledAppendRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).CancelScheduledAppend(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_CancelScheduledAppend_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).CancelScheduledAppend(ctx, req.(*CancelScheduledAppendRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EventSequences_ClosedStreams_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ClosedStreamsRequest)
 	if err := dec(in); err != nil {
@@ -1224,6 +1306,42 @@ func _EventSequences_FromSequenceNumberWithErasedProperties_Handler(srv interfac
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EventSequencesServer).FromSequenceNumberWithErasedProperties(ctx, req.(*FromSequenceNumberWithErasedPropertiesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventSequences_GetScheduledAppend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetScheduledAppendRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).GetScheduledAppend(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_GetScheduledAppend_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).GetScheduledAppend(ctx, req.(*GetScheduledAppendRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventSequences_GetScheduledAppends_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetScheduledAppendsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).GetScheduledAppends(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_GetScheduledAppends_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).GetScheduledAppends(ctx, req.(*GetScheduledAppendsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1426,6 +1544,24 @@ func _EventSequences_Revise_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventSequences_ScheduleAppend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ScheduleAppendRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).ScheduleAppend(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_ScheduleAppend_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).ScheduleAppend(ctx, req.(*ScheduleAppendRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _EventSequences_SequenceHistogram_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SequenceHistogramRequest)
 	if err := dec(in); err != nil {
@@ -1574,6 +1710,10 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _EventSequences_AppendWithNamedTags_Handler,
 		},
 		{
+			MethodName: "CancelScheduledAppend",
+			Handler:    _EventSequences_CancelScheduledAppend_Handler,
+		},
+		{
 			MethodName: "ClosedStreams",
 			Handler:    _EventSequences_ClosedStreams_Handler,
 		},
@@ -1612,6 +1752,14 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FromSequenceNumberWithErasedProperties",
 			Handler:    _EventSequences_FromSequenceNumberWithErasedProperties_Handler,
+		},
+		{
+			MethodName: "GetScheduledAppend",
+			Handler:    _EventSequences_GetScheduledAppend_Handler,
+		},
+		{
+			MethodName: "GetScheduledAppends",
+			Handler:    _EventSequences_GetScheduledAppends_Handler,
 		},
 		{
 			MethodName: "HasEventsForEventSourceId",
@@ -1656,6 +1804,10 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Revise",
 			Handler:    _EventSequences_Revise_Handler,
+		},
+		{
+			MethodName: "ScheduleAppend",
+			Handler:    _EventSequences_ScheduleAppend_Handler,
 		},
 		{
 			MethodName: "SequenceHistogram",

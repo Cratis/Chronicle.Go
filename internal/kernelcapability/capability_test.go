@@ -11,6 +11,21 @@ import (
 	"github.com/cratis/chronicle.go/internal/faults"
 )
 
+func TestScheduledAppendsNeedChronicle19_244(t *testing.T) {
+	for version, want := range map[string]bool{
+		"": false, "test-kernel": false, "19.243.2": false, "19.244.0-rc.1": false,
+		"19.244.0": true, "19.244.0-development": true, "19.245.0": true, "20.0.0": true,
+	} {
+		if got := FromVersion(version).ScheduledAppends; got != want {
+			t.Errorf("FromVersion(%q).ScheduledAppends = %v, want %v", version, got, want)
+		}
+	}
+	err := Precheck(t.Context(), struct{}{}, NeedScheduledAppends)
+	if !errors.Is(err, faults.ErrUnsupported) || err.Error() != "chronicle: unsupported capability: scheduled appends requires Chronicle 19.244.0 or later" {
+		t.Fatalf("refusal = %v", err)
+	}
+}
+
 func TestCapabilitiesFollowFixReleases(t *testing.T) {
 	for _, tc := range []struct {
 		version             string

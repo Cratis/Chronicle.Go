@@ -1,0 +1,96 @@
+---
+title: Schedule an event to be appended later
+description: ScheduleAppend makes Chronicle append an event at a due time, durably, replaceable and cancellable by key.
+---
+
+`ScheduleAppend` tells Chronicle to append an event when it is due. Chronicle stores the
+intent durably and appends the event itself, so you write no timer, poller or cron job, and
+nothing is lost when your application restarts or runs on several instances.
+
+Use it for a fact that is known when you schedule it and does not depend on the state of the
+world when it comes due: a trial that ends, a grace period that lapses, a contract that
+expires.
+
+A schedule is stored intent, not a future event. Nothing takes a sequence number, reaches an
+observer or appears in a read model until the event is due.
+
+## Schedule
+
+```go
+result, err := store.EventLog().ScheduleAppend(ctx, "trial:vessel-1", endsAt, "vessel-1",
+    TrialEnded{EndsAt: endsAt.Format(time.RFC3339)})
+if err != nil {
+    return err // refused before dispatch, or the outcome is unknown
+}
+if result.Status == eventsequences.ScheduleRejected {
+    return fmt.Errorf("not scheduled: %v", result.Errors)
+}
+```
+
+The key names the intent and is unique in the event sequence; choose it from the business
+meaning so that anything that needs to replace or cancel the intent can build the same key.
+
+| Scheduling a key that is… | Status |
+| --- | --- |
+| new | `Scheduled`, revision 1 |
+| pending with different content or due time | `Scheduled`, the next revision replaces it |
+| pending with the same content and due time | `AlreadyScheduled`; nothing changes, so a retry is safe |
+| being delivered right now | `ScheduleDelivering`; nothing changes, try again afterwards |
+| delivered, cancelled or failed | `Scheduled`, a new revision |
+
+The event is prepared exactly as for `Append`, so `WithRoute`, `WithEventSource`,
+`WithSubject`, `WithTags`, `WithNamedTags`, `WithOccurred` and `WithCorrelation` apply. A
+schedule reads nothing when it is delivered, so it sends no concurrency scope and `WithScope`
+is refused with `ErrInvalidConfiguration`. Without `WithOccurred` the event occurred when it
+was due.
+
+Chronicle rejects an event it cannot hold: an unregistered type, content that does not satisfy
+its schema, or personal or protected data, which it would hold unprotected until the event is
+due. That is a `ScheduleRejected` result with its `Errors`, not an error.
+
+## Cancel
+
+```go
+result, err := store.EventLog().CancelScheduledAppend(ctx, "trial:vessel-1")
+if err != nil {
+    return err
+}
+cancelled := result.IsCancelled() // the event is guaranteed never to be appended by this schedule
+```
+
+A cancel and the delivery cannot both win; whichever Chronicle commits first decides. A
+schedule that is being delivered or was delivered is not cancelled, and `result.Status` says
+which (`CancelDelivering`, `CancelDelivered`). Cancelling twice reports `AlreadyCancelled`.
+
+## Read
+
+`GetScheduledAppend` returns one schedule and whether it exists. `GetScheduledAppends` returns
+the schedules of the event sequence, earliest due first, narrowed by event source and state and
+limited to 100 by default and 1000 at most. A schedule is `SchedulePending`,
+`ScheduleInDelivery`, `ScheduleDelivered`, `ScheduleCancelled` or `ScheduleFailed`; a delivered
+one carries the sequence number the event got. Delivered, cancelled and failed schedules are
+kept for 30 days.
+
+## What Chronicle appends
+
+When the schedule is due Chronicle appends the event with an idempotency key made of the
+schedule key and its revision, so it is appended once however delivery repeats after a crash or
+failover. The event is appended as the identity that scheduled it, with the causation of the
+request that scheduled it followed by a `ScheduledAppend` entry that names the key, the
+revision and the due time.
+
+The event is frozen when you schedule it. If it can be superseded by later events, include
+enough in it for the folds that read it to ignore a stale one, such as the end it refers to.
+
+A delivery Chronicle cannot append, for example because a constraint refuses the event, is
+retried with a growing delay and then stops as `ScheduleFailed` with its last error.
+Scheduling the same key again replaces a failed schedule, which is how you retry it.
+
+## Requirements
+
+Chronicle 19.244.0 or later. Against an older kernel every call returns an error matching
+`ErrUnsupported`, and nothing is sent. A failure after dispatch is an `OutcomeUnknownError`;
+scheduling the same key and content again is safe, because it changes nothing when the
+schedule was stored.
+
+The in-process `chronicletest` kernel does not run schedules.

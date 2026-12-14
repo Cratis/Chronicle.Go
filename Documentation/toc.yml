@@ -30,6 +30,8 @@
       href: events/history-revision.md
     - name: Compensate for events
       href: events/compensation.md
+    - name: Schedule an append
+      href: events/scheduled-appends.md
     - name: Seeding events
       href: events/seeding.md
     - name: Unit of work
