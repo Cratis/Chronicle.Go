@@ -123,6 +123,45 @@ func (u *UnitOfWork) Stage(ctx context.Context, entries []eventsequences.Entry, 
 	return nil
 }
 
+// StageSchedules enrolls events to append when they are due. Commit sends them with the unit's events
+// in one append, so the events and the schedules exist together or not at all; a key staged again
+// replaces the earlier schedule. Commit needs Chronicle 19.245.0 or later and at least one staged event;
+// otherwise it fails and nothing is appended or scheduled. Inputs must not be mutated until it returns.
+func (u *UnitOfWork) StageSchedules(ctx context.Context, schedules ...eventsequences.ScheduledEntry) error {
+	if u == nil {
+		return faults.ErrInvalidConfiguration
+	}
+	u.mu.Lock()
+	err := u.openError()
+	pending := u.pending
+	u.mu.Unlock()
+	if err != nil {
+		return err
+	}
+	// Providers and codecs are caller-owned work, never invoked under the state lock.
+	staged, err := pending.WithSchedules(ctx, schedules)
+	if err != nil {
+		return err
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if err = u.openError(); err != nil {
+		return err
+	}
+	if err = ctx.Err(); err != nil {
+		return err
+	}
+	if u.pending != pending {
+		// Another stage joined while the schedules were being prepared; join them onto the newer batch.
+		if staged, err = u.pending.WithScheduledFrom(staged); err != nil {
+			return err
+		}
+	}
+	u.pending = staged
+	u.hasWork = u.hasWork || len(schedules) != 0
+	return nil
+}
+
 func (u *UnitOfWork) openError() error {
 	switch u.state {
 	case Open:

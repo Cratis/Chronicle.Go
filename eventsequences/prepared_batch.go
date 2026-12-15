@@ -15,6 +15,7 @@ import (
 	"github.com/cratis/chronicle.go/internal/appendorigin"
 	"github.com/cratis/chronicle.go/internal/decision"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/metadata"
 	"google.golang.org/protobuf/proto"
@@ -114,9 +115,79 @@ func (b *PreparedBatch) Merge(next *PreparedBatch) (*PreparedBatch, error) {
 		Events: slices.Concat(first.Events, second.Events), CorrelationId: first.CorrelationId,
 		Tags: slices.Clone(first.Tags), Causation: slices.Clone(first.Causation), CausedBy: first.CausedBy,
 		ConcurrencyScopes: slices.Clone(first.ConcurrencyScopes),
+		Schedules:         mergeSchedules(first.Schedules, second.Schedules),
 	}
 	return &PreparedBatch{sequence: b.sequence, entries: slices.Concat(b.entries, next.entries), explicit: explicit, guards: guards,
 		batch: preparedBatch{request: request, refs: slices.Concat(b.batch.refs, next.batch.refs), named: slices.Concat(b.batch.named, next.batch.named), audit: b.batch.audit}}, nil
+}
+
+// mergeSchedules joins staged schedules in order. A key staged again replaces the earlier one, as a
+// pending schedule of the same key is replaced by the kernel.
+func mergeSchedules(first, second []*sequences.ScheduledEvent) []*sequences.ScheduledEvent {
+	merged := slices.Clone(first)
+	for _, incoming := range second {
+		if index := slices.IndexFunc(merged, func(existing *sequences.ScheduledEvent) bool { return existing.Key == incoming.Key }); index >= 0 {
+			merged = slices.Delete(merged, index, index+1)
+		}
+		merged = append(merged, incoming)
+	}
+	return merged
+}
+
+// WithSchedules returns the batch with scheduled appends staged beside its events. They are committed
+// with the events in one transaction, so they exist together or not at all. A key staged again replaces
+// the earlier schedule. Committing needs Chronicle 19.245.0 or later and at least one event.
+func (b *PreparedBatch) WithSchedules(ctx context.Context, schedules []ScheduledEntry, options ...BatchOption) (*PreparedBatch, error) {
+	if b == nil || b.sequence == nil {
+		return nil, faults.ErrInvalidConfiguration
+	}
+	if err := validateScheduledEntries(schedules); err != nil {
+		return nil, err
+	}
+	config := batchConfig{correlation: metadata.Correlation(ctx)}
+	for _, option := range options {
+		if option == nil {
+			return nil, faults.ErrInvalidConfiguration
+		}
+		option(&config)
+	}
+	scheduled, err := b.sequence.snapshotSchedules(ctx, schedules, config)
+	if err != nil {
+		return nil, err
+	}
+	for _, schedule := range scheduled {
+		freezeScheduleCausation(schedule, b.batch.request)
+	}
+	request := proto.CloneOf(b.batch.request)
+	request.Schedules = mergeSchedules(request.Schedules, scheduled)
+	copied := *b
+	copied.batch.request = request
+	return &copied, nil
+}
+
+// freezeScheduleCausation gives a scheduled event its own audit chain, as a staged event has.
+func freezeScheduleCausation(schedule *sequences.ScheduledEvent, request *sequences.AppendManyForEventSourcesRequest) {
+	if schedule.Event != nil && len(schedule.Event.Causation) == 0 {
+		schedule.Event.Causation = request.Causation
+	}
+}
+
+// WithScheduledFrom returns b with the schedules staged on other, which was derived from an earlier
+// version of b. A key present on both keeps other's.
+func (b *PreparedBatch) WithScheduledFrom(other *PreparedBatch) (*PreparedBatch, error) {
+	if b == nil || other == nil || b.sequence == nil || b.sequence != other.sequence {
+		return nil, faults.ErrInvalidConfiguration
+	}
+	request := proto.CloneOf(b.batch.request)
+	request.Schedules = mergeSchedules(request.Schedules, other.batch.request.Schedules)
+	copied := *b
+	copied.batch.request = request
+	return &copied, nil
+}
+
+// HasSchedules reports whether scheduled appends are staged beside the events.
+func (b *PreparedBatch) HasSchedules() bool {
+	return b != nil && b.batch.request != nil && len(b.batch.request.Schedules) > 0
 }
 
 func (b *PreparedBatch) sharesSequence(next *PreparedBatch) bool {
@@ -191,6 +262,18 @@ func (s *Sequence) AppendPreparedBatch(ctx context.Context, snapshot *PreparedBa
 		return BatchResult{Disposition: Rejected}, err
 	}
 	ctx = snapshot.batch.audit.Context(ctx)
+	if snapshot.HasSchedules() {
+		if len(snapshot.guards) > 0 {
+			return BatchResult{}, fmt.Errorf("%w: scheduled appends cannot be committed with decision guards, which use a different append", faults.ErrInvalidConfiguration)
+		}
+		if len(snapshot.batch.request.Events) == 0 {
+			return BatchResult{}, fmt.Errorf("%w: scheduled appends need at least one event to commit with; schedule on their own with ScheduleAppend", faults.ErrInvalidConfiguration)
+		}
+		if err := kernelcapability.Precheck(ctx, s.conn, kernelcapability.NeedAppendWithSchedules); err != nil {
+			return BatchResult{}, err
+		}
+		ctx = kernelcapability.With(ctx, kernelcapability.NeedAppendWithSchedules)
+	}
 	if len(snapshot.guards) > 0 {
 		return s.appendDecisionBatch(ctx, snapshot, origin)
 	}
