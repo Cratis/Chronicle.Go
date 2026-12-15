@@ -26,6 +26,27 @@ The diagnostic getters `GetConstraintViolations`, `GetConcurrencyViolations` and
 
 Register `OnCompleted` before terminal completion; late registration returns `ErrCompleted`. Its callback may inspect results or call deferred rollback without deadlocking. It must return promptly. A callback panic propagates, but cannot change the already-recorded final disposition.
 
+## Stage scheduled appends
+
+A command that records a fact and the moment it ends makes two changes that belong together.
+`StageSchedules` enrolls events to append when they are due; `Commit` sends them with the staged
+events in one append, and Chronicle commits them in one transaction, so they exist together or
+not at all. A key staged again replaces the earlier schedule.
+
+```go
+if err := unit.StageSchedules(ctx, eventsequences.ScheduledEntry{
+    Key: "trial:vessel-1", Due: endsAt,
+    Entry: eventsequences.Entry{Source: "vessel-1", Event: TrialEnded{}},
+}); err != nil {
+    return err
+}
+```
+
+Commit needs Chronicle 19.245.0 or later and at least one staged event: against an older kernel
+it fails with `ErrUnsupported`, and a unit with schedules but no events fails with
+`ErrInvalidConfiguration`, both before anything is sent. A unit that also has decision guards
+cannot stage schedules, because decisions use a different append.
+
 ## What staging captures
 
 `Stage` accepts the same [entries and labeled scopes](batches.md) as `AppendBatch`. It captures serialized event content, routing, static and dynamic tags, named tags, subject, occurrence time, causation and scope filters before returning. Do not mutate input data concurrently with `Stage`; changes after it returns cannot affect the commit.

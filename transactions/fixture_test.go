@@ -13,6 +13,7 @@ import (
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/transactions"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -26,7 +27,23 @@ type changed struct {
 
 type handler func(context.Context, any) (any, error)
 
+// kernelConnection reports fixed kernel capabilities over the test connection.
+type kernelConnection struct {
+	grpc.ClientConnInterface
+	capabilities kernelcapability.Capabilities
+}
+
+func (c kernelConnection) KernelCapabilities(context.Context) (kernelcapability.Capabilities, error) {
+	return c.capabilities, nil
+}
+
 func fixture(t *testing.T, handle handler) (context.Context, *eventsequences.Sequence, *atomic.Int32) {
+	t.Helper()
+	return fixtureOn(t, nil, handle)
+}
+
+// fixtureOn is fixture over a kernel that reports capabilities, or none when kernel is nil.
+func fixtureOn(t *testing.T, kernel *kernelcapability.Capabilities, handle handler) (context.Context, *eventsequences.Sequence, *atomic.Int32) {
 	t.Helper()
 	definition, err := events.Define[changed](events.WithID("changed"), events.WithTags("static"))
 	if err != nil {
@@ -66,7 +83,11 @@ func fixture(t *testing.T, handle handler) (context.Context, *eventsequences.Seq
 			t.Error(err)
 		}
 	})
-	sequence, err := eventsequences.New("store", "tenant", "event-log", catalog, conn)
+	var transport grpc.ClientConnInterface = conn
+	if kernel != nil {
+		transport = kernelConnection{ClientConnInterface: conn, capabilities: *kernel}
+	}
+	sequence, err := eventsequences.New("store", "tenant", "event-log", catalog, transport)
 	if err != nil {
 		t.Fatal(err)
 	}
