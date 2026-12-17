@@ -18,11 +18,14 @@
     "cratis/cli",
     "cratis/review",
     "cratis/fundamentals",
-    "cratis/methodology/governed-releases"
+    "cratis/methodology/governed-releases",
+    "cratis/engineering/go",
+    "cratis/chronicle/client-go"
   ],
   "languages": [
     "language-agnostic",
     "markdown",
-    "shell"
+    "shell",
+    "go"
   ]
 }
