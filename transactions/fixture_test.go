@@ -43,9 +43,9 @@ func fixture(t *testing.T, handle handler) (context.Context, *eventsequences.Seq
 }
 
 // fixtureOn is fixture over a kernel that reports capabilities, or none when kernel is nil.
-func fixtureOn(t *testing.T, kernel *kernelcapability.Capabilities, handle handler) (context.Context, *eventsequences.Sequence, *atomic.Int32) {
+func fixtureOn(t *testing.T, kernel *kernelcapability.Capabilities, handle handler, options ...events.TypeOption) (context.Context, *eventsequences.Sequence, *atomic.Int32) {
 	t.Helper()
-	definition, err := events.Define[changed](events.WithID("changed"), events.WithTags("static"))
+	definition, err := events.Define[changed](append([]events.TypeOption{events.WithID("changed"), events.WithTags("static")}, options...)...)
 	if err != nil {
 		t.Fatal(err)
 	}

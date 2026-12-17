@@ -53,6 +53,7 @@ type UnitOfWork struct {
 	correlation       metadata.CorrelationID
 	audit             outgoing.Audit
 	origin            eventsequences.Origin
+	scheduleBase      *eventsequences.PreparedBatch // Immutable, with no enrolled events or schedules.
 	pending           *eventsequences.PreparedBatch
 	hasWork           bool
 	state             State
@@ -80,7 +81,8 @@ func Begin(ctx context.Context, sequence *eventsequences.Sequence) (*UnitOfWork,
 	if err != nil {
 		return nil, nil, err
 	}
-	unit := &UnitOfWork{sequence: sequence, correlation: audit.Correlation, audit: audit, origin: eventsequences.NewOrigin(), pending: pending, state: Open}
+	unit := &UnitOfWork{sequence: sequence, correlation: audit.Correlation, audit: audit, origin: eventsequences.NewOrigin(),
+		scheduleBase: pending, pending: pending, state: Open}
 	return unit, &Owner{unit: unit}, nil
 }
 
@@ -138,11 +140,13 @@ func (u *UnitOfWork) StageSchedules(ctx context.Context, schedules ...eventseque
 	if err != nil {
 		return err
 	}
-	// Providers and codecs are caller-owned work, never invoked under the state lock.
-	staged, err := pending.WithSchedules(ctx, schedules)
+	// Prepare just this call's schedules outside the lock. Reusing a snapshot of
+	// pending here would carry older values for keys this call didn't stage.
+	staged, err := u.scheduleBase.WithSchedules(ctx, schedules)
 	if err != nil {
 		return err
 	}
+	joined, joinErr := pending.WithScheduledFrom(staged)
 	u.mu.Lock()
 	defer u.mu.Unlock()
 	if err = u.openError(); err != nil {
@@ -152,12 +156,12 @@ func (u *UnitOfWork) StageSchedules(ctx context.Context, schedules ...eventseque
 		return err
 	}
 	if u.pending != pending {
-		// Another stage joined while the schedules were being prepared; join them onto the newer batch.
-		if staged, err = u.pending.WithScheduledFrom(staged); err != nil {
-			return err
-		}
+		joined, joinErr = u.pending.WithScheduledFrom(staged)
 	}
-	u.pending = staged
+	if joinErr != nil {
+		return joinErr
+	}
+	u.pending = joined
 	u.hasWork = u.hasWork || len(schedules) != 0
 	return nil
 }
