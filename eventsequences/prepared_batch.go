@@ -172,8 +172,8 @@ func freezeScheduleCausation(schedule *sequences.ScheduledEvent, request *sequen
 	}
 }
 
-// WithScheduledFrom returns b with the schedules staged on other, which was derived from an earlier
-// version of b. A key present on both keeps other's.
+// WithScheduledFrom returns b with the schedules from other, which must use the
+// same sequence handle. A key present on both keeps other's schedule.
 func (b *PreparedBatch) WithScheduledFrom(other *PreparedBatch) (*PreparedBatch, error) {
 	if b == nil || other == nil || b.sequence == nil || b.sequence != other.sequence {
 		return nil, faults.ErrInvalidConfiguration

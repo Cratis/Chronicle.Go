@@ -17,7 +17,7 @@ Requires Go **1.26 or later**. v0.x tags exist, including [v0.11.1](https://gith
 go get github.com/cratis/chronicle.go@latest
 ```
 
-Contracts are pinned to Chronicle **19.245.0**; real-kernel tests use **19.245.0-development**. The pin is not a supported kernel range: decision reads require a 19.244 release, 19.244.0 or a later patch (see the capability summary). Generated contracts are public packages in this same module, with no .NET or sibling checkout needed.
+Contracts are pinned to Chronicle **19.245.0**; real-kernel tests use **19.245.0-development**. The pin is not a supported kernel range: decision reads require a 19.245 release, 19.245.0 or a later patch (see the capability summary). Generated contracts are public packages in this same module, with no .NET or sibling checkout needed.
 
 ## Quick start
 

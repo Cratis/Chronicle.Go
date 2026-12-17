@@ -26,7 +26,7 @@ const (
 	Scheduled ScheduleStatus = "scheduled"
 	// AlreadyScheduled means the same content is already pending for the key; nothing changed.
 	AlreadyScheduled ScheduleStatus = "already-scheduled"
-	// ScheduleDelivering means the key is being delivered right now and cannot be replaced; try again afterwards.
+	// ScheduleDelivering means the key is being delivered right now and cannot be replaced. Check GetScheduledAppend before retrying: once delivery finishes, a retry starts a new revision and can append the event again.
 	ScheduleDelivering ScheduleStatus = "delivering"
 	// ScheduleRejected means the event cannot be scheduled. See ScheduleResult.Errors.
 	ScheduleRejected ScheduleStatus = "rejected"
@@ -137,9 +137,9 @@ type ScheduledAppendsQuery struct {
 // and nothing is lost when the application restarts or runs on several instances.
 //
 // The key names the intent and is unique in the event sequence; choose it from the
-// business meaning, such as "trial:vessel-1". Scheduling a key that is pending replaces
-// it, scheduling the same content again changes nothing (AlreadyScheduled), and
-// scheduling a key whose earlier schedule ended starts a new revision.
+// business meaning, such as "trial:vessel-1". Scheduling a pending key replaces it
+// unless the content and due time match (AlreadyScheduled). Scheduling a key whose
+// earlier schedule ended starts a new revision.
 //
 // A schedule is stored intent, not a future event: nothing takes a sequence number or
 // reaches an observer until the event is due. The event is then appended once, as the
@@ -153,8 +153,9 @@ type ScheduledAppendsQuery struct {
 // is refused with ErrInvalidConfiguration. A rejected event is a result with status
 // ScheduleRejected and its Errors, not an error. Chronicle 19.244.0 or later is
 // required; an older kernel fails the call with ErrUnsupported before anything is sent.
-// A post-dispatch failure is an OutcomeUnknownError: scheduling the same key and content
-// again is safe, because it changes nothing when the schedule was stored.
+// After an OutcomeUnknownError, retrying with the same key, content and due time is
+// safe only while the schedule is pending. If it may have been delivered, check
+// GetScheduledAppend and the event stream if needed before retrying.
 func (s *Sequence) ScheduleAppend(ctx context.Context, key string, due time.Time, source events.SourceID, event any, options ...AppendOption) (ScheduleResult, error) {
 	if err := ctx.Err(); err != nil {
 		return ScheduleResult{}, err

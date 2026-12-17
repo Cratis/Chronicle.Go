@@ -6,6 +6,7 @@ package transactions_test
 import (
 	"context"
 	"errors"
+	"maps"
 	"testing"
 	"time"
 
@@ -52,6 +53,67 @@ func TestStagedSchedulesCommitWithTheEventsInOneAppend(t *testing.T) {
 	}
 	if got.Schedules[0].Key != "trial" || got.Schedules[0].Event.Content != `{"value":"second"}` {
 		t.Fatalf("the last staging of a key must win: %v", got.Schedules[0])
+	}
+}
+
+func TestConcurrentStageSchedulesKeepsReplacementForAnotherKey(t *testing.T) {
+	preparing := make(chan struct{})
+	resume, release := context.WithCancel(t.Context())
+	defer release()
+	var ctx context.Context
+	ctx, sequence, _ := fixtureOn(t, schedulingKernel, func(_ context.Context, request any) (any, error) {
+		schedules := request.(*sequences.AppendManyForEventSourcesRequest).Schedules
+		got := make(map[string]string, len(schedules))
+		for _, schedule := range schedules {
+			got[schedule.Key] = schedule.Event.Content
+		}
+		want := map[string]string{"trial": `{"value":"replacement"}`, "renewal": `{"value":"new"}`}
+		if len(schedules) != len(want) || !maps.Equal(got, want) {
+			t.Errorf("committed schedules = %v, want %v", got, want)
+		}
+		return scheduled(), nil
+	}, events.WithSubjectResolver(func(event changed) (events.Subject, bool) {
+		if event.Value == "new" {
+			close(preparing)
+			select {
+			case <-resume.Done():
+			case <-ctx.Done():
+			}
+		}
+		return "", false
+	}))
+	unit, owner := begin(t, ctx, sequence)
+	stage(t, ctx, unit, "A", "granted")
+	if err := unit.StageSchedules(ctx, expiry("trial", "original")); err != nil {
+		t.Fatal(err)
+	}
+
+	finished := make(chan struct{})
+	var stageErr error
+	go func() {
+		defer close(finished)
+		stageErr = unit.StageSchedules(ctx, expiry("renewal", "new"))
+	}()
+	defer func() {
+		release()
+		<-finished
+	}()
+	select {
+	case <-preparing:
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	if err := unit.StageSchedules(ctx, expiry("trial", "replacement")); err != nil {
+		t.Fatal(err)
+	}
+	release()
+	<-finished
+	if stageErr != nil {
+		t.Fatal(stageErr)
+	}
+
+	if result, err := owner.Commit(ctx); err != nil || result.Disposition != eventsequences.Committed {
+		t.Fatalf("result=%+v err=%v", result, err)
 	}
 }
 

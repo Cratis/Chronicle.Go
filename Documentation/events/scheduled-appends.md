@@ -34,8 +34,8 @@ meaning so that anything that needs to replace or cancel the intent can build th
 | --- | --- |
 | new | `Scheduled`, revision 1 |
 | pending with different content or due time | `Scheduled`, the next revision replaces it |
-| pending with the same content and due time | `AlreadyScheduled`; nothing changes, so a retry is safe |
-| being delivered right now | `ScheduleDelivering`; nothing changes, try again afterwards |
+| pending with the same content and due time | `AlreadyScheduled`; nothing changes |
+| being delivered right now | `ScheduleDelivering`; nothing changes, check the outcome before retrying |
 | delivered, cancelled or failed | `Scheduled`, a new revision |
 
 The event is prepared exactly as for `Append`, so `WithRoute`, `WithEventSource`,
@@ -122,8 +122,9 @@ Scheduling the same key again replaces a failed schedule, which is how you retry
 ## Requirements
 
 Chronicle 19.244.0 or later. Against an older kernel every call returns an error matching
-`ErrUnsupported`, and nothing is sent. A failure after dispatch is an `OutcomeUnknownError`;
-scheduling the same key and content again is safe, because it changes nothing when the
-schedule was stored.
+`ErrUnsupported`, and nothing is sent. After an `OutcomeUnknownError`, retrying with the same
+key, content and due time is safe only while the schedule is still pending. If it may already
+have been delivered, reconcile state with `GetScheduledAppend` and the event stream if needed
+before retrying; a retry can start a new revision.
 
 The in-process `chronicletest` kernel does not run schedules.
