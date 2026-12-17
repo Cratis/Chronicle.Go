@@ -26,7 +26,7 @@ const (
 	Scheduled ScheduleStatus = "scheduled"
 	// AlreadyScheduled means the same content is already pending for the key; nothing changed.
 	AlreadyScheduled ScheduleStatus = "already-scheduled"
-	// ScheduleDelivering means the key is being delivered right now and cannot be replaced; try again afterwards.
+	// ScheduleDelivering means the key is being delivered right now and cannot be replaced. Check GetScheduledAppend before retrying: once delivery finishes, a retry starts a new revision and can append the event again.
 	ScheduleDelivering ScheduleStatus = "delivering"
 	// ScheduleRejected means the event cannot be scheduled. See ScheduleResult.Errors.
 	ScheduleRejected ScheduleStatus = "rejected"
