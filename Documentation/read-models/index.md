@@ -152,11 +152,14 @@ model's configured event sequence, rather than C#'s hard-coded event log.
 
 The raw equivalent is `store.ReadModels().Watch(ctx, model.Identifier())`.
 Both APIs validate the returned namespace and normalize model IDs/collections as
-one-shot reads do. A classified projection watch delivers values the kernel has
-already released, before and after PII erasure (kernel 19.182.0 or later,
-[Chronicle#4566](https://github.com/Cratis/Chronicle/issues/4566)). The SDK
-validates them without another `Release`, which could corrupt legitimate
-plaintext. Watch admits the same protection profile as
+one-shot reads do. A classified projection watch needs a kernel verified at
+19.182.0 or later, which delivers values it has already released, before and
+after PII erasure ([Chronicle#4566](https://github.com/Cratis/Chronicle/issues/4566)).
+Older kernels can empty or alter valid protected values on this route, so an
+older, unknown or unreported kernel fails with `ErrUnsupported` before the Watch
+RPC, and a reconnect to such a kernel is refused before dispatch. The SDK
+validates released values without another `Release`, which could corrupt
+legitimate plaintext. Watch admits the same protection profile as
 [protected windows](#materialized-windows): other classified profiles fail
 with `ErrUnsupported` before subscribing. A classified reducer model also fails
 before subscribing, because local folds have no delivery-time erasure fence.

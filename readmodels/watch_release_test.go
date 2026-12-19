@@ -14,6 +14,7 @@ import (
 	"github.com/cratis/chronicle.go/compliance"
 	compliancecontracts "github.com/cratis/chronicle.go/contracts/compliance"
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/readmodels"
 	"google.golang.org/grpc"
 )
@@ -205,6 +206,7 @@ func TestClassifiedProjectionWatchValidatesServerReleasedValuesWithoutRelease(t 
 		// The kernel releases projection changes; cipher-shaped plaintext must
 		// reach the caller unchanged, without a second Release.
 		k := &watchKernel{
+			kernel: &protectedWatchKernel,
 			release: func(context.Context, *compliancecontracts.ReleaseRequest) (*compliancecontracts.ReleaseResponse, error) {
 				t.Error("server-released watch value sent to Release")
 				return nil, errors.New("unexpected second release")
@@ -245,6 +247,36 @@ func TestClassifiedProjectionWatchValidatesServerReleasedValuesWithoutRelease(t 
 		}
 	}
 }
+
+var protectedWatchKernel = kernelcapability.FromVersion(kernelcapability.ProtectedWatchVersion)
+
+// Kernels before 19.182.0 can empty or alter valid protected values on the Watch
+// route (Chronicle#4566), so an older, unknown or unreported kernel is refused
+// before the Watch RPC.
+func TestClassifiedProjectionWatchRefusesUnverifiedKernelsBeforeRPC(t *testing.T) {
+	for name, kernel := range map[string]*kernelcapability.Capabilities{
+		"older":      ptr(kernelcapability.FromVersion("19.181.3")),
+		"unknown":    ptr(kernelcapability.FromVersion("test-kernel")),
+		"unreported": nil,
+	} {
+		t.Run(name, func(t *testing.T) {
+			model := person(t, readmodels.WithObserver(readmodels.Projection, "people"), readmodels.WithPII("name"))
+			k := &watchKernel{kernel: kernel, watch: func(*contracts.WatchRequest, grpc.ServerStreamingServer[contracts.ReadModelChangeset]) error {
+				t.Error("classified watch dispatched to an unverified kernel")
+				return nil
+			}}
+			s, ctx := watchFixture(t, k, model.Descriptor())
+			if sub, err := s.Watch(ctx, model.Identifier()); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Fatal("raw", err)
+			}
+			if sub, err := readmodels.For(s, model).Watch(ctx); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Fatal("typed", err)
+			}
+		})
+	}
+}
+
+func ptr[T any](value T) *T { return &value }
 
 func TestUnwitnessedMaterializedProfilesRefuseBeforeRPC(t *testing.T) {
 	type nested struct {

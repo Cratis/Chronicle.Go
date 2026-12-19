@@ -41,6 +41,21 @@ func TestAppendWithSchedulesNeedChronicle19_245(t *testing.T) {
 	}
 }
 
+func TestProtectedWatchNeedsChronicle19_182(t *testing.T) {
+	for version, want := range map[string]bool{
+		"": false, "test-kernel": false, "19.181.3": false, "19.182.0-rc.1": false,
+		"19.182.0": true, "19.182.0-development": true, "19.245.0": true, "20.0.0": true,
+	} {
+		if got := FromVersion(version).ProtectedWatch; got != want {
+			t.Errorf("FromVersion(%q).ProtectedWatch = %v, want %v", version, got, want)
+		}
+	}
+	err := Precheck(t.Context(), struct{}{}, NeedProtectedWatch)
+	if !errors.Is(err, faults.ErrUnsupported) || err.Error() != "chronicle: unsupported capability: classified projection watch requires Chronicle 19.182.0 or later" {
+		t.Fatalf("refusal = %v", err)
+	}
+}
+
 func TestCapabilitiesFollowFixReleases(t *testing.T) {
 	for _, tc := range []struct {
 		version             string
