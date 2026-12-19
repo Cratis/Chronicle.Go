@@ -42,8 +42,8 @@ func (e CompleteStreamError) Error() string {
 // rejected by the kernel with StreamClosed. Repeated completion returns
 // StreamAlreadyCompleted. All/Default returns DefaultStreamCannotBeCompleted.
 //
-// Completion is synchronous, unlike Redact/Revise. There is no reopen operation
-// or stream-status RPC in the pinned contract. It carries no actor/reason fields
+// Completion is synchronous, unlike Redact/Revise. There is no reopen operation;
+// IsStreamCompleted reports whether a pair is closed. It carries no actor/reason fields
 // on the wire: consumers must authorize and audit it externally. No retries,
 // local append notifications or unit-of-work staging occur. Transport failures
 // and malformed returned tails are MutationOutcomeUnknownError, not proof the
