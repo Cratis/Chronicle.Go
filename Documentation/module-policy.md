@@ -154,6 +154,14 @@ field required, assign the value you want explicitly, such as `""` with
 `projections.Value`. This partial check does not cover model-bound tags, null
 `Value` writes, `EveryClear`, or indirect builders and callbacks.
 
+`CHR0028` points to `projections.AutoMap()` passed directly to
+`projections.NewBuilder`, `projections.ModelBound` or
+`projections.ModelBoundDescriptor`. AutoMap is already on for a projection
+root, so remove the option. The check skips the call when any option is
+`NoAutoMap`, a variable, a spread or another function's result, because such an
+option could turn AutoMap off. It does not check children, nested or registered
+nodes, where an explicit `AutoMap` overrides what the node would inherit.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does

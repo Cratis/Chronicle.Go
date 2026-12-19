@@ -30,11 +30,11 @@ The table was read from Chronicle commit
 
 | Status | Rules |
 | --- | --- |
-| Partial (vet preview) | 6 |
+| Partial (vet preview) | 7 |
 | Replaced by runtime validation | 30 |
 | Not applicable | 17 |
 | Retired | 1 |
-| Candidate | 8 |
+| Candidate | 7 |
 | Unknown | 19 |
 | Total | 81 |
 
@@ -71,7 +71,7 @@ Severity is the default severity in the analyzer source.
 | `CHR0025` | [`AutoMapSameNamePropertyCollisionAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/AutoMapSameNamePropertyCollisionAnalyzer.cs) (Info) | AutoMap may overwrite an explicit mapping | **Candidate** | no matching `Diagnostic{` site in `projections/`; needs model and event field names |
 | `CHR0026` | [`KeyOrSubjectOnEventSourceIdAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/KeyOrSubjectOnEventSourceIdAnalyzer.cs) (Warning) | `[Key]` on an `EventSourceId<T>` is redundant | **Unknown** | Go counterpart of the attribute not established |
 | `CHR0027` | [`AmbiguousEventStreamIdAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/AmbiguousEventStreamIdAnalyzer.cs) (Error) | command has both `ICanProvideEventStreamId` and `[EventStreamId]` | **Not applicable** | Arc command construct; the Go client has no command type |
-| `CHR0028` | [`RedundantAutoMapCallAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/RedundantAutoMapCallAnalyzer.cs) (Warning) | `.AutoMap()` call that changes nothing | **Candidate** | `projections.AutoMap()` is an option; AutoMap is enabled by default |
+| `CHR0028` | [`RedundantAutoMapCallAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/RedundantAutoMapCallAnalyzer.cs) (Warning) | `.AutoMap()` call that changes nothing | **Partial (vet preview)** | `redundantautomap`; `TestRedundantAutoMapDiagnostics`, `TestRuntimeRootAutoMapWitness` |
 | `CHR0029` | [`RedundantSetToWithMatchingNamesAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/RedundantSetToWithMatchingNamesAnalyzer.cs) (Warning) | `Set(...).To(...)` with identical names | **Candidate** | `projections.Map(builder, Path[M,V]("X"), Path[E,V]("X"))` with equal literals; see ranking in the notes |
 | `CHR0030` | [`ChildrenCollectionPropertyAutoMapAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ChildrenCollectionPropertyAutoMapAnalyzer.cs) (Warning) | children collection property maps to nothing | **Candidate** | no matching `Diagnostic{` site in `projections/`; needs model and event field names |
 | `CHR0031` | [`ReactorMutableStateAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReactorMutableStateAnalyzer.cs) (Warning) | reactor declares mutable state | **Not applicable** | the rule fires on non-`readonly` fields and settable properties; every Go field is assignable |
@@ -87,7 +87,7 @@ Severity is the default severity in the analyzer source.
 | `CHR0043` | [`KeyRedirectionPiiAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/KeyRedirectionPiiAnalyzer.cs) / [`FluentKeyRedirectionPiiAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/FluentKeyRedirectionPiiAnalyzer.cs) (Warning) | key redirection carries a `[PII]` value | **Unknown** | not searched in Go projections |
 | `CHR0045` | [`InertEventFilterOnEventTypeAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/InertEventFilterOnEventTypeAnalyzer.cs) (Warning) | stream metadata attribute on an event type has no effect | **Not applicable** | no such attribute in Go; event types take registration options only |
 | `CHR0046` | [`PassiveProjectionKeyRedirectionAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/PassiveProjectionKeyRedirectionAnalyzer.cs) / [`FluentPassiveProjectionKeyRedirectionAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/FluentPassiveProjectionKeyRedirectionAnalyzer.cs) (Warning) | passive read model redirects the document key | **Unknown** | not searched in Go projections |
-| `CHR0047` | [`DiagnosticIds.cs`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/DiagnosticIds.cs) (None) | retired; the id is reserved | **Retired** |  |
+| `CHR0047` | [`DiagnosticIds.cs`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/DiagnosticIds.cs) (None) | retired; the id is reserved | **Retired** | Recorded in `DiagnosticIds.cs` |
 | `CHR0048` | [`ClearOnNonNullableMemberAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ClearOnNonNullableMemberAnalyzer.cs) (Warning) | clear declared on a member that cannot hold null | **Partial (vet preview)** | `projectionclear`; `TestProjectionClearDiagnostics`, `TestRuntimeProjectionClearWitness` |
 | `CHR0049` | [`EventTypeGenerationForAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/EventTypeGenerationForAnalyzer.cs) (Error) | generation names a type that is not an event type | **Replaced by runtime validation** | `RegisterEventGeneration` (`registry_evolution.go`) refuses an unregistered current event; `TestEventCatalogDuplicateAndHistoricalValidation` |
 | `CHR0050` | [`EventTypeGenerationForAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/EventTypeGenerationForAnalyzer.cs) (Error) | `[EventType]` and `[EventTypeGenerationFor<T>]` on one type | **Not applicable** | two attributes on one type; Go uses separate registration functions |
@@ -133,23 +133,20 @@ The existing analyzers under `tools/internal` match direct calls to
 `projections.Clear`, read literal arguments and struct tags, and abstain on
 anything they cannot prove. The ranking uses that pattern.
 
-1. **`CHR0028`**: `projections.AutoMap()` in an option list that has no
-   `projections.NoAutoMap()`. AutoMap is on by default, so the call changes
-   nothing. The decision uses the arguments of one call.
-2. **`CHR0029`**: `projections.Map` whose target and source `Path` literals are
+1. **`CHR0029`**: `projections.Map` whose target and source `Path` literals are
    identical, in a declaration with AutoMap on. It reuses the `Path` literal
    handling and enclosing-declaration lookup of `projectionclear`.
-3. **`CHR0065`**: an unexported method that has the shape of a fold on a type
+2. **`CHR0065`**: an unexported method that has the shape of a fold on a type
    passed to `reducers.Define`. It needs the method set of the reducer type,
    which is `go/types` work the event checks do not do yet.
-4. **`CHR0012`**: pointer fields on a directly registered event struct. It
+3. **`CHR0012`**: pointer fields on a directly registered event struct. It
    reuses the `eventprotection` field walk, but the rule is advisory and
    optional pointers are common in Go.
-5. **`CHR0024`**, **`CHR0025`**, **`CHR0030`**: compare read model fields with
+4. **`CHR0024`**, **`CHR0025`**, **`CHR0030`**: compare read model fields with
    the fields of the subscribed events under the AutoMap name rules and the
    naming policy. This needs the model-to-subscription join and risks false
    positives.
-6. **`CHR0077`**: find type switches over batch events inside a batch method.
+5. **`CHR0077`**: find type switches over batch events inside a batch method.
    It needs control-flow reasoning.
 
 Rules marked **Unknown** need a read of the Go behavior before they can be
