@@ -5,9 +5,9 @@ import (
     "fmt"
     "time"
 
+    chronicle "github.com/cratis/chronicle.go"
     "github.com/cratis/chronicle.go/events"
     "github.com/cratis/chronicle.go/eventsequences"
-    "github.com/cratis/chronicle.go/internal/faults"
 )
 
 type TrialEnded struct {
@@ -19,7 +19,7 @@ func grantTrial(ctx context.Context, eventLog *eventsequences.Sequence, vesselID
 
     // The key comes from the business meaning. Granting again replaces the pending schedule.
     result, err := eventLog.ScheduleAppend(ctx, "trial:"+vesselID, endsAt, events.SourceID(vesselID), TrialEnded{EndsAt: endsAt.Format(time.RFC3339)})
-    if errors.Is(err, faults.ErrUnsupported) {
+    if errors.Is(err, chronicle.ErrUnsupported) {
         return err // The connected kernel is too old; nothing was sent.
     }
     if err != nil {
