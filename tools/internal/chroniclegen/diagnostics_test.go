@@ -29,6 +29,10 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 		{"conflicting", []string{"events.go"}, []string{"events.go:7:1: CHG003"}},
 		{"constrained", []string{"events.go", "tagged.go"}, []string{"tagged.go:8:1: CHG009"}},
 		{"constructors", []string{"reducers.go"}, []string{"reducers.go:9:1: CHG008", "reducers.go:18:6: CHG008: BT006"}},
+		{"definitions", []string{"definitions.go"}, []string{
+			"definitions.go:17:6: CHG008", "definitions.go:19:1: CHG006", "definitions.go:24:1: CHG007",
+			"definitions.go:29:1: CHG001", "definitions.go:32:1: CHG002", "definitions.go:40:1: CHG002", "definitions.go:49:19: CHG005",
+		}},
 		{"duplicateid", []string{"events.go"}, []string{"events.go:9:1: CHG004"}},
 		{"generation", []string{"events.go"}, []string{
 			"events.go:6:1: CHG007", "events.go:9:1: CHG007", "events.go:14:1: CHG007", "events.go:17:1: CHG007", "events.go:20:1: CHG007",

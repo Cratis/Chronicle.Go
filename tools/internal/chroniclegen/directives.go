@@ -9,6 +9,7 @@ import (
 	"go/ast"
 	"go/build/constraint"
 	"go/token"
+	"slices"
 	"strings"
 )
 
@@ -20,10 +21,21 @@ const (
 	readModel
 	reducer
 	reactor
+	projectionFactory
+	constraintFactory
+	migrationFactory
 )
 
+func (k artifactKind) isEvent() bool {
+	return k == currentEvent || k == historicalEvent
+}
+
 func (k artifactKind) needsConstructor() bool {
-	return k == reducer || k == reactor
+	return k == reducer || k == reactor || k.isDefinitionFactory()
+}
+
+func (k artifactKind) isDefinitionFactory() bool {
+	return k == projectionFactory || k == constraintFactory || k == migrationFactory
 }
 
 type directive struct {
@@ -39,7 +51,7 @@ func parseDirective(text string) (directive, error) {
 	if len(words) == 0 {
 		return directive{}, fmt.Errorf("empty Chronicle marker")
 	}
-	kind, ok := parseKind(words[0])
+	kind, ok := markerKinds[words[0]]
 	if !ok {
 		return directive{}, fmt.Errorf("unknown Chronicle marker %q", words[0])
 	}
@@ -52,21 +64,10 @@ func parseDirective(text string) (directive, error) {
 	return d, nil
 }
 
-func parseKind(word string) (artifactKind, bool) {
-	switch word {
-	case "event":
-		return currentEvent, true
-	case "event-generation":
-		return historicalEvent, true
-	case "readmodel":
-		return readModel, true
-	case "reducer":
-		return reducer, true
-	case "reactor":
-		return reactor, true
-	default:
-		return 0, false
-	}
+var markerKinds = map[string]artifactKind{
+	"event": currentEvent, "event-generation": historicalEvent, "readmodel": readModel,
+	"reducer": reducer, "reactor": reactor,
+	"projection": projectionFactory, "constraint": constraintFactory, "migration": migrationFactory,
 }
 
 func (d directive) addOption(word string) error {
@@ -81,19 +82,19 @@ func (d directive) addOption(word string) error {
 	return nil
 }
 
+var markerOptions = map[artifactKind][]string{
+	currentEvent:      {"id", "generation"},
+	historicalEvent:   {"id", "generation", "current"},
+	readModel:         {"id", "generation"},
+	reducer:           {"id", "model", "version"},
+	reactor:           {"id"},
+	projectionFactory: {"id", "model"},
+	constraintFactory: {"names"},
+	migrationFactory:  {"upgrade", "previous"},
+}
+
 func (d directive) allows(key string) bool {
-	switch key {
-	case "id":
-		return true
-	case "generation":
-		return d.kind == currentEvent || d.kind == historicalEvent || d.kind == readModel
-	case "current":
-		return d.kind == historicalEvent
-	case "model", "version":
-		return d.kind == reducer
-	default:
-		return false
-	}
+	return slices.Contains(markerOptions[d.kind], key)
 }
 
 func commentText(text string) string {

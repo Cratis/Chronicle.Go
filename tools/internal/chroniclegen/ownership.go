@@ -25,18 +25,32 @@ func (a *analysis) checkManualCall(call *ast.CallExpr) {
 	if id == nil {
 		return
 	}
-	info := a.pkg.TypesInfo
-	kind, ok := sdkRegistrationKind(info.Uses[id])
+	kind, ok := sdkRegistrationKind(a.pkg.TypesInfo.Uses[id])
 	if !ok {
 		return
 	}
-	instance, ok := info.Instances[id]
-	if !ok || instance.TypeArgs.Len() == 0 {
-		return
-	}
-	if marked, found := a.markedRegistration(instance.TypeArgs.At(0), kind); found {
+	if marked, found := a.markedManualRegistration(call, id, kind); found {
 		a.report(id.Pos(), "CHG005", fmt.Sprintf("%s is manually registered here and marked at %s", marked.name, a.pkg.Fset.PositionFor(marked.pos, false)))
 	}
+}
+
+func (a *analysis) markedManualRegistration(call *ast.CallExpr, id *ast.Ident, kind artifactKind) (artifact, bool) {
+	if kind.isDefinitionFactory() && len(call.Args) != 0 {
+		return a.markedDefinition(call.Args[len(call.Args)-1], kind)
+	}
+	if instance, ok := a.pkg.TypesInfo.Instances[id]; ok && instance.TypeArgs.Len() != 0 {
+		return a.markedRegistration(instance.TypeArgs.At(0), kind)
+	}
+	return artifact{}, false
+}
+
+func (a *analysis) markedDefinition(callback ast.Expr, kind artifactKind) (artifact, bool) {
+	id, ok := ast.Unparen(callback).(*ast.Ident)
+	if !ok || a.pkg.TypesInfo.Uses[id] != a.pkg.Types.Scope().Lookup(id.Name) {
+		return artifact{}, false
+	}
+	marked, found := a.artifacts[id.Name]
+	return marked, found && marked.kind == kind
 }
 
 func (a *analysis) markedRegistration(argument types.Type, kind artifactKind) (artifact, bool) {
@@ -59,6 +73,13 @@ func localTypeName(t types.Type, pkg *types.Package) string {
 	return ""
 }
 
+var sdkRegistrationKinds = map[string]artifactKind{
+	"RegisterEvent": currentEvent, "RegisterEventGeneration": currentEvent,
+	"RegisterReadModel": readModel, "RegisterReducer": reducer, "RegisterReactor": reactor,
+	"RegisterProjectionFactory": projectionFactory, "RegisterConstraintFactory": constraintFactory,
+	"RegisterEventMigrationFactory": migrationFactory,
+}
+
 func sdkRegistrationKind(obj types.Object) (artifactKind, bool) {
 	fn, ok := obj.(*types.Func)
 	if !ok {
@@ -67,18 +88,8 @@ func sdkRegistrationKind(obj types.Object) (artifactKind, bool) {
 	if pkg := fn.Pkg(); pkg == nil || pkg.Path() != sdkPath {
 		return 0, false
 	}
-	switch fn.Name() {
-	case "RegisterEvent", "RegisterEventGeneration":
-		return currentEvent, true
-	case "RegisterReadModel":
-		return readModel, true
-	case "RegisterReducer":
-		return reducer, true
-	case "RegisterReactor":
-		return reactor, true
-	default:
-		return 0, false
-	}
+	kind, found := sdkRegistrationKinds[fn.Name()]
+	return kind, found
 }
 
 func sameRegistrationKind(registered, marked artifactKind) bool {

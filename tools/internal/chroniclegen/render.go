@@ -101,6 +101,8 @@ func registration(r artifact, registry, artifacts, failure string) string {
 		return failure + " = " + reducerRegistration(r, registry, artifacts)
 	case reactor:
 		return failure + " = " + reactorRegistration(r, registry)
+	case projectionFactory, constraintFactory, migrationFactory:
+		return failure + " = " + definitionRegistration(r, registry, artifacts)
 	case currentEvent, historicalEvent:
 		call = eventRegistration(r, registry, artifacts)
 	case readModel:

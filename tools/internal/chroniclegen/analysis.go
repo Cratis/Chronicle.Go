@@ -27,6 +27,7 @@ type artifact struct {
 	version    string
 	factory    string
 	receiver   string
+	definition definitionFactoryMetadata
 }
 
 type analysis struct {
@@ -61,18 +62,18 @@ func (a *analysis) report(pos token.Pos, code, message string) {
 }
 
 func (a *analysis) readFile(file *ast.File) {
-	docs := typeDocs(file)
+	typeMarkers, functionMarkers := typeDocs(file), functionDocs(file)
 	constrained := buildConstrained(file)
 	for _, group := range file.Comments {
 		for _, comment := range group.List {
 			if strings.HasPrefix(commentText(comment.Text), "chronicle:") {
-				a.readMarker(comment, docs[group], constrained)
+				a.readMarker(comment, typeMarkers[group], functionMarkers[group], constrained)
 			}
 		}
 	}
 }
 
-func (a *analysis) readMarker(comment *ast.Comment, spec *ast.TypeSpec, constrained bool) {
+func (a *analysis) readMarker(comment *ast.Comment, spec *ast.TypeSpec, fn *ast.FuncDecl, constrained bool) {
 	pos := comment.Pos()
 	d, err := parseDirective(comment.Text)
 	if err != nil {
@@ -80,7 +81,15 @@ func (a *analysis) readMarker(comment *ast.Comment, spec *ast.TypeSpec, constrai
 		return
 	}
 	if constrained {
-		a.report(pos, "CHG009", "move the marked type to a file without a build constraint")
+		message := "move the marked type to a file without a build constraint"
+		if d.kind.isDefinitionFactory() {
+			message = "move the marked function to a file without a build constraint"
+		}
+		a.report(pos, "CHG009", message)
+		return
+	}
+	if d.kind.isDefinitionFactory() {
+		a.readDefinitionFactory(d, fn, pos)
 		return
 	}
 	if !a.isNamedStruct(spec) {
@@ -130,6 +139,12 @@ func (a *analysis) validateArtifacts(ordered []artifact) {
 			a.checkCurrentEvent(declaration)
 		case reducer:
 			a.checkReducerModel(owners, declaration)
+		case projectionFactory:
+			if model, ok := a.artifacts[declaration.model]; !ok || model.kind != readModel {
+				a.report(declaration.pos, "CHG006", "model must name a marked read model in the same package")
+			}
+		case migrationFactory:
+			a.checkMigrationEdge(declaration)
 		}
 	}
 }
