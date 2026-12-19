@@ -16,6 +16,8 @@
       href: events/event-types.md
     - name: Event evolution
       href: events/evolution.md
+    - name: Generate event registrations
+      href: registration-generation.md
     - name: Appending events
       href: events/appending-events.md
     - name: Enrichment and auditing
