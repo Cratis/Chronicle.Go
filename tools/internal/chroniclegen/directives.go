@@ -4,6 +4,7 @@
 package chroniclegen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/build/constraint"
@@ -27,7 +28,7 @@ type directive struct {
 
 func parseDirective(text string) (directive, error) {
 	if !strings.HasPrefix(text, "//") {
-		return directive{}, fmt.Errorf("Chronicle markers require line comments")
+		return directive{}, errors.New("line comments are required for Chronicle markers")
 	}
 	words := strings.Fields(strings.TrimPrefix(commentText(text), "chronicle:"))
 	if len(words) == 0 {
