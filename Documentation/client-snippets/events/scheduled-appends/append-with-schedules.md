@@ -5,9 +5,9 @@ import (
     "fmt"
     "time"
 
+    chronicle "github.com/cratis/chronicle.go"
     "github.com/cratis/chronicle.go/events"
     "github.com/cratis/chronicle.go/eventsequences"
-    "github.com/cratis/chronicle.go/internal/faults"
 )
 
 type TrialGrantedWithEnd struct {
@@ -30,7 +30,7 @@ func grantTrialWithEnd(ctx context.Context, eventLog *eventsequences.Sequence, v
             Key: "trial:" + vesselID, Due: endsAt,
             Entry: eventsequences.Entry{Source: source, Event: TrialExpiredWithEnd{EndsAt: endsAt.Format(time.RFC3339)}},
         }})
-    if errors.Is(err, faults.ErrUnsupported) {
+    if errors.Is(err, chronicle.ErrUnsupported) {
         return err // The connected kernel is too old; nothing was sent.
     }
     if err != nil {
