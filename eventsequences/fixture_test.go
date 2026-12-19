@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	queries "github.com/cratis/chronicle.go/contracts/eventsequences"
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
@@ -95,6 +96,7 @@ func kernelFixture(t *testing.T, kernel *kernelcapability.Capabilities, handlers
 		return nil, status.Errorf(codes.Unimplemented, "no test handler for %s", name)
 	}))
 	sequences.RegisterEventSequencesServer(server, &sequences.UnimplementedEventSequencesServer{})
+	queries.RegisterEventSequenceQueriesServer(server, &queries.UnimplementedEventSequenceQueriesServer{})
 	done := make(chan struct{})
 	t.Cleanup(func() {
 		server.Stop()

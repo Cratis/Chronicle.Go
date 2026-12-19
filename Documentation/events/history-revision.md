@@ -27,6 +27,7 @@ registration/connection barriers, and never retry or stage in a unit of work.
 | `Copy(ctx, source, target, typeIDs...)` | Starts a durable kernel job that appends copies of one source's events to another source and returns its `jobs.ID`. No type IDs means **all types**; IDs must be registered. Both sources must be nonblank. Source events are untouched and the copies are ordinary new appends. Nil error means the job started, not that it finished; follow it through the jobs service. Requires a kernel that provides `CopyEventsForEventSource`. |
 | `Revise(ctx, position, replacement)` | One existing event at an actual position, including zero. A registered value or nonnil pointer supplies the type ID, generation and shared serialization plan. The kernel protects classified content with the original event's subject; see [protected revisions](#protected-revisions) for the minimum kernel and refusals. Nil error means accepted, not applied. |
 | `CompleteStream(ctx, streamType, streamID)` | Permanently closes that explicit pair across **all event sources** in the sequence. Both arguments must be nonblank. Returns the **sequence-wide** tail at closure, or `events.Unavailable` for an empty sequence. |
+| `IsStreamCompleted(ctx, streamType, streamID)` | Reports whether that pair has been completed in the sequence. Empty arguments mean `All`/`Default`, which is never completed. It is a read and changes nothing. |
 
 Source redaction is not a frozen snapshot: the kernel selects matching events
 when it executes the request. It does not prevent later appends. To target one
@@ -156,7 +157,8 @@ mutation requests, even though the kernel internally appends system events.
   eventsequences.StreamAlreadyCompleted)` means the pair remains closed;
   `eventsequences.DefaultStreamCannotBeCompleted` protects `All`/`Default`.
   Later appends to a closed pair are rejected with `StreamClosed`. There is no
-  reopen operation or public stream-status RPC in the pinned contract. Returned
+  reopen operation. To learn whether a pair is closed, for example after an
+  unknown outcome, call `IsStreamCompleted`. Returned
   `Unavailable` means an empty sequence; returned C# `Max` or `BeforeFirst`
   means `MutationOutcomeUnknownError` wrapping `ErrProtocol`, since the stream
   may already have closed. Do not use
