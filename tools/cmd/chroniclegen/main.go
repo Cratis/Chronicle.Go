@@ -24,7 +24,7 @@ func run(ctx context.Context, args []string, stderr io.Writer) int {
 	flags := flag.NewFlagSet("chroniclegen", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() {
-		fmt.Fprintln(stderr, "Usage: chroniclegen [-dir DIR] [-tags a,b] [-check] [patterns...]")
+		_, _ = fmt.Fprintln(stderr, "Usage: chroniclegen [-dir DIR] [-tags a,b] [-check] [patterns...]")
 		flags.PrintDefaults()
 	}
 	flags.StringVar(&config.Dir, "dir", "", "working directory (default current directory)")
@@ -39,7 +39,7 @@ func run(ctx context.Context, args []string, stderr io.Writer) int {
 	config.Patterns = flags.Args()
 	if err := chroniclegen.Generate(ctx, config); err != nil {
 		if !errors.Is(err, chroniclegen.ErrDiagnostics) {
-			fmt.Fprintln(stderr, "chroniclegen:", err)
+			_, _ = fmt.Fprintln(stderr, "chroniclegen:", err)
 		}
 		return 1
 	}
