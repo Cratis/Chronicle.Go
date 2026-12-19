@@ -34,7 +34,9 @@ type Capabilities struct {
 	AppendWithSchedules bool
 	// ProtectedWatch means projection Watch changes carry released protected
 	// values, including cipher-shaped plaintext and namespace-encrypted values
-	// after PII erasure (Chronicle#4566, 19.182.0).
+	// after PII erasure (Chronicle#4566, 19.182.0). The client clears it when
+	// keep-alive is skipped: a transport reconnect then cannot be tied to the
+	// verified kernel.
 	ProtectedWatch bool
 }
 
@@ -96,11 +98,15 @@ type Release struct {
 	Prerelease bool
 }
 
-// ParseRelease parses "major.minor.patch" with an optional "-suffix". Anything
-// else, such as leading zeros or "+build" directly on the numbers, is not a
-// release.
+// ParseRelease parses "major.minor.patch" with an optional "-suffix" of
+// non-empty dot-separated alphanumeric or hyphen identifiers. Anything else,
+// such as leading zeros, an empty or malformed suffix, or "+build" metadata, is
+// not a release.
 func ParseRelease(version string) (Release, bool) {
 	core, suffix, prerelease := strings.Cut(version, "-")
+	if prerelease && !validSuffix(suffix) {
+		return Release{}, false
+	}
 	parts := strings.Split(core, ".")
 	if len(parts) != 3 {
 		return Release{}, false
@@ -114,6 +120,20 @@ func ParseRelease(version string) (Release, bool) {
 		numbers[i] = n
 	}
 	return Release{Core: Core{numbers[0], numbers[1], numbers[2]}, Prerelease: prerelease && suffix != "development"}, true
+}
+
+func validSuffix(suffix string) bool {
+	for _, identifier := range strings.Split(suffix, ".") {
+		if identifier == "" {
+			return false
+		}
+		for _, r := range identifier {
+			if !(r == '-' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // Provider reports the capabilities of the connection an operation will most
@@ -147,7 +167,7 @@ var (
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
-	NeedProtectedWatch             = Need{"classified projection watch", ProtectedWatchVersion, func(c Capabilities) bool { return c.ProtectedWatch }}
+	NeedProtectedWatch             = Need{"classified projection watch on a kept-alive connection", ProtectedWatchVersion, func(c Capabilities) bool { return c.ProtectedWatch }}
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 )
 

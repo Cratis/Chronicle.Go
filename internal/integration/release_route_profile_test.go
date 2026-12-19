@@ -20,7 +20,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/reducers"
-	"google.golang.org/grpc"
+	"google.golang.org/grpc/stats"
 )
 
 type ReleaseRouteChanged struct {
@@ -51,17 +51,20 @@ type ReleaseRouteReduced struct {
 	Tick   int32
 }
 
-// This wrapper observes the public RPC boundary before SDK decoding. It neither
-// rewrites payloads nor bypasses registration, server release, or SDK admission.
-// Only synthetic fixture documents are retained, never credentials or metadata.
+// This stats handler observes the SDK's own gRPC transport before SDK decoding,
+// so the store's real connection, kernel version and admission checks apply. It
+// neither rewrites payloads nor bypasses registration, server release, or SDK
+// admission. Only synthetic fixture documents are retained, never credentials
+// or metadata.
 type releaseRouteTransport struct {
-	grpc.ClientConnInterface
 	releases  atomic.Int32
 	mu        sync.Mutex
 	documents []releaseRouteDocument
 }
 
 type releaseRouteDocument struct{ route, data string }
+
+type releaseRouteMethod struct{}
 
 func (c *releaseRouteTransport) record(message any) {
 	c.mu.Lock()
@@ -81,36 +84,29 @@ func (c *releaseRouteTransport) record(message any) {
 		}
 	}
 }
-func (c *releaseRouteTransport) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
-	if method == compliancecontracts.Compliance_Release_FullMethodName {
-		c.releases.Add(1)
-	}
-	err := c.ClientConnInterface.Invoke(ctx, method, args, reply, options...)
-	if err == nil {
-		c.record(reply)
-	}
-	return err
-}
-func (c *releaseRouteTransport) NewStream(ctx context.Context, descriptor *grpc.StreamDesc, method string, options ...grpc.CallOption) (grpc.ClientStream, error) {
-	stream, err := c.ClientConnInterface.NewStream(ctx, descriptor, method, options...)
-	if err != nil {
-		return nil, err
-	}
-	return &releaseRouteStream{ClientStream: stream, owner: c}, nil
+
+func (c *releaseRouteTransport) TagRPC(ctx context.Context, info *stats.RPCTagInfo) context.Context {
+	return context.WithValue(ctx, releaseRouteMethod{}, info.FullMethodName)
 }
 
-type releaseRouteStream struct {
-	grpc.ClientStream
-	owner *releaseRouteTransport
+func (c *releaseRouteTransport) HandleRPC(ctx context.Context, s stats.RPCStats) {
+	switch v := s.(type) {
+	case *stats.Begin:
+		if v.Client && ctx.Value(releaseRouteMethod{}) == compliancecontracts.Compliance_Release_FullMethodName {
+			c.releases.Add(1)
+		}
+	case *stats.InPayload:
+		if v.Client {
+			c.record(v.Payload)
+		}
+	}
 }
 
-func (s *releaseRouteStream) RecvMsg(message any) error {
-	err := s.ClientStream.RecvMsg(message)
-	if err == nil {
-		s.owner.record(message)
-	}
-	return err
+func (*releaseRouteTransport) TagConn(ctx context.Context, _ *stats.ConnTagInfo) context.Context {
+	return ctx
 }
+
+func (*releaseRouteTransport) HandleConn(context.Context, stats.ConnStats) {}
 
 func TestKernelReleaseRouteProfiles(t *testing.T) {
 	t.Run("default_Id", func(t *testing.T) { releaseRouteProfile[ReleaseRouteDefault](t) })
@@ -154,15 +150,12 @@ func releaseRouteProfile[T any](t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	store, err := f.client(r).EventStore(f.ctx, f.storeName)
+	transport := &releaseRouteTransport{}
+	store, err := f.client(r, chronicle.WithGRPCStatsHandler(transport)).EventStore(f.ctx, f.storeName)
 	if err != nil {
 		t.Fatal(err)
 	}
-	transport := &releaseRouteTransport{ClientConnInterface: f.conn}
-	service, err := readmodels.New(f.storeName, store.Namespace(), store.ReadModels().Catalog(), transport)
-	if err != nil {
-		t.Fatal(err)
-	}
+	service := store.ReadModels()
 	reader := readmodels.For(service, model)
 	if sub, err := store.ReadModels().Watch(f.ctx, reduced.Identifier()); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
 		t.Fatal("raw classified local watch admitted", err)
