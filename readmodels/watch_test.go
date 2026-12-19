@@ -17,6 +17,7 @@ import (
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/contracts/compliance"
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/readmodels"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -37,6 +38,8 @@ type watchKernel struct {
 	active    atomic.Int32
 	getOne    func(context.Context, *contracts.GetInstanceByKeyRequest) (*contracts.GetInstanceByKeyResponse, error)
 	dehydrate func(context.Context, *contracts.DehydrateSessionRequest) (*emptypb.Empty, error)
+	// kernel, when set, is reported as the connection's kernel capabilities.
+	kernel *kernelcapability.Capabilities
 }
 
 func (k *watchKernel) GetInstanceByKey(ctx context.Context, r *contracts.GetInstanceByKeyRequest) (*contracts.GetInstanceByKeyResponse, error) {
@@ -97,7 +100,11 @@ func watchFixture(t *testing.T, k *watchKernel, model readmodels.Descriptor, opt
 	if err != nil {
 		t.Fatal(err)
 	}
-	service, err := readmodels.New("store", "tenant-a", catalog, conn, options...)
+	var transport grpc.ClientConnInterface = conn
+	if k.kernel != nil {
+		transport = capabilityConn{conn, *k.kernel}
+	}
+	service, err := readmodels.New("store", "tenant-a", catalog, transport, options...)
 	if err != nil {
 		t.Fatal(err)
 	}
