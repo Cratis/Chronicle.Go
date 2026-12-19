@@ -1074,6 +1074,9 @@ any other directive is present, including both `pii` and `encrypted` on the ID.
 Use a non-sensitive surrogate for the identity and protect a separate field.
 Runtime validation is still required.
 
+For every `CHR` rule, including those the preview does not cover, see
+[C# analyzer invariants in Go](analyzer-invariants.md).
+
 The C# migration warning follows marked migration endpoints. Go uses direct,
 marker-free factory calls instead. The preview checks two consecutive
 `events.Define[T]` short declarations (each binding a fresh handle to a

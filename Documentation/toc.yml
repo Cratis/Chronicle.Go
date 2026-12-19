@@ -96,3 +96,5 @@
   href: releases.md
 - name: Module policy
   href: module-policy.md
+- name: C# analyzer invariants
+  href: analyzer-invariants.md
