@@ -1052,6 +1052,7 @@ The [projection guide](projections/index.md) presents model-bound declarations f
 | [`MigrationGenerationEventTypeIdAnalyzer`](https://github.com/Cratis/Chronicle/blob/2183775328f5d38ea5401b52ba9594bee23a574a/Source/Clients/DotNET.CodeAnalysis/Analyzers/MigrationGenerationEventTypeIdAnalyzer.cs), `CHR0037` (Usage warning) | **Partial**: points to a direct `events.DefineMigration` call whose endpoints have proven different explicit event type IDs | `TestMigrationIdentityDiagnostics`, `TestRuntimeMigrationIdentityWitness` |
 | [`ReservedSubjectPropertyAnalyzer`](https://github.com/Cratis/Chronicle/blob/2183775328f5d38ea5401b52ba9594bee23a574a/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReservedSubjectPropertyAnalyzer.cs), `CHR0035` (Usage error) | **Partial**: reports an explicit reserved JSON name on a string field in a directly registered read model | `TestReservedSubjectDiagnostics`, `TestRuntimeReservedSubjectWitness` |
 | [`ClearOnNonNullableMemberAnalyzer`](https://github.com/Cratis/Chronicle/blob/2e31b0dfba489159b3db323238f16d0f277056b4/Source/Clients/DotNET.CodeAnalysis/Analyzers/ClearOnNonNullableMemberAnalyzer.cs), `CHR0048` (Usage warning) | **Partial**: points to `Clear` for a proven required string in a direct fluent projection callback | `TestProjectionClearDiagnostics`, `TestRuntimeProjectionClearWitness` |
+| [`RedundantAutoMapCallAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/RedundantAutoMapCallAnalyzer.cs), `CHR0028` (Warning) | **Partial**: points to `projections.AutoMap()` passed directly to a projection root (`NewBuilder`, `ModelBound`, `ModelBoundDescriptor`) whose other options are direct calls without `NoAutoMap` | `TestRedundantAutoMapDiagnostics`, `TestRuntimeRootAutoMapWitness` |
 
 All findings fail Go vet. The three protection checks point to the struct tag.
 `TestEventProtectionDiagnostics` covers their selected files, tag ranges, and
@@ -1073,6 +1074,9 @@ other named types even if they have the same underlying type. They abstain when
 any other directive is present, including both `pii` and `encrypted` on the ID.
 Use a non-sensitive surrogate for the identity and protect a separate field.
 Runtime validation is still required.
+
+For every `CHR` rule, including those the preview does not cover, see
+[C# analyzer invariants in Go](analyzer-invariants.md).
 
 The C# migration warning follows marked migration endpoints. Go uses direct,
 marker-free factory calls instead. The preview checks two consecutive
