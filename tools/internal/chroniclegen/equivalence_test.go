@@ -57,6 +57,16 @@ func registerManually(t *testing.T, registry *chronicle.Registry) {
 
 func eventCatalog(t *testing.T, registry *chronicle.Registry) map[reflect.Type]eventIdentity {
 	t.Helper()
+	artifacts := registryArtifacts(t, registry)
+	catalog := make(map[reflect.Type]eventIdentity)
+	for _, d := range artifacts.Events.Descriptors() {
+		catalog[d.GoType()] = eventIdentity{d.Ref(), d.IsHistorical()}
+	}
+	return catalog
+}
+
+func registryArtifacts(t *testing.T, registry *chronicle.Registry) chronicle.Artifacts {
+	t.Helper()
 	client, err := chronicle.NewClient(chronicle.WithRegistry(registry))
 	if err != nil {
 		t.Fatal(err)
@@ -70,9 +80,5 @@ func eventCatalog(t *testing.T, registry *chronicle.Registry) map[reflect.Type]e
 	if err != nil {
 		t.Fatal(err)
 	}
-	catalog := make(map[reflect.Type]eventIdentity)
-	for _, d := range artifacts.Events.Descriptors() {
-		catalog[d.GoType()] = eventIdentity{d.Ref(), d.IsHistorical()}
-	}
-	return catalog
+	return artifacts
 }

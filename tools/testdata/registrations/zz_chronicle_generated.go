@@ -5,6 +5,8 @@ package registrations
 import (
 	chroniclesdk "github.com/cratis/chronicle.go"
 	chronicleevents "github.com/cratis/chronicle.go/events"
+	chroniclereadmodels "github.com/cratis/chronicle.go/readmodels"
+	chroniclereducers "github.com/cratis/chronicle.go/reducers"
 )
 
 // ChronicleArtifacts holds the handles RegisterChronicleArtifacts registered.
@@ -13,6 +15,8 @@ type ChronicleArtifacts struct {
 	OrderPlaced         chronicleevents.Type[OrderPlaced]
 	SubscriptionChanged chronicleevents.Type[SubscriptionChanged]
 	LegacySubscription  chronicleevents.Type[LegacySubscription]
+	OrderSummary        chroniclereadmodels.Model[OrderSummary]
+	PaymentSummary      chroniclereadmodels.Model[PaymentSummary]
 }
 
 // RegisterChronicleArtifacts registers this package's //chronicle: declarations.
@@ -33,6 +37,22 @@ func RegisterChronicleArtifacts(registry *chroniclesdk.Registry) (ChronicleArtif
 		return a, err
 	}
 	a.LegacySubscription, err = chroniclesdk.RegisterEventGeneration[LegacySubscription, SubscriptionChanged](registry, a.SubscriptionChanged, 1, chronicleevents.WithID("SubscriptionChanged"))
+	if err != nil {
+		return a, err
+	}
+	a.OrderSummary, err = chroniclesdk.RegisterReadModel[OrderSummary](registry, chroniclereadmodels.WithIdentifier("orders.summary"), chroniclereadmodels.WithGeneration(2))
+	if err != nil {
+		return a, err
+	}
+	a.PaymentSummary, err = chroniclesdk.RegisterReadModel[PaymentSummary](registry)
+	if err != nil {
+		return a, err
+	}
+	err = chroniclesdk.RegisterReducer[*OrderReducer, OrderSummary](registry, a.OrderSummary, NewOrderReducer, chroniclereducers.WithID("orders.reducer"), chroniclereducers.WithVersion("v1"))
+	if err != nil {
+		return a, err
+	}
+	err = chroniclesdk.RegisterReducer[PaymentReducer, PaymentSummary](registry, a.PaymentSummary, NewPaymentReducer)
 	if err != nil {
 		return a, err
 	}

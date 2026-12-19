@@ -11,15 +11,17 @@ import (
 	"strings"
 )
 
-type eventKind uint8
+type artifactKind uint8
 
 const (
-	currentEvent eventKind = iota
+	currentEvent artifactKind = iota
 	historicalEvent
+	readModel
+	reducer
 )
 
 type directive struct {
-	kind eventKind
+	kind artifactKind
 	opts map[string]string
 }
 
@@ -31,21 +33,32 @@ func parseDirective(text string) (directive, error) {
 	if len(words) == 0 {
 		return directive{}, fmt.Errorf("empty Chronicle marker")
 	}
-	d := directive{opts: make(map[string]string)}
-	switch words[0] {
-	case "event":
-		d.kind = currentEvent
-	case "event-generation":
-		d.kind = historicalEvent
-	default:
+	kind, ok := parseKind(words[0])
+	if !ok {
 		return directive{}, fmt.Errorf("unknown Chronicle marker %q", words[0])
 	}
+	d := directive{kind: kind, opts: make(map[string]string)}
 	for _, word := range words[1:] {
 		if err := d.addOption(word); err != nil {
 			return directive{}, fmt.Errorf("chronicle:%s: %w", words[0], err)
 		}
 	}
 	return d, nil
+}
+
+func parseKind(word string) (artifactKind, bool) {
+	switch word {
+	case "event":
+		return currentEvent, true
+	case "event-generation":
+		return historicalEvent, true
+	case "readmodel":
+		return readModel, true
+	case "reducer":
+		return reducer, true
+	default:
+		return 0, false
+	}
 }
 
 func (d directive) addOption(word string) error {
@@ -61,7 +74,18 @@ func (d directive) addOption(word string) error {
 }
 
 func (d directive) allows(key string) bool {
-	return key == "id" || key == "generation" || (key == "current" && d.kind == historicalEvent)
+	switch key {
+	case "id":
+		return true
+	case "generation":
+		return d.kind != reducer
+	case "current":
+		return d.kind == historicalEvent
+	case "model", "version":
+		return d.kind == reducer
+	default:
+		return false
+	}
 }
 
 func commentText(text string) string {

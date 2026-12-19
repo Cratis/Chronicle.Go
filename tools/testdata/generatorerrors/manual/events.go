@@ -21,3 +21,19 @@ func register(registry *sdk.Registry) error {
 	_, err = sdk.RegisterEventGeneration[Previous](registry, current, 1)
 	return err
 }
+
+//chronicle:readmodel
+type Model struct{}
+
+//chronicle:reducer model=Model
+type Reducer struct{}
+
+func NewReducer() *Reducer { return &Reducer{} }
+
+func registerModel(registry *sdk.Registry) error {
+	model, err := sdk.RegisterReadModel[Model](registry)
+	if err != nil {
+		return err
+	}
+	return sdk.RegisterReducer[*Reducer](registry, model, NewReducer)
+}

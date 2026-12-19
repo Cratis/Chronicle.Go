@@ -9,7 +9,7 @@ import (
 	"go/types"
 )
 
-func (a *eventAnalysis) checkManualCalls() {
+func (a *analysis) checkManualCalls() {
 	for _, file := range a.pkg.Syntax {
 		ast.Inspect(file, func(node ast.Node) bool {
 			if call, ok := node.(*ast.CallExpr); ok {
@@ -20,34 +20,67 @@ func (a *eventAnalysis) checkManualCalls() {
 	}
 }
 
-func (a *eventAnalysis) checkManualCall(call *ast.CallExpr) {
+func (a *analysis) checkManualCall(call *ast.CallExpr) {
 	id := calledIdentifier(call.Fun)
 	if id == nil {
 		return
 	}
 	info := a.pkg.TypesInfo
-	if !isSDKEventRegistration(info.Uses[id]) {
+	kind, ok := sdkRegistrationKind(info.Uses[id])
+	if !ok {
 		return
 	}
 	instance, ok := info.Instances[id]
 	if !ok || instance.TypeArgs.Len() == 0 {
 		return
 	}
-	named, ok := types.Unalias(instance.TypeArgs.At(0)).(*types.Named)
-	if !ok || named.Obj().Pkg() != a.pkg.Types {
-		return
-	}
-	if marked, found := a.events[named.Obj().Name()]; found {
+	if marked, found := a.markedRegistration(instance.TypeArgs.At(0), kind); found {
 		a.report(id.Pos(), "CHG005", fmt.Sprintf("%s is manually registered here and marked at %s", marked.name, a.pkg.Fset.PositionFor(marked.pos, false)))
 	}
 }
 
-func isSDKEventRegistration(obj types.Object) bool {
-	fn, ok := obj.(*types.Func)
-	if !ok || fn.Pkg() == nil || fn.Pkg().Path() != sdkPath {
-		return false
+func (a *analysis) markedRegistration(argument types.Type, kind artifactKind) (artifact, bool) {
+	// Only reducers use pointer types as registration arguments.
+	if _, pointer := types.Unalias(argument).(*types.Pointer); pointer && kind != reducer {
+		return artifact{}, false
 	}
-	return fn.Name() == "RegisterEvent" || fn.Name() == "RegisterEventGeneration"
+	marked, found := a.artifacts[localTypeName(argument, a.pkg.Types)]
+	return marked, found && sameRegistrationKind(kind, marked.kind)
+}
+
+func localTypeName(t types.Type, pkg *types.Package) string {
+	t = types.Unalias(t)
+	if ptr, ok := t.(*types.Pointer); ok {
+		t = types.Unalias(ptr.Elem())
+	}
+	if named, ok := t.(*types.Named); ok && named.Obj().Pkg() == pkg {
+		return named.Obj().Name()
+	}
+	return ""
+}
+
+func sdkRegistrationKind(obj types.Object) (artifactKind, bool) {
+	fn, ok := obj.(*types.Func)
+	if !ok {
+		return 0, false
+	}
+	if pkg := fn.Pkg(); pkg == nil || pkg.Path() != sdkPath {
+		return 0, false
+	}
+	switch fn.Name() {
+	case "RegisterEvent", "RegisterEventGeneration":
+		return currentEvent, true
+	case "RegisterReadModel":
+		return readModel, true
+	case "RegisterReducer":
+		return reducer, true
+	default:
+		return 0, false
+	}
+}
+
+func sameRegistrationKind(registered, marked artifactKind) bool {
+	return registered == marked || (registered == currentEvent && marked == historicalEvent)
 }
 
 func calledIdentifier(expr ast.Expr) *ast.Ident {
