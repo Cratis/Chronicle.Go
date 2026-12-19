@@ -37,8 +37,8 @@ type PlacementRecorded struct {
 	Tokens   map[string]PlacementToken       `json:"tokens"`
 }
 
-// Model-bound declarations inside map value structs are projection
-// declarations, so the projected model classifies map values by type.
+// The projected model classifies map values by type; tags inside map value
+// structs are also supported (TestProtectedMapValueStructsCompileInModelBoundProjections).
 type PlacementModel struct {
 	ID     string                          `json:"id" chronicle:"key"`
 	Names  map[string]conceptfixtures.Name `json:"names" chronicle:"set(PlacementRecorded)"`

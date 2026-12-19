@@ -35,7 +35,7 @@ type PlainContactsByKey struct {
 }
 
 type MappedContact struct {
-	Email string `json:"email" chronicle:"set(ItemRegistered,from=Name)"`
+	Email string `json:"email" chronicle:"pii;set(ItemRegistered,from=Name)"`
 }
 
 type MappedContactsByKey struct {
@@ -83,7 +83,7 @@ func TestProtectedMapValueStructsCompileInModelBoundProjections(t *testing.T) {
 	if !proto.Equal(protected.KernelDefinition(), plain.KernelDefinition()) {
 		t.Fatalf("map value protection changed the projection definition: %v != %v", protected.KernelDefinition(), plain.KernelDefinition())
 	}
-	if !serialization.NestedCollectionProtection(mapped.Descriptor().Schema()) {
+	if !serialization.NestedCollectionProtection(protected.Model().Schema()) {
 		t.Fatal("map value protection is missing from the read model schema")
 	}
 }
