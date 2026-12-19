@@ -186,6 +186,10 @@ func (c *Client) establish(ctx context.Context, g *generation) error {
 		}
 	}
 	if c.config.skipKeepAlive {
+		// Without the session stream, grpc-go can reconnect to another kernel
+		// without replacing this generation, so its verified version can go
+		// stale. Never admit classified projection Watch on such a generation.
+		g.capabilities.ProtectedWatch = false
 		// Compatibility is anonymous on the kernel. A protected, read-only RPC
 		// verifies credentials without registering a fabricated logical session.
 		return probeConnectionReadiness(ctx, service)

@@ -170,13 +170,14 @@ generation for the original subject. The event's current representation, and
 projections built from it, release correctly before and after erasure. Up to
 19.32.3 the kernel released **only** that current representation: other
 generations in `GenerationalContent` reached the client as ciphertext. Chronicle
-19.240.0 fixes this
+19.181.3 fixes this
 ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)): reads release
 every generation, and erasing the subject empties its personal data in each.
-The SDK has not lifted its guard yet. It still refuses protected
-alternate-generation decoding and historical-generation reactor or reducer
-registration with `ErrUnsupported`, the guard that kept ciphertext from older
-kernels out of typed fields and handlers. Dispatch also refuses a protected
+The SDK keeps its guard because it can connect to older kernels, and a read or
+delivery does not yet carry proof of which kernel released it. It still refuses
+protected alternate-generation decoding and historical-generation reactor or
+reducer registration with `ErrUnsupported`, the guard that keeps ciphertext from
+older kernels out of typed fields and handlers. Dispatch also refuses a protected
 generation mismatch.
 Current-generation content and alternate generations of identities with **no
 protected registered generation** are unaffected. A protected sibling generation
@@ -188,7 +189,8 @@ but **fails at dispatch** if an event appended at an older generation arrives.
 This stops that partition until the guard is lifted; it is not a
 compile-time refusal of the current-generation observer.
 `TestKernelProtectedEventGenerationMigrationProfile` records the kernel behavior
-on reads. Guard removal is tracked in
+on reads. Lifting the guard needs kernel-verified release provenance on reads and
+deliveries (a 19.181.3 minimum-version gate); it is tracked in
 [Chronicle.Go#96](https://github.com/Cratis/Chronicle.Go/issues/96).
 
 Continue with [reading events](reading-events.md) and the
