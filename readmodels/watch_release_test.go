@@ -161,8 +161,14 @@ func TestNamespaceEncryptedWindowsValidateServerReleasedValuesWithoutRelease(t *
 }
 
 func TestClassifiedWatchesRefuseBeforeTransportOrLocalAttachment(t *testing.T) {
+	admitted := map[compliance.Classification]bool{{PII: true}: true, {Encrypted: true, Scope: compliance.Namespace}: true}
 	for _, kind := range []readmodels.ObserverType{readmodels.Projection, readmodels.Reducer} {
 		for _, classification := range []compliance.Classification{{PII: true}, {Encrypted: true}, {Encrypted: true, Scope: compliance.Namespace}, {Encrypted: true, Scope: compliance.Global}} {
+			// Projection changes in the witnessed profile are admitted (Chronicle#4566);
+			// TestClassifiedProjectionWatchValidatesServerReleasedValuesWithoutRelease covers them.
+			if kind == readmodels.Projection && admitted[classification] {
+				continue
+			}
 			calls := 0
 			model := person(t, readmodels.WithObserver(kind, "people"), readmodels.WithProtection(compliance.Using(func(target compliance.Target) (compliance.Classification, error) {
 				calls++
@@ -184,6 +190,58 @@ func TestClassifiedWatchesRefuseBeforeTransportOrLocalAttachment(t *testing.T) {
 			if calls != frozen {
 				t.Fatal("provider reran during admission")
 			}
+		}
+	}
+}
+
+func TestClassifiedProjectionWatchValidatesServerReleasedValuesWithoutRelease(t *testing.T) {
+	plaintext := base64.StdEncoding.EncodeToString(make([]byte, 256))
+	document := `{"id":"person","name":"` + plaintext + `"}`
+	for _, option := range []readmodels.ModelOption{
+		readmodels.WithPII("name"),
+		readmodels.WithProtection(compliance.Property("name", compliance.Classification{Encrypted: true, Scope: compliance.Namespace})),
+	} {
+		model := person(t, readmodels.WithObserver(readmodels.Projection, "people"), option)
+		// The kernel releases projection changes; cipher-shaped plaintext must
+		// reach the caller unchanged, without a second Release.
+		k := &watchKernel{
+			release: func(context.Context, *compliancecontracts.ReleaseRequest) (*compliancecontracts.ReleaseResponse, error) {
+				t.Error("server-released watch value sent to Release")
+				return nil, errors.New("unexpected second release")
+			},
+			watch: func(_ *contracts.WatchRequest, stream grpc.ServerStreamingServer[contracts.ReadModelChangeset]) error {
+				for _, message := range []*contracts.ReadModelChangeset{{Subscribed: true}, sendChange("tenant-a", contracts.ReadModelChangeType_Added, document)} {
+					if err := stream.Send(message); err != nil {
+						return err
+					}
+				}
+				<-stream.Context().Done()
+				return stream.Context().Err()
+			},
+		}
+		s, ctx := watchFixture(t, k, model.Descriptor())
+		raw, err := s.Watch(ctx, model.Identifier())
+		if err != nil {
+			t.Fatal("raw classified projection watch", err)
+		}
+		rawChange, err := raw.Recv()
+		var rawValue Person
+		if err != nil || json.Unmarshal(rawChange.Value, &rawValue) != nil || rawValue.Name != plaintext {
+			t.Fatal("raw classified projection change altered", err)
+		}
+		if err := raw.Close(); err != nil {
+			t.Error(err)
+		}
+		typed, err := readmodels.For(s, model).Watch(ctx)
+		if err != nil {
+			t.Fatal("typed classified projection watch", err)
+		}
+		typedChange, err := typed.Recv()
+		if err != nil || !typedChange.HasValue || typedChange.Value.Name != plaintext {
+			t.Fatal("typed classified projection change altered", err)
+		}
+		if err := typed.Close(); err != nil {
+			t.Error(err)
 		}
 	}
 }

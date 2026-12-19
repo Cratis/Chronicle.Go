@@ -51,9 +51,12 @@ type Change[T any] struct {
 // barrier is NOT a current model snapshot. Changes are ordered as received; an
 // interruption is terminal, never resumed. The context owns the full lifetime.
 // Watches cannot join hydration sessions: the wire has no session selector.
-// Classified models fail with ErrUnsupported before opening a stream: the pinned
-// kernel cannot reliably release projection changes, and local reducer changes
-// have no delivery-time erasure fence. For unclassified reducers, Watch attaches
+// Classified projection changes arrive released by the kernel (Chronicle#4566,
+// fixed in 19.182.0); the SDK validates them without another Release. Only the
+// materialized protection profile is admitted: other classified projections,
+// and every classified reducer (local changes have no delivery-time erasure
+// fence), fail with ErrUnsupported before opening a stream or attaching a local
+// queue. For unclassified reducers, Watch attaches
 // to this client's plaintext fold notifications (local readiness, no server
 // Subscribed or sink-write guarantee). Local changes are Modified/Removed;
 // reactors infer first-seen Added.
@@ -75,23 +78,37 @@ func (r *Reader[T]) Watch(ctx context.Context, options ...WatchOption) (*Subscri
 	return watch(ctx, r.service, d, typedValue[T](d), options)
 }
 
+// watchRoute admits a model before any stream or local queue is attached and
+// reports whether it uses local reducer notifications.
+func watchRoute(d Descriptor) (local bool, err error) {
+	kind, id := d.Observer()
+	// Local reducer folds have no delivery-time erasure fence.
+	if kind == Reducer && len(d.definition.protected) != 0 {
+		return false, fmt.Errorf("%w: classified local watch has no erasure fence", faults.ErrUnsupported)
+	}
+	if kind == Reducer && id != "" {
+		return true, nil
+	}
+	if kind != Projection || id == "" {
+		return false, fmt.Errorf("%w: Watch requires a projection; reducer notifications are local", faults.ErrUnsupported)
+	}
+	// The kernel releases projection changes; never decrypt again, since
+	// legitimate plaintext can resemble ciphertext. Admit only the witnessed
+	// protection profile.
+	return false, materializedReleaseProfile(d)
+}
+
 func watch[T any](ctx context.Context, s *Service, d Descriptor, decode func(json.RawMessage) (T, error), options []WatchOption) (*Subscription[Change[T]], error) {
 	c, err := watchOptions(options)
 	if err != nil {
 		return nil, err
 	}
-	// Watch replies cannot establish reliable protected-value provenance. Do not
-	// try another decrypt: legitimate plaintext can resemble ciphertext. This
-	// also refuses local folds before attaching either bounded delivery queue.
-	if len(d.definition.protected) != 0 {
-		return nil, fmt.Errorf("%w: classified watch release ownership unavailable", faults.ErrUnsupported)
+	local, err := watchRoute(d)
+	if err != nil {
+		return nil, err
 	}
-	kind, id := d.Observer()
-	if kind == Reducer && id != "" {
+	if local {
 		return watchReductions(ctx, s, d, c, decode)
-	}
-	if kind != Projection || id == "" {
-		return nil, fmt.Errorf("%w: Watch requires a projection; reducer notifications are local", faults.ErrUnsupported)
 	}
 	return startSubscription(ctx, c, func(ctx context.Context) (func() (Change[T], int, bool, error), error) {
 		stream, err := s.client.Watch(ctx, &contracts.WatchRequest{EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()), EventSequenceId: string(d.EventSequence())})
