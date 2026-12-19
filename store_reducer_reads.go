@@ -128,7 +128,7 @@ func (s *EventStore) decodeReducerHistory(ctx context.Context, plan *reducers.Pl
 		if !ok {
 			return nil, ErrProtocol
 		}
-		ec, content, err := observerruntime.DecodeContent(descriptor, appended)
+		ec, content, err := observerruntime.DecodeContent(s.catalog, descriptor, appended)
 		if err != nil {
 			return nil, err
 		}

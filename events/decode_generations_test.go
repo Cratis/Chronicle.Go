@@ -5,25 +5,27 @@ package events_test
 
 import (
 	"encoding/json"
+	"errors"
+	"strings"
 	"testing"
 
 	"github.com/cratis/chronicle.go/compliance"
 	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/internal/faults"
 )
 
 type DecodeGeneration struct{ Value string }
 type PreviousDecodeGeneration DecodeGeneration
 
-// The kernel releases every generation (Chronicle#4623), so protection does not
-// change which representation Decode selects.
-func TestDecodeAlternateGenerationSelectsReleasedContent(t *testing.T) {
+func TestDecodeAlternateGenerationProtection(t *testing.T) {
 	for _, tc := range []struct {
 		name           string
 		classification compliance.Classification
+		protected      bool
 	}{
-		{"plain", compliance.Classification{}},
-		{"pii", compliance.Classification{PII: true}},
-		{"encrypted", compliance.Classification{Encrypted: true, Scope: compliance.Namespace}},
+		{"plain", compliance.Classification{}, false},
+		{"pii", compliance.Classification{PII: true}, true},
+		{"encrypted", compliance.Classification{Encrypted: true, Scope: compliance.Namespace}, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			option := events.WithProtection(compliance.Property("Value", tc.classification))
@@ -42,11 +44,18 @@ func TestDecodeAlternateGenerationSelectsReleasedContent(t *testing.T) {
 			appended := events.Appended{
 				Context:             events.Context{EventType: current.Ref()},
 				Content:             json.RawMessage(`{"Value":"released"}`),
-				GenerationalContent: map[events.Generation]json.RawMessage{1: json.RawMessage(`{"Value":"released-previous"}`)},
+				GenerationalContent: map[events.Generation]json.RawMessage{1: json.RawMessage(`{"Value":"ciphertext-marker"}`)},
 			}
 			value, err := events.Decode[PreviousDecodeGeneration](catalog, appended)
-			if err != nil || value.Value != "released-previous" {
-				t.Fatalf("alternate = %#v, %v", value, err)
+			if tc.protected {
+				if !errors.Is(err, faults.ErrUnsupported) || value != (PreviousDecodeGeneration{}) {
+					t.Fatalf("alternate = %#v, %v", value, err)
+				}
+				if strings.Contains(err.Error(), "ciphertext-marker") {
+					t.Fatal("error disclosed content")
+				}
+			} else if err != nil || value.Value != "ciphertext-marker" {
+				t.Fatalf("plain alternate = %#v, %v", value, err)
 			}
 			assertDeliveredGeneration(t, catalog, appended)
 			// The existing raw-content fallback does not select alternate bytes.
