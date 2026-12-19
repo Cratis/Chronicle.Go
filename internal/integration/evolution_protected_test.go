@@ -8,7 +8,6 @@ package integration_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 	"time"
 
@@ -38,28 +37,31 @@ type ProtectedPersonModel struct {
 	LastName  string `chronicle:"pii;set(ProtectedPerson)"`
 }
 
-type HistoricalProtectedPersonReactor struct{}
+type HistoricalProtectedPersonReactor struct{ deliveries chan evolutionDelivery }
 
-func (*HistoricalProtectedPersonReactor) Observe(ProtectedPersonV1) {
-	panic("historical protected handler must not run")
+func (r *HistoricalProtectedPersonReactor) Observe(ctx context.Context, e ProtectedPersonV1, ec events.Context) error {
+	// Secret travels in Status's place as a released/unreleased flag; values are never printed.
+	released := int32(0)
+	if e.Secret == "migrated-secret" || e.Secret == "current-secret" {
+		released = 1
+	}
+	select {
+	case r.deliveries <- evolutionDelivery{ec.SourceID, ec.EventType.Generation, e.Name, released}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }
 
-// Characterizes kernel 19.240.0. Chronicle#4456 (fixed in 19.32.2) makes
-// migrations transform plaintext and protect every generation for the original
-// subject: the event's current representation and projections built from it
-// release correctly, before and after erasure. Up to 19.32.3 the kernel released
-// only the current representation; Chronicle#4623
-// (https://github.com/Cratis/Chronicle/issues/4623) is fixed by 19.240.0, so
-// every generation in GenerationalContent is now released, and erased with the
-// subject. The SDK still refuses protected alternate-generation decoding and
-// historical protected observers (Chronicle.Go#90) until that guard is lifted
-// deliberately per Chronicle.Go#96; this test checks the raw kernel content
-// independently of the SDK refusal.
+// Chronicle#4456 (fixed in 19.32.2) makes migrations transform plaintext and
+// protect every generation for the original subject. Chronicle#4623 (fixed in
+// 19.181.3) releases every generation in GenerationalContent, and erases it with
+// the subject, so the SDK decodes protected alternate generations and runs
+// historical protected observers instead of refusing them.
 func TestKernelProtectedEventGenerationMigrationProfile(t *testing.T) {
 	f := newKernelFixture(t)
 	subject := uuid.NewString()
 	appendHistoricalProtectedPerson(t, f, subject)
-	assertHistoricalProtectedPersonReactorRefused(t)
 	registry, model := protectedPersonRegistry(t)
 	client := f.client(registry, chronicle.WithEventTypeGenerationValidation(true))
 	store, err := client.EventStore(f.ctx, f.storeName)
@@ -76,6 +78,7 @@ func TestKernelProtectedEventGenerationMigrationProfile(t *testing.T) {
 	reader := readmodels.For(store.ReadModels(), model)
 	assertProtectedPersonReplay(t, f.ctx, reader, subject)
 	assertProtectedPersonOtherGenerations(t, catalog, readSource, false)
+	assertHistoricalProtectedPersonReactorReleased(t, f)
 	if err := store.Compliance().ErasePII(f.ctx, subject); err != nil {
 		t.Fatal(err)
 	}
@@ -125,22 +128,36 @@ func protectedPersonRegistry(t *testing.T) (*chronicle.Registry, readmodels.Mode
 	return registry, model
 }
 
-func assertHistoricalProtectedPersonReactorRefused(t *testing.T) {
+func assertHistoricalProtectedPersonReactorReleased(t *testing.T, f *kernelFixture) {
 	t.Helper()
-	// Use a separate registry: the real kernel client must have no historical reactor.
+	// A separate client adds the historical reactor once both events exist.
 	registry, _ := protectedPersonRegistry(t)
-	err := chronicle.RegisterReactor[*HistoricalProtectedPersonReactor](registry, func() *HistoricalProtectedPersonReactor { return &HistoricalProtectedPersonReactor{} }, reactors.WithID("protected-person-v1"))
-	if err == nil {
-		client, clientErr := chronicle.NewClient(chronicle.WithDevelopmentDefaults(), chronicle.WithRegistry(registry), chronicle.WithEventTypeGenerationValidation(true))
-		if client != nil {
-			if closeErr := client.Close(); closeErr != nil {
-				t.Error(closeErr)
-			}
-		}
-		err = clientErr
+	deliveries := make(chan evolutionDelivery, 8)
+	if err := chronicle.RegisterReactor[*HistoricalProtectedPersonReactor](registry, func() *HistoricalProtectedPersonReactor { return &HistoricalProtectedPersonReactor{deliveries} }, reactors.WithID("protected-person-v1")); err != nil {
+		t.Fatal(err)
 	}
-	if !errors.Is(err, chronicle.ErrUnsupported) {
-		t.Fatalf("historical protected reactor: %v, want ErrUnsupported", err)
+	client := f.client(registry, chronicle.WithEventTypeGenerationValidation(true))
+	ctx, cancel := context.WithTimeout(f.ctx, 30*time.Second)
+	defer cancel()
+	// Opening the store registers and starts the reactor.
+	if _, err := client.EventStore(ctx, f.storeName); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[events.SourceID]bool{}
+	for len(seen) < 2 {
+		select {
+		case delivered := <-deliveries:
+			want := "Ada Lovelace"
+			if delivered.Source == "new" {
+				want = "Grace Hopper"
+			}
+			if delivered.Generation != 1 || delivered.Name != want || delivered.Status != 1 {
+				t.Fatalf("historical protected reactor got an unreleased value for %s (generation %d)", delivered.Source, delivered.Generation)
+			}
+			seen[delivered.Source] = true
+		case <-ctx.Done():
+			t.Fatalf("historical protected reactor deliveries: %v", seen)
+		}
 	}
 }
 
@@ -203,9 +220,25 @@ func assertProtectedPersonOtherGenerations(t *testing.T, catalog *events.Catalog
 	for _, source := range []events.SourceID{"old", "new"} {
 		appended := readSource(source)
 		assertProtectedPersonAlternateContent(t, source, appended, erased)
-		if _, err := events.Decode[ProtectedPersonV1](catalog, appended); !errors.Is(err, chronicle.ErrUnsupported) {
-			t.Fatalf("protected alternate-generation decode for %s: %v, want ErrUnsupported", source, err)
-		}
+		assertProtectedPersonV1Decoded(t, catalog, source, appended, erased)
+	}
+}
+
+func assertProtectedPersonV1Decoded(t *testing.T, catalog *events.Catalog, source events.SourceID, appended events.Appended, erased bool) {
+	t.Helper()
+	decoded, err := events.Decode[ProtectedPersonV1](catalog, appended)
+	if err != nil {
+		t.Fatalf("protected alternate-generation decode for %s: %v", source, err)
+	}
+	name, secret := "Ada Lovelace", "migrated-secret"
+	if source == "new" {
+		name, secret = "Grace Hopper", "current-secret"
+	}
+	if erased {
+		name = ""
+	}
+	if decoded.Name != name || decoded.Secret != secret {
+		t.Fatalf("protected alternate-generation decode for %s is not released (erased=%t)", source, erased)
 	}
 }
 

@@ -54,7 +54,7 @@ func deliveryPlans(t *testing.T, modes ...events.GenerationDelivery) (*Reactor, 
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &Reactor{plan: rp, EventTypes: catalog, store: "store", namespace: "Default"}, &Reducer{plan: sp, EventTypes: catalog, store: "store", namespace: "Default"}
+	return &Reactor{plan: rp, store: "store", namespace: "Default"}, &Reducer{plan: sp, store: "store", namespace: "Default"}
 }
 
 // Capture the serialized registration sent on each real Open path, not a

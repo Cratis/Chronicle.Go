@@ -169,27 +169,17 @@ migrations transform PII and encrypted values as plaintext and protect every
 generation for the original subject. The event's current representation, and
 projections built from it, release correctly before and after erasure. Up to
 19.32.3 the kernel released **only** that current representation: other
-generations in `GenerationalContent` reached the client as ciphertext. Chronicle
-19.240.0 fixes this
-([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)): reads release
-every generation, and erasing the subject empties its personal data in each.
-The SDK has not lifted its guard yet. It still refuses protected
-alternate-generation decoding and historical-generation reactor or reducer
-registration with `ErrUnsupported`, the guard that kept ciphertext from older
-kernels out of typed fields and handlers. Dispatch also refuses a protected
-generation mismatch.
-Current-generation content and alternate generations of identities with **no
-protected registered generation** are unaffected. A protected sibling generation
-makes alternate decoding unsupported even when the requested generation's schema
-is unprotected.
+generations in `GenerationalContent` reached the client as ciphertext. Since
+Chronicle 19.181.3 ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623))
+reads release every generation, and erasing the subject empties its personal data
+in each. Protected events therefore follow the same generation rules as any other
+event: `events.Decode` returns a released alternate generation, and historical
+reactors and reducers register and receive released values. Against a kernel
+older than 19.181.3, alternate generations of protected events arrive as
+ciphertext; the SDK does not detect that.
 
-A current-generation reactor or reducer for a protected identity still compiles,
-but **fails at dispatch** if an event appended at an older generation arrives.
-This stops that partition until the guard is lifted; it is not a
-compile-time refusal of the current-generation observer.
-`TestKernelProtectedEventGenerationMigrationProfile` records the kernel behavior
-on reads. Guard removal is tracked in
-[Chronicle.Go#96](https://github.com/Cratis/Chronicle.Go/issues/96).
+`TestKernelProtectedEventGenerationMigrationProfile` verifies alternate-generation
+decoding and a historical protected reactor against the pinned kernel.
 
 Continue with [reading events](reading-events.md) and the
 [behavior-level parity map](../parity.md#event-evolution).
