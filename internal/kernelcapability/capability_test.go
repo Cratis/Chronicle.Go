@@ -46,7 +46,7 @@ func TestProtectedWatchNeedsChronicle19_182(t *testing.T) {
 		"": false, "test-kernel": false, "19.181.3": false, "19.182.0-rc.1": false,
 		"19.182.0": true, "19.182.0-development": true, "19.245.0": true, "20.0.0": true,
 		"19.245.0-development": true, "19.182.1-": false, "19.245.0-dev..1": false, "19.245.0-dev+1": false,
-		"19.245.0-.development": false, "20.0.0-development.": false,
+		"19.245.0-.development": false, "20.0.0-development.": false, "19.182.1-rc.01": false,
 	} {
 		if got := FromVersion(version).ProtectedWatch; got != want {
 			t.Errorf("FromVersion(%q).ProtectedWatch = %v, want %v", version, got, want)

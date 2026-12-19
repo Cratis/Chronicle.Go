@@ -100,8 +100,8 @@ type Release struct {
 
 // ParseRelease parses "major.minor.patch" with an optional "-suffix" of
 // non-empty dot-separated alphanumeric or hyphen identifiers. Anything else,
-// such as leading zeros, an empty or malformed suffix, or "+build" metadata, is
-// not a release.
+// such as leading zeros (in the core or in a numeric suffix identifier), an
+// empty or malformed suffix, or "+build" metadata, is not a release.
 func ParseRelease(version string) (Release, bool) {
 	core, suffix, prerelease := strings.Cut(version, "-")
 	if prerelease && !validSuffix(suffix) {
@@ -127,10 +127,16 @@ func validSuffix(suffix string) bool {
 		if identifier == "" {
 			return false
 		}
+		numeric := true
 		for _, r := range identifier {
-			if !(r == '-' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
+			isDigit := r >= '0' && r <= '9'
+			if !(r == '-' || isDigit || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
 				return false
 			}
+			numeric = numeric && isDigit
+		}
+		if numeric && len(identifier) > 1 && identifier[0] == '0' {
+			return false
 		}
 	}
 	return true
