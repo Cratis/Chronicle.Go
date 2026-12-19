@@ -19,7 +19,12 @@ const (
 	historicalEvent
 	readModel
 	reducer
+	reactor
 )
+
+func (k artifactKind) needsConstructor() bool {
+	return k == reducer || k == reactor
+}
 
 type directive struct {
 	kind artifactKind
@@ -57,6 +62,8 @@ func parseKind(word string) (artifactKind, bool) {
 		return readModel, true
 	case "reducer":
 		return reducer, true
+	case "reactor":
+		return reactor, true
 	default:
 		return 0, false
 	}
@@ -79,7 +86,7 @@ func (d directive) allows(key string) bool {
 	case "id":
 		return true
 	case "generation":
-		return d.kind != reducer
+		return d.kind == currentEvent || d.kind == historicalEvent || d.kind == readModel
 	case "current":
 		return d.kind == historicalEvent
 	case "model", "version":

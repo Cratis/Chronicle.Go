@@ -5,6 +5,7 @@ package registrations
 import (
 	chroniclesdk "github.com/cratis/chronicle.go"
 	chronicleevents "github.com/cratis/chronicle.go/events"
+	chroniclereactors "github.com/cratis/chronicle.go/reactors"
 	chroniclereadmodels "github.com/cratis/chronicle.go/readmodels"
 	chroniclereducers "github.com/cratis/chronicle.go/reducers"
 )
@@ -12,6 +13,7 @@ import (
 // ChronicleArtifacts holds the handles RegisterChronicleArtifacts registered.
 type ChronicleArtifacts struct {
 	InvoicePaid         chronicleevents.Type[InvoicePaid]
+	OrderConfirmed      chronicleevents.Type[OrderConfirmed]
 	OrderPlaced         chronicleevents.Type[OrderPlaced]
 	SubscriptionChanged chronicleevents.Type[SubscriptionChanged]
 	LegacySubscription  chronicleevents.Type[LegacySubscription]
@@ -25,6 +27,10 @@ func RegisterChronicleArtifacts(registry *chroniclesdk.Registry) (ChronicleArtif
 	var a ChronicleArtifacts
 	var err error
 	a.InvoicePaid, err = chroniclesdk.RegisterEvent[InvoicePaid](registry, chronicleevents.WithID("payments.paid"))
+	if err != nil {
+		return a, err
+	}
+	a.OrderConfirmed, err = chroniclesdk.RegisterEvent[OrderConfirmed](registry)
 	if err != nil {
 		return a, err
 	}
@@ -53,6 +59,14 @@ func RegisterChronicleArtifacts(registry *chroniclesdk.Registry) (ChronicleArtif
 		return a, err
 	}
 	err = chroniclesdk.RegisterReducer[PaymentReducer, PaymentSummary](registry, a.PaymentSummary, NewPaymentReducer)
+	if err != nil {
+		return a, err
+	}
+	err = chroniclesdk.RegisterReactor[AuditPayments](registry, NewAuditPayments)
+	if err != nil {
+		return a, err
+	}
+	err = chroniclesdk.RegisterReactor[*ConfirmOrders](registry, NewConfirmOrders, chroniclereactors.WithID("confirm-orders"))
 	if err != nil {
 		return a, err
 	}

@@ -19,6 +19,8 @@ const (
 	generatedFile       = "zz_chronicle_generated.go"
 )
 
+var registrationSources = []string{"events.go", "reactors.go", "reducers.go", "tagged.go"}
+
 func TestGeneratedRegistrationsMatchGoldenAndAreRemovedWhenUnmarked(t *testing.T) {
 	offlineGo(t)
 	golden := read(t, filepath.Join(toolsDir, registrationFixture, generatedFile))
@@ -34,7 +36,7 @@ func TestGeneratedRegistrationsMatchGoldenAndAreRemovedWhenUnmarked(t *testing.T
 		}
 	}
 
-	for _, source := range []string{"events.go", "reducers.go"} {
+	for _, source := range registrationSources {
 		sourcePath := filepath.Join(dir, source)
 		var unmarked []byte
 		for line := range bytes.Lines(read(t, sourcePath)) {
@@ -82,7 +84,7 @@ func offlineGo(t *testing.T) {
 func copyRegistrations(t *testing.T) string {
 	t.Helper()
 	dir := copyModule(t)
-	for _, source := range []string{"events.go", "reducers.go", "tagged.go"} {
+	for _, source := range registrationSources {
 		write(t, filepath.Join(dir, source), read(t, filepath.Join(toolsDir, registrationFixture, source)))
 	}
 	return dir

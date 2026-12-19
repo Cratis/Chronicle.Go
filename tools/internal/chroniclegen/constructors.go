@@ -13,7 +13,7 @@ import (
 )
 
 func (a *analysis) planConstructors(ordered []artifact) {
-	constructors, byFactory := a.reducerConstructors(ordered)
+	constructors, byFactory := a.artifactConstructors(ordered)
 	if len(constructors) == 0 {
 		return
 	}
@@ -38,12 +38,12 @@ func (a *analysis) planConstructors(ordered []artifact) {
 	}
 }
 
-func (a *analysis) reducerConstructors(ordered []artifact) ([]*types.Func, map[*types.Func]*artifact) {
+func (a *analysis) artifactConstructors(ordered []artifact) ([]*types.Func, map[*types.Func]*artifact) {
 	var constructors []*types.Func
 	byFactory := make(map[*types.Func]*artifact)
 	for i := range ordered {
 		r := &ordered[i]
-		if r.kind != reducer {
+		if !r.kind.needsConstructor() {
 			continue
 		}
 		if fn := a.findConstructor(r); fn != nil {
@@ -98,14 +98,14 @@ func (a *analysis) constructorPolicyComments(file *ast.File) []*ast.CommentGroup
 	docs := typeDocs(file)
 	var comments []*ast.CommentGroup
 	for _, group := range file.Comments {
-		if a.hasReducerPolicy(docs[group]) {
+		if a.hasConstructorPolicy(docs[group]) {
 			comments = append(comments, group)
 		}
 	}
 	return comments
 }
 
-func (a *analysis) hasReducerPolicy(spec *ast.TypeSpec) bool {
+func (a *analysis) hasConstructorPolicy(spec *ast.TypeSpec) bool {
 	if spec == nil {
 		return false
 	}
@@ -114,7 +114,7 @@ func (a *analysis) hasReducerPolicy(spec *ast.TypeSpec) bool {
 		return false
 	}
 	name := localTypeName(obj.Type(), a.pkg.Types)
-	return a.artifacts[name].kind == reducer
+	return a.artifacts[name].kind.needsConstructor()
 }
 
 func (a *analysis) reportConstructorErrors(issues []bindingtypes.Diagnostic, fallback token.Pos) bool {

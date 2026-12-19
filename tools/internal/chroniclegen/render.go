@@ -18,6 +18,7 @@ const (
 	eventsAlias     = "chronicleevents"
 	readModelsAlias = "chroniclereadmodels"
 	reducersAlias   = "chroniclereducers"
+	reactorsAlias   = "chroniclereactors"
 )
 
 func render(pkg *packages.Package, registrations []artifact) ([]byte, error) {
@@ -66,7 +67,7 @@ func renderImports(source *strings.Builder, registrations []artifact) {
 	}
 	fmt.Fprintf(source, "import (\n%s %q\n", sdkAlias, sdkPath)
 	for _, entry := range []struct{ alias, subpackage string }{
-		{eventsAlias, "events"}, {readModelsAlias, "readmodels"}, {reducersAlias, "reducers"},
+		{eventsAlias, "events"}, {readModelsAlias, "readmodels"}, {reducersAlias, "reducers"}, {reactorsAlias, "reactors"},
 	} {
 		if aliases[entry.alias] {
 			fmt.Fprintf(source, "%s %q\n", entry.alias, sdkPath+"/"+entry.subpackage)
@@ -85,16 +86,21 @@ func artifactImportAlias(r artifact) string {
 		if r.id != "" || r.version != "" {
 			return reducersAlias
 		}
+	case reactor:
+		if r.id != "" {
+			return reactorsAlias
+		}
 	}
 	return ""
 }
 
 func registration(r artifact, registry, artifacts, failure string) string {
-	if r.kind == reducer {
-		return failure + " = " + reducerRegistration(r, registry, artifacts)
-	}
 	call := ""
 	switch r.kind {
+	case reducer:
+		return failure + " = " + reducerRegistration(r, registry, artifacts)
+	case reactor:
+		return failure + " = " + reactorRegistration(r, registry)
 	case currentEvent, historicalEvent:
 		call = eventRegistration(r, registry, artifacts)
 	case readModel:

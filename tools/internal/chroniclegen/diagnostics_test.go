@@ -44,6 +44,7 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 			"events.go:6:1: CHG002", "events.go:9:1: CHG002", "events.go:12:1: CHG002", "events.go:15:1: CHG002",
 		}},
 		{"model", []string{"reducers.go"}, []string{"reducers.go:14:1: CHG006", "reducers.go:19:1: CHG006", "reducers.go:24:1: CHG006"}},
+		{"reactors", []string{"reactors.go"}, []string{"reactors.go:8:1: CHG008", "reactors.go:17:13: CHG005", "reactors.go:20:1: CHG001"}},
 	}
 	var want []string
 	patterns := []string{"."}

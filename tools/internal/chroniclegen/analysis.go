@@ -146,7 +146,7 @@ func (a *analysis) checkExplicitID(ids map[string]artifact, e artifact) {
 }
 
 func (a *analysis) checkAliases() {
-	for _, alias := range []string{sdkAlias, eventsAlias, readModelsAlias, reducersAlias, "chroniclereactors"} {
+	for _, alias := range []string{sdkAlias, eventsAlias, readModelsAlias, reducersAlias, reactorsAlias} {
 		if obj := a.pkg.Types.Scope().Lookup(alias); obj != nil {
 			a.report(obj.Pos(), "CHG010", fmt.Sprintf("%s conflicts with a generated import alias", alias))
 		}
