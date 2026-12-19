@@ -130,7 +130,8 @@ func validSuffix(suffix string) bool {
 		numeric := true
 		for _, r := range identifier {
 			isDigit := r >= '0' && r <= '9'
-			if !(r == '-' || isDigit || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
+			isLetter := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+			if r != '-' && !isDigit && !isLetter {
 				return false
 			}
 			numeric = numeric && isDigit
