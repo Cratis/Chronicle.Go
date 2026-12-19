@@ -13,12 +13,15 @@ import (
 )
 
 const (
-	sdkPath     = "github.com/cratis/chronicle.go"
-	sdkAlias    = "chroniclesdk"
-	eventsAlias = "chronicleevents"
+	sdkPath         = "github.com/cratis/chronicle.go"
+	sdkAlias        = "chroniclesdk"
+	eventsAlias     = "chronicleevents"
+	readModelsAlias = "chroniclereadmodels"
+	reducersAlias   = "chroniclereducers"
+	reactorsAlias   = "chroniclereactors"
 )
 
-func render(pkg *packages.Package, events []event) ([]byte, error) {
+func render(pkg *packages.Package, registrations []artifact) ([]byte, error) {
 	scope := pkg.Types.Scope()
 	for _, name := range []string{"ChronicleArtifacts", "RegisterChronicleArtifacts"} {
 		if obj := scope.Lookup(name); obj != nil {
@@ -27,11 +30,16 @@ func render(pkg *packages.Package, events []event) ([]byte, error) {
 	}
 	var source strings.Builder
 	fmt.Fprintf(&source, "%s\n\npackage %s\n\n", header, pkg.Name)
-	fmt.Fprintf(&source, "import (\n%s %q\n%s %q\n)\n\n", sdkAlias, sdkPath, eventsAlias, sdkPath+"/events")
+	renderImports(&source, registrations)
 	fmt.Fprintln(&source, "// ChronicleArtifacts holds the handles RegisterChronicleArtifacts registered.")
 	fmt.Fprintln(&source, "type ChronicleArtifacts struct {")
-	for _, e := range events {
-		fmt.Fprintf(&source, "%s %s.Type[%s]\n", e.name, eventsAlias, e.name)
+	for _, reg := range registrations {
+		switch reg.kind {
+		case currentEvent, historicalEvent:
+			fmt.Fprintf(&source, "%s %s.Type[%s]\n", reg.name, eventsAlias, reg.name)
+		case readModel:
+			fmt.Fprintf(&source, "%s %s.Model[%s]\n", reg.name, readModelsAlias, reg.name)
+		}
 	}
 	fmt.Fprintln(&source, "}")
 	fmt.Fprintln(&source)
@@ -40,8 +48,8 @@ func render(pkg *packages.Package, events []event) ([]byte, error) {
 	registry, artifacts, failure := local(scope, "registry"), local(scope, "a"), local(scope, "err")
 	fmt.Fprintf(&source, "func RegisterChronicleArtifacts(%s *%s.Registry) (ChronicleArtifacts, error) {\n", registry, sdkAlias)
 	fmt.Fprintf(&source, "var %s ChronicleArtifacts\nvar %s error\n", artifacts, failure)
-	for _, e := range events {
-		fmt.Fprintf(&source, "%s.%s, %s = %s\n", artifacts, e.name, failure, registration(e, registry, artifacts))
+	for _, reg := range registrations {
+		fmt.Fprintf(&source, "%s\n", registration(reg, registry, artifacts, failure))
 		fmt.Fprintf(&source, "if %s != nil { return %s, %s }\n", failure, artifacts, failure)
 	}
 	fmt.Fprintf(&source, "return %s, nil\n}\n", artifacts)
@@ -52,20 +60,53 @@ func render(pkg *packages.Package, events []event) ([]byte, error) {
 	return formatted, nil
 }
 
-func registration(e event, registry, artifacts string) string {
-	var call string
-	if e.kind == historicalEvent {
-		call = fmt.Sprintf("%s.RegisterEventGeneration[%s, %s](%s, %s.%s, %d", sdkAlias, e.name, e.current, registry, artifacts, e.current, e.generation)
-	} else {
-		call = fmt.Sprintf("%s.RegisterEvent[%s](%s", sdkAlias, e.name, registry)
-		if e.generation != 0 {
-			call += fmt.Sprintf(", %s.WithGeneration(%d)", eventsAlias, e.generation)
+func renderImports(source *strings.Builder, registrations []artifact) {
+	aliases := make(map[string]bool)
+	for _, r := range registrations {
+		aliases[artifactImportAlias(r)] = true
+	}
+	fmt.Fprintf(source, "import (\n%s %q\n", sdkAlias, sdkPath)
+	for _, entry := range []struct{ alias, subpackage string }{
+		{eventsAlias, "events"}, {readModelsAlias, "readmodels"}, {reducersAlias, "reducers"}, {reactorsAlias, "reactors"},
+	} {
+		if aliases[entry.alias] {
+			fmt.Fprintf(source, "%s %q\n", entry.alias, sdkPath+"/"+entry.subpackage)
 		}
 	}
-	if e.id != "" {
-		call += fmt.Sprintf(", %s.WithID(%q)", eventsAlias, e.id)
+	fmt.Fprint(source, ")\n\n")
+}
+
+func artifactImportAlias(r artifact) string {
+	switch r.kind {
+	case currentEvent, historicalEvent:
+		return eventsAlias
+	case readModel:
+		return readModelsAlias
+	case reducer:
+		if r.id != "" || r.version != "" {
+			return reducersAlias
+		}
+	case reactor:
+		if r.id != "" {
+			return reactorsAlias
+		}
 	}
-	return call + ")"
+	return ""
+}
+
+func registration(r artifact, registry, artifacts, failure string) string {
+	call := ""
+	switch r.kind {
+	case reducer:
+		return failure + " = " + reducerRegistration(r, registry, artifacts)
+	case reactor:
+		return failure + " = " + reactorRegistration(r, registry)
+	case currentEvent, historicalEvent:
+		call = eventRegistration(r, registry, artifacts)
+	case readModel:
+		call = readModelRegistration(r, registry)
+	}
+	return fmt.Sprintf("%s.%s, %s = %s", artifacts, r.name, failure, call)
 }
 
 // local avoids shadowing package-level types used as registration arguments.

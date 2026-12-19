@@ -28,17 +28,23 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 		{"collision", []string{"events.go"}, []string{"events.go:6:6: CHG010"}},
 		{"conflicting", []string{"events.go"}, []string{"events.go:7:1: CHG003"}},
 		{"constrained", []string{"events.go", "tagged.go"}, []string{"tagged.go:8:1: CHG009"}},
+		{"constructors", []string{"reducers.go"}, []string{"reducers.go:9:1: CHG008", "reducers.go:18:6: CHG008: BT006"}},
 		{"duplicateid", []string{"events.go"}, []string{"events.go:9:1: CHG004"}},
 		{"generation", []string{"events.go"}, []string{
-			"events.go:6:1: CHG007", "events.go:9:1: CHG007", "events.go:14:1: CHG007", "events.go:17:1: CHG007",
+			"events.go:6:1: CHG007", "events.go:9:1: CHG007", "events.go:14:1: CHG007", "events.go:17:1: CHG007", "events.go:20:1: CHG007",
 		}},
+		{"ignoredconstructor", []string{"reducers.go"}, []string{"reducers.go:13:6: CHG008"}},
 		{"malformed", []string{"events.go"}, []string{
 			"events.go:6:1: CHG001", "events.go:9:1: CHG001", "events.go:12:1: CHG001", "events.go:15:1: CHG001",
 		}},
-		{"manual", []string{"events.go"}, []string{"events.go:17:22: CHG005", "events.go:21:15: CHG005"}},
+		{"manual", []string{"events.go"}, []string{
+			"events.go:17:22: CHG005", "events.go:21:15: CHG005", "events.go:34:20: CHG005", "events.go:38:13: CHG005",
+		}},
 		{"misplaced", []string{"events.go"}, []string{
 			"events.go:6:1: CHG002", "events.go:9:1: CHG002", "events.go:12:1: CHG002", "events.go:15:1: CHG002",
 		}},
+		{"model", []string{"reducers.go"}, []string{"reducers.go:14:1: CHG006", "reducers.go:19:1: CHG006", "reducers.go:24:1: CHG006"}},
+		{"reactors", []string{"reactors.go"}, []string{"reactors.go:8:1: CHG008", "reactors.go:17:13: CHG005", "reactors.go:20:1: CHG001"}},
 	}
 	var want []string
 	patterns := []string{"."}
@@ -59,9 +65,7 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 	var got []string
 	for line := range strings.Lines(stderr.String()) {
 		line = strings.TrimPrefix(line, dir+string(filepath.Separator))
-		position, codeAndMessage, _ := strings.Cut(line, ": ")
-		code, _, _ := strings.Cut(codeAndMessage, ": ")
-		got = append(got, position+": "+code)
+		got = append(got, positionAndCode(line))
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("diagnostics = %q, want %q", got, want)
@@ -72,6 +76,15 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 			t.Errorf("generation with marker errors should not write %s, stat error = %v", path, err)
 		}
 	}
+}
+
+func positionAndCode(line string) string {
+	position, codeAndMessage, _ := strings.Cut(line, ": ")
+	code, message, _ := strings.Cut(codeAndMessage, ": ")
+	if subcode, _, _ := strings.Cut(message, ": "); code == "CHG008" && strings.HasPrefix(subcode, "BT") {
+		code += ": " + subcode
+	}
+	return position + ": " + code
 }
 
 func TestUnownedOutputIsNeverReplaced(t *testing.T) {

@@ -12,6 +12,12 @@ remaining boundaries.
 
 Choose authoring style and active or passive behavior separately. The [callback example](#plain-go-first) below is passive and its run shows the folded balance; the [convention example](#convention-based-reducers) is an active alternative, not a second registration step. Before running either, read [failure and shutdown](#failure-and-shutdown), including the registration-sent, kernel-version and cancellation limits.
 
+## Generated registration
+
+The optional [`chroniclegen` preview](registration-generation.md#reducer-constructors)
+writes ordinary SDK calls for marked read models and convention-based reducers.
+Use generated or manual registration for a reducer, not both.
+
 ## Plain Go first
 
 The [complete example](https://github.com/Cratis/Chronicle.Go/blob/main/examples/reducers/main.go) folds adjustments into a

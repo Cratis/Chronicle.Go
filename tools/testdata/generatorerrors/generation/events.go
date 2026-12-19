@@ -16,3 +16,6 @@ type UnmarkedTarget struct{}
 
 //chronicle:event-generation current=Missing generation=1
 type MissingTarget struct{}
+
+//chronicle:readmodel generation=0
+type InvalidModel struct{}

@@ -143,12 +143,12 @@ func analyzePackages(loaded []*packages.Package, outputs map[string]*output, std
 		if !ok {
 			return fmt.Errorf("could not locate output for package %s", pkg.ID)
 		}
-		events, issues := analyzeEvents(pkg)
+		artifacts, issues := analyzeArtifacts(pkg)
 		diagnostics = append(diagnostics, issues...)
-		if len(events) == 0 || len(issues) != 0 {
+		if len(artifacts) == 0 || len(issues) != 0 {
 			continue
 		}
-		generated, err := render(pkg, events)
+		generated, err := render(pkg, artifacts)
 		out.generated = generated
 		renderErrors = errors.Join(renderErrors, err)
 	}

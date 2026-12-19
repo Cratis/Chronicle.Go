@@ -16,7 +16,7 @@
       href: events/event-types.md
     - name: Event evolution
       href: events/evolution.md
-    - name: Generate event registrations
+    - name: Generate Chronicle registrations
       href: registration-generation.md
     - name: Appending events
       href: events/appending-events.md

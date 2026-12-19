@@ -11,11 +11,13 @@ import (
 	"testing"
 
 	"github.com/cratis/chronicle.go/compliance"
+	"github.com/cratis/chronicle.go/contracts/clients"
 	"github.com/cratis/chronicle.go/contracts/eventtypes"
 	readmodelcontracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/readmodels"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -23,22 +25,34 @@ func TestKernelCapabilitiesAreRecordedFromVerifiedVersion(t *testing.T) {
 	for _, tc := range []struct {
 		name, version string
 		skip          bool
+		skipKeepAlive bool
 		want          kernelcapability.Capabilities
 	}{
-		{"19.32.0", "19.32.0", false, kernelcapability.Capabilities{}},
-		{"19.32.1", "19.32.1", false, kernelcapability.Capabilities{MixedAllReplay: true}},
-		{"19.32.2", "19.32.2", false, kernelcapability.Capabilities{MixedAllReplay: true, ProtectedRelease: true}},
-		{"development", "19.32.3-development", false, kernelcapability.Capabilities{MixedAllReplay: true, ProtectedRelease: true}},
-		{"unknown", "test-kernel", false, kernelcapability.Capabilities{}},
-		{"skipped verification", "19.32.3", true, kernelcapability.Capabilities{}},
+		{"19.32.0", "19.32.0", false, false, kernelcapability.Capabilities{}},
+		{"19.32.1", "19.32.1", false, false, kernelcapability.Capabilities{MixedAllReplay: true}},
+		{"19.32.2", "19.32.2", false, false, kernelcapability.Capabilities{MixedAllReplay: true, ProtectedRelease: true}},
+		{"development", "19.32.3-development", false, false, kernelcapability.Capabilities{MixedAllReplay: true, ProtectedRelease: true}},
+		{"unknown", "test-kernel", false, false, kernelcapability.Capabilities{}},
+		{"skipped verification", "19.32.3", true, false, kernelcapability.Capabilities{}},
+		{"protected watch", "19.182.0", false, false, kernelcapability.FromVersion("19.182.0")},
+		// Without keep-alive a reconnect cannot be tied to the verified kernel.
+		{"protected watch without keep-alive", "19.182.0", false, true, withoutProtectedWatch(kernelcapability.FromVersion("19.182.0"))},
+		{"malformed version", "19.182.1-", false, false, kernelcapability.Capabilities{}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var options []ClientOption
 			if tc.skip {
 				options = append(options, WithSkipCompatibilityCheck())
 			}
+			if tc.skipKeepAlive {
+				options = append(options, WithSkipKeepAlive())
+			}
 			client, ctx := supervisionClient(t, &supervisedKernel{}, options...)
-			client.config.borrowed = &decisionProfileConn{ClientConnInterface: client.config.borrowed, version: tc.version, protocol: "19.32.3"}
+			var conn grpc.ClientConnInterface = &decisionProfileConn{ClientConnInterface: client.config.borrowed, version: tc.version, protocol: "19.32.3"}
+			if tc.skipKeepAlive {
+				conn = readinessProbeConn{conn}
+			}
+			client.config.borrowed = conn
 			store, err := client.EventStore(ctx, "store")
 			if err != nil {
 				t.Fatal(err)
@@ -49,6 +63,22 @@ func TestKernelCapabilitiesAreRecordedFromVerifiedVersion(t *testing.T) {
 			}
 		})
 	}
+}
+
+// readinessProbeConn answers the skipped-session readiness probe, which the
+// supervised fixture kernel does not implement.
+type readinessProbeConn struct{ grpc.ClientConnInterface }
+
+func (c readinessProbeConn) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
+	if method == clients.ConnectionService_GetConnectedClients_FullMethodName {
+		return nil
+	}
+	return c.ClientConnInterface.Invoke(ctx, method, args, reply, options...)
+}
+
+func withoutProtectedWatch(c kernelcapability.Capabilities) kernelcapability.Capabilities {
+	c.ProtectedWatch = false
+	return c
 }
 
 type nestedProtectionContact struct {

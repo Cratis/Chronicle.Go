@@ -10,6 +10,12 @@ convention discovery, replay policies, returned effects and scoped activation.
 
 For the basic path, use the [plain closure](#plain-go-first), then follow [connection, delivery and shutdown](#delivery-failure-and-shutdown). Before running the example, read its development-only settings and the [version-specific first-append limits](#wait-for-observers-before-the-first-append). [Convention discovery](#convention-based-reactors) and [dependency injection](#dependency-injection-is-opt-in) are optional alternatives, not additional setup steps.
 
+## Generated registration
+
+The optional [`chroniclegen` preview](registration-generation.md#reactor-constructors)
+writes ordinary SDK calls for marked convention-based event reactors. Use generated
+or manual registration for a reactor, not both.
+
 ## Plain Go first
 
 The [complete program](https://github.com/Cratis/Chronicle.Go/blob/main/examples/reactors/main.go) registers `OrderPlaced`,
@@ -133,8 +139,10 @@ out, deterministically. Set `CHRONICLE_CATCHUP_PARTITION_WITNESS=1` to run it
 against a kernel. Earlier repeated-run symptoms, such as a stale projection while
 the observer had advanced, are unconfirmed for this mechanism. Projections catch
 up through a single step and their variant is tracked separately in
-[Chronicle#4600](https://github.com/Cratis/Chronicle/issues/4600). This section
-and the witness's default skip are removed when a kernel bump
+[Chronicle#4600](https://github.com/Cratis/Chronicle/issues/4600). The kernel fix
+ships in Chronicle 19.254.0. The SDK still pins 19.245.0, because decision reads
+admit only the 19.245 release line, so this section and the witness's default skip
+stay until a kernel bump
 ([#96](https://github.com/Cratis/Chronicle.Go/issues/96)) pins a fixed kernel.
 
 Events execute in received order, with no application queue. A failed event stops

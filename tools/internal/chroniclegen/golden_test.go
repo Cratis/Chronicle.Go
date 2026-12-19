@@ -19,6 +19,8 @@ const (
 	generatedFile       = "zz_chronicle_generated.go"
 )
 
+var registrationSources = []string{"events.go", "reactors.go", "reducers.go", "tagged.go"}
+
 func TestGeneratedRegistrationsMatchGoldenAndAreRemovedWhenUnmarked(t *testing.T) {
 	offlineGo(t)
 	golden := read(t, filepath.Join(toolsDir, registrationFixture, generatedFile))
@@ -34,14 +36,16 @@ func TestGeneratedRegistrationsMatchGoldenAndAreRemovedWhenUnmarked(t *testing.T
 		}
 	}
 
-	eventsPath := filepath.Join(dir, "events.go")
-	var unmarked []byte
-	for line := range bytes.Lines(read(t, eventsPath)) {
-		if !bytes.HasPrefix(bytes.TrimSpace(line), []byte("//chronicle:")) {
-			unmarked = append(unmarked, line...)
+	for _, source := range registrationSources {
+		sourcePath := filepath.Join(dir, source)
+		var unmarked []byte
+		for line := range bytes.Lines(read(t, sourcePath)) {
+			if !bytes.HasPrefix(bytes.TrimSpace(line), []byte("//chronicle:")) {
+				unmarked = append(unmarked, line...)
+			}
 		}
+		write(t, sourcePath, unmarked)
 	}
-	write(t, eventsPath, unmarked)
 	generate(t, config)
 	if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("owned output should be removed after stripping markers, stat error = %v", err)
@@ -80,7 +84,7 @@ func offlineGo(t *testing.T) {
 func copyRegistrations(t *testing.T) string {
 	t.Helper()
 	dir := copyModule(t)
-	for _, source := range []string{"events.go", "tagged.go"} {
+	for _, source := range registrationSources {
 		write(t, filepath.Join(dir, source), read(t, filepath.Join(toolsDir, registrationFixture, source)))
 	}
 	return dir

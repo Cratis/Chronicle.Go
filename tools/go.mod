@@ -4,11 +4,11 @@ go 1.26.0
 
 require (
 	github.com/cratis/chronicle.go v0.21.0
+	github.com/cratis/fundamentals.go v0.3.2
 	golang.org/x/tools v0.53.0
 )
 
 require (
-	github.com/cratis/fundamentals.go v0.3.2 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	golang.org/x/mod v0.43.0 // indirect
 	golang.org/x/net v0.64.0 // indirect
