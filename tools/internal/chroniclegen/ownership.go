@@ -40,8 +40,8 @@ func (a *analysis) checkManualCall(call *ast.CallExpr) {
 }
 
 func (a *analysis) markedRegistration(argument types.Type, kind artifactKind) (artifact, bool) {
-	// Only reducers use pointer types as registration arguments.
-	if _, pointer := types.Unalias(argument).(*types.Pointer); pointer && kind != reducer {
+	// Events and read models use their struct types as registration arguments.
+	if _, pointer := types.Unalias(argument).(*types.Pointer); pointer && !kind.needsConstructor() {
 		return artifact{}, false
 	}
 	marked, found := a.artifacts[localTypeName(argument, a.pkg.Types)]
@@ -74,6 +74,8 @@ func sdkRegistrationKind(obj types.Object) (artifactKind, bool) {
 		return readModel, true
 	case "RegisterReducer":
 		return reducer, true
+	case "RegisterReactor":
+		return reactor, true
 	default:
 		return 0, false
 	}

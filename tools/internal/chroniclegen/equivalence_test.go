@@ -46,6 +46,9 @@ func registerManually(t *testing.T, registry *chronicle.Registry) {
 	if _, err := chronicle.RegisterEvent[registrations.InvoicePaid](registry, events.WithID("payments.paid")); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := chronicle.RegisterEvent[registrations.OrderConfirmed](registry); err != nil {
+		t.Fatal(err)
+	}
 	current, err := chronicle.RegisterEvent[registrations.SubscriptionChanged](registry, events.WithGeneration(2))
 	if err != nil {
 		t.Fatal(err)

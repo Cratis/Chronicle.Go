@@ -168,6 +168,15 @@ declaration rules, which may differ from the consumer's SDK. A clean run does
 not replace runtime validation. The tool is built from source, not published as
 a module.
 
+### Try the Chronicle generator preview
+
+[Build `chroniclegen` from `tools/`](registration-generation.md#build-the-preview) and put
+it on your `PATH`. In a consumer module, add `//go:generate chroniclegen` and mark the
+types you want to register, then run `go generate ./...`. The generated code calls the
+ordinary SDK API; the consumer does not need a dependency on the tools module.
+The preview is built from source and is not published as a module. Its tests compare
+generated and manual registration against SDK `v0.21.0`.
+
 ### Qualify a nested module for publication
 
 To become publication-eligible, flip `publish` to `true` only after pinning an

@@ -10,6 +10,12 @@ convention discovery, replay policies, returned effects and scoped activation.
 
 For the basic path, use the [plain closure](#plain-go-first), then follow [connection, delivery and shutdown](#delivery-failure-and-shutdown). Before running the example, read its development-only settings and the [version-specific first-append limits](#wait-for-observers-before-the-first-append). [Convention discovery](#convention-based-reactors) and [dependency injection](#dependency-injection-is-opt-in) are optional alternatives, not additional setup steps.
 
+## Generated registration
+
+The optional [`chroniclegen` preview](registration-generation.md#reactor-constructors)
+writes ordinary SDK calls for marked convention-based event reactors. Use generated
+or manual registration for a reactor, not both.
+
 ## Plain Go first
 
 The [complete program](https://github.com/Cratis/Chronicle.Go/blob/main/examples/reactors/main.go) registers `OrderPlaced`,
