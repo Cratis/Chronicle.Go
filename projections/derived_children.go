@@ -18,12 +18,13 @@ const derivedTypeDiscriminator = "_derivedTypeId"
 
 // stampDerivedChild adds the constant discriminator write that C#
 // ChildrenDefinitionExtensions.AddDerivedTypeDiscriminatorMapping adds to the
-// creating event of a derived children collection. AutoMap cannot discover it:
-// the discriminator is a serialization artifact, not a model field. C# stamps
-// only the model-bound children(...) creator, but the kernel adds a child for
-// any non-join From whose identity is absent, such as a keyed update after
-// removal or before creation. Go therefore stamps every From of the node, in
-// both front ends; rewriting the constant on an existing child is idempotent.
+// non-join Froms of a derived children collection. AutoMap cannot discover it:
+// the discriminator is a serialization artifact, not a model field. The kernel
+// adds a child for any non-join From whose identity is absent, such as a keyed
+// update after removal or before creation, and does not stamp it itself. The C#
+// client fixed Chronicle#4624 the same way, client-side, in 19.115.0, so this
+// stamping stays required. Go stamps every From of the node, in both front ends;
+// rewriting the constant on an existing child is idempotent.
 // Joins never add a child and stay unstamped. Protection of children deferred
 // until their root exists is handled by the kernel (fixed in 19.128.0 for
 // Chronicle#4599), independently of this discriminator mapping.
