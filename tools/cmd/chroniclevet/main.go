@@ -9,10 +9,11 @@ import (
 	"github.com/cratis/chronicle.go/tools/internal/migrationidentity"
 	"github.com/cratis/chronicle.go/tools/internal/projectionclear"
 	"github.com/cratis/chronicle.go/tools/internal/redundantautomap"
+	"github.com/cratis/chronicle.go/tools/internal/redundantmapping"
 	"github.com/cratis/chronicle.go/tools/internal/reservedsubject"
 	"golang.org/x/tools/go/analysis/unitchecker"
 )
 
 func main() {
-	unitchecker.Main(eventprotection.Analyzer, migrationidentity.Analyzer, reservedsubject.Analyzer, projectionclear.Analyzer, redundantautomap.Analyzer)
+	unitchecker.Main(eventprotection.Analyzer, migrationidentity.Analyzer, reservedsubject.Analyzer, projectionclear.Analyzer, redundantautomap.Analyzer, redundantmapping.Analyzer)
 }

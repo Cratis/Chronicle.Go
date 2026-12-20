@@ -162,6 +162,15 @@ root, so remove the option. The check skips the call when any option is
 option could turn AutoMap off. It does not check children, nested or registered
 nodes, where an explicit `AutoMap` overrides what the node would inherit.
 
+`CHR0029` points to `projections.Map` (or `MapAs` with the same field type) when
+both `Path` arguments are equal string literals and AutoMap already copies the
+field. Remove the mapping but keep the `From` subscription; use `nil` for an
+empty callback. The check covers a local root builder followed by one direct
+`From` with a single mapping, then used only to `Build`. It checks simple
+scalar fields on flat models and events defined locally with default options.
+It skips disabled or unknown AutoMap settings, nested paths, projection tags,
+and names that can diverge under a different serialization naming policy.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does
