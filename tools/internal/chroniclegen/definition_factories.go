@@ -4,11 +4,14 @@
 package chroniclegen
 
 import (
+	"cmp"
 	"fmt"
 	"go/ast"
 	"go/token"
 	"go/types"
 	"strings"
+
+	"github.com/cratis/chronicle.go/events"
 )
 
 type definitionFactoryMetadata struct {
@@ -121,7 +124,30 @@ func validConstraintNames(names []string) bool {
 	return true
 }
 
-func (a *analysis) checkMigrationEdge(r artifact) {
+func (a *analysis) checkProjectionModel(owners map[string]artifact, r artifact) {
+	model, ok := a.artifacts[r.model]
+	if !ok || model.kind != readModel {
+		a.report(r.pos, "CHG006", "model must name a marked read model in the same package")
+		return
+	}
+	// Marked models are local, non-alias types, so the name identifies the Go type.
+	if first, exists := rememberFactory(owners, r.model, r); exists {
+		a.reportFactoryConflict(r, first, fmt.Sprintf("projection model %q", r.model))
+	}
+}
+
+func (a *analysis) checkConstraintNames(owners map[string]artifact, r artifact) {
+	if !validConstraintNames(r.definition.names) {
+		return // Already reported as malformed metadata.
+	}
+	for _, name := range r.definition.names {
+		if first, exists := rememberFactory(owners, name, r); exists {
+			a.reportFactoryConflict(r, first, fmt.Sprintf("constraint name %q", name))
+		}
+	}
+}
+
+func (a *analysis) checkMigrationEdge(owners map[events.TypeRef]artifact, r artifact) {
 	upgrade, ok := a.artifacts[r.definition.upgrade]
 	if !ok || !upgrade.kind.isEvent() {
 		a.report(r.pos, "CHG007", "upgrade must name a marked event in the same package")
@@ -130,7 +156,35 @@ func (a *analysis) checkMigrationEdge(r artifact) {
 	previous := a.artifacts[r.definition.previous]
 	if previous.kind != historicalEvent || previous.name == upgrade.name {
 		a.report(r.pos, "CHG007", "previous must name a distinct marked historical event in the same package")
+		return
 	}
+	source, ok := a.migrationSource(previous)
+	if !ok {
+		return
+	}
+	if first, exists := rememberFactory(owners, source, r); exists {
+		a.reportFactoryConflict(r, first, fmt.Sprintf("migration source %q generation %d", source.ID, source.Generation))
+	}
+}
+
+func (a *analysis) migrationSource(previous artifact) (events.TypeRef, bool) {
+	current, ok := a.artifacts[previous.current]
+	// The registry keys migrations by the previous TypeRef alone. Historical
+	// events inherit the current event's ID, regardless of their Go type name.
+	source := events.TypeRef{ID: events.TypeID(cmp.Or(current.id, current.name)), Generation: events.Generation(previous.generation)}
+	return source, ok && current.kind == currentEvent && source.Generation != 0
+}
+
+func rememberFactory[K comparable](owners map[K]artifact, key K, r artifact) (artifact, bool) {
+	first, exists := owners[key]
+	if !exists {
+		owners[key] = r
+	}
+	return first, exists
+}
+
+func (a *analysis) reportFactoryConflict(r, first artifact, description string) {
+	a.report(r.pos, "CHG011", fmt.Sprintf("%s repeats %s from %s at %s", r.name, description, first.name, a.pkg.Fset.PositionFor(first.pos, false)))
 }
 
 func definitionRegistration(r artifact, registry, artifacts string) string {
