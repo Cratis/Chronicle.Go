@@ -68,9 +68,9 @@ func eventCatalog(t *testing.T, registry *chronicle.Registry) map[reflect.Type]e
 	return catalog
 }
 
-func registryArtifacts(t *testing.T, registry *chronicle.Registry) chronicle.Artifacts {
+func registryArtifacts(t *testing.T, registry *chronicle.Registry, options ...chronicle.ClientOption) chronicle.Artifacts {
 	t.Helper()
-	client, err := chronicle.NewClient(chronicle.WithRegistry(registry))
+	client, err := chronicle.NewClient(append([]chronicle.ClientOption{chronicle.WithRegistry(registry)}, options...)...)
 	if err != nil {
 		t.Fatal(err)
 	}
