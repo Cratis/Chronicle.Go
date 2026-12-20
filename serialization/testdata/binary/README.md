@@ -50,6 +50,6 @@ The output path must not exist. Compare the new output with the committed
 profile; never overwrite goldens by hand. Build outputs are locally ignored.
 Live-kernel admission is separately exercised by the Go integration witness.
 Go tests compare root `[][]byte` schemas and payloads against these unchanged
-package goldens, with the documented null-element narrowing. Qualification on
-kernel 19.245.0 is pending in the Go integration suite. See the
+package goldens, with the documented null-element narrowing. Qualified against
+kernel 19.261.2 in the Go integration suite; older kernels are not qualified. See the
 [binary parity boundary](../../../Documentation/parity.md#baselines-and-evidence).
