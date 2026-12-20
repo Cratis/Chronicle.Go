@@ -63,7 +63,7 @@ func Generate(ctx context.Context, config Config) error {
 	if anyPackageErrors(loaded) {
 		// Hand-written callers can reference the generated API. Recheck with
 		// the new output before treating errors from the stub as real failures.
-		if err := validateWithOutput(load, patterns, outputs); err != nil {
+		if err := validateWithOutput(load, patterns, outputs, config.Stderr); err != nil {
 			return err
 		}
 	}
@@ -162,23 +162,17 @@ func anyPackageErrors(loaded []*packages.Package) bool {
 	return slices.ContainsFunc(loaded, func(pkg *packages.Package) bool { return len(pkg.Errors) != 0 })
 }
 
-func validateWithOutput(load *packages.Config, patterns []string, outputs map[string]*output) error {
+func validateWithOutput(load *packages.Config, patterns []string, outputs map[string]*output, stderr io.Writer) error {
 	for _, out := range outputs {
 		if out.generated != nil {
 			load.Overlay[out.path] = out.generated
 		}
 	}
-	// This pass only needs build/type errors, not syntax for further analysis.
-	load.Mode = packages.NeedName | packages.NeedTypes
 	verified, err := packages.Load(load, patterns...)
 	if err != nil {
 		return fmt.Errorf("load packages with generated registrations: %w", err)
 	}
-	var failures error
-	for _, pkg := range verified {
-		failures = errors.Join(failures, packageErrors(pkg))
-	}
-	return failures
+	return validateOutputPackages(verified, stderr)
 }
 
 func packageErrors(pkg *packages.Package) error {

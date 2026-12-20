@@ -78,6 +78,34 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 	}
 }
 
+func TestMarkerOwnershipChecksManualCallsUsingGeneratedHandles(t *testing.T) {
+	offlineGo(t)
+	dir := copyRegistrations(t)
+	path := filepath.Join(dir, generatedFile)
+	before := append(read(t, filepath.Join(toolsDir, registrationFixture, generatedFile)), []byte("\n// stale\n")...)
+	write(t, path, before)
+	write(t, filepath.Join(dir, "manual.go"), []byte(`package registrations
+
+import "github.com/cratis/chronicle.go"
+
+func registerManually(registry *chronicle.Registry, artifacts ChronicleArtifacts) error {
+	return chronicle.RegisterReducer[*OrderReducer](registry, artifacts.OrderSummary, NewOrderReducer)
+}
+`))
+	var stderr bytes.Buffer
+	err := chroniclegen.Generate(t.Context(), chroniclegen.Config{Dir: dir, Stderr: &stderr})
+	if !errors.Is(err, chroniclegen.ErrDiagnostics) {
+		t.Fatalf("generation error = %v, want marker diagnostics", err)
+	}
+	got := positionAndCode(strings.TrimPrefix(strings.TrimSpace(stderr.String()), dir+string(filepath.Separator)))
+	if got != "manual.go:6:19: CHG005" {
+		t.Errorf("diagnostic = %q, want CHG005 on the handwritten registration", got)
+	}
+	if !bytes.Equal(read(t, path), before) {
+		t.Error("generation with marker errors changed the output")
+	}
+}
+
 func positionAndCode(line string) string {
 	position, codeAndMessage, _ := strings.Cut(line, ": ")
 	code, message, _ := strings.Cut(codeAndMessage, ": ")

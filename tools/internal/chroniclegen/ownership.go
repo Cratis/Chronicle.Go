@@ -4,13 +4,43 @@
 package chroniclegen
 
 import (
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/types"
+	"io"
+
+	"golang.org/x/tools/go/packages"
 )
 
+func validateOutputPackages(loaded []*packages.Package, stderr io.Writer) error {
+	var diagnostics []diagnostic
+	var failures error
+	for _, pkg := range loaded {
+		// Generated handles can complete inference for handwritten calls
+		// that could not be checked for duplicate ownership with the stub.
+		diagnostics = append(diagnostics, checkOutputOwnership(pkg)...)
+		failures = errors.Join(failures, packageErrors(pkg))
+	}
+	if len(diagnostics) != 0 {
+		return reportDiagnostics(stderr, diagnostics)
+	}
+	return failures
+}
+
+func checkOutputOwnership(pkg *packages.Package) []diagnostic {
+	if pkg.TypesInfo == nil {
+		return nil
+	}
+	a := readArtifacts(pkg)
+	if len(a.artifacts) != 0 {
+		a.checkManualCalls()
+	}
+	return a.issues
+}
+
 func (a *analysis) checkManualCalls() {
-	for _, file := range a.pkg.Syntax {
+	for _, file := range a.handwritten {
 		ast.Inspect(file, func(node ast.Node) bool {
 			if call, ok := node.(*ast.CallExpr); ok {
 				a.checkManualCall(call)

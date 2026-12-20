@@ -10,6 +10,7 @@ import (
 	"go/token"
 	"go/types"
 	"maps"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -30,19 +31,29 @@ type artifact struct {
 }
 
 type analysis struct {
-	pkg       *packages.Package
-	artifacts map[string]artifact
-	issues    []diagnostic
+	pkg         *packages.Package
+	handwritten []*ast.File
+	artifacts   map[string]artifact
+	issues      []diagnostic
+}
+
+func readArtifacts(pkg *packages.Package) *analysis {
+	a := &analysis{pkg: pkg, artifacts: make(map[string]artifact)}
+	for _, file := range pkg.Syntax {
+		if filepath.Base(pkg.Fset.PositionFor(file.Package, false).Filename) == filename {
+			continue
+		}
+		a.handwritten = append(a.handwritten, file)
+		a.readFile(file)
+	}
+	return a
 }
 
 func analyzeArtifacts(pkg *packages.Package) ([]artifact, []diagnostic) {
 	if pkg.TypesInfo == nil {
 		return nil, nil // packages that failed to load are handled by the loader
 	}
-	a := analysis{pkg: pkg, artifacts: make(map[string]artifact)}
-	for _, file := range pkg.Syntax {
-		a.readFile(file)
-	}
+	a := readArtifacts(pkg)
 	if len(a.artifacts) == 0 {
 		return nil, a.issues
 	}
