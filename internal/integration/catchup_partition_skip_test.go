@@ -8,7 +8,6 @@ package integration_test
 import (
 	"context"
 	"fmt"
-	"os"
 	"sync"
 	"testing"
 	"time"
@@ -35,11 +34,10 @@ type CatchUpTally struct {
 }
 
 const (
-	catchUpWitnessTag   events.Tag = "catchup-witness"
-	catchUpNoiseTag     events.Tag = "catchup-noise"
-	catchUpHistory                 = 20
-	catchUpLive                    = 10
-	catchUpWitnessOptIn            = "CHRONICLE_CATCHUP_PARTITION_WITNESS"
+	catchUpWitnessTag events.Tag = "catchup-witness"
+	catchUpNoiseTag   events.Tag = "catchup-noise"
+	catchUpHistory               = 20
+	catchUpLive                  = 10
 )
 
 var catchUpPartitions = []string{"catchup-a", "catchup-b", "catchup-c"}
@@ -180,13 +178,9 @@ func staleCatchUpTallies(ctx context.Context, reader *readmodels.Reader[CatchUpT
 	return stale, nil
 }
 
-// Chronicle#4583: observer-wide catch-up across partitions can skip an event
-// for one partition that arrives while another partition finishes catch-up.
-// Reactors can miss the event and reducers can keep stale state.
+// Chronicle#4583 (fixed in 19.254.0): a reactor could miss an event and a
+// reducer could keep stale state while other partitions were still catching up.
 func TestKernelCatchUpAcrossPartitionsDeliversEveryEvent(t *testing.T) {
-	if os.Getenv(catchUpWitnessOptIn) == "" {
-		t.Skipf("skipped by default: the race in https://github.com/Cratis/Chronicle/issues/4583 depends on kernel scheduling and cannot be reproduced or ruled out deterministically (https://github.com/Cratis/Chronicle.Go/issues/93); set %s=1 to run it, and remove this skip when the kernel bump in https://github.com/Cratis/Chronicle.Go/issues/96 pins a fixed kernel", catchUpWitnessOptIn)
-	}
 	f := newKernelFixture(t)
 	expected := seedCatchUpHistory(t, f)
 	deliveries := &catchUpDeliveries{seen: map[string]map[int]bool{}}

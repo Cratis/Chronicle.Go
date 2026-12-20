@@ -54,12 +54,9 @@ materialization; it does not turn reads into passive folds.
 
 ## Failure and shutdown
 
-An open kernel defect,
-[Chronicle#4583](https://github.com/Cratis/Chronicle/issues/4583), can skip an
-event while a reducer catches up several partitions at once, leaving that
-partition's read model stale. Waiting for `Active` does not prevent it. Reconcile
-against the event history or replay the reducer; see the
-[catch-up limitation](reactors.md#known-limitation-catch-up-across-partitions).
+Chronicle 19.254.0 fixes a defect that could leave a reducer's read model stale
+when catching up several partitions at once; see
+[catch-up across partitions](reactors.md#catch-up-across-partitions).
 The earlier same-key catch-up drop
 ([Chronicle#4558](https://github.com/Cratis/Chronicle/issues/4558)) is fixed from
 kernel 19.32.3; see

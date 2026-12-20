@@ -15,7 +15,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.245.0-development
+        image: cratis/chronicle:19.261.2-development
         ports:
           - 35000:35000
     steps:
@@ -54,7 +54,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.245.0-development
+        image: cratis/chronicle:19.261.2-development
         ports:
           - 35000:35000
         options: --label org.cratis.go-kernel-restart=${{ github.run_id }}-${{ github.run_attempt }}

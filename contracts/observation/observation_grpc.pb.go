@@ -164,6 +164,147 @@ var FailedPartitions_ServiceDesc = grpc.ServiceDesc{
 }
 
 const (
+	FailedPartitionSummaries_GetFailedPartitionDetail_FullMethodName    = "/Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries/GetFailedPartitionDetail"
+	FailedPartitionSummaries_GetFailedPartitionSummaries_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries/GetFailedPartitionSummaries"
+)
+
+// FailedPartitionSummariesClient is the client API for FailedPartitionSummaries service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type FailedPartitionSummariesClient interface {
+	GetFailedPartitionDetail(ctx context.Context, in *GetFailedPartitionDetailRequest, opts ...grpc.CallOption) (*QueryResult_FailedPartitionDetailResponse, error)
+	GetFailedPartitionSummaries(ctx context.Context, in *GetFailedPartitionSummariesRequest, opts ...grpc.CallOption) (*QueryResult_FailedPartitionListPageResponse, error)
+}
+
+type failedPartitionSummariesClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewFailedPartitionSummariesClient(cc grpc.ClientConnInterface) FailedPartitionSummariesClient {
+	return &failedPartitionSummariesClient{cc}
+}
+
+func (c *failedPartitionSummariesClient) GetFailedPartitionDetail(ctx context.Context, in *GetFailedPartitionDetailRequest, opts ...grpc.CallOption) (*QueryResult_FailedPartitionDetailResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_FailedPartitionDetailResponse)
+	err := c.cc.Invoke(ctx, FailedPartitionSummaries_GetFailedPartitionDetail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *failedPartitionSummariesClient) GetFailedPartitionSummaries(ctx context.Context, in *GetFailedPartitionSummariesRequest, opts ...grpc.CallOption) (*QueryResult_FailedPartitionListPageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_FailedPartitionListPageResponse)
+	err := c.cc.Invoke(ctx, FailedPartitionSummaries_GetFailedPartitionSummaries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// FailedPartitionSummariesServer is the server API for FailedPartitionSummaries service.
+// All implementations must embed UnimplementedFailedPartitionSummariesServer
+// for forward compatibility.
+type FailedPartitionSummariesServer interface {
+	GetFailedPartitionDetail(context.Context, *GetFailedPartitionDetailRequest) (*QueryResult_FailedPartitionDetailResponse, error)
+	GetFailedPartitionSummaries(context.Context, *GetFailedPartitionSummariesRequest) (*QueryResult_FailedPartitionListPageResponse, error)
+	mustEmbedUnimplementedFailedPartitionSummariesServer()
+}
+
+// UnimplementedFailedPartitionSummariesServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedFailedPartitionSummariesServer struct{}
+
+func (UnimplementedFailedPartitionSummariesServer) GetFailedPartitionDetail(context.Context, *GetFailedPartitionDetailRequest) (*QueryResult_FailedPartitionDetailResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFailedPartitionDetail not implemented")
+}
+func (UnimplementedFailedPartitionSummariesServer) GetFailedPartitionSummaries(context.Context, *GetFailedPartitionSummariesRequest) (*QueryResult_FailedPartitionListPageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetFailedPartitionSummaries not implemented")
+}
+func (UnimplementedFailedPartitionSummariesServer) mustEmbedUnimplementedFailedPartitionSummariesServer() {
+}
+func (UnimplementedFailedPartitionSummariesServer) testEmbeddedByValue() {}
+
+// UnsafeFailedPartitionSummariesServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to FailedPartitionSummariesServer will
+// result in compilation errors.
+type UnsafeFailedPartitionSummariesServer interface {
+	mustEmbedUnimplementedFailedPartitionSummariesServer()
+}
+
+func RegisterFailedPartitionSummariesServer(s grpc.ServiceRegistrar, srv FailedPartitionSummariesServer) {
+	// If the following call panics, it indicates UnimplementedFailedPartitionSummariesServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&FailedPartitionSummaries_ServiceDesc, srv)
+}
+
+func _FailedPartitionSummaries_GetFailedPartitionDetail_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFailedPartitionDetailRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FailedPartitionSummariesServer).GetFailedPartitionDetail(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FailedPartitionSummaries_GetFailedPartitionDetail_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FailedPartitionSummariesServer).GetFailedPartitionDetail(ctx, req.(*GetFailedPartitionDetailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FailedPartitionSummaries_GetFailedPartitionSummaries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetFailedPartitionSummariesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FailedPartitionSummariesServer).GetFailedPartitionSummaries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FailedPartitionSummaries_GetFailedPartitionSummaries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FailedPartitionSummariesServer).GetFailedPartitionSummaries(ctx, req.(*GetFailedPartitionSummariesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// FailedPartitionSummaries_ServiceDesc is the grpc.ServiceDesc for FailedPartitionSummaries service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var FailedPartitionSummaries_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries",
+	HandlerType: (*FailedPartitionSummariesServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "GetFailedPartitionDetail",
+			Handler:    _FailedPartitionSummaries_GetFailedPartitionDetail_Handler,
+		},
+		{
+			MethodName: "GetFailedPartitionSummaries",
+			Handler:    _FailedPartitionSummaries_GetFailedPartitionSummaries_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "observation.proto",
+}
+
+const (
 	ObserverProgress_GetObserverLag_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.ObserverProgress/GetObserverLag"
 )
 

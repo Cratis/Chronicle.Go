@@ -13,7 +13,6 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/cratis/chronicle.go/contracts"
 	"github.com/cratis/chronicle.go/contracts/projections"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
@@ -30,35 +29,29 @@ var (
 	ErrScope   = errors.New("chronicle: explicit scope conflicts with decision protection")
 )
 
-// Supported admits decision reads only on the release line the contracts are
-// generated from, after a passed compatibility preflight. Decision guards rely
-// on kernel behavior that descriptor compatibility does not prove: session
-// reads, explicit no-match scopes and eventless plain-batch validation. That
-// behavior is characterized on the pinned release. Chronicle releases new
-// behavior as minor versions and fixes as patch versions, and the preflight has
-// already checked the wire contract, so both the server version and the
-// protocol version must have the pinned major.minor and at least its patch.
-// Older releases, a newer minor or major and unparseable versions are refused.
-// A "-development" image counts as its release; any other pre-release counts
-// only when its patch is newer than the pinned one, because it precedes its own
-// release.
+const (
+	decisionMajor        = 19
+	decisionMinimumMinor = 254 // 19.254.0, the first release with the Chronicle#4583 fix.
+)
+
+// Supported requires both the server and protocol to report Chronicle 19.254.0
+// or later on major 19, after a passed compatibility preflight. Wire compatibility
+// alone does not establish session reads, explicit no-match scopes, or eventless
+// plain-batch validation. A "-development" image counts as its release; other
+// prereleases must precede a release strictly newer than the minimum.
 func Supported(version, protocol string) bool {
-	return onPinnedLine(version) && onPinnedLine(protocol)
+	return meetsMinimum(version) && meetsMinimum(protocol)
 }
 
-func onPinnedLine(reported string) bool {
-	pinned, ok := kernelcapability.ParseRelease(contracts.ProtocolVersion)
-	if !ok {
-		return false
-	}
+func meetsMinimum(reported string) bool {
 	release, ok := kernelcapability.ParseRelease(reported)
-	if !ok || release.Major != pinned.Major || release.Minor != pinned.Minor {
+	if !ok || release.Major != decisionMajor {
 		return false
 	}
-	if release.Prerelease {
-		return release.Patch > pinned.Patch
+	if release.Minor != decisionMinimumMinor {
+		return release.Minor > decisionMinimumMinor
 	}
-	return release.Patch >= pinned.Patch
+	return !release.Prerelease || release.Patch > 0
 }
 
 // Target includes client identity, not merely wire coordinates.
@@ -234,5 +227,5 @@ func ValidateDispatch(ctx context.Context) error {
 }
 
 func Unsupported() error {
-	return fmt.Errorf("%w: decision guards require the verified pinned Chronicle profile and compatibility preflight", faults.ErrUnsupported)
+	return fmt.Errorf("%w: decision guards require Chronicle 19.254.0 or later on major 19 and a successful compatibility preflight", faults.ErrUnsupported)
 }
