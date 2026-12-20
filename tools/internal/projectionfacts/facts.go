@@ -30,6 +30,15 @@ type Index struct {
 
 // IndexFile indexes local assignments, builder uses and known SDK handle reads.
 func IndexFile(info *types.Info, file *ast.File) Index {
+	return indexFile(info, file, Index.indexRead)
+}
+
+// IndexModelBoundFile indexes the direct reads of handles in model-bound options.
+func IndexModelBoundFile(info *types.Info, file *ast.File) Index {
+	return indexFile(info, file, Index.indexModelBoundRead)
+}
+
+func indexFile(info *types.Info, file *ast.File, indexRead func(Index, *ast.CallExpr)) Index {
 	m := Index{Info: info, initializers: map[types.Object]*ast.CallExpr{}, uses: map[types.Object]int{}, handleReads: map[types.Object]int{}, builds: map[types.Object]int{}}
 	for node := range ast.Preorder(file) {
 		switch node := node.(type) {
@@ -42,7 +51,7 @@ func IndexFile(info *types.Info, file *ast.File) Index {
 				m.initializers[info.Defs[id]] = call
 			}
 		case *ast.CallExpr:
-			m.indexRead(node)
+			indexRead(m, node)
 		}
 	}
 	return m
@@ -60,6 +69,30 @@ func (m Index) indexRead(call *ast.CallExpr) {
 	if selector, ok := call.Fun.(*ast.SelectorExpr); ok && len(call.Args) == 0 && selector.Sel.Name == "Build" {
 		m.builds[m.Object(selector.X)]++
 	}
+}
+
+func (m Index) indexModelBoundRead(call *ast.CallExpr) {
+	switch DirectFunction(m.Info, call, ProjectionsPath) {
+	case "ModelBound", "FromEvent":
+		m.handleReads[m.Object(call.Args[0])]++
+	case "BindEvent":
+		m.handleReads[m.Object(call.Args[1])]++
+	}
+}
+
+// DirectDefinitionType resolves an unmodified handle from a direct, optionless
+// declaration, including its registry form. Unknown uses make the handle opaque.
+func (m Index) DirectDefinitionType(expr ast.Expr, pkgPath, registration string) types.Type {
+	if typ := m.HandleType(expr, pkgPath); typ != nil {
+		return typ
+	}
+	obj := m.Object(expr)
+	call := m.initializers[obj]
+	if obj == nil || m.uses[obj] != m.handleReads[obj] ||
+		DirectFunction(m.Info, call, "github.com/cratis/chronicle.go") != registration || len(call.Args) != 1 {
+		return nil
+	}
+	return TypeArgument(obj.Type(), 0)
 }
 
 // AutoMapRoot reports whether a root builder has provably enabled AutoMap.

@@ -21,6 +21,7 @@ const (
 // For these ASCII names all other built-in policies change only casing.
 type Field struct {
 	GoName, Name string
+	Chronicle    string
 	Type         types.Type
 	Tagged       bool
 	Excluded     bool
@@ -29,6 +30,15 @@ type Field struct {
 // FlatFields resolves the full property list of a simple named struct or
 // returns nil if its shape or serialized names cannot be proven.
 func FlatFields(t types.Type, admit func(types.Type) bool, allowExclusion bool) []Field {
+	return flatFields(t, admit, allowExclusion, false)
+}
+
+// FlatModelFields resolves a scalar root's fields and their literal Chronicle tags.
+func FlatModelFields(t types.Type) []Field {
+	return flatFields(t, PlainScalar, false, true)
+}
+
+func flatFields(t types.Type, admit func(types.Type) bool, allowExclusion, allowModelTags bool) []Field {
 	named, ok := types.Unalias(t).(*types.Named)
 	if !ok || named.NumMethods() != 0 || named.TypeArgs().Len() != 0 {
 		return nil
@@ -44,7 +54,7 @@ func FlatFields(t types.Type, admit func(types.Type) bool, allowExclusion bool) 
 		if !field.Exported() || field.Embedded() || !admit(field.Type()) {
 			return nil
 		}
-		wire, ok := wireField(field, shape.Tag(i), allowExclusion)
+		wire, ok := wireField(field, shape.Tag(i), allowExclusion, allowModelTags)
 		folded := strings.ToLower(wire.Name)
 		if !ok || seen[folded] {
 			return nil
@@ -55,7 +65,7 @@ func FlatFields(t types.Type, admit func(types.Type) bool, allowExclusion bool) 
 	return fields
 }
 
-func wireField(field *types.Var, raw string, allowExclusion bool) (Field, bool) {
+func wireField(field *types.Var, raw string, allowExclusion, allowModelTags bool) (Field, bool) {
 	wire := Field{GoName: field.Name(), Name: field.Name(), Type: field.Type()}
 	tag := reflect.StructTag(raw)
 	parts := make([]string, 0, 2)
@@ -63,9 +73,12 @@ func wireField(field *types.Var, raw string, allowExclusion bool) (Field, bool) 
 		wire.Name, wire.Tagged = name, true
 		parts = append(parts, "json:"+strconv.Quote(name))
 	}
-	if directive := tag.Get("chronicle"); allowExclusion && (directive == "no-auto" || directive == "not-projected") {
-		wire.Excluded = true
-		parts = append(parts, "chronicle:"+strconv.Quote(directive))
+	if directives, present := tag.Lookup("chronicle"); present {
+		wire.Excluded = allowExclusion && (directives == "no-auto" || directives == "not-projected")
+		if wire.Excluded || allowModelTags {
+			wire.Chronicle = directives
+			parts = append(parts, "chronicle:"+strconv.Quote(directives))
+		}
 	}
 	canonical := strings.Join(parts, " ")
 	if len(parts) == 2 && raw == parts[1]+" "+parts[0] {

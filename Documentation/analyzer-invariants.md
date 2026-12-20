@@ -67,7 +67,7 @@ Severity is the default severity in the analyzer source.
 | `CHR0021` | [`EventTypeRecordAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/EventTypeRecordAnalyzer.cs) (Warning) | event type is not a `record` | **Not applicable** | Go has no records |
 | `CHR0022` | [`ReactorOnceOnlyAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReactorOnceOnlyAnalyzer.cs) (Warning) | event-returning reactor method lacks `[OnceOnly]` | **Unknown** | Go has a once-only replay policy (`reactors/effects.go`, `TestReplayMapsAndOnceOnlyPolicies`); no check requiring it was found |
 | `CHR0023` | [`AmbiguousChildrenParentKeyAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/AmbiguousChildrenParentKeyAnalyzer.cs) (Warning) | ambiguous parent key for a children collection | **Replaced by runtime validation** | compile diagnostic, not a refusal: `Definition.Diagnostics()` reports `ambiguous parent key`; `TestChildIdentityPrecedenceAndAmbiguousParentKey` |
-| `CHR0024` | [`ReadModelPropertyMustHaveMappingSourceAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReadModelPropertyMustHaveMappingSourceAnalyzer.cs) (Warning) | read model property has no mapping source | **Candidate** | no matching `Diagnostic{` site in `projections/`; needs the model struct and the subscribed event structs |
+| `CHR0024` | [`ReadModelPropertyMustHaveMappingSourceAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReadModelPropertyMustHaveMappingSourceAnalyzer.cs) (Warning) | read model property has no mapping source | **Partial (vet preview)** | `modelmappingsource`; `TestModelMappingSourceDiagnostics`, `TestRuntimeModelMappingSourceWitness` |
 | `CHR0025` | [`AutoMapSameNamePropertyCollisionAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/AutoMapSameNamePropertyCollisionAnalyzer.cs) (Info) | AutoMap may overwrite an explicit mapping | **Partial (vet preview)** | `automapcollision`; `TestAutoMapCollisionDiagnostics`, `TestRuntimeAutoMapCollisionWitness` |
 | `CHR0026` | [`KeyOrSubjectOnEventSourceIdAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/KeyOrSubjectOnEventSourceIdAnalyzer.cs) (Warning) | `[Key]` on an `EventSourceId<T>` is redundant | **Unknown** | Go counterpart of the attribute not established |
 | `CHR0027` | [`AmbiguousEventStreamIdAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/AmbiguousEventStreamIdAnalyzer.cs) (Error) | command has both `ICanProvideEventStreamId` and `[EventStreamId]` | **Not applicable** | Arc command construct; the Go client has no command type |
@@ -139,11 +139,7 @@ anything they cannot prove. The ranking uses that pattern.
 2. **`CHR0012`**: pointer fields on a directly registered event struct. It
    reuses the `eventprotection` field walk, but the rule is advisory and
    optional pointers are common in Go.
-3. **`CHR0024`**: compare read model fields with
-   the fields of the subscribed events under the AutoMap name rules and the
-   naming policy. This needs the model-to-subscription join and risks false
-   positives.
-4. **`CHR0077`**: find type switches over batch events inside a batch method.
+3. **`CHR0077`**: find type switches over batch events inside a batch method.
    It needs control-flow reasoning.
 
 Rules marked **Unknown** need a read of the Go behavior before they can be

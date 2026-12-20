@@ -188,6 +188,14 @@ The check requires a single fluent child inheriting known enabled AutoMap.
 It skips fields excluded from AutoMap, complex schemas, model-bound tags,
 additional subscriptions, and indirect or customized builders.
 
+`CHR0024` points to a direct `projections.ModelBound` declaration when a
+field has no mapping directive and no subscribed event can supply a matching
+serialized name through AutoMap. Add an explicit mapping or an AutoMap source,
+or mark reader-assembled fields `chronicle:"not-projected"`. The check covers
+flat scalar schemas with locally defined or registered default handles and
+known `FromEvent` subscriptions or resolvable mapping tags. It skips keyed or
+excluded fields, opaque options, and unresolved subscriptions.
+
 `CHR0040` points to a model-bound field tag containing multiple `context`
 mappings for the same event reference, including `from=eventSourceId`.
 Only the last context mapping can take effect; keep the intended one.
