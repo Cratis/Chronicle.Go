@@ -17,8 +17,8 @@ func (a *analysis) planConstructors(ordered []artifact) {
 	if len(constructors) == 0 {
 		return
 	}
-	fallback := byFactory[constructors[0]].pos
-	policies, issues := bindingtypes.ReadDirectives(a.constructorPolicyFiles(), a.pkg.TypesInfo)
+	fallback := byFactory[constructors[0]][0].pos
+	policies, issues := bindingtypes.ReadDirectives(a.constructorPolicyFiles(ordered), a.pkg.TypesInfo)
 	if a.reportConstructorErrors(issues, fallback) {
 		return
 	}
@@ -29,33 +29,57 @@ func (a *analysis) planConstructors(ordered []artifact) {
 		return
 	}
 	for _, binding := range plan.Bindings {
-		a.bindConstructor(byFactory[binding.Constructor], binding)
+		for _, r := range byFactory[binding.Constructor] {
+			a.bindConstructor(r, binding)
+		}
 	}
 	for _, fn := range constructors {
-		if r := byFactory[fn]; r.factory == "" {
+		a.checkConstructorBindings(fn, byFactory[fn])
+	}
+}
+
+func (a *analysis) checkConstructorBindings(fn *types.Func, artifacts []*artifact) {
+	for _, r := range artifacts {
+		if r.factory == "" {
 			a.report(fn.Pos(), "CHG008", fmt.Sprintf("%s has no enabled constructor binding for %s; register it manually", fn.Name(), r.name))
 		}
 	}
 }
 
-func (a *analysis) artifactConstructors(ordered []artifact) ([]*types.Func, map[*types.Func]*artifact) {
+func (a *analysis) artifactConstructors(ordered []artifact) ([]*types.Func, map[*types.Func][]*artifact) {
 	var constructors []*types.Func
-	byFactory := make(map[*types.Func]*artifact)
+	byFactory := make(map[*types.Func][]*artifact)
 	for i := range ordered {
 		r := &ordered[i]
 		if !r.kind.needsConstructor() {
 			continue
 		}
-		if fn := a.findConstructor(r); fn != nil {
-			constructors = append(constructors, fn)
-			byFactory[fn] = r
+		fn := a.findConstructor(r)
+		if fn == nil {
+			continue
 		}
+		if len(byFactory[fn]) == 0 {
+			constructors = append(constructors, fn)
+		}
+		byFactory[fn] = append(byFactory[fn], r)
 	}
 	return constructors, byFactory
 }
 
+func (a *analysis) constructorType(r artifact) string {
+	if r.kind.isDefinitionFactory() {
+		return localTypeName(r.definition.service, a.pkg.Types)
+	}
+	return r.name
+}
+
 func (a *analysis) findConstructor(r *artifact) *types.Func {
-	name := "New" + r.name
+	typeName := a.constructorType(*r)
+	if typeName == "" {
+		a.report(r.pos, "CHG008", "the callback service must be a local named type or its pointer; register it manually")
+		return nil
+	}
+	name := "New" + typeName
 	obj := a.pkg.Types.Scope().Lookup(name)
 	if fn, ok := obj.(*types.Func); ok {
 		return fn
@@ -71,6 +95,12 @@ func (a *analysis) findConstructor(r *artifact) *types.Func {
 func (a *analysis) bindConstructor(r *artifact, binding bindingtypes.Binding) {
 	fn := binding.Constructor
 	r.factory = fn.Name()
+	if r.kind.isDefinitionFactory() {
+		if !types.Identical(binding.Service, r.definition.service) {
+			a.report(fn.Pos(), "CHG008", fmt.Sprintf("%s must return the exact service type accepted by %s, optionally with error", fn.Name(), r.name))
+		}
+		return
+	}
 	t := a.pkg.Types.Scope().Lookup(r.name).Type()
 	switch {
 	case types.Identical(binding.Service, t):
@@ -82,30 +112,36 @@ func (a *analysis) bindConstructor(r *artifact, binding bindingtypes.Binding) {
 	}
 }
 
-// Only policies attached to the marked constructor types (or their aliases)
+// Only policies attached to constructor types used by markers (or their aliases)
 // can affect the plan. Unrelated types' directives cannot block registration.
-func (a *analysis) constructorPolicyFiles() []*ast.File {
+func (a *analysis) constructorPolicyFiles(ordered []artifact) []*ast.File {
+	selected := make(map[string]bool)
+	for _, r := range ordered {
+		if r.kind.needsConstructor() {
+			selected[a.constructorType(r)] = true
+		}
+	}
 	files := make([]*ast.File, 0, len(a.pkg.Syntax))
 	for _, file := range a.pkg.Syntax {
 		filtered := *file
-		filtered.Comments = a.constructorPolicyComments(file)
+		filtered.Comments = a.constructorPolicyComments(file, selected)
 		files = append(files, &filtered)
 	}
 	return files
 }
 
-func (a *analysis) constructorPolicyComments(file *ast.File) []*ast.CommentGroup {
+func (a *analysis) constructorPolicyComments(file *ast.File, selected map[string]bool) []*ast.CommentGroup {
 	docs := typeDocs(file)
 	var comments []*ast.CommentGroup
 	for _, group := range file.Comments {
-		if a.hasConstructorPolicy(docs[group]) {
+		if a.hasConstructorPolicy(docs[group], selected) {
 			comments = append(comments, group)
 		}
 	}
 	return comments
 }
 
-func (a *analysis) hasConstructorPolicy(spec *ast.TypeSpec) bool {
+func (a *analysis) hasConstructorPolicy(spec *ast.TypeSpec, selected map[string]bool) bool {
 	if spec == nil {
 		return false
 	}
@@ -114,7 +150,7 @@ func (a *analysis) hasConstructorPolicy(spec *ast.TypeSpec) bool {
 		return false
 	}
 	name := localTypeName(obj.Type(), a.pkg.Types)
-	return a.artifacts[name].kind.needsConstructor()
+	return name != "" && selected[name]
 }
 
 func (a *analysis) reportConstructorErrors(issues []bindingtypes.Diagnostic, fallback token.Pos) bool {

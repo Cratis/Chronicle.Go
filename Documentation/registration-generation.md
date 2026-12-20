@@ -40,11 +40,11 @@ Run `go generate ./...` in your application module. You can also run `chronicleg
 | `//chronicle:reducer model=M [id=X] [version=V]` | Register a convention-based reducer. `M` must be a marked read model in the same package and cannot have another marked reducer. The SDK selects its default ID when `id` is absent. An explicit `version` contributes to the reducer fingerprint. |
 | `//chronicle:reactor [id=X]` | Register a convention-based event reactor. Without `id`, the SDK uses the full Go import path plus the type name. |
 
-Options are whitespace-separated `key=value` tokens. Generations are positive `uint32` values. Keep marked types in files without build constraints. `-tags a,b` selects files for analysis but does not add a build constraint to the generated file.
+Options are whitespace-separated `key=value` tokens. Generations are positive `uint32` values. Keep marked declarations in files without build constraints. `-tags a,b` selects files for analysis but does not add a build constraint to the generated file.
 
-Each marked package gets a `zz_chronicle_generated.go`. Call its `RegisterChronicleArtifacts(registry)` while setting up your registry, before passing it to the client. The returned `ChronicleArtifacts` has a typed field for each event and read model, such as `artifacts.OrderPlaced`. If registration fails, discard the registry: earlier calls may already have populated it. Do not manually register a marked type from the same package.
+Each marked package gets a `zz_chronicle_generated.go`. Call its `RegisterChronicleArtifacts(registry)` while setting up your registry, before passing it to the client. The returned `ChronicleArtifacts` has a typed field for each event and read model, such as `artifacts.OrderPlaced`. If registration fails, discard the registry: earlier calls may already have populated it. Do not manually register a marked type or definition callback from the same package.
 
-The file is ordered by kind (current events, historical event generations, read models, reducers, then reactors), then by Go type name. It contains no timestamps or machine paths and is safe to check in. If you remove all markers, the next run removes the generated file; it never replaces or removes a handwritten file with that name. The tools module checks equivalence to manual registration against its pinned Chronicle.Go SDK, `v0.21.0`.
+The file is ordered by kind (current events, historical event generations, read models, reducers, reactors, projection factories, constraint factories, then migration factories), then by Go type or function name. It contains no timestamps or machine paths and is safe to check in. If you remove all markers, the next run removes the generated file; it never replaces or removes a handwritten file with that name. The tools module checks equivalence to manual registration against its pinned Chronicle.Go SDK, `v0.21.0`.
 
 ## Reducer constructors
 
@@ -63,6 +63,22 @@ handlers when the client freezes the registry, including which methods shadow ot
 Use manual registration for read-model reactors, explicit callbacks, service activation
 without a constructor, or options such as `OnceOnly`, event sequences and filters.
 
+## Definition factories
+
+Put these markers in the doc comment of a package-level, non-generic function. Its signature must match the corresponding [SDK definition callback](definition-factories.md). The service parameter `S` is a local named type `P` or its pointer `*P`.
+
+| Marker | Callback signature |
+| --- | --- |
+| `//chronicle:projection id=X model=M` | `func(context.Context, S) (projections.Declaration, error)` |
+| `//chronicle:constraint names=a,b` | `func(context.Context, S) ([]constraints.Definition, error)` |
+| `//chronicle:migration upgrade=T previous=U` | `func(context.Context, S) (events.MigrationDeclaration, error)` |
+
+Supply a package-level `NewP` constructor whose first result has exactly the callback's service type. Like reducer constructors, it can take dependencies and a leading context, and can return an optional error. Multiple callbacks can share a constructor.
+
+`model`, `upgrade`, and `previous` name marked types in the same package. A projection names a marked read model. A migration upgrades a historical event to its next registered generation, which can itself be historical. The SDK still validates generation adjacency, descriptor identity, and the callback's output. Constraint names must be distinct and non-empty; the callback must return one definition per name.
+
+The generated function registers the factories, but does not run the callbacks. They run when the client prepares the registry. When a callback needs event or model handles, arrange for its constructor to receive the exact handles returned by `RegisterChronicleArtifacts`, for example by binding them as a dependency before creating the client.
+
 ## Diagnostics
 
 Marker errors use `file:line:column: code: message` on standard error. Codes are stable; message text may change. Generation validates all selected packages before writing output. The command exits with `0` on success, `1` on errors (including missing or stale output in `-check`), or `2` on invalid command-line usage.
@@ -70,12 +86,12 @@ Marker errors use `file:line:column: code: message` on standard error. Codes are
 | Code | Cause |
 | --- | --- |
 | `CHG001` | Unknown or malformed marker or option. |
-| `CHG002` | The marker is not on the leading comment of a named package-level, non-generic struct type, or the type is an alias. |
-| `CHG003` | The type has more than one Chronicle kind marker. |
+| `CHG002` | The marker is not on the leading comment of a named package-level, non-generic struct type or a function matching the SDK definition callback. Type aliases are not valid marker targets. |
+| `CHG003` | The declaration has more than one Chronicle kind marker. |
 | `CHG004` | The same explicit ID appears more than once in the package. |
-| `CHG005` | A marked type is also registered by a direct SDK registration call in the same package's non-test source. |
-| `CHG006` | A reducer does not name a marked read model in its package, or more than one marked reducer owns the model. |
-| `CHG007` | A required generation is missing or is not a positive `uint32`, or `current` does not name a marked current event in the same package. |
-| `CHG008` | A marked reducer or reactor has no usable `NewX` constructor. Errors from the Fundamentals planner include its `BT` diagnostic code. |
+| `CHG005` | A marked type or callback is also registered by a direct SDK registration call in the same package's non-test source. |
+| `CHG006` | A reducer or projection does not name a marked read model in its package, or more than one marked reducer owns the model. |
+| `CHG007` | A required generation is missing or is not a positive `uint32`, `current` is not a marked current event in the package, or migration endpoints do not name the required marked event types in the package. |
+| `CHG008` | A marked reducer, reactor, or definition factory has no usable constructor. Errors from the Fundamentals planner include its `BT` diagnostic code. |
 | `CHG009` | A marked declaration is in a selected file with a `//go:build` or `// +build` constraint. |
 | `CHG010` | A package-level name conflicts with a reserved generated import alias. |
