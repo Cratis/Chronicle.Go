@@ -116,6 +116,19 @@ directive. Keep a non-sensitive identity and protect a separate field. These
 identity checks skip JSON-renamed fields and tags with another directive,
 including an ID tagged with both protections.
 
+`CHR0012` advises on implicitly optional pointer fields on a flat event
+struct. Chronicle allows these fields, but marks them nullable in the schema
+and omits them from the payload when nil. Use a value field if presence is
+required, or mark intentional omission with `json:",omitempty"` or
+`json:",omitzero"`. Review persisted schema compatibility before changing an
+existing field type. The check only covers same-package, non-generic structs
+without methods or embedded fields, whose serialized fields are builtin
+scalars or pointers to them. It checks option-free `events.Define[T]()` and
+`chronicle.RegisterEvent[T](chronicle.NewRegistry())` calls. It skips hidden
+fields and abstains on aliases, Chronicle field directives, ambiguous JSON
+names, and other shapes or tags it cannot prove. Like other vet findings,
+this advisory makes the vettool exit nonzero.
+
 `CHR0037` points to `events.DefineMigration` when two consecutive, checked
 `events.Define` calls explicitly give its endpoints different literal IDs. The
 C# rule is a warning; the Go vettool exits nonzero. Creating the Go migration
