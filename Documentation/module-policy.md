@@ -171,6 +171,15 @@ scalar fields on flat models and events defined locally with default options.
 It skips disabled or unknown AutoMap settings, nested paths, projection tags,
 and names that can diverge under a different serialization naming policy.
 
+`CHR0025` points to a root `Map` or same-type `MapAs` when another direct
+`From` at that root has no explicit writes and AutoMap can write the same
+property. The kernel preserves explicit writes within one event; this check
+is about competing writes from different events. Use `chronicle:"no-auto"`
+on the model field if the other event should not write it. The check matches
+wire names case-insensitively on flat scalar schemas. It skips opaque or
+disabled options, indirect callbacks, joins, children, aggregations and
+other explicit mapping forms.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does
