@@ -32,12 +32,6 @@ type Capabilities struct {
 	// AppendWithSchedules means an append can carry scheduled appends that the kernel
 	// commits with its events or not at all (Chronicle 19.245.0).
 	AppendWithSchedules bool
-	// ProtectedWatch means projection Watch changes carry released protected
-	// values, including cipher-shaped plaintext and namespace-encrypted values
-	// after PII erasure (Chronicle#4566, 19.182.0). The client clears it when
-	// keep-alive is skipped: a transport reconnect then cannot be tied to the
-	// verified kernel.
-	ProtectedWatch bool
 }
 
 // Minimum kernel releases for each capability.
@@ -48,8 +42,6 @@ const (
 	ScheduledAppendsVersion = "19.244.0"
 	// AppendWithSchedulesVersion is the first release that commits scheduled appends with an append.
 	AppendWithSchedulesVersion = "19.245.0"
-	// ProtectedWatchVersion is the first release whose projection Watch releases protected values.
-	ProtectedWatchVersion = "19.182.0"
 )
 
 // FromVersion derives capabilities from a reported kernel version. Unknown or
@@ -62,7 +54,6 @@ func FromVersion(version string) Capabilities {
 		ScheduledAppends: atLeast(version, ScheduledAppendsVersion),
 
 		AppendWithSchedules: atLeast(version, AppendWithSchedulesVersion),
-		ProtectedWatch:      atLeast(version, ProtectedWatchVersion),
 	}
 }
 
@@ -174,7 +165,6 @@ var (
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
-	NeedProtectedWatch             = Need{"classified projection watch on a kept-alive connection", ProtectedWatchVersion, func(c Capabilities) bool { return c.ProtectedWatch }}
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 )
 

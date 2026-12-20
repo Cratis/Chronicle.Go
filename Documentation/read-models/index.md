@@ -152,17 +152,13 @@ model's configured event sequence, rather than C#'s hard-coded event log.
 
 The raw equivalent is `store.ReadModels().Watch(ctx, model.Identifier())`.
 Both APIs validate the returned namespace and normalize model IDs/collections as
-one-shot reads do. A classified projection watch needs a kernel verified at
-19.182.0 or later, which delivers values it has already released, before and
-after PII erasure ([Chronicle#4566](https://github.com/Cratis/Chronicle/issues/4566)).
-Older kernels can empty or alter valid protected values on this route, so an
-older, unknown or unreported kernel fails with `ErrUnsupported` before the Watch
-RPC, and a reconnect to such a kernel is refused before dispatch. The SDK
-validates released values without another `Release`, which could corrupt
-legitimate plaintext. Watch admits the same protection profile as
-[protected windows](#materialized-windows): other classified profiles fail
-with `ErrUnsupported` before subscribing. A classified reducer model also fails
-before subscribing, because local folds have no delivery-time erasure fence.
+one-shot reads do. A classified projection watch returns `ErrUnsupported` before
+opening a stream. Chronicle 19.182.0 fixed release of protected Watch values
+([Chronicle#4566](https://github.com/Cratis/Chronicle/issues/4566)), but the stream
+does not advertise that capability. A compatibility check or keep-alive might
+reach a different kernel, for example during a rolling upgrade behind a load
+balancer. Classified reducer models also fail before subscribing because local
+folds have no delivery-time erasure fence.
 
 ### Lifetime, interruption and overload
 
@@ -244,7 +240,7 @@ Sessions own no background goroutine. Reads and cleanup serialize with cancellat
 
 `reader.Release(ctx, value)`, `reader.ReleaseMany(ctx, values)` and `store.ReadModels().Release(ctx, model.Identifier(), rawDocument)` accept **unreleased documents fetched directly from a sink**. They are not idempotent: legitimate plaintext can resemble ciphertext. Never call them again on server-released read results.
 
-Materialized keyed/collection reads, projection replay, history, immediate/session reads and decision reads all return server-released values; the SDK validates their final representation without another release RPC. Classified projection Watch streams released values, in the materialized-window protection profile, only on a kept-alive connection to a kernel verified at 19.182.0 or later; on an older, unknown, unreported or malformed kernel version, or when keep-alive is skipped, it returns `ErrUnsupported` before any Watch call. See the [release-route limits](collections-and-history.md#protection-failure-and-lifetime); validation alone cannot prove that a string was decrypted.
+Materialized keyed/collection reads, projection replay, history, immediate/session reads and decision reads all return server-released values; the SDK validates their final representation without another release RPC. Classified Watch is not available. See the [release-route limits](collections-and-history.md#protection-failure-and-lifetime); validation alone cannot prove that a string was decrypted.
 
 Release uses the model schema and namespace. Raw documents preserve `__subject` and `__subjects` lineage; a stored `__subject` takes precedence, followed by the configured subject property and then the Go `ID` field's serialized name. Without protection metadata, typed values pass through and raw documents are copied without an RPC.
 

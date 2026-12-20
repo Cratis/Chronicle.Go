@@ -13,7 +13,6 @@ import (
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
-	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/metadata"
 	"google.golang.org/protobuf/proto"
@@ -52,13 +51,10 @@ type Change[T any] struct {
 // barrier is NOT a current model snapshot. Changes are ordered as received; an
 // interruption is terminal, never resumed. The context owns the full lifetime.
 // Watches cannot join hydration sessions: the wire has no session selector.
-// Classified projection changes arrive released by a kernel verified at
-// 19.182.0 or later (Chronicle#4566); the SDK validates them without another
-// Release. Older, unknown or unreported kernels are refused before any RPC. Only
-// the materialized protection profile is admitted: other classified projections,
-// and every classified reducer (local changes have no delivery-time erasure
-// fence), fail with ErrUnsupported before opening a stream or attaching a local
-// queue. For unclassified reducers, Watch attaches
+// Classified projections fail with ErrUnsupported before opening a stream:
+// Watch cannot verify that the kernel serving it releases protected values.
+// Classified reducers fail with ErrUnsupported before attaching a local queue:
+// local changes have no delivery-time erasure fence. For unclassified reducers, Watch attaches
 // to this client's plaintext fold notifications (local readiness, no server
 // Subscribed or sink-write guarantee). Local changes are Modified/Removed;
 // reactors infer first-seen Added.
@@ -94,25 +90,12 @@ func watchRoute(d Descriptor) (local bool, err error) {
 	if kind != Projection || id == "" {
 		return false, fmt.Errorf("%w: Watch requires a projection; reducer notifications are local", faults.ErrUnsupported)
 	}
-	// The kernel releases projection changes; never decrypt again, since
-	// legitimate plaintext can resemble ciphertext. Admit only the witnessed
-	// protection profile.
-	return false, materializedReleaseProfile(d)
-}
-
-// protectedWatchAdmission admits a classified projection Watch only on a kernel
-// verified to release protected Watch values (Chronicle#4566, 19.182.0). Older
-// kernels can empty or alter valid protected values on this route, so an older,
-// unknown or unreported kernel is refused before any RPC. The returned context
-// also tracks the need, so the transport refuses a reconnect to an older kernel.
-func (s *Service) protectedWatchAdmission(ctx context.Context, d Descriptor) (context.Context, error) {
-	if len(d.definition.protected) == 0 {
-		return ctx, nil
+	// Chronicle#4566 fixed release in 19.182.0, but Watch advertises no
+	// capability. Compatibility and keep-alive may reach a different kernel.
+	if len(d.definition.protected) != 0 {
+		return false, fmt.Errorf("%w: cannot verify protected value release on the projection Watch stream", faults.ErrUnsupported)
 	}
-	if err := kernelcapability.Precheck(ctx, s.conn, kernelcapability.NeedProtectedWatch); err != nil {
-		return nil, err
-	}
-	return kernelcapability.With(ctx, kernelcapability.NeedProtectedWatch), nil
+	return false, nil
 }
 
 func watch[T any](ctx context.Context, s *Service, d Descriptor, decode func(json.RawMessage) (T, error), options []WatchOption) (*Subscription[Change[T]], error) {
@@ -126,9 +109,6 @@ func watch[T any](ctx context.Context, s *Service, d Descriptor, decode func(jso
 	}
 	if local {
 		return watchReductions(ctx, s, d, c, decode)
-	}
-	if ctx, err = s.protectedWatchAdmission(ctx, d); err != nil {
-		return nil, err
 	}
 	return startSubscription(ctx, c, func(ctx context.Context) (func() (Change[T], int, bool, error), error) {
 		stream, err := s.client.Watch(ctx, &contracts.WatchRequest{EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()), EventSequenceId: string(d.EventSequence())})

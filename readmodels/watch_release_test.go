@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"sync/atomic"
 	"testing"
 
 	chronicle "github.com/cratis/chronicle.go"
@@ -165,8 +166,7 @@ func TestClassifiedWatchesRefuseBeforeTransportOrLocalAttachment(t *testing.T) {
 	admitted := map[compliance.Classification]bool{{PII: true}: true, {Encrypted: true, Scope: compliance.Namespace}: true}
 	for _, kind := range []readmodels.ObserverType{readmodels.Projection, readmodels.Reducer} {
 		for _, classification := range []compliance.Classification{{PII: true}, {Encrypted: true}, {Encrypted: true, Scope: compliance.Namespace}, {Encrypted: true, Scope: compliance.Global}} {
-			// Projection changes in the witnessed profile are admitted (Chronicle#4566);
-			// TestClassifiedProjectionWatchValidatesServerReleasedValuesWithoutRelease covers them.
+			// The previously admitted projection profiles are covered by the serving-kernel regression.
 			if kind == readmodels.Projection && admitted[classification] {
 				continue
 			}
@@ -195,88 +195,55 @@ func TestClassifiedWatchesRefuseBeforeTransportOrLocalAttachment(t *testing.T) {
 	}
 }
 
-func TestClassifiedProjectionWatchValidatesServerReleasedValuesWithoutRelease(t *testing.T) {
-	plaintext := base64.StdEncoding.EncodeToString(make([]byte, 256))
-	document := `{"id":"person","name":"` + plaintext + `"}`
-	for _, option := range []readmodels.ModelOption{
-		readmodels.WithPII("name"),
-		readmodels.WithProtection(compliance.Property("name", compliance.Classification{Encrypted: true, Scope: compliance.Namespace})),
+func TestClassifiedProjectionWatchRefusesWithoutServingKernelProof(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		option readmodels.ModelOption
+	}{
+		{"PII", readmodels.WithPII("name")},
+		{"namespace encryption", readmodels.WithProtection(compliance.Property("name", compliance.Classification{Encrypted: true, Scope: compliance.Namespace}))},
 	} {
-		model := person(t, readmodels.WithObserver(readmodels.Projection, "people"), option)
-		// The kernel releases projection changes; cipher-shaped plaintext must
-		// reach the caller unchanged, without a second Release.
-		k := &watchKernel{
-			kernel: &protectedWatchKernel,
-			release: func(context.Context, *compliancecontracts.ReleaseRequest) (*compliancecontracts.ReleaseResponse, error) {
-				t.Error("server-released watch value sent to Release")
-				return nil, errors.New("unexpected second release")
-			},
-			watch: func(_ *contracts.WatchRequest, stream grpc.ServerStreamingServer[contracts.ReadModelChangeset]) error {
-				for _, message := range []*contracts.ReadModelChangeset{{Subscribed: true}, sendChange("tenant-a", contracts.ReadModelChangeType_Added, document)} {
-					if err := stream.Send(message); err != nil {
+		t.Run(tc.name, func(t *testing.T) {
+			model := person(t, readmodels.WithObserver(readmodels.Projection, "people"), tc.option)
+			var dispatched atomic.Bool
+			reported := kernelcapability.FromVersion("19.245.0")
+			k := &watchKernel{
+				// Compatibility can report a newer kernel while the stream is routed
+				// to an older one. Its readiness marker carries no release proof.
+				kernel: &reported,
+				watch: func(_ *contracts.WatchRequest, stream grpc.ServerStreamingServer[contracts.ReadModelChangeset]) error {
+					dispatched.Store(true)
+					if err := stream.Send(&contracts.ReadModelChangeset{Subscribed: true}); err != nil {
 						return err
 					}
-				}
-				<-stream.Context().Done()
-				return stream.Context().Err()
-			},
-		}
-		s, ctx := watchFixture(t, k, model.Descriptor())
-		raw, err := s.Watch(ctx, model.Identifier())
-		if err != nil {
-			t.Fatal("raw classified projection watch", err)
-		}
-		rawChange, err := raw.Recv()
-		var rawValue Person
-		if err != nil || json.Unmarshal(rawChange.Value, &rawValue) != nil || rawValue.Name != plaintext {
-			t.Fatal("raw classified projection change altered", err)
-		}
-		if err := raw.Close(); err != nil {
-			t.Error(err)
-		}
-		typed, err := readmodels.For(s, model).Watch(ctx)
-		if err != nil {
-			t.Fatal("typed classified projection watch", err)
-		}
-		typedChange, err := typed.Recv()
-		if err != nil || !typedChange.HasValue || typedChange.Value.Name != plaintext {
-			t.Fatal("typed classified projection change altered", err)
-		}
-		if err := typed.Close(); err != nil {
-			t.Error(err)
-		}
-	}
-}
-
-var protectedWatchKernel = kernelcapability.FromVersion(kernelcapability.ProtectedWatchVersion)
-
-// Kernels before 19.182.0 can empty or alter valid protected values on the Watch
-// route (Chronicle#4566), so an older, unknown or unreported kernel is refused
-// before the Watch RPC.
-func TestClassifiedProjectionWatchRefusesUnverifiedKernelsBeforeRPC(t *testing.T) {
-	for name, kernel := range map[string]*kernelcapability.Capabilities{
-		"older":      ptr(kernelcapability.FromVersion("19.181.3")),
-		"unknown":    ptr(kernelcapability.FromVersion("test-kernel")),
-		"unreported": nil,
-	} {
-		t.Run(name, func(t *testing.T) {
-			model := person(t, readmodels.WithObserver(readmodels.Projection, "people"), readmodels.WithPII("name"))
-			k := &watchKernel{kernel: kernel, watch: func(*contracts.WatchRequest, grpc.ServerStreamingServer[contracts.ReadModelChangeset]) error {
-				t.Error("classified watch dispatched to an unverified kernel")
-				return nil
-			}}
-			s, ctx := watchFixture(t, k, model.Descriptor())
-			if sub, err := s.Watch(ctx, model.Identifier()); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
-				t.Fatal("raw", err)
+					return stream.Send(sendChange("tenant-a", contracts.ReadModelChangeType_Added, `{"id":"person","name":"unreleased"}`))
+				},
 			}
-			if sub, err := readmodels.For(s, model).Watch(ctx); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
-				t.Fatal("typed", err)
+			s, ctx := watchFixture(t, k, model.Descriptor())
+			t.Run("raw", func(t *testing.T) {
+				sub, err := s.Watch(ctx, model.Identifier())
+				if sub != nil {
+					_ = sub.Close()
+				}
+				if sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+					t.Fatal("Watch did not refuse an unverified stream:", err)
+				}
+			})
+			t.Run("typed", func(t *testing.T) {
+				sub, err := readmodels.For(s, model).Watch(ctx)
+				if sub != nil {
+					_ = sub.Close()
+				}
+				if sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+					t.Fatal("Watch did not refuse an unverified stream:", err)
+				}
+			})
+			if dispatched.Load() {
+				t.Error("classified Watch reached the kernel")
 			}
 		})
 	}
 }
-
-func ptr[T any](value T) *T { return &value }
 
 func TestUnwitnessedMaterializedProfilesRefuseBeforeRPC(t *testing.T) {
 	type nested struct {
