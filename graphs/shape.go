@@ -58,7 +58,7 @@ func analyze(graph, element string, typ reflect.Type, policy serialization.Namin
 		if err != nil {
 			return nil, refuse(graph, element, ErrNestedObject, "property %s of %s: %v", field.Name, typ, err)
 		}
-		if field.Scalar == serialization.Binary {
+		if field.ContainsBinary() {
 			return nil, refuse(graph, element, ErrInvalidGraph, "property %s of %s is binary, which a graph cannot store", field.Name, typ)
 		}
 		entry := property{name: field.Name, scalar: field.Scalar, list: list, schema: raw}

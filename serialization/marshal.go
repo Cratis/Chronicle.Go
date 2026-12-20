@@ -247,10 +247,15 @@ func (e nodeEncoder) collection(value reflect.Value) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		if encoded == nil {
+		switch {
+		case encoded != nil:
+			result[i] = encoded
+		case e.node.item.binary:
+			// Binary array items are nonnullable, unlike omitted nil properties.
+			result[i] = ""
+		default:
 			return nil, fmt.Errorf("chronicle: null collection element at %d", i)
 		}
-		result[i] = encoded
 	}
 	return result, nil
 }

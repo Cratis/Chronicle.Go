@@ -116,6 +116,19 @@ directive. Keep a non-sensitive identity and protect a separate field. These
 identity checks skip JSON-renamed fields and tags with another directive,
 including an ID tagged with both protections.
 
+`CHR0012` advises on implicitly optional pointer fields on a flat event
+struct. Chronicle allows these fields, but marks them nullable in the schema
+and omits them from the payload when nil. Use a value field if presence is
+required, or mark intentional omission with `json:",omitempty"` or
+`json:",omitzero"`. Review persisted schema compatibility before changing an
+existing field type. The check only covers same-package, non-generic structs
+without methods or embedded fields, whose serialized fields are builtin
+scalars or pointers to them. It checks option-free `events.Define[T]()` and
+`chronicle.RegisterEvent[T](chronicle.NewRegistry())` calls. It skips hidden
+fields and abstains on aliases, Chronicle field directives, ambiguous JSON
+names, and other shapes or tags it cannot prove. Like other vet findings,
+this advisory makes the vettool exit nonzero.
+
 `CHR0037` points to `events.DefineMigration` when two consecutive, checked
 `events.Define` calls explicitly give its endpoints different literal IDs. The
 C# rule is a warning; the Go vettool exits nonzero. Creating the Go migration
@@ -161,6 +174,59 @@ root, so remove the option. The check skips the call when any option is
 `NoAutoMap`, a variable, a spread or another function's result, because such an
 option could turn AutoMap off. It does not check children, nested or registered
 nodes, where an explicit `AutoMap` overrides what the node would inherit.
+
+`CHR0029` points to `projections.Map` (or `MapAs` with the same field type) when
+both `Path` arguments are equal string literals and AutoMap already copies the
+field. Remove the mapping but keep the `From` subscription; use `nil` for an
+empty callback. The check covers a local root builder followed by one direct
+`From` with a single mapping, then used only to `Build`. It checks simple
+scalar fields on flat models and events defined locally with default options.
+It skips disabled or unknown AutoMap settings, nested paths, projection tags,
+and names that can diverge under a different serialization naming policy.
+
+`CHR0025` points to a root `Map` or same-type `MapAs` when another direct
+`From` at that root has no explicit writes and AutoMap can write the same
+property. The kernel preserves explicit writes within one event; this check
+is about competing writes from different events. Use `chronicle:"no-auto"`
+on the model field if the other event should not write it. The check matches
+wire names case-insensitively on flat scalar schemas. It skips opaque or
+disabled options, indirect callbacks, joins, children, aggregations and
+other explicit mapping forms.
+
+`CHR0030` points to a direct `projections.Children` call when a slice or
+array on the child has neither a same-name field on its only `From` event
+nor an explicit `Map` or `MapAs` write. Assign it explicitly, use matching
+serialized names, or mark a reader-assembled field `chronicle:"not-projected"`.
+The check requires a single fluent child inheriting known enabled AutoMap.
+It skips fields excluded from AutoMap, complex schemas, model-bound tags,
+additional subscriptions, and indirect or customized builders.
+
+`CHR0024` points to a direct `projections.ModelBound` declaration when a
+field has no mapping directive and no subscribed event can supply a matching
+serialized name through AutoMap. Add an explicit mapping or an AutoMap source,
+or mark reader-assembled fields `chronicle:"not-projected"`. The check covers
+flat scalar schemas with locally defined or registered default handles and
+known `FromEvent` subscriptions or resolvable mapping tags. It skips keyed or
+excluded fields, opaque options, and unresolved subscriptions.
+
+`CHR0040` points to a model-bound field tag containing multiple `context`
+mappings for the same event reference, including `from=eventSourceId`.
+Only the last context mapping can take effect; keep the intended one.
+The check does not infer that an alias, type name, or persisted ID denotes
+the same event as a differently spelled reference.
+
+`CHR0003` points to a direct `projections.ModelBound` declaration when a
+flat scalar field's mapping tag references an `@alias` that no `BindEvent`
+option supplies. Add the binding or correct the alias. The check needs a
+local default model handle and direct, recognized options with constant alias
+names. Bare event names, qualified Go names, and persisted IDs still resolve
+against the runtime catalog.
+
+`CHR0065` points to a direct `reducers.Define` call with a nil constructor and
+no options when the selected receiver has no exported methods but declares a
+`fold(Event, *Model) *Model` method (with optional error return). Export the
+method or register an explicit handler. The check does not infer handler intent
+from other signatures or declarations with options.
 
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s

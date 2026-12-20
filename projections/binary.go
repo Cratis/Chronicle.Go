@@ -5,6 +5,7 @@ package projections
 
 import (
 	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -265,11 +266,15 @@ func (v *binaryMappingValidator) autoMapSource(source serialization.Field) error
 		}
 		return v.failure(target, directive, "binary copies through joins or variants are not qualified")
 	}
-	return v.leafCopy(source, target, matches)
+	return v.binaryCopy(source, target, matches)
 }
 
-func (v *binaryMappingValidator) leafCopy(source, target serialization.Field, matches []serialization.Field) error {
-	if source.Scalar != serialization.Binary || target.Scalar != serialization.Binary {
+func binaryAutoMapEndpoint(field serialization.Field) bool {
+	return field.Scalar == serialization.Binary || field.Type == reflect.TypeFor[[][]byte]() && field.ContainsBinary()
+}
+
+func (v *binaryMappingValidator) binaryCopy(source, target serialization.Field, matches []serialization.Field) error {
+	if !binaryAutoMapEndpoint(source) || !binaryAutoMapEndpoint(target) {
 		return v.failure(target, "AutoMap", "binary auto-map only supports leaf-to-leaf copies, not objects containing binary")
 	}
 	if !v.unambiguousPaths(source, target) || !v.sameRepresentation(source, target, matches) {
