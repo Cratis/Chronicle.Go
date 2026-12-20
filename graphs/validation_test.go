@@ -40,6 +40,10 @@ type Note struct {
 }
 
 func TestDeclarationsAreRefusedBeforeTheClientConnects(t *testing.T) {
+	type WithBinaryArray struct {
+		ID     string `chronicle:"key"`
+		Chunks [][]byte
+	}
 	f := newFixture(t, serialization.PreservePropertyNames)
 	person := func() *graphs.Node { return graphs.NewNode[Person]().From(f.registered, graphs.UsingKey("personId")) }
 	cases := []struct {
@@ -53,6 +57,7 @@ func TestDeclarationsAreRefusedBeforeTheClientConnects(t *testing.T) {
 		{"node with two keys", func() *graphs.Graph { return graphs.New("G", graphs.NewNode[TwoKeys]()) }, graphs.ErrNodeKey},
 		{"node with an object property", func() *graphs.Graph { return graphs.New("G", graphs.NewNode[WithObject]()) }, graphs.ErrNestedObject},
 		{"node with a list of objects", func() *graphs.Graph { return graphs.New("G", graphs.NewNode[WithObjects]()) }, graphs.ErrNestedObject},
+		{"node with a binary array property", func() *graphs.Graph { return graphs.New("G", graphs.NewNode[WithBinaryArray]()) }, graphs.ErrInvalidGraph},
 		{"edge with two identifying keys", func() *graphs.Graph {
 			p := person()
 			return graphs.New("G", p, graphs.NewEdge[TwoIdentities](p, p))
@@ -62,6 +67,10 @@ func TestDeclarationsAreRefusedBeforeTheClientConnects(t *testing.T) {
 			type Holder struct{ Address Address }
 			return graphs.New("G", p, graphs.NewEdge[Holder](p, p))
 		}, graphs.ErrNestedObject},
+		{"edge with a binary array property", func() *graphs.Graph {
+			p := person()
+			return graphs.New("G", p, graphs.NewEdge[WithBinaryArray](p, p))
+		}, graphs.ErrInvalidGraph},
 		{"edge without a source", func() *graphs.Graph {
 			p := person()
 			return graphs.New("G", p, graphs.NewEdge[Note](nil, p))
