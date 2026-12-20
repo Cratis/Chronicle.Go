@@ -188,6 +188,12 @@ The check requires a single fluent child inheriting known enabled AutoMap.
 It skips fields excluded from AutoMap, complex schemas, model-bound tags,
 additional subscriptions, and indirect or customized builders.
 
+`CHR0040` points to a model-bound field tag containing multiple `context`
+mappings for the same event reference, including `from=eventSourceId`.
+Only the last context mapping can take effect; keep the intended one.
+The check does not infer that an alias, type name, or persisted ID denotes
+the same event as a differently spelled reference.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does
