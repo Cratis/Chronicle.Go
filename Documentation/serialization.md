@@ -177,7 +177,7 @@ neither introduces a new kernel shape.
 | Event binary leaf (`[]byte`, including named slices without custom codecs) and one nullable pointer to a leaf | Packaged `BinaryEvent.Payload` / `Optional` writes, reads and both schema APIs in `serialization/testdata/binary/profile.json`; kernel `BinaryChanged.Payload` / `Optional` in `TestKernelBinaryEventsProjectionAndReadModel` |
 | Binary event leaves inside acyclic objects, including pointers to objects | Packaged `BinaryEvent.Nested.Inner`; kernel event-history readback of `BinaryChanged.Nested.Inner` in the same witness |
 | Read-model binary leaf or one nullable pointer emitted at the root, including promoted embedded leaves | Packaged `BinaryModel.Payload` / `Optional` schemas and Expando conversion pairs; kernel `BinaryWitnessModel.Payload` / `Optional` Get readbacks |
-| Exact `[][]byte` emitted at the event or read-model root, including identical **From** AutoMap copies | Packaged `BinaryEvent.Chunks` / `BinaryModel.Chunks` schemas and `chunks` payload in `serialization/testdata/binary/profile.json`. Kernel qualification on 19.245.0 is pending: `TestKernelBinaryArraysProjectionReadback` and the Go/C# `chunks` case in `TestKernelBinaryEventsProjectionAndReadModel`. |
+| Exact `[][]byte` emitted at the event or read-model root, including identical **From** AutoMap copies | Packaged `BinaryEvent.Chunks` / `BinaryModel.Chunks` schemas and `chunks` payload in `serialization/testdata/binary/profile.json`. Qualified against kernel 19.261.2 (older kernels are not qualified): `TestKernelBinaryArraysProjectionReadback` and the Go/C# `chunks` case in `TestKernelBinaryEventsProjectionAndReadModel`. |
 | Ordinary projection **From** AutoMap leaf-to-leaf copy with identical compiled binary representations and ASCII names | `TestKernelBinaryEventsProjectionAndReadModel` uses only `projections.From` for root `Payload` / `Optional`, under Preserve and CamelCase |
 
 ### Refused binary shapes
@@ -231,8 +231,8 @@ Older kernels preserved binary arrays in event history but their projection
 converter treated each byte array as another collection, so read models lost
 their byte values. That kernel defect is fixed upstream
 ([Chronicle#4595](https://github.com/Cratis/Chronicle/issues/4595)), and the fix
-shipped in kernel 19.116.0. Go pins 19.245.0; the qualification suite must pass
-against that kernel before kernel interoperability for `[][]byte` is claimed.
+shipped in kernel 19.116.0. Go pins 19.261.2, and the qualification suite passes against that kernel. Older
+kernels are not qualified for `[][]byte` interoperability.
 See [parity and evidence](parity.md#baselines-and-evidence) for the history.
 Go does not repair read models written by older kernels or weaken its base64 decoder. Whole-object
 binary copies are also refused: the pinned projection converter unwraps any
