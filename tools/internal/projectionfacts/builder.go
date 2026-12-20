@@ -64,3 +64,30 @@ func (m Index) Callback(expr ast.Expr) (types.Object, []ast.Stmt) {
 	}
 	return m.Info.Defs[body.Type.Params.List[0].Names[0]], body.Body.List
 }
+
+// CopyMapping resolves a From callback that is empty or a single, same-type
+// Map or MapAs call. Other writes or indirect callbacks are not understood.
+func (m Index) CopyMapping(expr ast.Expr, model, event []Field) (*ast.CallExpr, Field, bool) {
+	if _, nilCallback := m.Object(expr).(*types.Nil); nilCallback {
+		return nil, Field{}, true
+	}
+	parameter, statements := m.Callback(expr)
+	if parameter == nil || len(statements) > 1 {
+		return nil, Field{}, false
+	}
+	if len(statements) == 0 {
+		return nil, Field{}, true
+	}
+	mapping := ExpressionCall(statements[0])
+	switch DirectFunction(m.Info, mapping, ProjectionsPath) {
+	case "Map", "MapAs":
+	default:
+		return nil, Field{}, false
+	}
+	if len(mapping.Args) != 3 || m.Object(mapping.Args[0]) != parameter {
+		return nil, Field{}, false
+	}
+	target, targetOK := m.PathField(mapping.Args[1], model)
+	source, sourceOK := m.PathField(mapping.Args[2], event)
+	return mapping, target, targetOK && sourceOK && types.Identical(target.Type, source.Type)
+}

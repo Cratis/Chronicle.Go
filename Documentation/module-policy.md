@@ -180,6 +180,14 @@ wire names case-insensitively on flat scalar schemas. It skips opaque or
 disabled options, indirect callbacks, joins, children, aggregations and
 other explicit mapping forms.
 
+`CHR0030` points to a direct `projections.Children` call when a slice or
+array on the child has neither a same-name field on its only `From` event
+nor an explicit `Map` or `MapAs` write. Assign it explicitly, use matching
+serialized names, or mark a reader-assembled field `chronicle:"not-projected"`.
+The check requires a single fluent child inheriting known enabled AutoMap.
+It skips fields excluded from AutoMap, complex schemas, model-bound tags,
+additional subscriptions, and indirect or customized builders.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does

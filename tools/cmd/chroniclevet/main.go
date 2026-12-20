@@ -6,6 +6,7 @@ package main
 
 import (
 	"github.com/cratis/chronicle.go/tools/internal/automapcollision"
+	"github.com/cratis/chronicle.go/tools/internal/childcollectionautomap"
 	"github.com/cratis/chronicle.go/tools/internal/eventprotection"
 	"github.com/cratis/chronicle.go/tools/internal/migrationidentity"
 	"github.com/cratis/chronicle.go/tools/internal/projectionclear"
@@ -16,5 +17,5 @@ import (
 )
 
 func main() {
-	unitchecker.Main(eventprotection.Analyzer, migrationidentity.Analyzer, reservedsubject.Analyzer, projectionclear.Analyzer, redundantautomap.Analyzer, redundantmapping.Analyzer, automapcollision.Analyzer)
+	unitchecker.Main(eventprotection.Analyzer, migrationidentity.Analyzer, reservedsubject.Analyzer, projectionclear.Analyzer, redundantautomap.Analyzer, redundantmapping.Analyzer, automapcollision.Analyzer, childcollectionautomap.Analyzer)
 }

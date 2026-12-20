@@ -84,32 +84,11 @@ func resolveSubscription(m projectionfacts.Index, call *ast.CallExpr, model []pr
 	if fields == nil {
 		return subscription{}, false
 	}
-	sub := subscription{event: event.Obj().Name(), fields: fields}
-	if _, nilCallback := m.Object(call.Args[2]).(*types.Nil); nilCallback {
-		return sub, true
-	}
-	parameter, statements := m.Callback(call.Args[2])
-	if parameter == nil || len(statements) > 1 {
+	mapping, target, ok := m.CopyMapping(call.Args[2], model, fields)
+	if !ok {
 		return subscription{}, false
 	}
-	if len(statements) == 0 {
-		return sub, true
-	}
-	mapping := projectionfacts.ExpressionCall(statements[0])
-	switch projectionfacts.DirectFunction(m.Info, mapping, projectionfacts.ProjectionsPath) {
-	case "Map", "MapAs":
-	default:
-		return subscription{}, false
-	}
-	if len(mapping.Args) != 3 || m.Object(mapping.Args[0]) != parameter {
-		return subscription{}, false
-	}
-	target, targetOK := m.PathField(mapping.Args[1], model)
-	source, sourceOK := m.PathField(mapping.Args[2], fields)
-	if !targetOK || !sourceOK || !types.Identical(target.Type, source.Type) {
-		return subscription{}, false
-	}
-	sub.mapping = mapping
+	sub := subscription{event: event.Obj().Name(), fields: fields, mapping: mapping}
 	if !target.Excluded {
 		sub.target = target.Name
 	}
