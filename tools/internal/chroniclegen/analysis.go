@@ -13,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/cratis/chronicle.go/events"
 	"golang.org/x/tools/go/packages"
 )
 
@@ -125,6 +126,9 @@ func (a *analysis) isNamedStruct(spec *ast.TypeSpec) bool {
 func (a *analysis) validateArtifacts(ordered []artifact) {
 	ids := make(map[string]artifact)
 	owners := make(map[string]artifact)
+	projectionModels := make(map[string]artifact)
+	constraintNames := make(map[string]artifact)
+	migrationSources := make(map[events.TypeRef]artifact)
 	// Report duplicates by source position, independently of rendering order.
 	byPosition := slices.Clone(ordered)
 	slices.SortFunc(byPosition, func(first, second artifact) int {
@@ -140,11 +144,11 @@ func (a *analysis) validateArtifacts(ordered []artifact) {
 		case reducer:
 			a.checkReducerModel(owners, declaration)
 		case projectionFactory:
-			if model, ok := a.artifacts[declaration.model]; !ok || model.kind != readModel {
-				a.report(declaration.pos, "CHG006", "model must name a marked read model in the same package")
-			}
+			a.checkProjectionModel(projectionModels, declaration)
+		case constraintFactory:
+			a.checkConstraintNames(constraintNames, declaration)
 		case migrationFactory:
-			a.checkMigrationEdge(declaration)
+			a.checkMigrationEdge(migrationSources, declaration)
 		}
 	}
 }
