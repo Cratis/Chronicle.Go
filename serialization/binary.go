@@ -50,8 +50,29 @@ func hasBinary(n *node) bool {
 	return found
 }
 
+func (n *node) isBinaryArray() bool {
+	return n.typ == reflect.TypeFor[[][]byte]() && n.item != nil && n.item.binary
+}
+
+func (n *node) validateBinaryItem(rootField bool) error {
+	if !hasBinary(n.item) {
+		return nil
+	}
+	switch n.typ.Kind() {
+	case reflect.Slice, reflect.Array:
+		if !rootField || !n.isBinaryArray() {
+			return unsupported(n.typ, "binary arrays require an emitted root [][]byte field")
+		}
+	case reflect.Pointer:
+		if n.item.typ.Kind() == reflect.Pointer || n.item.typ.Kind() == reflect.Slice && !n.item.binary {
+			return unsupported(n.typ, "binary requires a single nullable pointer")
+		}
+	}
+	return nil
+}
+
 type binaryPlacement struct {
-	mapValue, derived, restricted bool
+	mapValue, derived, restricted, rootField bool
 }
 
 type binaryVisit struct {
@@ -76,22 +97,19 @@ func validateBinaryPlacement(root *node) error {
 			return unsupported(n.typ, "binary beneath maps, derivatives, protection, indexes, unique constraints, subjects or keys is not supported")
 		}
 		if n.item != nil {
-			if hasBinary(n.item) {
-				if n.typ.Kind() == reflect.Slice || n.typ.Kind() == reflect.Array {
-					return unsupported(n.typ, "binary arrays lose values in the pinned kernel projection converter")
-				}
-				if n.typ.Kind() == reflect.Pointer && (n.item.typ.Kind() == reflect.Pointer || n.item.typ.Kind() == reflect.Slice && !n.item.binary) {
-					return unsupported(n.typ, "binary requires a single nullable pointer")
-				}
+			if err := n.validateBinaryItem(placement.rootField); err != nil {
+				return err
 			}
 			child := placement
 			child.mapValue = child.mapValue || n.typ.Kind() == reflect.Map
+			child.rootField = false
 			if err := walk(n.item, child); err != nil {
 				return err
 			}
 		}
 		for _, f := range n.fields {
 			child := placement
+			child.rootField = n == root
 			if hasBinary(f.value) {
 				directives, err := declarations.Parse(declarations.V1, f.tag)
 				if err != nil {
