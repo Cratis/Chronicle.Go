@@ -5,8 +5,7 @@ The .NET Chronicle client ships Roslyn analyzers with the ids `CHR0001` to
 records, for each id, what the rule catches and how the Go client handles the
 same mistake. It tracks the Go declaration analyzers in the
 [vet preview](parity.md#declaration-diagnostics-preview)
-([#39](https://github.com/Cratis/Chronicle.Go/issues/39)); each **Candidate**
-row is a possible next analyzer.
+([#39](https://github.com/Cratis/Chronicle.Go/issues/39)).
 
 The table was read from Chronicle commit
 [`1c2ad88b`](https://github.com/Cratis/Chronicle/tree/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis)
@@ -23,18 +22,18 @@ The table was read from Chronicle commit
 | **Replaced by runtime validation** | Go refuses the mistake at registration, `NewClient` or catalog compile. The evidence names a test that exercises it. A row marked "compile diagnostic" reports through `Definition.Diagnostics()` and does not refuse the declaration. |
 | **Not applicable** | The C# construct has no Go counterpart. |
 | **Retired** | The id is reserved and reports nothing. |
-| **Candidate** | A static check looks decidable in Go and none exists yet. |
+| **Not a declaration invariant** | The Go declaration does not guarantee the behavior that the C# rule assumes. |
 | **Unknown** | The Go behavior was not established. This is not a claim that Go lacks a check. |
 
 ## Summary
 
 | Status | Rules |
 | --- | --- |
-| Partial (vet preview) | 14 |
+| Partial (vet preview) | 15 |
 | Replaced by runtime validation | 30 |
 | Not applicable | 17 |
 | Retired | 1 |
-| Candidate | 2 |
+| Not a declaration invariant | 1 |
 | Unknown | 17 |
 | Total | 81 |
 
@@ -117,7 +116,7 @@ Severity is the default severity in the analyzer source.
 | `CHR0074` | [`BatchMethodAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/BatchMethodAnalyzer.cs) (Error) | reactor batch method has a wrong return type | **Replaced by runtime validation** | `TestInvalidBatchRegistrationsFail` (`batch method returning events`, `observation.ErrInvalidBatchMethodSignature`) |
 | `CHR0075` | [`BatchMethodRoutingAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/BatchMethodRoutingAnalyzer.cs) (Error) | reducer mixes a batch method and per-event methods | **Replaced by runtime validation** | `TestInvalidReducerBatchRegistrationsFail` (`observation.ErrReducerMixesBatchAndPerEventMethods`) |
 | `CHR0076` | [`BatchMethodAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/BatchMethodAnalyzer.cs) (Error) | batch method signature cannot be called | **Replaced by runtime validation** | same tests (`observation.ErrInvalidBatchMethodSignature`) |
-| `CHR0077` | [`BatchMethodPatternAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/BatchMethodPatternAnalyzer.cs) (Warning) | batch method matches an event type it does not observe | **Candidate** | needs a type-switch walk over the batch events; no Go check found |
+| `CHR0077` | [`BatchMethodPatternAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/BatchMethodPatternAnalyzer.cs) (Warning) | batch method matches an event type it does not observe | **Not a declaration invariant** | `ReactorScenario.Given` admits events by persisted ID and can supply a different registered Go type for a historical generation with that ID. `reactors.Lease.InvokeBatch` and `reducers.Plan.Reduce` also accept caller-supplied events without checking the declared observed types. Even an inline `OnBatch` callback with concrete `Observes[T]` calls is not enough to prove a case unreachable: the invocation path and catalog can be in another package. No declaration-only vet check. |
 | `CHR0078` | [`GraphViewAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/GraphViewAnalyzer.cs) (Error) | view not anchored at a node | **Replaced by runtime validation** | `TestViewsAreRefusedWithAStableReason` (`graphs.ViewRootNotANode`) |
 | `CHR0079` | [`GraphViewAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/GraphViewAnalyzer.cs) (Error) | relation does not follow an edge | **Replaced by runtime validation** | same test (`graphs.UnknownEdge`, `graphs.EdgeNotIncidentOnRoot`) |
 | `CHR0080` | [`GraphViewAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/GraphViewAnalyzer.cs) (Error) | relation does not lead to a view | **Replaced by runtime validation** | same test (`graphs.RelationTargetNotAView`) |
@@ -125,16 +124,6 @@ Severity is the default severity in the analyzer source.
 | `CHR0082` | [`NonAwaitedAssertionAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/NonAwaitedAssertionAnalyzer.cs) (Warning) | scenario terminal task is discarded | **Not applicable** | async/await |
 | `CHR0083` | [`ReactorMethodAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReactorMethodAnalyzer.cs) (Warning) | reactor handler is `async void` | **Not applicable** | async/await |
 | `CHR0084` | [`EventTypeGenerationMigratorAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/EventTypeGenerationMigratorAnalyzer.cs) (Error) | generation lacks a migrator | **Replaced by runtime validation** | `TestMigrationChainIsCompleteOrderedAndStoreIsolated`: `NewClient` returns `ErrInvalidConfiguration` for an incomplete chain, only with `WithEventTypeGenerationValidation(true)` (off by default, as in C#) |
-
-## Candidates, cheapest first
-
-The existing analyzers under `tools/internal` match direct calls to
-`chronicle.RegisterEvent`, `events.Define`, `events.DefineMigration`,
-`projections.Clear` and `projections.Map`, read literal arguments and struct tags, and abstain on
-anything they cannot prove. The ranking uses that pattern.
-
-1. **`CHR0077`**: find type switches over batch events inside a batch method.
-   It needs control-flow reasoning.
 
 Rules marked **Unknown** need a read of the Go behavior before they can be
 classified. Rules marked **Replaced by runtime validation** still run only when
