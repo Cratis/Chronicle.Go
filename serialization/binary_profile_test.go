@@ -19,7 +19,7 @@ type binaryNested struct{ Inner []byte }
 type binaryEvent struct {
 	Payload  []byte
 	Optional *[]byte
-	Chunks   [][]byte `json:"-"` // Capture-only control; binary arrays are not admitted.
+	Chunks   [][]byte
 	Nested   binaryNested
 }
 
@@ -104,7 +104,7 @@ func TestBinaryPackagedWritesMatchCSharp(t *testing.T) {
 					value = &struct {
 						Payload  []byte
 						Optional *[]byte
-						Chunks   [][]byte `json:"-"`
+						Chunks   [][]byte
 						Nested   *binaryNested
 					}{}
 					var err error
@@ -118,8 +118,8 @@ func TestBinaryPackagedWritesMatchCSharp(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if string(got) != binaryLeafCaptureJSON(t, c.Result.Output, profile.NamingPolicy) {
-					t.Fatal("binary leaf write differs from packaged capture")
+				if string(got) != binaryCaptureJSON(t, c.Result.Output) {
+					t.Fatal("binary write differs from packaged capture")
 				}
 			})
 		}
@@ -134,7 +134,7 @@ func TestBinaryReadsFollowQualifiedProfile(t *testing.T) {
 	for _, profile := range loadBinaryCapture(t).Profiles {
 		p := binaryPlan(t, binaryPolicy(profile.NamingPolicy))
 		for _, c := range profile.Cases {
-			if c.Operation != "EventSerializer.Deserialize" || strings.HasPrefix(c.ID, "chunks/") {
+			if c.Operation != "EventSerializer.Deserialize" {
 				continue
 			}
 			reads++
@@ -163,7 +163,15 @@ func TestBinaryReadsFollowQualifiedProfile(t *testing.T) {
 				}
 				var want binaryEvent
 				populateBinarySnapshot(t, reflect.ValueOf(&want).Elem(), c.Result.Output)
-				want.Chunks = nil // Capture-only control excluded from the admitted schema.
+				wantJSON := binaryCaptureJSON(t, c.Result.Reserialize.Output)
+				if c.ID == "chunks/null-element" {
+					// C# keeps the null item; Go narrows it to empty base64.
+					if len(want.Chunks) != 1 || want.Chunks[0] != nil || !strings.Contains(wantJSON, "[null]") {
+						t.Fatal("null binary element narrowing no longer matches capture")
+					}
+					want.Chunks[0] = []byte{}
+					wantJSON = strings.Replace(wantJSON, "[null]", `[""]`, 1)
+				}
 				if !reflect.DeepEqual(value, want) {
 					t.Fatalf("typed read differs from C#: %#v != %#v", value, want)
 				}
@@ -171,13 +179,22 @@ func TestBinaryReadsFollowQualifiedProfile(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				if string(got) != binaryLeafCaptureJSON(t, c.Result.Reserialize.Output, profile.NamingPolicy) {
-					t.Fatal("binary leaf read differs from packaged capture")
+				if string(got) != wantJSON {
+					t.Fatal("binary read differs from packaged capture")
 				}
 			})
 		}
 	}
-	if reads != 92 || narrowed != 12 {
+	if reads != 102 || narrowed != 12 {
 		t.Fatal("incomplete read classifications")
 	}
+}
+
+func binaryCaptureJSON(t *testing.T, output json.RawMessage) string {
+	t.Helper()
+	var text string
+	if err := json.Unmarshal(output, &text); err != nil {
+		t.Fatal(err)
+	}
+	return text
 }

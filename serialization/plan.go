@@ -73,8 +73,8 @@ func Compile(typ reflect.Type, policies ...NamingPolicy) (*Plan, error) {
 // Go ID field to C#'s Id before applying the naming policy. MongoDB read-model
 // keys round-trip through the kernel only when the schema declares id or Id.
 // Explicit json tags, nested fields and all other initialisms are unchanged.
-// Binary is qualified only for emitted root leaves, including promoted embedded
-// fields; objects containing binary below the root return ErrUnsupported.
+// Binary is admitted only for emitted root leaves and exact [][]byte fields,
+// including promoted embedded fields. Nested binary returns ErrUnsupported.
 func CompileReadModel(typ reflect.Type, policies ...NamingPolicy) (*Plan, error) {
 	return compilePlan(typ, true, policies...)
 }
@@ -241,8 +241,11 @@ func analyzeBinary(candidates []*node) (bool, error) {
 
 func validateReadModelBinary(root *node, typ reflect.Type) error {
 	for _, f := range root.fields {
+		if !f.value.containsBinary {
+			continue
+		}
 		scalar, _ := classify(f.value)
-		if f.value.containsBinary && scalar != Binary {
+		if scalar != Binary && !f.value.isBinaryArray() {
 			return unsupported(typ, "read-model binary is only qualified at emitted root leaves")
 		}
 	}

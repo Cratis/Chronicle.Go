@@ -7,7 +7,6 @@ package integration_test
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
 	"reflect"
 	"strings"
@@ -26,20 +25,21 @@ import (
 	"github.com/google/uuid"
 )
 
-type BinaryArrayControl struct{ Chunks [][]byte }
 type BinaryWitnessNested struct{ Inner []byte }
 type BinaryChanged struct {
 	Payload  []byte
 	Optional *[]byte
+	Chunks   [][]byte
 	Nested   *BinaryWitnessNested
 }
 
-// Read models and AutoMap now qualify only emitted root binary leaves. Nested
+// Read models and AutoMap now qualify only emitted root binary fields. Nested
 // remains on BinaryChanged to retain the existing event-history round-trip check.
 type BinaryWitnessModel struct {
 	ID       string `json:"id"`
 	Payload  []byte
 	Optional *[]byte
+	Chunks   [][]byte
 }
 
 func TestKernelBinaryEventsProjectionAndReadModel(t *testing.T) {
@@ -98,52 +98,20 @@ func TestKernelBinaryEventsProjectionAndReadModel(t *testing.T) {
 				if c.DeclaredType != "BinaryEvent" || c.Operation != "EventSerializer.Serialize" {
 					continue
 				}
-				if c.ID == "chunks" {
-					// Array admission is refused, not silently decoded or asserted equal.
-					if _, err := chronicle.RegisterEvent[BinaryArrayControl](chronicle.NewRegistry()); !errors.Is(err, chronicle.ErrUnsupported) {
-						t.Fatal("binary array event registration was not refused", err)
-					}
-					if _, err := chronicle.RegisterReadModel[BinaryArrayControl](chronicle.NewRegistry()); !errors.Is(err, chronicle.ErrUnsupported) {
-						t.Fatal("binary array model registration was not refused", err)
-					}
-					c.ID = "nested"
-				}
 				writes++
 				var payload string
 				if c.Result.Status != "accepted" || json.Unmarshal(c.Result.Output, &payload) != nil {
 					t.Fatal("invalid packaged write")
 				}
-				if c.ID == "nested" {
-					// Retain the captured C# byte strings; remove only the refused
-					// collection so the nested leaf is exercised independently.
-					var properties map[string]json.RawMessage
-					if err := json.Unmarshal([]byte(payload), &properties); err != nil {
-						t.Fatal(err)
-					}
-					chunks := "Chunks"
-					if policy == serialization.CamelCase {
-						chunks = "chunks"
-					}
-					if _, ok := properties[chunks]; !ok {
-						t.Fatal("captured chunks property is missing")
-					}
-					delete(properties, chunks)
-					data, err := json.Marshal(properties)
-					if err != nil {
-						t.Fatal(err)
-					}
-					payload = string(data)
-				}
 				var original BinaryChanged
 				if err := descriptor.Unmarshal([]byte(payload), &original); err != nil {
 					t.Fatal(err)
 				}
-				if c.ID == "nested" {
-					want := BinaryChanged{Payload: []byte{}, Nested: &BinaryWitnessNested{Inner: []byte{1, 2}}}
+				if c.ID == "chunks" {
+					want := BinaryChanged{Payload: []byte{}, Chunks: [][]byte{{}, {1}, {0xfb, 0xff}}, Nested: &BinaryWitnessNested{Inner: []byte{1, 2}}}
 					if !reflect.DeepEqual(original, want) {
-						t.Fatalf("captured nested case = %#v, want %#v", original, want)
+						t.Fatalf("captured chunks case = %#v, want %#v", original, want)
 					}
-					original = want
 				}
 				for _, producer := range []string{"go", "csharp"} {
 					t.Run(c.ID+"/"+producer, func(t *testing.T) {
@@ -179,7 +147,7 @@ func TestKernelBinaryEventsProjectionAndReadModel(t *testing.T) {
 						readbacks++
 						captureBinaryModel(t, fixture, model.Identifier(), source, stored[0].Context.SequenceNumber, output)
 						awaitProjection(t, fixture.ctx, reader, readmodels.Key(source), func(value BinaryWitnessModel) bool {
-							return reflect.DeepEqual(value.Payload, original.Payload) && reflect.DeepEqual(value.Optional, original.Optional)
+							return reflect.DeepEqual(value.Payload, original.Payload) && reflect.DeepEqual(value.Optional, original.Optional) && reflect.DeepEqual(value.Chunks, original.Chunks)
 						})
 						raw, err := store.ReadModels().Get(fixture.ctx, model.Identifier(), readmodels.Key(source))
 						if err != nil || !raw.Exists {
@@ -199,4 +167,80 @@ func TestKernelBinaryEventsProjectionAndReadModel(t *testing.T) {
 		t.Fatalf("binary event/model readbacks = %d, want 88", readbacks)
 	}
 	t.Logf("verified %d Go/C# binary event and AutoMap model readbacks", readbacks)
+}
+
+func TestKernelBinaryArraysProjectionReadback(t *testing.T) {
+	fixture := newKernelFixture(t)
+	fixture.storeName = chronicle.StoreName("binary-array-" + uuid.NewString()[:8])
+	registry := chronicle.NewRegistry()
+	event, err := chronicle.RegisterEvent[BinaryChanged](registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	model, err := chronicle.RegisterReadModel[BinaryWitnessModel](registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	builder := projections.NewBuilder("binary-array", model)
+	projections.From(builder, event, nil)
+	projection, err := builder.Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.AddProjection(projection); err != nil {
+		t.Fatal(err)
+	}
+	client := fixture.client(registry, chronicle.WithEventTypeGenerationValidation(true))
+	store, err := client.EventStore(fixture.ctx, fixture.storeName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	artifacts, err := client.Artifacts(fixture.storeName)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := readmodels.For(store.ReadModels(), model)
+	for _, tc := range []struct {
+		name        string
+		input, want [][]byte
+	}{
+		{"empty-slice", [][]byte{}, [][]byte{}},
+		// A nil []byte item is encoded as empty base64, not a nullable item.
+		{"mixed-elements", [][]byte{{1, 2}, {}, nil, {0xfb, 0xff}}, [][]byte{{1, 2}, {}, {}, {0xfb, 0xff}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := events.SourceID(tc.name)
+			appendSuccessfully(t, fixture.ctx, store, source, BinaryChanged{Chunks: tc.input})
+			stored, err := store.EventLog().ReadSource(fixture.ctx, source, eventsequences.SourceFilter{})
+			if err != nil || len(stored) != 1 {
+				t.Fatalf("binary array event read: %d events, %v", len(stored), err)
+			}
+			decoded, err := events.Decode[BinaryChanged](artifacts.Events, stored[0])
+			if err != nil || !reflect.DeepEqual(decoded.Chunks, tc.want) {
+				t.Fatalf("event chunks = %#v, %v; want %#v", decoded.Chunks, err, tc.want)
+			}
+			key := readmodels.Key(source)
+			awaitProjection(t, fixture.ctx, reader, key, func(value BinaryWitnessModel) bool {
+				return reflect.DeepEqual(value.Chunks, tc.want)
+			})
+			if len(tc.input) == 0 {
+				// Typed reads normalize a missing or null slice to empty; verify the
+				// kernel really retained the empty array at both boundaries.
+				assertKernelEmptyBinaryArray(t, []byte(stored[0].Content))
+				raw, err := store.ReadModels().Get(fixture.ctx, model.Identifier(), key)
+				if err != nil || !raw.Exists {
+					t.Fatalf("binary array model raw read failed: %v", err)
+				}
+				assertKernelEmptyBinaryArray(t, raw.Value)
+			}
+		})
+	}
+}
+
+func assertKernelEmptyBinaryArray(t *testing.T, data []byte) {
+	t.Helper()
+	var value struct{ Chunks []json.RawMessage }
+	if err := json.Unmarshal(data, &value); err != nil || value.Chunks == nil || len(value.Chunks) != 0 {
+		t.Fatalf("kernel did not retain an empty binary array: %s, %v", data, err)
+	}
 }
