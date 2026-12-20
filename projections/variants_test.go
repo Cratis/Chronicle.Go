@@ -204,7 +204,8 @@ func TestGlobalDoesNotMaterializeAutoMapMatches(t *testing.T) {
 
 func TestFluentGlobalFromWithoutPropertiesFailsAtBuild(t *testing.T) {
 	changed := mustEvent[TitleChanged](t)
-	builder := projections.NewBuilder("", mustModel[FluentShared](t), projections.GlobalFor[WorkItem](), projections.AutoMap())
+	// AutoMap defaults on, but globals only contribute explicit mappings.
+	builder := projections.NewBuilder("", mustModel[FluentShared](t), projections.GlobalFor[WorkItem]())
 	projections.From(builder, changed, nil)
 	_, err := builder.Build()
 	var empty *projections.GlobalFromHasNoProperties

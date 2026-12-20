@@ -202,6 +202,19 @@ Only the last context mapping can take effect; keep the intended one.
 The check does not infer that an alias, type name, or persisted ID denotes
 the same event as a differently spelled reference.
 
+`CHR0003` points to a direct `projections.ModelBound` declaration when a
+flat scalar field's mapping tag references an `@alias` that no `BindEvent`
+option supplies. Add the binding or correct the alias. The check needs a
+local default model handle and direct, recognized options with constant alias
+names. Bare event names, qualified Go names, and persisted IDs still resolve
+against the runtime catalog.
+
+`CHR0065` points to a direct `reducers.Define` call with a nil constructor and
+no options when the selected receiver has no exported methods but declares a
+`fold(Event, *Model) *Model` method (with optional error return). Export the
+method or register an explicit handler. The check does not infer handler intent
+from other signatures or declarations with options.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does

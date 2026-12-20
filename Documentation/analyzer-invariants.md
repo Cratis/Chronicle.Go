@@ -30,12 +30,12 @@ The table was read from Chronicle commit
 
 | Status | Rules |
 | --- | --- |
-| Partial (vet preview) | 10 |
+| Partial (vet preview) | 14 |
 | Replaced by runtime validation | 30 |
 | Not applicable | 17 |
 | Retired | 1 |
-| Candidate | 4 |
-| Unknown | 19 |
+| Candidate | 2 |
+| Unknown | 17 |
 | Total | 81 |
 
 ## Rules
@@ -46,7 +46,7 @@ Severity is the default severity in the analyzer source.
 | --- | --- | --- | --- | --- |
 | `CHR0001` | [`EventSequenceAppendAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/EventSequenceAppendAnalyzer.cs) (Error) | appended type lacks `[EventType]` | **Replaced by runtime validation** | `TestAppendValidationDoesNotDispatch`: append of an unregistered type returns `ErrNotRegistered` |
 | `CHR0002` | [`DeclarativeProjectionAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/DeclarativeProjectionAnalyzer.cs) (Error) | declarative projection uses a type without `[EventType]` | **Unknown** | `projections/compile.go` resolves event references against the catalog (`event reference is not registered`); no test verified |
-| `CHR0003` | [`ModelBoundProjectionAttributeAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ModelBoundProjectionAttributeAnalyzer.cs) (Error) | model-bound attribute names a type without `[EventType]` | **Unknown** | same code path as CHR0002; no test verified |
+| `CHR0003` | [`ModelBoundProjectionAttributeAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ModelBoundProjectionAttributeAnalyzer.cs) (Error) | model-bound attribute names a type without `[EventType]` | **Partial (vet preview)** | `eventalias` proves a flat root mapping uses an unbound `@alias` at a direct `projections.ModelBound` call; `TestRuntimeEventAliasWitness` confirms the catalog cannot supply the missing alias |
 | `CHR0004` | [`ReactorMethodAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReactorMethodAnalyzer.cs) (Warning) | reactor parameter cannot be resolved | **Replaced by runtime validation** | `TestInvalidSignaturesAreTypedAndDoNotActivate` (`BadParameter`), `TestCompilePreservesDeclarationDiagnostics` |
 | `CHR0005` | [`ReactorMethodAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReactorMethodAnalyzer.cs) (Error) | reactor event parameter is not an event type | **Replaced by runtime validation** | `TestCompilePreservesCallbackDiagnostics` (`unregistered` case) |
 | `CHR0006` | [`ReducerMethodAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ReducerMethodAnalyzer.cs) (Warning) | reducer method signature not allowed | **Replaced by runtime validation** | `TestInvalidFoldSignaturesAreTypedStartupErrors` |
@@ -105,7 +105,7 @@ Severity is the default severity in the analyzer source.
 | `CHR0062` | [`ConcurrencyWithoutEventSourceIdAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/ConcurrencyWithoutEventSourceIdAnalyzer.cs) (Info) | concurrency scope omits the event source id | **Unknown** | Go concurrency scopes exist (`concurrency_scope_test.go`); not compared |
 | `CHR0063` | [`RouteScopeStreamMismatchAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/RouteScopeStreamMismatchAnalyzer.cs) (Warning) | scope guards a different stream than the append | **Unknown** | Go concurrency scopes not compared |
 | `CHR0064` | [`EventStreamReadModelAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/EventStreamReadModelAnalyzer.cs) (Error) | invalid read model event stream declaration | **Unknown** | Go counterpart not established |
-| `CHR0065` | [`SelfReducerIntentAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/SelfReducerIntentAnalyzer.cs) (Warning) | fold method will not be discovered (name or instance) | **Candidate** | Go discovers exported methods only; an unexported near-miss `fold` method is skipped silently |
+| `CHR0065` | [`SelfReducerIntentAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/SelfReducerIntentAnalyzer.cs) (Warning) | fold method will not be discovered (name or instance) | **Partial (vet preview)** | `reducerfoldintent` finds an unexported fold on a directly declared reducer with no exported methods or explicit handlers; `TestRuntimeReducerFoldIntentWitness` confirms only the exported alternative binds the event |
 | `CHR0066` | [`GraphElementAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/GraphElementAnalyzer.cs) (Error) | node/edge has a non-primitive property | **Replaced by runtime validation** | `TestDeclarationsAreRefusedBeforeTheClientConnects` (`graphs.ErrNestedObject`) |
 | `CHR0067` | [`GraphElementAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/GraphElementAnalyzer.cs) (Error) | node needs exactly one key | **Replaced by runtime validation** | `TestDeclarationsAreRefusedBeforeTheClientConnects` (`graphs.ErrNodeKey`) |
 | `CHR0068` | [`GraphElementAnalyzer`](https://github.com/Cratis/Chronicle/blob/1c2ad88b7433ba89e11e5844e104d81462fb01f6/Source/Clients/DotNET.CodeAnalysis/Analyzers/GraphElementAnalyzer.cs) (Error) | node/edge is also a read model | **Replaced by runtime validation** | `TestGraphAdmissionFailsBeforeConnecting` (`graphs.ErrElementIsReadModel`) |
@@ -133,13 +133,10 @@ The existing analyzers under `tools/internal` match direct calls to
 `projections.Clear` and `projections.Map`, read literal arguments and struct tags, and abstain on
 anything they cannot prove. The ranking uses that pattern.
 
-1. **`CHR0065`**: an unexported method that has the shape of a fold on a type
-   passed to `reducers.Define`. It needs the method set of the reducer type,
-   which is `go/types` work the event checks do not do yet.
-2. **`CHR0012`**: pointer fields on a directly registered event struct. It
+1. **`CHR0012`**: pointer fields on a directly registered event struct. It
    reuses the `eventprotection` field walk, but the rule is advisory and
    optional pointers are common in Go.
-3. **`CHR0077`**: find type switches over batch events inside a batch method.
+2. **`CHR0077`**: find type switches over batch events inside a batch method.
    It needs control-flow reasoning.
 
 Rules marked **Unknown** need a read of the Go behavior before they can be
