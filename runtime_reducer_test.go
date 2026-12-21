@@ -813,3 +813,40 @@ func TestRuntimeReducerRefusedWithSkipKeepAliveBeforePublication(t *testing.T) {
 	result, err := store.RegisterReducer(ctx, runtimeReduction(t, runtimeReducerModel[runtimeReducedModel](t), "added"))
 	requireSkipKeepAliveRefusal(t, err, startup, result.Published, before, store)
 }
+
+func TestRuntimeReducerCloseCancelsAndJoinsDispatch(t *testing.T) {
+	kernel, _ := newRuntimeReducerKernel()
+	entered, canceled := make(chan struct{}), make(chan struct{})
+	counts := &reducerDefinitionRPCs{modelHook: func(ctx context.Context, _ *modelcontracts.RegisterManyRequest, n int) error {
+		if n == 2 {
+			close(entered)
+			<-ctx.Done()
+			close(canceled)
+			return ctx.Err()
+		}
+		return nil
+	}}
+	counts.attach(kernel)
+	client, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+	model := runtimeReducerModel[runtimeReducedModel](t)
+	caller, cancel := context.WithCancel(ctx)
+	defer cancel()
+	done := startRuntimeReduction(caller, store, runtimeReduction(t, model, "added"))
+	awaitSignal(t, ctx, entered)
+	cancel()
+	if result := receiveOpening(t, ctx, done); !errors.Is(result.err, context.Canceled) {
+		t.Fatal(result)
+	}
+	select {
+	case <-canceled:
+		t.Error("dispatch canceled by the caller before Close")
+	default:
+	}
+	if err := client.CloseContext(ctx); err != nil {
+		t.Fatal(err)
+	}
+	awaitSignal(t, ctx, canceled)
+	if _, found := store.ReadModels().Catalog().LookupIdentifier(model.Identifier()); !found {
+		t.Fatal("transport cancellation rolled back the addition")
+	}
+}

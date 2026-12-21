@@ -56,7 +56,8 @@ func TestRuntimeConcurrentAddCannotDispatchObsoleteSubset(t *testing.T) {
 		t.Fatal(result, err)
 	}
 	close(release)
-	finished := <-done
+	finished := receiveOpening(t, ctx, done)
+	close(allow)
 	if finished.err != nil || !finished.result.Published || !finished.result.Outcome.IsSuccess() {
 		t.Fatal(finished)
 	}
@@ -79,21 +80,27 @@ func TestRuntimePublishedCancellationRetainsRootAndReportsActualStage(t *testing
 		t.Run(stage, func(t *testing.T) {
 			registry, _ := projectionRegistry(t)
 			kernel := runtimeKernel()
-			entered := make(chan struct{})
+			entered, allow := make(chan struct{}), make(chan struct{})
 			var models, projectionsSent atomic.Int32
 			kernel.readModels.(*readModelKernel).register = func(ctx context.Context, _ *modelcontracts.RegisterManyRequest) error {
 				if models.Add(1) == 2 && stage == "read-models" {
 					close(entered)
-					<-ctx.Done()
-					return ctx.Err()
+					select {
+					case <-allow:
+					case <-ctx.Done():
+						return ctx.Err()
+					}
 				}
 				return nil
 			}
 			kernel.projections.(*projectionKernel).register = func(ctx context.Context, _ *contracts.RegisterRequest) error {
 				if projectionsSent.Add(1) == 2 && stage == "projections" {
 					close(entered)
-					<-ctx.Done()
-					return ctx.Err()
+					select {
+					case <-allow:
+					case <-ctx.Done():
+						return ctx.Err()
+					}
 				}
 				return nil
 			}
