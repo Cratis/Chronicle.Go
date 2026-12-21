@@ -1,9 +1,9 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-// Package constraints declares kernel append-time uniqueness and its violation
-// diagnostics. Explicit definitions replace C# attribute discovery; enforcement
-// and removal belong to the kernel, never a client-side pre-check.
+// Package constraints declares kernel append-time uniqueness and stream closure
+// constraints and their violation diagnostics. Explicit definitions replace C#
+// attribute discovery; enforcement belongs to the kernel.
 package constraints
 
 import "github.com/cratis/chronicle.go/events"
@@ -22,6 +22,9 @@ const (
 	Schema
 	// StreamClosed rejects an append into a completed stream.
 	StreamClosed
+	// ClosesStreamConstraint is an event-driven closure declaration and the
+	// violation kind for a closing or reopening event with an invalid scope.
+	ClosesStreamConstraint
 )
 
 const (
@@ -30,6 +33,10 @@ const (
 	// PropertyValue is the kernel detail key for the offending property's value.
 	// Treat it as potentially sensitive; do not log violation details by default.
 	PropertyValue = "PropertyValue"
+	// ClosedBy is the declaration name, or empty for a manual closure.
+	ClosedBy = "ClosedBy"
+	// ClosedAtSequenceNumber is the kernel's closing position, as a string.
+	ClosedAtSequenceNumber = "ClosedAtSequenceNumber"
 )
 
 // Violation contains the complete constraint rejection diagnostic.

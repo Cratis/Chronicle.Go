@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/cratis/chronicle.go/constraints"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 )
 
 // ConstraintRegistration separates retained local publication from kernel acknowledgement.
@@ -45,6 +46,13 @@ func (s *EventStore) RegisterConstraint(ctx context.Context, definition constrai
 	prepared, err := prepareConstraintAddition(s.definitionRoot(), definition)
 	if err != nil {
 		return ConstraintRegistration{}, err
+	}
+	if prepared.Kind() == constraints.ClosesStreamConstraint {
+		// Check the connected generation before changing the desired definitions.
+		// The registration pass checks again if the generation changes.
+		if err := kernelcapability.Precheck(ctx, &clientTransport{client: s.client}, kernelcapability.NeedClosesStreamConstraints); err != nil {
+			return ConstraintRegistration{}, err
+		}
 	}
 	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeConstraintKind, id: prepared.Name()}, false, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeConstraintAddition(base, prepared)

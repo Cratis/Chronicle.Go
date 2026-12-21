@@ -1,9 +1,9 @@
 ---
-title: Enforce unique event constraints
-description: Declare unique-value and event-type lifecycle constraints, release claims when no longer needed, and inspect violations reported at append time.
+title: Enforce event constraints
+description: Declare uniqueness and stream closure rules, and inspect violations reported at append time.
 ---
 
-Use constraints when a value or event lifecycle must remain unique even when writers race. Chronicle checks the rule inside the append; a client-side lookup cannot replace it. Constraint APIs are experimental in the v0.x Go SDK.
+Use constraints when a value or event lifecycle must remain unique, or when a closing event must prevent later appends. Chronicle checks the rule inside the append; a client-side lookup cannot replace it. Constraint APIs are experimental in the v0.x Go SDK.
 
 ## Model-bound constraints
 
@@ -138,6 +138,47 @@ See the [executable mode example](https://github.com/Cratis/Chronicle.Go/blob/ma
 Scope dimensions combine; omission adds no extra dimensions. Source ID identifies the owner, not an optional dimension. Every namespace and sequence has separate constraint state. **No sequence selection means all sequences**, including outbox, rather than just the event log. Scope and sequence selection also govern removers.
 
 The kernel owns batch semantics. A rejected [atomic batch](batches.md) persists none of its events. Event-type lifecycle removals can open a new cycle for later events in the same batch; do not assume property-value claims have identical intermediate-release semantics.
+
+## Close a stream by appending an event
+
+Use `constraints.ClosesStream` with a nonblank owner name and at least one
+closing event descriptor. Use `ReopenedBy` to name events that remove this
+owner's closure on the same scope. Reopening cannot remove a manual closure
+from `CompleteStream` or a closure owned by another declaration.
+
+```go
+definition, err := constraints.ClosesStream("order-finalized", finalized.Descriptor()).
+    ReopenedBy(reopened.Descriptor()).
+    ForEventLog().
+    WithMessage("Order closed at event {ClosedAtSequenceNumber}").
+    Build()
+```
+
+By default, closures match the source ID, stream type, and stream ID of the
+closing append. Calling any of `PerEventSourceID`, `PerEventSourceType`,
+`PerEventStreamType`, or `PerEventStreamID` replaces that default with the set
+of dimensions you select. `EventStreamIDFrom("order.streamId")` includes the
+stream ID dimension and takes its value from that serialized payload path
+instead of the append metadata. Every closing and reopening event must
+expose the path; the kernel rejects the append if it cannot resolve a value.
+`ForEventSequences` limits the declaration to selected sequences.
+
+Register the built definition with `Registry.AddConstraint`,
+`RegisterConstraintFactory`, or `store.RegisterConstraint`. The kernel must
+advertise `closes-stream-constraints` during compatibility preflight. Without
+it, registration fails with `errors.Is(err, chronicle.ErrUnsupported)` before
+issuing registration RPCs. `WithSkipCompatibilityCheck` leaves the capability
+unknown, so a store with a closing declaration cannot register until
+compatibility is checked; the C# client sends the declaration when it cannot
+see the capabilities.
+
+A later append to a closed scope is rejected with a `constraints.StreamClosed`
+violation. Inspect `constraints.ClosedBy` for the owner (empty for a manual
+closure) and `constraints.ClosedAtSequenceNumber` for the closing position in
+`Violation.Details`. `WithMessage` renders the named declaration's message for
+its own closure; `Violation.ConstraintName` still carries the kernel's
+`closed-stream` name. Invalid closing or reopening scopes instead return a
+`constraints.ClosesStreamConstraint` violation.
 
 ## Add a constraint to a connected store
 

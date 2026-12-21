@@ -10,6 +10,7 @@ import (
 	"crypto/rand"
 	"errors"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -32,6 +33,31 @@ type AddressExpired struct{}
 
 type constraintEvents struct {
 	claimed, changed, released, expired events.Descriptor
+}
+
+func TestKernelClosesStreamConstraint(t *testing.T) {
+	ctx, _, store := constraintsFixture(t, func(e constraintEvents) *constraints.Builder {
+		return constraints.ClosesStream("address-closed", e.released).ReopenedBy(e.expired).ForEventLog()
+	})
+	log := store.EventLog()
+	source := events.SourceID(rand.Text())
+	closedRoute := eventsequences.WithRoute(eventsequences.Route{StreamType: "address", StreamID: "one"})
+	otherRoute := eventsequences.WithRoute(eventsequences.Route{StreamType: "address", StreamID: "two"})
+	closed := appendConstraintEvent(t, ctx, log, source, AddressReleased{}, closedRoute)
+	requireConstraintCommit(t, closed)
+	rejected := appendConstraintEvent(t, ctx, log, source, AddressChanged{Address: "blocked"}, closedRoute)
+	var refusal *eventsequences.ConstraintError
+	if rejected.Disposition != eventsequences.Rejected || !errors.As(rejected.Err(), &refusal) || len(refusal.Violations) != 1 {
+		t.Fatalf("append result = %+v, error = %v", rejected, rejected.Err())
+	}
+	violation := refusal.Violations[0]
+	if violation.Type != constraints.StreamClosed || violation.Details[constraints.ClosedBy] != "address-closed" ||
+		violation.Details[constraints.ClosedAtSequenceNumber] != strconv.FormatUint(uint64(*closed.Position), 10) {
+		t.Fatalf("unexpected closure violation: %+v", violation)
+	}
+	requireConstraintCommit(t, appendConstraintEvent(t, ctx, log, source, AddressChanged{Address: "other stream"}, otherRoute))
+	requireConstraintCommit(t, appendConstraintEvent(t, ctx, log, source, AddressExpired{}, closedRoute))
+	requireConstraintCommit(t, appendConstraintEvent(t, ctx, log, source, AddressChanged{Address: "reopened"}, closedRoute))
 }
 
 func registerConstraintEvent[T any](t *testing.T, registry *chronicle.Registry) events.Descriptor {
