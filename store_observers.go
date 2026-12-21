@@ -24,6 +24,7 @@ type observerPlan struct {
 	operation       string
 	open            func(context.Context, *generation, func()) (observerStream, error) // The callback records a delivery.
 	reportOpenError func(context.Context, error)                                       // Runs on the owned worker after readiness, without locks.
+	current         func() bool                                                        // Checked with Client.mu held before admitting a run.
 	oneShot         bool                                                               // Read-model changes have no durable cursor: never silently resume.
 }
 
@@ -82,7 +83,7 @@ func (s *storeObservers) ensureRun(g *generation, plan observerPlan, retry obser
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	switch {
-	case g.ctx.Err() != nil, g.number < s.generation, s.removed[plan.id]:
+	case g.ctx.Err() != nil, g.number < s.generation, s.removed[plan.id], plan.current != nil && !plan.current():
 		return nil
 	}
 	s.generation = g.number
@@ -258,4 +259,21 @@ func (s *storeObservers) unregister(ctx context.Context, id string) error {
 		}
 	}
 	return nil
+}
+
+// stopRemovedRuns cancels current and retired runs without tombstoning the ID:
+// a corrected runtime declaration may reuse it. The generation still joins them.
+func (s *storeObservers) stopRemovedRuns(ids map[string]bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for id := range ids {
+		if run := s.runs[id]; run != nil {
+			s.retireRun(id, run)
+			run.cancel()
+			delete(s.runs, id)
+		}
+		for run := range s.retired[id] {
+			run.cancel()
+		}
+	}
 }

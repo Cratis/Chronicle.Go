@@ -63,8 +63,9 @@ registration, err := store.RegisterReactor(ctx, declaration)
 ```
 
 `ReactorRegistration.Published` says the addition belongs to the retained
-store-wide state; it stays true after cancellation or a remote failure, so do
-not submit again, call `WaitForRegistration`. `Outcome` reports this namespace's
+store-wide state. A confirmed opening refusal rolls back an unacknowledged
+addition and returns `Published=false`. Use `WaitForRegistration` to retry a
+retained declaration. `Outcome` reports this namespace's
 registration pass: the observer `Open` was sent, not that the kernel accepted it
 or that the reactor caught up. The reactor is retained across reconnect without
 running its constructor again.

@@ -66,7 +66,7 @@ func invalidateRejectedToken(source TokenSource, err error) {
 }
 
 func (t *generationTransport) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
-	ctx, err := authorize(ctx, t.generation.tokens)
+	ctx, err := authorizeRegistrationDispatch(ctx, t.generation.tokens)
 	if err != nil {
 		return &faults.BeforeDispatch{Cause: err}
 	}
@@ -117,7 +117,9 @@ func (t *generationTransport) Invoke(ctx context.Context, method string, args, r
 		}
 		return t.generation.raw.Invoke(ctx, method, args, reply, t.options(options)...)
 	}()
-	invalidateRejectedToken(t.generation.tokens, err)
+	if ctx.Value(runtimeAuthorizedKey{}) == nil {
+		invalidateRejectedToken(t.generation.tokens, err)
+	}
 	if err != nil && ctx.Err() != nil {
 		return errors.Join(err, ctx.Err())
 	}
@@ -130,7 +132,7 @@ func (t *generationTransport) NewStream(ctx context.Context, desc *grpc.StreamDe
 	}
 	ctx, err := authorize(ctx, t.generation.tokens)
 	if err != nil {
-		return nil, err
+		return nil, &faults.BeforeDispatch{Cause: err}
 	}
 	stream, err := t.generation.raw.NewStream(ctx, desc, method, t.options(options)...)
 	if err != nil {

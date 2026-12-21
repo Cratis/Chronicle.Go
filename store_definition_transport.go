@@ -20,6 +20,7 @@ type definitionTransport struct {
 	store       *EventStore
 	root        *definitionRoot
 	destructive bool
+	constraint  bool
 }
 
 func (s *EventStore) definitionTransport(g *generation, root *definitionRoot, destructive bool) *definitionTransport {
@@ -27,7 +28,7 @@ func (s *EventStore) definitionTransport(g *generation, root *definitionRoot, de
 }
 
 func (t *definitionTransport) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
-	ctx, err := authorize(ctx, t.generation.tokens)
+	ctx, err := authorizeRegistrationDispatch(ctx, t.generation.tokens)
 	if err != nil {
 		return &faults.BeforeDispatch{Cause: err}
 	}
@@ -47,7 +48,7 @@ func (t *definitionTransport) Invoke(ctx context.Context, method string, args, r
 			err = ctx.Err()
 		case g.ctx.Err() != nil:
 			err = g.ctx.Err()
-		case d.root.definitionRevision != t.root.definitionRevision:
+		case t.superseded(d.root):
 			err = errDefinitionSuperseded
 		}
 		if err != nil {
@@ -95,7 +96,7 @@ func (t *definitionTransport) Invoke(ctx context.Context, method string, args, r
 		rawErr := g.raw.Invoke(ctx, method, args, reply, t.options(options)...)
 		// Validate the raw acknowledgement while the destructive flight is held,
 		// before context joining or token invalidation can obscure its disposition.
-		if rawErr == nil {
+		if rawErr == nil && !t.constraint {
 			ack, ok := reply.(*emptypb.Empty)
 			if !ok || ack == nil || len(ack.ProtoReflect().GetUnknown()) != 0 {
 				rawErr = ErrProtocol
@@ -107,9 +108,20 @@ func (t *definitionTransport) Invoke(ctx context.Context, method string, args, r
 		}
 		return rawErr
 	}()
-	invalidateRejectedToken(g.tokens, err)
+	if ctx.Value(runtimeAuthorizedKey{}) == nil {
+		invalidateRejectedToken(g.tokens, err)
+	} else if (!t.destructive || status.Code(err) == codes.InvalidArgument) && permanentRegistrationRefusal(err) {
+		return &confirmedRuntimeRefusal{err}
+	}
 	if err != nil && ctx.Err() != nil {
 		return errors.Join(err, ctx.Err())
 	}
 	return err
+}
+
+func (t *definitionTransport) superseded(current *definitionRoot) bool {
+	if t.constraint {
+		return t.root.revision < current.constraintRollback
+	}
+	return current.definitionRevision != t.root.definitionRevision || t.root.revision < current.reducerRollback
 }

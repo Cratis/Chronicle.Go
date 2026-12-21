@@ -1,0 +1,208 @@
+// Copyright (c) Cratis. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+package chronicle
+
+import (
+	"context"
+	"errors"
+	"slices"
+
+	"github.com/cratis/chronicle.go/constraints"
+	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/wire"
+	"github.com/cratis/chronicle.go/projections"
+	"github.com/cratis/chronicle.go/reactors"
+	"github.com/cratis/chronicle.go/readmodels"
+	"github.com/cratis/chronicle.go/reducers"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+type runtimeKind uint8
+
+const (
+	runtimeProjectionKind runtimeKind = 1 << iota
+	runtimeReducerKind
+	runtimeConstraintKind
+	runtimeReactorKind
+)
+
+// A pending entry is also the publisher's receipt. Removing it from the ledger
+// leaves the result with its waiter, without retaining receipts for canceled callers.
+type runtimeAddition struct {
+	kind     runtimeKind
+	id       string
+	model    readmodels.Identifier
+	revision uint64
+	refusal  *RegistrationOutcome
+}
+
+func (s *EventStore) runtimeRefusal(entry *runtimeAddition) *RegistrationOutcome {
+	s.client.mu.Lock()
+	defer s.client.mu.Unlock()
+	return entry.refusal
+}
+
+func permanentRegistrationRefusal(err error) bool {
+	if err == nil || errors.Is(err, ErrDestructiveRegistrationUnknown) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+		return false
+	}
+	var before *faults.BeforeDispatch
+	if errors.As(err, &before) {
+		return false
+	}
+	var envelope *wire.EnvelopeError
+	var notApplied *ProjectionRegistrationNotAppliedError
+	if errors.As(err, &envelope) || errors.As(err, &notApplied) {
+		return true
+	}
+	switch status.Code(err) {
+	case codes.InvalidArgument, codes.FailedPrecondition, codes.AlreadyExists, codes.PermissionDenied, codes.OutOfRange, codes.Unimplemented:
+		return true
+	default:
+		return false
+	}
+}
+
+type runtimeStage struct {
+	name string
+	kind runtimeKind
+	// A reactor Open acknowledges one ID. Definition stages acknowledge the
+	// covered entries together (a projection's read model alone is not enough).
+	id string
+}
+
+func (stage runtimeStage) includes(root *definitionRoot, entry *runtimeAddition) bool {
+	return entry.revision <= root.revision && entry.kind&stage.kind != 0 && (stage.id == "" || stage.id == entry.id)
+}
+
+func (s *EventStore) runtimeStagePending(root *definitionRoot, stage runtimeStage) bool {
+	s.client.mu.Lock()
+	defer s.client.mu.Unlock()
+	return s.runtimeStagePendingLocked(root, stage)
+}
+
+func (s *EventStore) runtimeStagePendingLocked(root *definitionRoot, stage runtimeStage) bool {
+	return slices.ContainsFunc(s.definitions.pending, func(entry *runtimeAddition) bool { return stage.includes(root, entry) })
+}
+
+func (s *EventStore) acknowledgeRuntimeStage(root *definitionRoot, stage runtimeStage) {
+	s.client.mu.Lock()
+	defer s.client.mu.Unlock()
+	d := s.definitions
+	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool { return stage.includes(root, entry) })
+}
+
+func (s *EventStore) refuseRuntimeStage(g *generation, root *definitionRoot, stage runtimeStage, err error) {
+	if !permanentRegistrationRefusal(err) || !s.rollbackRuntimeWhenSettled(g, root, stage, err) {
+		return
+	}
+	// Registration on the replacement root is independent of the refused caller.
+	// The ordinary namespace barrier joins concurrent attempts at recovery.
+	_ = s.client.startRegistration(g, func(ctx context.Context) { _, _ = s.register(ctx, g) })
+}
+
+func (s *EventStore) rollbackRuntimeWhenSettled(g *generation, attempted *definitionRoot, stage runtimeStage, cause error) bool {
+	for {
+		s.client.mu.Lock()
+		if !s.definitions.flight {
+			rolledBack := s.rollbackRuntimeStageLocked(g, attempted, stage, cause)
+			s.client.mu.Unlock()
+			return rolledBack
+		}
+		changed := s.definitions.changed
+		s.client.mu.Unlock()
+		select {
+		case <-changed:
+		case <-g.ctx.Done():
+			return false
+		}
+	}
+}
+
+func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *definitionRoot, stage runtimeStage, cause error) bool {
+	d := s.definitions
+	// Never roll back an old failure once the attempted entries have already
+	// been acknowledged/removed. The unknown-outcome latch is never cleared here.
+	if d.destructiveUnknown || !s.runtimeStagePendingLocked(attempted, stage) {
+		return false
+	}
+	removed := make(map[runtimeKind]map[string]bool)
+	models := make(map[readmodels.Identifier]bool)
+	for _, entry := range d.pending {
+		if entry.kind&stage.kind == 0 {
+			continue
+		}
+		if removed[entry.kind] == nil {
+			removed[entry.kind] = make(map[string]bool)
+		}
+		removed[entry.kind][entry.id] = true
+		if entry.model != "" {
+			models[entry.model] = true
+		}
+	}
+	root, err := rollbackDefinitionRoot(d, removed, models)
+	if err != nil {
+		return false
+	}
+	readers := make(map[*storeOwner]*readmodels.Service)
+	for _, owner := range s.client.storeOwners {
+		if owner.name != s.name {
+			continue
+		}
+		readers[owner], err = (&EventStore{storeOwner: owner}).readersFor(root)
+		if err != nil {
+			return false
+		}
+	}
+	outcome := &RegistrationOutcome{Generation: g.number, HasRun: true, Failure: cause, Artifacts: []ArtifactRegistration{{Name: stage.name, Failure: cause}}}
+	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool {
+		if !removed[entry.kind][entry.id] {
+			return false
+		}
+		entry.refusal = outcome
+		return true
+	})
+	for owner := range readers {
+		owner.reactors.stopRemovedRuns(removed[runtimeReactorKind])
+		owner.reducers.stopRemovedRuns(removed[runtimeReducerKind])
+	}
+	s.publishReadersLocked(root, readers)
+	return true
+}
+
+func rollbackDefinitionRoot(d *definitionCoordinator, removed map[runtimeKind]map[string]bool, models map[readmodels.Identifier]bool) (*definitionRoot, error) {
+	base := d.root
+	snapshot := base.snapshot
+	if len(models) != 0 {
+		descriptors := withoutDefinitions(snapshot.models.Descriptors(), func(model readmodels.Descriptor) bool { return models[model.Identifier()] })
+		var err error
+		snapshot.models, err = readmodels.NewCatalog(descriptors...)
+		if err != nil {
+			return nil, err
+		}
+	}
+	snapshot.projections = withoutDefinitions(snapshot.projections, func(p projections.Definition) bool { return removed[runtimeProjectionKind][p.Identifier()] })
+	snapshot.constraints = withoutDefinitions(snapshot.constraints, func(c constraints.Definition) bool { return removed[runtimeConstraintKind][c.Name()] })
+	snapshot.reactors = withoutDefinitions(snapshot.reactors, func(r *reactors.Plan) bool { return removed[runtimeReactorKind][string(r.Identifier())] })
+	snapshot.reducers = withoutDefinitions(snapshot.reducers, func(r *reducers.Plan) bool { return removed[runtimeReducerKind][string(r.Identifier())] })
+	root := base.next(snapshot, d.clock)
+	if len(removed[runtimeProjectionKind]) != 0 {
+		root.definitionRevision, root.previous, root.delta = root.revision, 0, projections.Definition{}
+	}
+	if len(removed[runtimeConstraintKind]) != 0 {
+		root.constraintRevision = root.revision
+		root.constraintRollback = root.revision
+	}
+	if len(removed[runtimeReducerKind]) != 0 {
+		root.reducerRevision = root.revision
+		root.reducerRollback = root.revision
+		root.reducerModels = withoutDefinitions(base.reducerModels, func(model readmodels.Descriptor) bool { return models[model.Identifier()] })
+	}
+	return root, nil
+}
+
+func withoutDefinitions[T any](definitions []T, remove func(T) bool) []T {
+	return slices.DeleteFunc(slices.Clone(definitions), remove)
+}

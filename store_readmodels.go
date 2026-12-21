@@ -55,7 +55,11 @@ func (s *EventStore) initializeReadModelsFromSnapshot(snapshot registrySnapshot)
 }
 func (s *EventStore) registerReadModels(ctx context.Context, g *generation, root *definitionRoot, full bool) (map[readmodels.Identifier]bool, error) {
 	key := definitionPassKey{s.name, root.definitionRevision}
-	err := s.definitionStage(ctx, g, root, "read-models", full, func(ctx context.Context) error {
+	stage := runtimeStage{name: "read-models", kind: runtimeProjectionKind}
+	if full {
+		stage.kind |= runtimeReducerKind
+	}
+	err := s.definitionStage(ctx, g, root, stage, full, func(ctx context.Context) error {
 		if !full {
 			return s.registerModelDefinitions(ctx, g, root, []readmodels.Descriptor{root.delta.Model()}, nil)
 		}
@@ -96,7 +100,7 @@ func reducerModelsKey(name StoreName, revision uint64) string {
 }
 
 func (s *EventStore) registerReducerModels(ctx context.Context, g *generation, root *definitionRoot, sent map[readmodels.Identifier]bool) error {
-	return s.definitionStageWithKey(ctx, g, root, "reducer-models", reducerModelsKey(s.name, root.reducerRevision), func(ctx context.Context) error {
+	return s.definitionStageWithKey(ctx, g, root, runtimeStage{name: "reducer-models", kind: runtimeReducerKind}, reducerModelsKey(s.name, root.reducerRevision), func(ctx context.Context) error {
 		var models []readmodels.Descriptor
 		for _, model := range root.reducerModels {
 			if !sent[model.Identifier()] {

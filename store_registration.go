@@ -87,7 +87,7 @@ func (s *EventStore) definitionRegistrationStages(g *generation, root *definitio
 	stages = append(stages, registrationStage{"constraints", func(ctx context.Context) error {
 		// The kernel upserts by name; older roots only carry a subset of a newer set.
 		key := definitionStageKey(s.name, root.constraintRevision, "constraints", false)
-		return s.sharedStageWithKey(ctx, g, "constraints", key, func(ctx context.Context) error {
+		return s.definitionStageWithKey(ctx, g, root, runtimeStage{name: "constraints", kind: runtimeConstraintKind}, key, func(ctx context.Context) error {
 			return s.registerConstraints(ctx, g, root)
 		})
 	}})

@@ -31,7 +31,8 @@ type ReducerRegistration struct {
 // The registration pass also replays outstanding definitions and can surface
 // ErrDestructiveRegistrationUnknown. New additions are refused after that error.
 // Cancellation before publication changes nothing. After publication the addition
-// is retained, and Published stays true even on cancellation or remote failure.
+// is retained on cancellation or an uncertain outcome. A confirmed model refusal
+// rolls back the unacknowledged addition and returns Published=false.
 func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.Declaration) (ReducerRegistration, error) {
 	if !s.validReducerRegistrationTarget(ctx, declaration) {
 		return ReducerRegistration{}, ErrInvalidConfiguration
@@ -49,7 +50,7 @@ func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.D
 	if err != nil {
 		return ReducerRegistration{}, err
 	}
-	published, outcome, err := s.publishDefinitionRoot(ctx, func(base *definitionRoot) (*definitionRoot, error) {
+	published, outcome, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReducerKind, id: string(plan.Identifier()), model: plan.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeReducerAddition(base, plan)
 	})
 	return ReducerRegistration{Published: published, Outcome: outcome}, err

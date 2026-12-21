@@ -35,8 +35,10 @@ type definitionRoot struct {
 	// constraintRevision keys the constraints stage and is never zero.
 	// Constraint-only additions leave definitionRevision unchanged.
 	constraintRevision uint64
+	constraintRollback uint64
 	// reducerRevision keys the most recent reducer-models stage; zero means none.
 	reducerRevision uint64
+	reducerRollback uint64
 	// reducerModels contains all runtime-added reducer models in publication order.
 	reducerModels []readmodels.Descriptor
 }
@@ -50,6 +52,7 @@ type definitionCoordinator struct {
 	flight             bool
 	destructiveUnknown bool
 	changed            chan struct{}
+	pending            []*runtimeAddition
 }
 
 func (d *definitionCoordinator) notifyLocked() {
@@ -101,8 +104,8 @@ func newDefinitionRoot(snapshot registrySnapshot, clock *atomic.Uint64, revision
 func (base *definitionRoot) next(snapshot registrySnapshot, clock *atomic.Uint64) *definitionRoot {
 	root := newDefinitionRoot(snapshot, clock, base.revision+1)
 	root.definitionRevision, root.previous, root.delta = base.definitionRevision, base.previous, base.delta
-	root.constraintRevision = base.constraintRevision
-	root.reducerRevision, root.reducerModels = base.reducerRevision, base.reducerModels
+	root.constraintRevision, root.constraintRollback = base.constraintRevision, base.constraintRollback
+	root.reducerRevision, root.reducerRollback, root.reducerModels = base.reducerRevision, base.reducerRollback, base.reducerModels
 	return root
 }
 

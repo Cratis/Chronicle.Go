@@ -41,11 +41,17 @@ func (s *EventStore) registeredReactorPlans() []*reactors.Plan {
 func (s *EventStore) startReactors(ctx context.Context, g *generation, root *definitionRoot, waitReady bool) error {
 	var plans []observerPlan
 	for _, plan := range s.reactorPlansFor(root) {
-		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), operation: "reactor", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
+		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), current: func() bool { return s.definitions.root == root }, operation: "reactor", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
 			runtime, err := observerruntime.Open(ctx, g.transport, g.id, s.name, s.namespace, plan, reactorStoreRuntime{s})
 			if err == nil {
 				runtime.EventTypes = s.catalog
 				runtime.OnDelivered = delivered
+			}
+			stage := runtimeStage{name: "reactors", kind: runtimeReactorKind, id: string(plan.Identifier())}
+			if err == nil {
+				s.acknowledgeRuntimeStage(root, stage)
+			} else {
+				s.refuseRuntimeStage(g, root, stage, err)
 			}
 			return runtime, err
 		}})
