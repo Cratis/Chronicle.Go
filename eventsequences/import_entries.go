@@ -10,18 +10,20 @@ import (
 	"strings"
 
 	"github.com/cratis/chronicle.go/contracts/sequences"
+	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/outgoing"
 	"github.com/cratis/chronicle.go/metadata"
 )
 
 // importEncoder converts entries to their wire form with the metadata selected
-// once for one Add call: identity, causation and a correlation shared by every
-// entry that does not carry its own.
+// once for one Add call: identity, causation, ambient tags and a correlation
+// shared by every entry that does not carry its own.
 type importEncoder struct {
 	sequence    *Sequence
 	audit       outgoing.Audit
 	correlation metadata.CorrelationID
+	ambient     []events.NamedTag
 }
 
 func (s *Sequence) importEncoder(ctx context.Context) (importEncoder, error) {
@@ -35,7 +37,7 @@ func (s *Sequence) importEncoder(ctx context.Context) (importEncoder, error) {
 			return importEncoder{}, err
 		}
 	}
-	return importEncoder{sequence: s, audit: audit, correlation: correlation}, nil
+	return importEncoder{sequence: s, audit: audit, correlation: correlation, ambient: events.AmbientTags(ctx)}, nil
 }
 
 // encode validates and serializes one entry. index is its position in the
@@ -74,23 +76,29 @@ func (e importEncoder) encode(ctx context.Context, entry Entry, index int64) (im
 	if err != nil {
 		return importEvent{}, err
 	}
-	config := appendConfig{route: entry.Route, eventSource: entry.EventSource, scope: &Scope{Expectation: NoCheck()}, correlation: e.correlation, subject: &subject, occurred: entry.Occurred, tags: entry.Tags}
+	ref := descriptor.Ref()
+	if entry.Generation != 0 {
+		ref.Generation = entry.Generation
+	}
+	target := tagEnrichmentTarget{source: entry.Source, value: entry.Event, ref: ref, index: position}
+	named, err := s.resolveNamedTags(entryCtx, target, slices.Clone(entry.NamedTags), e.ambient)
+	if err != nil {
+		return importEvent{}, err
+	}
+	config := appendConfig{route: entry.Route, eventSource: entry.EventSource, scope: &Scope{Expectation: NoCheck()}, correlation: e.correlation, subject: &subject, occurred: entry.Occurred, tags: entry.Tags, named: named}
 	request, err := s.request(entryCtx, entry.Source, descriptor, string(content), config)
 	if err != nil {
 		return importEvent{}, err
 	}
 	event := importEvent{sourceID: request.EventSourceId, sourceType: request.EventSourceType, eventSource: request.EventSource, streamType: request.EventStreamType, streamID: request.EventStreamId,
-		eventType: &sequences.EventType{Id: request.EventType.GetId(), Generation: request.EventType.GetGeneration()}, content: request.Content, tags: request.Tags,
-		namedTags: namedTagContracts(entry.NamedTags), occurred: request.Occurred.GetValue(), subject: request.Subject, correlation: e.correlation,
+		eventType: &sequences.EventType{Id: string(ref.ID), Generation: uint32(ref.Generation)}, content: request.Content, tags: request.Tags,
+		namedTags: namedTagContracts(named), occurred: request.Occurred.GetValue(), subject: request.Subject, correlation: e.correlation,
 		causation: request.Causation, causedBy: request.CausedBy, idempotencyKey: string(entry.IdempotencyKey)}
 	if entry.CorrelationID != (metadata.CorrelationID{}) {
 		event.correlation = entry.CorrelationID
 	}
 	if entry.CausedBy != nil {
 		event.causedBy = identityContract(*entry.CausedBy)
-	}
-	if entry.Generation != 0 {
-		event.eventType.Generation = uint32(entry.Generation)
 	}
 	if entry.SourceSequenceNumber != nil {
 		number := uint64(*entry.SourceSequenceNumber)

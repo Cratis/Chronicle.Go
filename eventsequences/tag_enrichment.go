@@ -33,17 +33,24 @@ func (seen namedTagsSeen) duplicate(tag events.NamedTag) bool {
 	return duplicate
 }
 
-func (s *Sequence) resolveNamedTags(ctx context.Context, frozen frozenBatchEntry, explicit, ambient []events.NamedTag) ([]events.NamedTag, error) {
+type tagEnrichmentTarget struct {
+	source events.SourceID
+	value  any
+	ref    events.TypeRef
+	index  int
+}
+
+func (s *Sequence) resolveNamedTags(ctx context.Context, target tagEnrichmentTarget, explicit, ambient []events.NamedTag) ([]events.NamedTag, error) {
 	if len(s.outgoing.TagEnrichers) > 0 && len(explicit) > 1 {
 		explicit = slices.DeleteFunc(explicit, make(namedTagsSeen).duplicate)
 	}
 	// The prefix of the owned explicit slice is independent input for each provider.
 	resolved := s.appendAmbientTags(explicit, ambient)
 	for i, provider := range s.outgoing.TagEnrichers {
-		input := events.EventTagContext{EventStore: s.store, Sequence: s.id, Source: frozen.entry.Source,
-			EventType: frozen.descriptor.Ref(), Event: frozen.entry.Event, ExistingTags: slices.Clone(explicit)}
+		input := events.EventTagContext{EventStore: s.store, Sequence: s.id, Source: target.source,
+			EventType: target.ref, Event: target.value, ExistingTags: slices.Clone(explicit)}
 		var tags []events.NamedTag
-		err := preparation.Call(ctx, "tag-enrichment", i, frozen.index, func() error {
+		err := preparation.Call(ctx, "tag-enrichment", i, target.index, func() error {
 			var callErr error
 			tags, callErr = provider(ctx, input)
 			return callErr
