@@ -89,7 +89,7 @@ func (s *Sequence) Append(ctx context.Context, source events.SourceID, event any
 	if strings.TrimSpace(string(source)) == "" || s.id == "" {
 		return AppendResult{}, fmt.Errorf("%w: source and sequence are required", faults.ErrInvalidConfiguration)
 	}
-	config, err := singleAppendConfig(options)
+	ctx, config, err := s.admitSingleAppend(ctx, options)
 	if err != nil {
 		return AppendResult{}, err
 	}
@@ -109,7 +109,15 @@ func (s *Sequence) Append(ctx context.Context, source events.SourceID, event any
 	if err != nil {
 		return AppendResult{}, err
 	}
-	return s.dispatchSingle(ctx, request, batch.refs[0], config.route, config.named, origin)
+	return s.dispatchSingle(ctx, request, batch.refs[0], config, origin)
+}
+
+func (s *Sequence) admitSingleAppend(ctx context.Context, options []AppendOption) (context.Context, appendConfig, error) {
+	config, err := singleAppendConfig(options)
+	if err == nil && config.idempotencyKey != "" {
+		ctx, err = s.admitAppendOnce(ctx, config.idempotencyKey)
+	}
+	return ctx, config, err
 }
 
 func singleAppendConfig(options []AppendOption) (appendConfig, error) {
@@ -130,7 +138,7 @@ func singleAppendScopes(source events.SourceID, config appendConfig) []LabeledSc
 	return nil
 }
 
-func (s *Sequence) dispatchSingle(ctx context.Context, request *sequences.AppendRequest, ref events.TypeRef, route Route, named []events.NamedTag, origin Origin) (result AppendResult, err error) {
+func (s *Sequence) dispatchSingle(ctx context.Context, request *sequences.AppendRequest, ref events.TypeRef, config appendConfig, origin Origin) (result AppendResult, err error) {
 	if err = ctx.Err(); err != nil {
 		return AppendResult{}, err
 	}
@@ -138,19 +146,23 @@ func (s *Sequence) dispatchSingle(ctx context.Context, request *sequences.Append
 	dispatched := true
 	defer func() {
 		if dispatched {
-			err = joinNotificationError(err, s.notifySingle(origin, events.SourceID(request.EventSourceId), ref, route, wire.Correlation(request.CorrelationId), result, err))
+			err = joinNotificationError(err, s.notifySingle(origin, events.SourceID(request.EventSourceId), ref, config.route, wire.Correlation(request.CorrelationId), result, err))
 		}
 	}()
-	envelope, err := s.sendSingle(ctx, request, named)
-	var sent bool
-	result, sent, err = s.envelopeResult(envelope, err, ref)
-	if !sent {
-		dispatched = false
-	}
+	result, dispatched, err = s.invokeSingle(ctx, request, config, ref)
 	if err != nil {
 		return result, err
 	}
 	return result, singleResultError(request, result)
+}
+
+func (s *Sequence) invokeSingle(ctx context.Context, request *sequences.AppendRequest, config appendConfig, ref events.TypeRef) (AppendResult, bool, error) {
+	if config.idempotencyKey != "" {
+		envelope, err := s.sendAppendOnce(ctx, request, config.idempotencyKey, config.named)
+		return s.appendOnceResult(envelope, err, ref)
+	}
+	envelope, err := s.sendSingle(ctx, request, config.named)
+	return s.envelopeResult(envelope, err, ref)
 }
 
 func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequest, named []events.NamedTag) (*sequences.CommandResult_AppendResponse, error) {
@@ -162,7 +174,8 @@ func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequ
 
 func singleResultError(request *sequences.AppendRequest, result AppendResult) error {
 	protected := request.ConcurrencyScope.ExpectsNoMatchingEvent || request.ConcurrencyScope.SequenceNumber != uint64(events.Unavailable)
-	if missingSingleConcurrencyCheck(result, protected) {
+	// Replays return the original commit without performing a fresh check.
+	if result.Outcome == OutcomeCommitted && missingSingleConcurrencyCheck(result, protected) {
 		return fmt.Errorf("%w: kernel committed without the requested concurrency check; do not retry", faults.ErrUnsupported)
 	}
 	if result.Disposition == Unknown {
@@ -183,7 +196,7 @@ func (s *Sequence) envelopeResult(envelope *sequences.CommandResult_AppendRespon
 		return singleDispatchFailure(err)
 	}
 	if err = wire.CheckEnvelope(envelope); err != nil {
-		return singleEnvelopeFailure(envelope, err)
+		return singleEnvelopeFailure(wire.Correlation(envelope.GetCorrelationId()), err)
 	}
 	if err = wire.RequireMessage(envelope, "Response"); err != nil {
 		return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
@@ -203,10 +216,10 @@ func singleDispatchFailure(err error) (AppendResult, bool, error) {
 	return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
 }
 
-func singleEnvelopeFailure(envelope *sequences.CommandResult_AppendResponse, err error) (AppendResult, bool, error) {
+func singleEnvelopeFailure(correlation metadata.CorrelationID, err error) (AppendResult, bool, error) {
 	var rejected *wire.EnvelopeError
 	if errors.As(err, &rejected) && len(rejected.ExceptionMessages) == 0 {
-		return AppendResult{Disposition: Rejected, CorrelationID: wire.Correlation(envelope.CorrelationId)}, true, err
+		return AppendResult{Disposition: Rejected, CorrelationID: correlation}, true, err
 	}
 	return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
 }

@@ -56,6 +56,9 @@ func (s *Sequence) Compensate(ctx context.Context, position events.SequenceNumbe
 		}
 		option(&config)
 	}
+	if config.idempotencyKey != "" {
+		return AppendResult{}, fmt.Errorf("%w: Compensate: keyed compensations are not supported yet", faults.ErrInvalidConfiguration)
+	}
 	if config.overridesCompensatedEvent() {
 		return AppendResult{}, fmt.Errorf("%w: a compensation takes its source, stream and subject from the compensated event and has no scope or named tags", faults.ErrInvalidConfiguration)
 	}

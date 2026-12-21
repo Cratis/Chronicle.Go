@@ -89,6 +89,9 @@ func manyConfig(ctx context.Context, options []AppendOption) (appendConfig, erro
 		}
 		option(&config)
 	}
+	if config.idempotencyKey != "" {
+		return appendConfig{}, fmt.Errorf("%w: AppendMany: keyed batches are not supported yet", faults.ErrInvalidConfiguration)
+	}
 	if err := validateEventSourceName(config.eventSource); err != nil {
 		return appendConfig{}, err
 	}

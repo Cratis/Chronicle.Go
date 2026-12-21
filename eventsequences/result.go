@@ -66,6 +66,12 @@ func refusedWithoutStoring(errs []AppendError) bool {
 
 func (e AppendError) Error() string { return string(e) }
 
+// Is matches a recognized idempotency refusal without discarding its diagnostic.
+func (e AppendError) Is(target error) bool {
+	sentinel, _ := idempotencyRefusal(e)
+	return sentinel != nil && sentinel == target
+}
+
 // ConcurrencyViolation preserves expected and actual tails, including sentinels.
 type ConcurrencyViolation struct {
 	// SourceID is the source or independent batch scope label named by the kernel.
@@ -81,6 +87,8 @@ type ConcurrencyViolation struct {
 type AppendResult struct {
 	// Disposition records whether the write committed, was rejected, or is unknown.
 	Disposition Disposition
+	// Outcome distinguishes a new commit from an idempotent replay. Inspect only when Committed.
+	Outcome AppendOutcome
 	// Position is present only for a confirmed commit; position zero is valid.
 	Position *events.SequenceNumber
 	// CorrelationID is the kernel's correlation for this append.

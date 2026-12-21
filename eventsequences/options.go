@@ -81,6 +81,15 @@ type appendConfig struct {
 	correlationSet bool
 	tags           []events.Tag
 	named          []events.NamedTag
+	idempotencyKey IdempotencyKey
+}
+
+// WithIdempotencyKey makes a single append settle at most once per key in a
+// store, namespace, and sequence. The kernel must advertise idempotent appends.
+// The last option wins; an empty key clears it. Other append methods refuse a
+// nonempty key.
+func WithIdempotencyKey(key IdempotencyKey) AppendOption {
+	return func(c *appendConfig) { c.idempotencyKey = key }
 }
 
 // WithRoute overrides routing; it never changes the source argument.
