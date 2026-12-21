@@ -22,9 +22,11 @@ type ReactorRegistration struct {
 }
 
 // RegisterReactor adds one new reactor to this store at runtime, from the
-// declaration's own compiled plan. It adds no read model, projection or
-// definition RPC and never sets ErrDestructiveRegistrationUnknown, but it is
-// refused after that error like every other addition.
+// declaration's own compiled plan. It adds no read model or projection and sends
+// no definition RPC of its own, but its registration pass replays any outstanding
+// definitions (a queued or failed earlier addition, or a reconnect), which can
+// surface ErrDestructiveRegistrationUnknown from that replay. It is refused after
+// that error like every other addition.
 //
 // The reactor is published store-wide. This handle's namespace is attached and
 // awaited: Outcome succeeds once the observer's registration has been sent.
@@ -98,6 +100,13 @@ func validateReactorAddition(snapshot registrySnapshot, id string) error {
 	conflict := func() error { return fmt.Errorf("%w: observer identity already registered", ErrInvalidConfiguration) }
 	for _, existing := range snapshot.projections {
 		if existing.Identifier() == id {
+			return conflict()
+		}
+	}
+	// A graph is an event-log projection under its graph name, so it shares the
+	// kernel observer key with a reactor of the same name.
+	for _, existing := range snapshot.graphs {
+		if existing.Name() == id {
 			return conflict()
 		}
 	}

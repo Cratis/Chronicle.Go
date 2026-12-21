@@ -107,6 +107,16 @@ func (s *EventStore) definitionCurrent(root *definitionRoot) bool {
 	return s.definitions.root == root
 }
 
+// definitionRevisionCurrent reports whether root still carries the store's
+// current read models and projections. A reactor-only root supersedes the root
+// identity but not the definitions, so definition stages fence on this and only
+// observer readiness fences on root identity (definitionCurrent).
+func (s *EventStore) definitionRevisionCurrent(root *definitionRoot) bool {
+	s.client.mu.Lock()
+	defer s.client.mu.Unlock()
+	return s.definitions.root.definitionRevision == root.definitionRevision
+}
+
 func (s *EventStore) waitDefinitionFlight(ctx context.Context) error {
 	for {
 		s.client.mu.Lock()

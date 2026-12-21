@@ -48,7 +48,10 @@ reactor in branches with a given name, add `reactors.RunsInBranch(name)`; see
 `EventStore` exists. Build the declaration with `reactors.Define`,
 `reactors.DefineHandler` or `reactors.DefineHandlers`; its events must already
 belong to the store's catalog. It is compiled like a startup reactor, with the
-registry's middleware and side-effect handlers.
+registry's middleware and side-effect handlers. The addition itself sends no
+read-model or projection definition. Its registration pass may still replay
+outstanding definitions (a queued or failed earlier addition, or a reconnect),
+and an identity used by a graph counts as already registered.
 
 ```go
 declaration, err := reactors.DefineHandler("audit", func(ctx context.Context, e OrderPlaced) error { return nil })
