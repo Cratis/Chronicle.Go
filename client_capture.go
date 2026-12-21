@@ -85,7 +85,7 @@ func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
 	if config.skipKeepAlive {
 		for _, declarations := range p.selected {
 			if declarations.hasObservers() {
-				return nil, invalidFactory("SkipKeepAlive cannot run reactors, reducers or read-model reactors; kernel subscriptions require a logical connection session")
+				return nil, skipKeepAliveObserverError()
 			}
 		}
 	}
@@ -113,4 +113,8 @@ func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
 	c.transport = &clientTransport{client: c}
 	p.client = c
 	return p, nil
+}
+
+func skipKeepAliveObserverError() error {
+	return invalidFactory("SkipKeepAlive cannot run reactors, reducers or read-model reactors; kernel subscriptions require a logical connection session")
 }
