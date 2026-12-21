@@ -1,0 +1,120 @@
+// Copyright (c) Cratis. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+package chronicle
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strings"
+
+	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/internal/artifacts"
+	"github.com/cratis/chronicle.go/reactors"
+)
+
+// ReactorRegistration separates retained local publication from observer
+// attachment. Published remains true after cancellation or remote failure.
+type ReactorRegistration struct {
+	Published bool                // Published means the store-wide desired snapshot includes the reactor.
+	Outcome   RegistrationOutcome // Outcome is this namespace's registration pass: the observer Open was sent, not accepted by the kernel.
+}
+
+// RegisterReactor adds one new reactor to this store at runtime, from the
+// declaration's own compiled plan. It adds no read model, projection or
+// definition RPC and never sets ErrDestructiveRegistrationUnknown, but it is
+// refused after that error like every other addition.
+//
+// The reactor is published store-wide. This handle's namespace is attached and
+// awaited: Outcome succeeds once the observer's registration has been sent.
+// Other cached namespaces of the store attach on their next registration pass
+// (Ready, WaitForRegistration or reconnect replay). Branch namespaces admit it
+// only when it opted in with RunsInBranch. The reactor is retained across
+// reconnect without running its constructor again, and UnregisterReactor applies
+// locally. A reactor that is already registered, or was unregistered, is a
+// conflict; replacement is unsupported, as are sources other than this store's
+// event log or an explicit inbox sequence (ErrUnsupported). Publication
+// invalidates every previously issued decision guard in this store.
+//
+// Cancellation before publication changes nothing. After publication the
+// addition survives failure and reconnect and Published stays true.
+func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.Declaration) (result ReactorRegistration, err error) {
+	if s == nil || s.storeOwner == nil || s.client == nil || s.definitions == nil || nilValue(ctx) || declaration.Identifier() == "" {
+		return result, ErrInvalidConfiguration
+	}
+	if err = ctx.Err(); err != nil {
+		return result, err
+	}
+	if err = s.waitDefinitionFlight(ctx); err != nil {
+		return result, err
+	}
+	base := s.definitionRoot()
+	if err = validateReactorAddition(base.snapshot, string(declaration.Identifier())); err != nil {
+		return result, err
+	}
+	var plan *reactors.Plan
+	err = artifacts.Protect("reactor", "runtime preparation", func() error {
+		var prepareErr error
+		plan, prepareErr = s.prepareReactorAddition(declaration, base)
+		return prepareErr
+	})
+	if err != nil {
+		return result, err
+	}
+	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, func(base *definitionRoot) (*definitionRoot, error) {
+		if err := validateReactorAddition(base.snapshot, string(plan.Identifier())); err != nil {
+			return nil, err
+		}
+		snapshot := base.snapshot
+		snapshot.reactors = append(slices.Clone(base.snapshot.reactors), plan)
+		root := newDefinitionRoot(snapshot, s.definitions.clock, base.revision+1)
+		root.definitionRevision, root.previous, root.delta = base.definitionRevision, base.previous, base.delta
+		return root, nil
+	})
+	return result, err
+}
+
+// prepareReactorAddition compiles through the startup compiler against the
+// catalogs of the base root. Later runtime additions only add to those
+// catalogs, so a plan compiled against an earlier root stays valid.
+func (s *EventStore) prepareReactorAddition(declaration reactors.Declaration, base *definitionRoot) (*reactors.Plan, error) {
+	output := s.client.registryOutput
+	if selected := s.client.storeRegistryOutputs[s.name]; selected != nil {
+		output = selected
+	}
+	plan, err := reactors.CompileWithExtensions(declaration, base.snapshot.events, base.snapshot.models, s.client.config.reactorServices, output.reactorMiddlewares, output.reactorSideEffects)
+	if err != nil {
+		return nil, err
+	}
+	plan = plan.ForStore(string(s.name))
+	if plan.SourceStore() != "" && plan.SourceStore() != string(s.name) || strings.HasPrefix(string(plan.EventSequence()), events.InboxPrefix) {
+		return nil, fmt.Errorf("%w: runtime reactor cross-store or inbox source", ErrUnsupported)
+	}
+	return plan, nil
+}
+
+func validateReactorAddition(snapshot registrySnapshot, id string) error {
+	conflict := func() error { return fmt.Errorf("%w: observer identity already registered", ErrInvalidConfiguration) }
+	for _, existing := range snapshot.projections {
+		if existing.Identifier() == id {
+			return conflict()
+		}
+	}
+	for _, existing := range snapshot.reactors {
+		if string(existing.Identifier()) == id {
+			return conflict()
+		}
+	}
+	for _, existing := range snapshot.reducers {
+		if string(existing.Identifier()) == id {
+			return conflict()
+		}
+	}
+	for _, existing := range snapshot.readModelReactors {
+		if string(existing.Identifier()) == id {
+			return conflict()
+		}
+	}
+	return nil
+}
