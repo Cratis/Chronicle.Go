@@ -3,7 +3,56 @@
 
 package chronicle
 
-import "context"
+import (
+	"context"
+	"sync"
+)
+
+type definitionPassKey struct {
+	store    StoreName
+	revision uint64
+}
+
+type definitionPass struct {
+	full    bool
+	callers int
+}
+
+// definitionPasses keeps overlapping namespace passes on the same mode for
+// each definition revision in a generation. The stage barriers then join the
+// same RPCs, even if a late predecessor acknowledgement changes the fallback.
+// Only active selections are kept; subsequent retries still consult outcomes.
+type definitionPasses struct {
+	mu     sync.Mutex
+	active map[definitionPassKey]definitionPass
+}
+
+func (s *EventStore) joinDefinitionPass(g *generation, root *definitionRoot) (bool, func()) {
+	passes := &g.definitionPasses
+	key := definitionPassKey{s.name, root.definitionRevision}
+	passes.mu.Lock()
+	pass, active := passes.active[key]
+	if !active {
+		pass.full = s.cumulativeRegistration(g, root)
+		if passes.active == nil {
+			passes.active = make(map[definitionPassKey]definitionPass)
+		}
+	}
+	pass.callers++
+	passes.active[key] = pass
+	passes.mu.Unlock()
+	return pass.full, func() {
+		passes.mu.Lock()
+		defer passes.mu.Unlock()
+		pass := passes.active[key]
+		pass.callers--
+		if pass.callers == 0 {
+			delete(passes.active, key)
+		} else {
+			passes.active[key] = pass
+		}
+	}
+}
 
 func (s *EventStore) definitionStage(ctx context.Context, g *generation, root *definitionRoot, stage string, full bool, run func(context.Context) error) error {
 	policy := s.client.config.registrationRetry

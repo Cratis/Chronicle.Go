@@ -19,7 +19,8 @@ import (
 )
 
 func (s *EventStore) registerStages(ctx context.Context, g *generation, root *definitionRoot) ([]ArtifactRegistration, error) {
-	full := s.cumulativeRegistration(g, root)
+	full, release := s.joinDefinitionPass(g, root)
+	defer release()
 	var artifacts []ArtifactRegistration
 	type stage struct {
 		name string
