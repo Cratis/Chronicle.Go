@@ -18,6 +18,8 @@ import (
 	"github.com/cratis/chronicle.go/graphs"
 	"github.com/cratis/chronicle.go/internal/decision"
 	"github.com/cratis/chronicle.go/reactors"
+	"google.golang.org/grpc"
+
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -284,5 +286,84 @@ func TestRuntimeCumulativeReusesFullCurrentPassWhenPredecessorAcknowledgesLate(t
 	succeed(10, false)
 	if !store.cumulativeRegistration(g, root) {
 		t.Fatal("a fully acknowledged current pass was not reused; the next pass would resend a delta")
+	}
+}
+
+func TestRuntimeReactorRefusedOpeningDoesNotBlockAppends(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	kernel := runtimeKernel()
+	kernel.streamInterceptor = func(ctx context.Context, desc *grpc.StreamDesc, conn *grpc.ClientConn, method string, streamer grpc.Streamer, options ...grpc.CallOption) (grpc.ClientStream, error) {
+		if method == contracts.Reactors_Observe_FullMethodName {
+			return nil, status.Error(codes.InvalidArgument, "refused")
+		}
+		return streamer(ctx, desc, conn, method, options...)
+	}
+	_, ctx, store := runtimeReducerStore(t, registry, kernel)
+	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "refused"))
+	requirePermanentRuntimeRefusal(t, result.Published, result.Outcome, err, "reactors", codes.InvalidArgument)
+	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
+}
+
+func runtimeStoreSkippingSession(t *testing.T) (*EventStore, context.Context, error) {
+	t.Helper()
+	registry, _ := projectionRegistry(t)
+	startup := runtimeReducerRegistry(t)
+	_, startupErr := NewClient(WithConnectionString("chronicle://test"), WithRegistry(startup), WithSkipKeepAlive())
+	if !errors.Is(startupErr, ErrInvalidConfiguration) {
+		t.Fatal(startupErr)
+	}
+	client, ctx := supervisionClient(t, runtimeKernel(), WithRegistry(registry), WithSkipKeepAlive(), singleRegistrationAttempt())
+	client.config.borrowed = readinessProbeConn{client.config.borrowed}
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return store, ctx, startupErr
+}
+
+func requireSkipKeepAliveRefusal(t *testing.T, err, startup error, published bool, before uint64, store *EventStore) {
+	t.Helper()
+	if published || !errors.Is(err, ErrInvalidConfiguration) || err.Error() != startup.Error() || store.definitionRoot().revision != before {
+		t.Fatalf("published=%v, err=%v, revision=%d; want startup refusal and unchanged revision %d", published, err, store.definitionRoot().revision, before)
+	}
+}
+
+func TestRuntimeReactorRefusedWithSkipKeepAliveBeforePublication(t *testing.T) {
+	store, ctx, startup := runtimeStoreSkippingSession(t)
+	before := store.definitionRoot().revision
+	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "added"))
+	requireSkipKeepAliveRefusal(t, err, startup, result.Published, before, store)
+}
+
+func TestRuntimeReactorAuthorizationCanCloseOnCallerContext(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	var client *Client
+	type closeKey struct{}
+	source := decisionTokenSource(func(ctx context.Context) (Token, error) {
+		if ctx.Value(closeKey{}) != nil {
+			if err := client.Close(); err != nil {
+				return Token{}, err
+			}
+		}
+		return Token{AccessToken: "valid"}, nil
+	})
+	var ctx context.Context
+	client, ctx = supervisionClient(t, runtimeKernel(), WithRegistry(registry), WithTokenSource(source))
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type completion struct {
+		published bool
+		err       error
+	}
+	done := make(chan completion, 1)
+	declaration := runtimeReactor(t, "close-in-auth")
+	go func() {
+		result, err := store.RegisterReactor(context.WithValue(ctx, closeKey{}, true), declaration)
+		done <- completion{result.Published, err}
+	}()
+	if result := receiveOpening(t, ctx, done); !result.published || result.err == nil {
+		t.Fatal(result)
 	}
 }

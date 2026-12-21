@@ -44,18 +44,18 @@ func (e *RegistrationError) Unwrap() error { return e.Outcome.Failure }
 // A failed reactor Open is reported with its ID while subscription retries continue;
 // a later call observes successful readiness once Open recovers.
 func (s *EventStore) WaitForRegistration(ctx context.Context) (RegistrationOutcome, error) {
-	return s.waitForRegistration(ctx, false)
+	return s.waitForRegistration(ctx, nil)
 }
 
 // Explicit runtime publication retains its caller's authorization context and
 // stage-level cancellation outcome; ordinary readiness only waits on owned work.
-func (s *EventStore) waitForRegistration(ctx context.Context, callerOwned bool) (RegistrationOutcome, error) {
+func (s *EventStore) waitForRegistration(ctx context.Context, addition *runtimeAddition) (RegistrationOutcome, error) {
 	for {
 		g, attemptCtx, done, err := s.client.acquireRegistrationReady(ctx)
 		if err != nil {
 			return RegistrationOutcome{}, err
 		}
-		outcome, err := s.registerWithOwnership(attemptCtx, g, true, callerOwned)
+		outcome, err := s.registerWithOwnership(attemptCtx, g, true, addition)
 		if err == nil {
 			err = g.ctx.Err()
 		}
@@ -200,16 +200,19 @@ func (s *EventStore) register(ctx context.Context, g *generation) (RegistrationO
 }
 
 func (s *EventStore) registerWithReadiness(ctx context.Context, g *generation, waitReady bool) (RegistrationOutcome, error) {
-	return s.registerWithOwnership(ctx, g, waitReady, false)
+	return s.registerWithOwnership(ctx, g, waitReady, nil)
 }
 
-func (s *EventStore) registerWithOwnership(ctx context.Context, g *generation, waitReady, callerOwned bool) (RegistrationOutcome, error) {
+func (s *EventStore) registerWithOwnership(ctx context.Context, g *generation, waitReady bool, addition *runtimeAddition) (RegistrationOutcome, error) {
 	for {
 		if err := ctx.Err(); err != nil {
 			return RegistrationOutcome{}, err
 		}
 		root := s.definitionRoot()
-		outcome, err := s.registerRoot(ctx, g, waitReady, root, callerOwned)
+		outcome, err := s.registerRoot(ctx, g, waitReady, root, addition != nil)
+		if addition != nil && s.runtimeRefusal(addition) != nil {
+			return outcome, err
+		}
 		if !s.definitionCurrent(root) || errors.Is(err, errDefinitionSuperseded) {
 			continue
 		}

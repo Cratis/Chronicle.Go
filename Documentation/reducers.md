@@ -74,15 +74,16 @@ registration, err := store.RegisterReducer(ctx, declaration)
 `RegisterReducer` accepts one new model with a materialized sink, scalar fields
 and no protection. It supports this store's event log or a non-inbox sequence.
 It refuses passive reducers, replacement, an existing model or observer identity,
-and cross-store or inbox sources.
+and cross-store or inbox sources. `WithSkipKeepAlive` refuses runtime reducer
+additions before publication.
 
 Inspect `registration.Published` as well as `err`. Publication changes the
 store's desired definitions and invalidates existing decision guards. A
 successful `Outcome` means the additive `reducer-models` stage acknowledged the
 model and the observer Open was sent in this namespace, not that the observer
-has caught up or materialized state. After publication, cancellation or remote
-failure does not undo the addition. Use `WaitForRegistration` to retry it, not
-`RegisterReducer`. See [publication and acknowledgement](projections/runtime-registration.md#publication-and-acknowledgement)
+has caught up or materialized state. A confirmed model refusal rolls back the
+unacknowledged addition and returns `Published=false`. Use `WaitForRegistration`
+to retry a retained addition, not `RegisterReducer`. See [publication and acknowledgement](projections/runtime-registration.md#publication-and-acknowledgement)
 for the shared destructive-registration rule.
 
 The compiled reducer is retained across reconnects. Other cached namespaces

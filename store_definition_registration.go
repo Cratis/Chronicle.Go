@@ -5,7 +5,12 @@ package chronicle
 
 import (
 	"context"
+	"errors"
 	"sync"
+
+	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/readmodels"
+	"google.golang.org/grpc/metadata"
 )
 
 type definitionPassKey struct {
@@ -23,8 +28,9 @@ type definitionPass struct {
 // same RPCs, even if a late predecessor acknowledgement changes the fallback.
 // Only active selections are kept; subsequent retries still consult outcomes.
 type definitionPasses struct {
-	mu     sync.Mutex
-	active map[definitionPassKey]definitionPass
+	mu           sync.Mutex
+	active       map[definitionPassKey]definitionPass
+	modelBatches map[definitionPassKey]map[readmodels.Identifier]bool
 }
 
 func (s *EventStore) joinDefinitionPass(g *generation, root *definitionRoot) (bool, func()) {
@@ -54,22 +60,114 @@ func (s *EventStore) joinDefinitionPass(g *generation, root *definitionRoot) (bo
 	}
 }
 
-func (s *EventStore) definitionStage(ctx context.Context, g *generation, root *definitionRoot, stage string, full bool, run func(context.Context) error) error {
-	return s.definitionStageWithKey(ctx, g, root, stage, definitionStageKey(s.name, root.definitionRevision, stage, full), run)
+func (s *EventStore) definitionStage(ctx context.Context, g *generation, root *definitionRoot, stage runtimeStage, full bool, run func(context.Context) error) error {
+	return s.definitionStageWithKey(ctx, g, root, stage, definitionStageKey(s.name, root.definitionRevision, stage.name, full), run)
 }
 
-func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, root *definitionRoot, stage, key string, run func(context.Context) error) error {
+func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, root *definitionRoot, stage runtimeStage, key string, run func(context.Context) error) error {
 	policy := s.client.config.registrationRetry
 	policy.MaxAttempts = 1
-	outcome := g.registrations.For(key).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
-		if !s.definitionRevisionCurrent(root) {
+	barrier := g.registrations.For(key)
+	pass := func(ctx context.Context) ([]ArtifactRegistration, error) {
+		if stage.kind != runtimeConstraintKind && !s.definitionRevisionCurrent(root) {
 			return nil, errDefinitionSuperseded
 		}
 		err := run(ctx)
-		return []ArtifactRegistration{{Name: stage, Failure: err}}, err
+		return []ArtifactRegistration{{Name: stage.name, Failure: err}}, err
+	}
+	if !s.runtimeStagePending(root, stage) {
+		return barrier.Run(ctx, g.number, policy, retryRegistration, pass).Failure
+	}
+	outcome := barrier.RunShared(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
+		release, err := s.lockRuntimeDispatch(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+		artifacts, err := pass(ctx)
+		s.settleRuntimeDefinition(g, root, stage, err)
+		return artifacts, err
+	}, func(run func(context.Context)) error {
+		return s.admitRuntimeDefinition(ctx, g, run)
 	})
+	invalidateRejectedToken(g.tokens, outcome.Failure)
 	return outcome.Failure
 }
+
+// Hold the lane until disposition is recorded. An overlapping cumulative batch
+// may include the same entries; it must not dispatch between refusal and rollback.
+func (s *EventStore) lockRuntimeDispatch(ctx context.Context) (func(), error) {
+	s.client.mu.Lock()
+	if s.definitions.runtimeDispatch == nil {
+		s.definitions.runtimeDispatch = make(chan struct{}, 1)
+	}
+	lane := s.definitions.runtimeDispatch
+	s.client.mu.Unlock()
+	select {
+	case lane <- struct{}{}:
+		return func() { <-lane }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+// Caller authorization must finish before work is admitted: a token source may
+// itself close the client. Transfer only outgoing metadata (not the caller's
+// deadline, cancellation, or value callbacks) to the joined registration worker.
+func (s *EventStore) admitRuntimeDefinition(ctx context.Context, g *generation, run func(context.Context)) error {
+	md, err := registrationMetadata(ctx, g)
+	if err != nil {
+		return err
+	}
+	return s.client.startRegistrationFor(ctx, g, func(owned context.Context) {
+		run(authorizedRegistrationContext(owned, md))
+	})
+}
+
+func registrationMetadata(ctx context.Context, g *generation) (metadata.MD, error) {
+	authorized, err := authorize(ctx, g.tokens)
+	if err != nil {
+		return nil, &faults.BeforeDispatch{Cause: err}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, &faults.BeforeDispatch{Cause: err}
+	}
+	md, _ := metadata.FromOutgoingContext(authorized)
+	return md, nil
+}
+
+func authorizedRegistrationContext(ctx context.Context, md metadata.MD) context.Context {
+	return metadata.NewOutgoingContext(context.WithValue(ctx, runtimeAuthorizedKey{}, true), md)
+}
+
+type runtimeAuthorizedKey struct{}
+
+func authorizeRegistrationDispatch(ctx context.Context, source TokenSource) (context.Context, error) {
+	if ctx.Value(runtimeAuthorizedKey{}) != nil {
+		return ctx, nil
+	}
+	return authorize(ctx, source)
+}
+
+func (s *EventStore) settleRuntimeDefinition(g *generation, root *definitionRoot, stage runtimeStage, err error) {
+	if err == nil {
+		if stage.name == "read-models" {
+			stage.kind &= runtimeReducerKind // The projection has a separate apply acknowledgement.
+		}
+		s.acknowledgeRuntimeStage(root, stage)
+		return
+	}
+	var confirmed *confirmedRuntimeRefusal
+	var notApplied *ProjectionRegistrationNotAppliedError
+	if errors.As(err, &confirmed) || errors.As(err, &notApplied) {
+		s.refuseRuntimeStage(g, root, stage, err)
+	}
+}
+
+// A polling or authorization RPC failure is not the definition's disposition.
+type confirmedRuntimeRefusal struct{ error }
+
+func (r *confirmedRuntimeRefusal) Unwrap() error { return r.error }
 
 func (s *EventStore) cumulativeRegistration(g *generation, root *definitionRoot) bool {
 	if root.previous == 0 {

@@ -40,13 +40,17 @@ type ReactorRegistration struct {
 // invalidates every previously issued decision guard in this store.
 //
 // Cancellation before publication changes nothing. After publication the
-// addition survives failure and reconnect and Published stays true.
+// addition survives cancellation and uncertain outcomes. A confirmed opening
+// refusal rolls back the unacknowledged addition and returns Published=false.
 func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.Declaration) (result ReactorRegistration, err error) {
 	if s == nil || s.storeOwner == nil || s.client == nil || s.definitions == nil || nilValue(ctx) || declaration.Identifier() == "" {
 		return result, ErrInvalidConfiguration
 	}
 	if err = ctx.Err(); err != nil {
 		return result, err
+	}
+	if s.client.config.skipKeepAlive {
+		return result, skipKeepAliveObserverError()
 	}
 	if err = s.waitDefinitionFlight(ctx); err != nil {
 		return result, err
@@ -64,7 +68,7 @@ func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.D
 	if err != nil {
 		return result, err
 	}
-	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, func(base *definitionRoot) (*definitionRoot, error) {
+	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReactorKind, id: string(plan.Identifier())}, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateReactorAddition(base.snapshot, string(plan.Identifier())); err != nil {
 			return nil, err
 		}

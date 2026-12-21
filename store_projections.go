@@ -53,7 +53,7 @@ func (s *EventStore) projectionDefinitions() []projections.Definition {
 	return s.client.projections
 }
 func (s *EventStore) registerProjections(ctx context.Context, g *generation, root *definitionRoot, full bool) error {
-	return s.definitionStage(ctx, g, root, "projections", full, func(ctx context.Context) error {
+	return s.definitionStage(ctx, g, root, runtimeStage{name: "projections", kind: runtimeProjectionKind}, full, func(ctx context.Context) error {
 		request := &contracts.RegisterRequest{EventStore: string(s.name), Owner: contracts.ProjectionOwner_PROJECTION_OWNER_Client, FullSet: full}
 		definitions := root.snapshot.projections
 		if !full {

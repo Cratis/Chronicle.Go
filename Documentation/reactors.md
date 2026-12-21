@@ -52,6 +52,7 @@ registry's middleware and side-effect handlers. The addition itself sends no
 read-model or projection definition. Its registration pass may still replay
 outstanding definitions (a queued or failed earlier addition, or a reconnect),
 and an identity used by a graph counts as already registered.
+`WithSkipKeepAlive` refuses runtime reactor additions before publication.
 
 ```go
 declaration, err := reactors.DefineHandler("audit", func(ctx context.Context, e OrderPlaced) error { return nil })
@@ -62,8 +63,9 @@ registration, err := store.RegisterReactor(ctx, declaration)
 ```
 
 `ReactorRegistration.Published` says the addition belongs to the retained
-store-wide state; it stays true after cancellation or a remote failure, so do
-not submit again, call `WaitForRegistration`. `Outcome` reports this namespace's
+store-wide state. A confirmed opening refusal rolls back an unacknowledged
+addition and returns `Published=false`. Use `WaitForRegistration` to retry a
+retained declaration. `Outcome` reports this namespace's
 registration pass: the observer `Open` was sent, not that the kernel accepted it
 or that the reactor caught up. The reactor is retained across reconnect without
 running its constructor again.
@@ -76,8 +78,10 @@ running its constructor again.
 - **Refused:** an identity already used by any observer, a source store other
   than this one or an inbox sequence (`ErrUnsupported`), and any addition after
   `ErrDestructiveRegistrationUnknown`.
-- **Not supported:** replacement, re-registering an unregistered ID, constraints
-  and seeding; for reducers see [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store).
+- **Not supported:** replacement, re-registering an unregistered ID and seeding;
+  see [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store) and
+  [`RegisterConstraint`](events/constraints.md#add-a-constraint-to-a-connected-store)
+  for other supported additions.
 
 ## Delivery, failure and shutdown
 

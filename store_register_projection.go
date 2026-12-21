@@ -16,8 +16,8 @@ import (
 )
 
 // ProjectionRegistration separates retained local publication from registration
-// acknowledgement. Published remains true after cancellation or remote failure.
-// Use WaitForRegistration to retry; submitting the declaration again conflicts.
+// acknowledgement. A confirmed refusal can roll back an unacknowledged addition
+// and return Published=false. Retry a retained addition with WaitForRegistration.
 type ProjectionRegistration struct {
 	Published bool                // Published means the complete local desired snapshot includes the addition.
 	Outcome   RegistrationOutcome // Outcome is the real registration pass, not materialization or attachment evidence.
@@ -30,8 +30,8 @@ type ProjectionRegistration struct {
 // original snapshots; new ReadModels calls select the new root. Publication
 // invalidates every previously issued/enrolled decision guard in this store.
 //
-// Cancellation before publication changes nothing. After publication the desired
-// addition survives failure and reconnect. ErrDestructiveRegistrationUnknown
+// Cancellation before publication changes nothing. Uncertain outcomes retain the
+// addition for retry and reconnect. ErrDestructiveRegistrationUnknown
 // refuses future additions but does not withdraw ordinary acknowledged readiness.
 // It can accompany Published=true and a successful Outcome after a cumulative
 // attempt became uncertain and a retry acknowledged the same root.
@@ -64,7 +64,7 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 	if err != nil {
 		return result, err
 	}
-	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, func(base *definitionRoot) (*definitionRoot, error) {
+	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeProjectionKind, id: delta.Identifier(), model: delta.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateProjectionAddition(base.snapshot, delta.Identifier(), delta.Model()); err != nil {
 			return nil, err
 		}

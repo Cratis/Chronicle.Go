@@ -25,15 +25,20 @@ type definitionRoot struct {
 	revision  uint64
 	snapshot  registrySnapshot
 	decisions *decision.Catalog
-	// definitionRevision keys the read-model and projection stages. Observer-only
+	// definitionRevision keys the read-model and projection stages. Other
 	// additions inherit it to reuse their acknowledgements. previous is the
 	// preceding definition revision, and delta the definition added at
 	// definitionRevision.
 	definitionRevision uint64
 	previous           uint64
 	delta              projections.Definition
+	// constraintRevision keys the constraints stage and is never zero.
+	// Constraint-only additions leave definitionRevision unchanged.
+	constraintRevision uint64
+	constraintRollback uint64
 	// reducerRevision keys the most recent reducer-models stage; zero means none.
 	reducerRevision uint64
+	reducerRollback uint64
 	// reducerModels contains all runtime-added reducer models in publication order.
 	reducerModels []readmodels.Descriptor
 }
@@ -47,6 +52,8 @@ type definitionCoordinator struct {
 	flight             bool
 	destructiveUnknown bool
 	changed            chan struct{}
+	pending            []*runtimeAddition
+	runtimeDispatch    chan struct{} // Serializes owned definition dispatch through disposition.
 }
 
 func (d *definitionCoordinator) notifyLocked() {
@@ -92,13 +99,14 @@ func newDefinitionRoot(snapshot registrySnapshot, clock *atomic.Uint64, revision
 	for _, definition := range snapshot.projections {
 		catalog.Projections = append(catalog.Projections, definition.KernelDefinition())
 	}
-	return &definitionRoot{revision: revision, definitionRevision: revision, snapshot: snapshot, decisions: catalog}
+	return &definitionRoot{revision: revision, definitionRevision: revision, constraintRevision: revision, snapshot: snapshot, decisions: catalog}
 }
 
 func (base *definitionRoot) next(snapshot registrySnapshot, clock *atomic.Uint64) *definitionRoot {
 	root := newDefinitionRoot(snapshot, clock, base.revision+1)
 	root.definitionRevision, root.previous, root.delta = base.definitionRevision, base.previous, base.delta
-	root.reducerRevision, root.reducerModels = base.reducerRevision, base.reducerModels
+	root.constraintRevision, root.constraintRollback = base.constraintRevision, base.constraintRollback
+	root.reducerRevision, root.reducerRollback, root.reducerModels = base.reducerRevision, base.reducerRollback, base.reducerModels
 	return root
 }
 
@@ -128,9 +136,9 @@ func (s *EventStore) definitionCurrent(root *definitionRoot) bool {
 }
 
 // definitionRevisionCurrent reports whether root still carries the store's
-// current read models and projections. A reactor-only root supersedes the root
-// identity but not the definitions, so definition stages fence on this and only
-// observer readiness fences on root identity (definitionCurrent).
+// current read models and projections. Other additions can supersede the root
+// identity without changing that revision. Observer readiness fences on root
+// identity (definitionCurrent).
 func (s *EventStore) definitionRevisionCurrent(root *definitionRoot) bool {
 	s.client.mu.Lock()
 	defer s.client.mu.Unlock()
