@@ -20,6 +20,45 @@ C# exposes `IsSuccess` and `Errors` without a disposition. Go classifies errors-
 
 A result includes correlation, whether concurrency checking actually ran, every constraint's name/type/message/details/type ID/position, all append error codes, and a client-independent observer completion target. Append success means persistence, not completed side effects. To wait for observers, append with `AppendWithMetadata`, `AppendManyWithMetadata` or `AppendBatchWithMetadata` and call `WaitForCompletion` on the result with `store.Observers()`; see [waiting for appended events to be processed](../operations.md#wait-for-appended-events-to-be-processed).
 
+## Append once
+
+Use `AppendOnce` instead of `Append` when the same intent may be submitted more
+than once. The kernel scopes the key to the store, namespace, and event
+sequence. Choose a stable, caller-owned key for that intent and reuse it with
+the same event type, generation, source, route, and content. Keys are persisted:
+never put personal data in them. A key must be 1–512 bytes without surrounding
+whitespace. An empty key is invalid; use `Append` for an unkeyed write.
+
+```go
+result, err := store.EventLog().AppendOnce(ctx, "request-27491", "customer-42",
+    CustomerRegistered{Name: "Ada"})
+if err != nil {
+    return err
+}
+if err := result.Err(); err != nil {
+    return err
+}
+```
+
+`AppendOnceResult` embeds `AppendResult` and adds `Outcome`. Read it only when
+`Disposition` is `Committed`. `OutcomeCommitted` confirms a new commit.
+`OutcomeAlreadyAppended` confirms that an earlier append settled the key and
+returns its original position.
+`OutcomeAlreadyAppendedAfterErasure` also returns the original position;
+no event was written and no erased data was restored. A replay does not rerun
+concurrency checks on the original append. See the compiling
+[`ExampleSequence_AppendOnce`](../../eventsequences/idempotency_test.go).
+
+A different append with the same key can be rejected. Inspect `result.Err()`
+with `errors.Is` and `ErrIdempotencyKeyConflict`, `ErrIdempotencyKeyUnsettled`,
+or `ErrIdempotencyKeyUnverifiable`; `result.Errors` retains the kernel's
+original diagnostics. The SDK never retries a write automatically.
+
+The kernel must advertise `idempotent-appends` during compatibility preflight.
+If it does not, or does not implement the keyed RPC, the append returns
+`ErrUnsupported` without falling back to an unkeyed write. Keyed batches,
+schedules, and compensations are not supported yet.
+
 ## Choose a concurrency expectation
 
 | Expectation | Behavior |

@@ -63,7 +63,7 @@ func (s *Sequence) PrepareReturnedEvents(ctx context.Context, effect reactoreffe
 			if err != nil {
 				return err
 			}
-			result, err := s.dispatchSingle(ctx, request, batch.refs[0], first.Route, nil, origin)
+			result, err := s.dispatchSingle(ctx, singleAppend{request: request, ref: batch.refs[0], route: first.Route, origin: origin})
 			if err != nil {
 				return err
 			}

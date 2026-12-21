@@ -169,6 +169,20 @@ pending work only after success. Retrying it never reruns the callback; repeated
 successful calls do nothing. Prepare a new batch when correcting definitions.
 Unscoped manual entries are still global.
 
+## Seed a connected store
+
+`PrepareSeeds` plus `Register` works at any time after you obtain the store. It
+is the runtime counterpart of C# `IEventStore.Seeding.Register()`. `Register`
+follows this handle's current registration pass, including runtime additions
+published before the call and the rollback of a refused addition, so seeds never
+follow a refused definition. Seeding changes no definitions or revisions.
+
+Global entries reach existing namespaces before `Register` returns and later
+namespaces asynchronously. Namespaced entries stay in their namespace. An
+identical entry appends nothing, and changed content appends a new event. Seeds
+cannot be replaced or removed. A consumed batch is not re-sent on reconnect,
+while registered seeders re-send their frozen request, which is harmless.
+
 ## Run the example
 
 From the repository root, against a local development kernel:
