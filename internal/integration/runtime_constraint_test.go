@@ -13,7 +13,6 @@ import (
 	"github.com/cratis/chronicle.go/constraints"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
-	"github.com/google/uuid"
 )
 
 func TestKernelRuntimeConstraintEnforcedAcrossReconnectAndNamespace(t *testing.T) {
@@ -53,7 +52,9 @@ func TestKernelRuntimeConstraintEnforcedAcrossReconnectAndNamespace(t *testing.T
 	awaitRuntimeReducerReconnect(t, f.ctx, store, result.Outcome.Generation)
 	requireRuntimeConstraintRejection(t, f.ctx, store.EventLog(), message)
 
-	fresh, err := client.EventStore(f.ctx, f.storeName, chronicle.WithNamespace(chronicle.Namespace(uuid.NewString())))
+	// The fixture store is fresh, so a short fixed name is unique; the kernel
+	// keeps "<store>+es+<namespace>" within MongoDB's 63-byte database name limit.
+	fresh, err := client.EventStore(f.ctx, f.storeName, chronicle.WithNamespace("other"))
 	if err != nil {
 		t.Fatal(err)
 	}
