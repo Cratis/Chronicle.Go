@@ -96,6 +96,11 @@ func (s *EventStore) resolveConstraintMessages(reply any) {
 			return // The sequence decoder reports envelope failures, without calling providers.
 		}
 		violations = result.GetResponse().GetConstraintViolations()
+	case *sequences.CommandResult_AppendOnceResponse:
+		if wire.CheckEnvelope(result) != nil {
+			return
+		}
+		violations = result.GetResponse().GetConstraintViolations()
 	case *sequences.CommandResult_AppendManyResponse:
 		if wire.CheckEnvelope(result) != nil {
 			return
