@@ -83,39 +83,44 @@ func (s *Sequence) ID() events.SequenceID { return s.id }
 // OutcomeUnknownError. The SDK never retries writes. Caller-owned event data must
 // not be mutated concurrently with this call.
 func (s *Sequence) Append(ctx context.Context, source events.SourceID, event any, options ...AppendOption) (result AppendResult, err error) {
+	outcome, err := s.appendSingle(ctx, "", source, event, options)
+	return outcome.AppendResult, err
+}
+
+func (s *Sequence) appendSingle(ctx context.Context, key IdempotencyKey, source events.SourceID, event any, options []AppendOption) (AppendOnceResult, error) {
 	if err := ctx.Err(); err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
 	if strings.TrimSpace(string(source)) == "" || s.id == "" {
-		return AppendResult{}, fmt.Errorf("%w: source and sequence are required", faults.ErrInvalidConfiguration)
+		return AppendOnceResult{}, fmt.Errorf("%w: source and sequence are required", faults.ErrInvalidConfiguration)
 	}
-	ctx, config, err := s.admitSingleAppend(ctx, options)
+	ctx, config, err := s.admitSingleAppend(ctx, key, options)
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
 	scopes := singleAppendScopes(source, config)
 	batch, err := s.snapshotBatch(ctx, []Entry{{Source: source, Event: event, Route: config.route, EventSource: config.eventSource, Subject: config.subject, Occurred: config.occurred, Tags: config.tags, NamedTags: config.named}}, batchConfig{correlation: config.correlation, correlationSet: config.correlationSet, scopes: scopes})
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
 	origin, err := s.resolveAppendOrigin(ctx)
 	if err != nil {
-		return AppendResult{Disposition: Rejected}, err
+		return AppendOnceResult{AppendResult: AppendResult{Disposition: Rejected}}, err
 	}
 	ctx = batch.audit.Context(ctx)
 	prepared := batch.request.Events[0]
 	request := singleRequest(batch.request, prepared)
 	request.ConcurrencyScope, err = s.resolveScope(ctx, source, config)
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
-	return s.dispatchSingle(ctx, request, batch.refs[0], config, origin)
+	return s.dispatchSingle(ctx, singleAppend{request: request, ref: batch.refs[0], route: config.route, named: config.named, origin: origin, key: key})
 }
 
-func (s *Sequence) admitSingleAppend(ctx context.Context, options []AppendOption) (context.Context, appendConfig, error) {
+func (s *Sequence) admitSingleAppend(ctx context.Context, key IdempotencyKey, options []AppendOption) (context.Context, appendConfig, error) {
 	config, err := singleAppendConfig(options)
-	if err == nil && config.idempotencyKey != "" {
-		ctx, err = s.admitAppendOnce(ctx, config.idempotencyKey)
+	if err == nil && key != "" {
+		ctx, err = s.admitAppendOnce(ctx)
 	}
 	return ctx, config, err
 }
@@ -138,31 +143,44 @@ func singleAppendScopes(source events.SourceID, config appendConfig) []LabeledSc
 	return nil
 }
 
-func (s *Sequence) dispatchSingle(ctx context.Context, request *sequences.AppendRequest, ref events.TypeRef, config appendConfig, origin Origin) (result AppendResult, err error) {
+type singleAppend struct {
+	request *sequences.AppendRequest
+	ref     events.TypeRef
+	route   Route
+	named   []events.NamedTag
+	origin  Origin
+	key     IdempotencyKey
+}
+
+func (s *Sequence) dispatchSingle(ctx context.Context, write singleAppend) (result AppendOnceResult, err error) {
 	if err = ctx.Err(); err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
-	ctx = metadata.WithCorrelation(ctx, wire.Correlation(request.CorrelationId))
+	request := write.request
+	correlation := wire.Correlation(request.CorrelationId)
+	ctx = metadata.WithCorrelation(ctx, correlation)
 	dispatched := true
 	defer func() {
 		if dispatched {
-			err = joinNotificationError(err, s.notifySingle(origin, events.SourceID(request.EventSourceId), ref, config.route, wire.Correlation(request.CorrelationId), result, err))
+			err = joinNotificationError(err, s.notifySingle(write.origin, events.SourceID(request.EventSourceId), write.ref, write.route, correlation, result.AppendResult, err))
 		}
 	}()
-	result, dispatched, err = s.invokeSingle(ctx, request, config, ref)
-	if err != nil {
-		return result, err
+	result, dispatched, err = s.invokeSingle(ctx, write)
+	// Replays return the original commit without performing a fresh check.
+	if err == nil && result.Outcome == OutcomeCommitted {
+		err = singleResultError(request, result.AppendResult)
 	}
-	return result, singleResultError(request, result)
+	return result, err
 }
 
-func (s *Sequence) invokeSingle(ctx context.Context, request *sequences.AppendRequest, config appendConfig, ref events.TypeRef) (AppendResult, bool, error) {
-	if config.idempotencyKey != "" {
-		envelope, err := s.sendAppendOnce(ctx, request, config.idempotencyKey, config.named)
-		return s.appendOnceResult(envelope, err, ref)
+func (s *Sequence) invokeSingle(ctx context.Context, write singleAppend) (AppendOnceResult, bool, error) {
+	if write.key != "" {
+		envelope, err := s.sendAppendOnce(ctx, write.request, write.key, write.named)
+		return s.appendOnceResult(envelope, err, write.ref)
 	}
-	envelope, err := s.sendSingle(ctx, request, config.named)
-	return s.envelopeResult(envelope, err, ref)
+	envelope, err := s.sendSingle(ctx, write.request, write.named)
+	result, dispatched, err := s.envelopeResult(envelope, err, write.ref)
+	return AppendOnceResult{AppendResult: result}, dispatched, err
 }
 
 func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequest, named []events.NamedTag) (*sequences.CommandResult_AppendResponse, error) {
@@ -174,8 +192,7 @@ func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequ
 
 func singleResultError(request *sequences.AppendRequest, result AppendResult) error {
 	protected := request.ConcurrencyScope.ExpectsNoMatchingEvent || request.ConcurrencyScope.SequenceNumber != uint64(events.Unavailable)
-	// Replays return the original commit without performing a fresh check.
-	if result.Outcome == OutcomeCommitted && missingSingleConcurrencyCheck(result, protected) {
+	if missingSingleConcurrencyCheck(result, protected) {
 		return fmt.Errorf("%w: kernel committed without the requested concurrency check; do not retry", faults.ErrUnsupported)
 	}
 	if result.Disposition == Unknown {

@@ -147,7 +147,7 @@ func TestKeyedAppendRechecksCapabilityOnReplacementGeneration(t *testing.T) {
 	}
 	log := store.EventLog()
 	scope := eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()})
-	_, err = log.Append(ctx, "source", lifecycleEvent{}, scope, eventsequences.WithIdempotencyKey("intent"))
+	_, err = log.AppendOnce(ctx, "intent", "source", lifecycleEvent{}, scope)
 	var unknown *eventsequences.OutcomeUnknownError
 	if !errors.Is(err, faults.ErrUnsupported) || errors.As(err, &unknown) || handshakes.Load() != 2 || keyedWrites.Load() != 0 || kernel.appends.Load() != 0 {
 		t.Fatalf("reconnected keyed append: err=%v, handshakes=%d, keyed writes=%d, unkeyed writes=%d", err, handshakes.Load(), keyedWrites.Load(), kernel.appends.Load())

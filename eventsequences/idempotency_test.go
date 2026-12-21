@@ -4,7 +4,6 @@
 package eventsequences_test
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"strings"
@@ -47,23 +46,18 @@ func TestAppendOncePreservesAppendFieldsAndSelectsRPC(t *testing.T) {
 				tag := events.NamedTag{Name: "group", Value: "north"}
 				options = append(options, eventsequences.WithNamedTags(tag, tag))
 			}
-			for _, opts := range [][]eventsequences.AppendOption{options, append(options, eventsequences.WithIdempotencyKey("discard"), eventsequences.WithIdempotencyKey(""))} {
-				res, err := sequence.Append(ctx, "s", opened{"x"}, opts...)
-				if err != nil || res.Disposition != eventsequences.Committed || res.Outcome != eventsequences.OutcomeCommitted {
-					t.Fatalf("unkeyed result = %+v, %v", res, err)
-				}
+			unkeyed, err := sequence.Append(ctx, "s", opened{"x"}, options...)
+			if err != nil || unkeyed.Disposition != eventsequences.Committed {
+				t.Fatalf("unkeyed result = %+v, %v", unkeyed, err)
 			}
-			wrapped, err := sequence.AppendWithMetadata(ctx, "s", opened{"x"}, append(options, eventsequences.WithIdempotencyKey("discard"), eventsequences.WithIdempotencyKey("intent-1"))...)
-			if res := wrapped.Result(); err != nil || res.Err() != nil || res.Outcome != eventsequences.OutcomeCommitted || res.Position == nil || *res.Position != 15 || wrapped.Operation().Store() != "store" {
-				t.Fatalf("keyed result = %+v, %v", wrapped, err)
+			result, err := sequence.AppendOnce(ctx, "intent-1", "s", opened{"x"}, options...)
+			if err != nil || result.Err() != nil || result.Outcome != eventsequences.OutcomeCommitted || result.Position == nil || *result.Position != 15 {
+				t.Fatalf("keyed result = %+v, %v", result, err)
 			}
-			if calls() != 3 || len(legacy) != 2 || len(keyed) != 1 {
+			if calls() != 2 || len(legacy) != 1 || len(keyed) != 1 {
 				t.Fatalf("unexpected RPCs: %d total; %s=%d, %s=%d", calls(), tc.unkeyed, len(legacy), tc.keyed, len(keyed))
 			}
-			original, cleared, once := <-legacy, <-legacy, <-keyed
-			if !bytes.Equal(onceWire(t, original), onceWire(t, cleared)) {
-				t.Fatal("clearing the key changed the unkeyed wire request")
-			}
+			original, once := <-legacy, <-keyed
 			m := once.ProtoReflect()
 			keyField := m.Descriptor().Fields().ByName("IdempotencyKey")
 			if got := m.Get(keyField).String(); got != "intent-1" {
@@ -99,15 +93,6 @@ func onceAppendInputs(t *testing.T) (context.Context, []eventsequences.AppendOpt
 	}
 }
 
-func onceWire(t *testing.T, request proto.Message) []byte {
-	t.Helper()
-	encoded, err := proto.MarshalOptions{Deterministic: true}.Marshal(request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return encoded
-}
-
 func onceResponse(response *sequences.AppendOnceResponse) *sequences.CommandResult_AppendOnceResponse {
 	return &sequences.CommandResult_AppendOnceResponse{IsAuthorized: true, Response: response}
 }
@@ -126,9 +111,15 @@ func TestAppendOnceReportsOriginalPosition(t *testing.T) {
 					return onceResponse(&sequences.AppendOnceResponse{IsSuccess: true, Outcome: tc.wire, SequenceNumber: 3}), nil
 				},
 			})
-			res, err := sequence.Append(testContext(t), "s", opened{}, eventsequences.WithIdempotencyKey("key"), eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoMatchingEvent()}))
+			var notifications []eventsequences.AppendNotification
+			defer sequence.OnAppend(func(n eventsequences.AppendNotification) { notifications = append(notifications, n) })()
+			res, err := sequence.AppendOnce(testContext(t), "key", "s", opened{}, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoMatchingEvent()}))
 			if err != nil || res.Err() != nil || res.Outcome != tc.want || res.Disposition != eventsequences.Committed || res.Position == nil || *res.Position != 3 || calls() != 1 {
 				t.Fatalf("replay = %+v, %v; calls=%d", res, err, calls())
+			}
+			if len(notifications) != 1 || notifications[0].Err != nil || notifications[0].Result.Disposition != eventsequences.Committed ||
+				len(notifications[0].Result.Positions) != 1 || notifications[0].Result.Positions[0] != *res.Position {
+				t.Fatalf("notifications for replay = %+v", notifications)
 			}
 		})
 	}
@@ -153,7 +144,7 @@ func TestAppendOncePreservesRefusalDiagnostics(t *testing.T) {
 					return onceResponse(&sequences.AppendOnceResponse{HasErrors: true, Errors: []string{string(diagnostic)}}), nil
 				},
 			})
-			res, err := sequence.Append(testContext(t), "s", opened{}, eventsequences.WithIdempotencyKey("key"), eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
+			res, err := sequence.AppendOnce(testContext(t), "key", "s", opened{}, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
 			if len(res.Errors) != 1 || res.Errors[0] != diagnostic || !errors.Is(res.Err(), diagnostic) || res.Position != nil {
 				t.Fatalf("lost refusal diagnostic: %+v, %v", res, err)
 			}
@@ -170,9 +161,9 @@ func TestAppendOncePreservesRefusalDiagnostics(t *testing.T) {
 }
 
 func TestIdempotencyRejectsInvalidKeysBeforeIO(t *testing.T) {
-	for _, key := range []eventsequences.IdempotencyKey{" \t", " padded", "padded ", eventsequences.IdempotencyKey(strings.Repeat("é", 257))} {
+	for _, key := range []eventsequences.IdempotencyKey{"", " \t", " padded", "padded ", eventsequences.IdempotencyKey(strings.Repeat("é", 257))} {
 		sequence, calls := scheduleFixture(t, appendOnceKernel, nil)
-		_, err := sequence.Append(testContext(t), "s", opened{}, eventsequences.WithIdempotencyKey(key))
+		_, err := sequence.AppendOnce(testContext(t), key, "s", opened{})
 		if !errors.Is(err, faults.ErrInvalidConfiguration) || calls() != 0 {
 			t.Fatalf("invalid key was not refused locally: err=%v calls=%d", err, calls())
 		}
@@ -196,7 +187,7 @@ func TestIdempotencyRequiresAdvertisedSupport(t *testing.T) {
 			if tc.calls > 0 {
 				options = append(options, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
 			}
-			_, err := sequence.Append(testContext(t), "s", opened{}, append(options, eventsequences.WithIdempotencyKey(key))...)
+			_, err := sequence.AppendOnce(testContext(t), key, "s", opened{}, options...)
 			var unknown *eventsequences.OutcomeUnknownError
 			if !errors.Is(err, faults.ErrUnsupported) || errors.As(err, &unknown) || calls() != tc.calls {
 				t.Fatalf("unsupported append was not refused: err=%v calls=%d", err, calls())
@@ -205,43 +196,11 @@ func TestIdempotencyRequiresAdvertisedSupport(t *testing.T) {
 	}
 }
 
-func TestIdempotencyRefusesOtherAppendOperationsBeforeIO(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		call func(*eventsequences.Sequence, context.Context, eventsequences.AppendOption) error
-	}{
-		{"AppendMany", func(s *eventsequences.Sequence, ctx context.Context, option eventsequences.AppendOption) error {
-			_, err := s.AppendMany(ctx, "s", []any{opened{}}, option)
-			return err
-		}},
-		{"ScheduleAppend", func(s *eventsequences.Sequence, ctx context.Context, option eventsequences.AppendOption) error {
-			_, err := s.ScheduleAppend(ctx, "schedule", time.Now().Add(time.Hour), "s", opened{}, option)
-			return err
-		}},
-		{"Compensate", func(s *eventsequences.Sequence, ctx context.Context, option eventsequences.AppendOption) error {
-			_, err := s.Compensate(ctx, 0, reopened{}, option)
-			return err
-		}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			sequence, calls := scheduleFixture(t, &kernelcapability.Capabilities{IdempotentAppends: true, ScheduledAppends: true}, nil)
-			if tc.name == "Compensate" {
-				sequence, calls = compensationFixture(t, func(context.Context, any) (any, error) { return nil, status.Error(codes.Internal, "unexpected write") })
-			}
-			err := tc.call(sequence, testContext(t), eventsequences.WithIdempotencyKey("intent"))
-			if !errors.Is(err, faults.ErrInvalidConfiguration) || calls() != 0 {
-				t.Fatalf("%s with a key: err=%v calls=%d", tc.name, err, calls())
-			}
-		})
-	}
-}
-
-func ExampleWithIdempotencyKey() {
+func ExampleSequence_AppendOnce() {
 	appendCustomer := func(ctx context.Context, log *eventsequences.Sequence) error {
 		// CustomerRegistered must be registered before appending.
 		type CustomerRegistered struct{ Name string }
-		result, err := log.Append(ctx, "customer-42", CustomerRegistered{Name: "Ada"},
-			eventsequences.WithIdempotencyKey("request-27491"))
+		result, err := log.AppendOnce(ctx, "request-27491", "customer-42", CustomerRegistered{Name: "Ada"})
 		if err != nil {
 			return err
 		}

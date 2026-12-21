@@ -87,8 +87,6 @@ type ConcurrencyViolation struct {
 type AppendResult struct {
 	// Disposition records whether the write committed, was rejected, or is unknown.
 	Disposition Disposition
-	// Outcome distinguishes a new commit from an idempotent replay. Inspect only when Committed.
-	Outcome AppendOutcome
 	// Position is present only for a confirmed commit; position zero is valid.
 	Position *events.SequenceNumber
 	// CorrelationID is the kernel's correlation for this append.

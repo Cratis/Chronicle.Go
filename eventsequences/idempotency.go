@@ -16,12 +16,21 @@ import (
 	"github.com/cratis/chronicle.go/internal/wire"
 )
 
+// AppendOnceResult is the result of [Sequence.AppendOnce]. It distinguishes a
+// new commit from a replay without changing AppendResult's layout.
+type AppendOnceResult struct {
+	// AppendResult carries the append disposition, position and diagnostics.
+	AppendResult
+	// Outcome distinguishes a new commit from an idempotent replay. Inspect only
+	// when Disposition is Committed.
+	Outcome AppendOutcome
+}
+
 // AppendOutcome distinguishes a new commit from recovery of an existing one.
-// Inspect AppendResult.Disposition first: Outcome is meaningful only on success.
 type AppendOutcome int
 
 const (
-	// OutcomeCommitted indicates a new commit. It is also the unkeyed zero value.
+	// OutcomeCommitted indicates a new commit.
 	OutcomeCommitted AppendOutcome = iota
 	// OutcomeAlreadyAppended indicates an identical append already committed.
 	OutcomeAlreadyAppended
@@ -52,10 +61,29 @@ var (
 	ErrIdempotencyKeyUnverifiable = errors.New("chronicle: idempotency key unverifiable")
 )
 
-func (s *Sequence) admitAppendOnce(ctx context.Context, key IdempotencyKey) (context.Context, error) {
-	if len(key) > 512 || strings.TrimSpace(string(key)) != string(key) {
-		return ctx, fmt.Errorf("%w: idempotency key must be 1 to 512 bytes without surrounding whitespace", faults.ErrInvalidConfiguration)
+// AppendOnce serializes and persists one registered event at most once per key
+// within this store, namespace and sequence. The kernel must advertise
+// idempotent appends. An identical retry returns the original position without
+// writing again. Use [Sequence.Append]'s options and error handling: a known
+// domain refusal is reported in the result, and the SDK never retries writes.
+func (s *Sequence) AppendOnce(ctx context.Context, key IdempotencyKey, source events.SourceID, event any, options ...AppendOption) (AppendOnceResult, error) {
+	if err := ctx.Err(); err != nil {
+		return AppendOnceResult{}, err
 	}
+	if !validAppendOnceKey(key) {
+		return AppendOnceResult{}, fmt.Errorf("%w: idempotency key must be 1 to 512 bytes without surrounding whitespace", faults.ErrInvalidConfiguration)
+	}
+	return s.appendSingle(ctx, key, source, event, options)
+}
+
+func validAppendOnceKey(key IdempotencyKey) bool {
+	if len(key) == 0 || len(key) > 512 {
+		return false
+	}
+	return strings.TrimSpace(string(key)) == string(key)
+}
+
+func (s *Sequence) admitAppendOnce(ctx context.Context) (context.Context, error) {
 	need := kernelcapability.NeedIdempotentAppends
 	if err := kernelcapability.Precheck(ctx, s.conn, need); err != nil {
 		return ctx, err
@@ -104,31 +132,33 @@ func (s *Sequence) sendAppendOnce(ctx context.Context, request *sequences.Append
 	})
 }
 
-func (s *Sequence) appendOnceResult(reply *sequences.CommandResult_AppendOnceResponse, err error, ref events.TypeRef) (AppendResult, bool, error) {
+func (s *Sequence) appendOnceResult(reply *sequences.CommandResult_AppendOnceResponse, err error, ref events.TypeRef) (AppendOnceResult, bool, error) {
 	if err != nil {
 		err = wire.RPCError(err)
 		if errors.Is(err, faults.ErrUnsupported) {
-			return AppendResult{}, false, err
+			return AppendOnceResult{}, false, err
 		}
-		return singleDispatchFailure(err)
+		result, sent, err := singleDispatchFailure(err)
+		return AppendOnceResult{AppendResult: result}, sent, err
 	}
 	if err = wire.CheckEnvelope(reply); err != nil {
-		return singleEnvelopeFailure(wire.Correlation(reply.GetCorrelationId()), err)
+		result, sent, err := singleEnvelopeFailure(wire.Correlation(reply.GetCorrelationId()), err)
+		return AppendOnceResult{AppendResult: result}, sent, err
 	}
 	if err = wire.RequireMessage(reply, "Response"); err != nil {
-		return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
+		return AppendOnceResult{}, true, &OutcomeUnknownError{Cause: err}
 	}
 	result, err := s.convertAppendOnce(reply.Response, ref)
 	if err != nil {
-		return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
+		return AppendOnceResult{}, true, &OutcomeUnknownError{Cause: err}
 	}
 	return result, true, nil
 }
 
-func (s *Sequence) convertAppendOnce(response *sequences.AppendOnceResponse, ref events.TypeRef) (AppendResult, error) {
+func (s *Sequence) convertAppendOnce(response *sequences.AppendOnceResponse, ref events.TypeRef) (AppendOnceResult, error) {
 	outcome := AppendOutcome(response.Outcome)
 	if !outcome.valid(response.IsSuccess) {
-		return AppendResult{}, fmt.Errorf("%w: invalid keyed append outcome %d", faults.ErrProtocol, outcome)
+		return AppendOnceResult{}, fmt.Errorf("%w: invalid keyed append outcome %d", faults.ErrProtocol, outcome)
 	}
 	// Copy the shared response fields to use the same validation, diagnostics,
 	// and completion coordinates as an unkeyed append.
@@ -139,13 +169,12 @@ func (s *Sequence) convertAppendOnce(response *sequences.AppendOnceResponse, ref
 		ConcurrencyCheckPerformed: response.ConcurrencyCheckPerformed,
 	}, ref)
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
-	result.Outcome = outcome
 	if result.Disposition == Unknown && onlyIdempotencyRefusals(result.Errors) {
 		result.Disposition = Rejected
 	}
-	return result, nil
+	return AppendOnceResult{AppendResult: result, Outcome: outcome}, nil
 }
 
 func (o AppendOutcome) valid(success bool) bool {

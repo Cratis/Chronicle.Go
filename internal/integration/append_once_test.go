@@ -40,20 +40,25 @@ func TestKernelAppendOnce(t *testing.T) {
 	}
 	const source events.SourceID = "customer"
 	value := CustomerRegistered{Name: "Ada"}
-	options := []eventsequences.AppendOption{
-		eventsequences.WithIdempotencyKey("k1"),
-		eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoMatchingEvent()}),
+	log := store.EventLog()
+	scope := eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoMatchingEvent()})
+	appendOnce := func(value CustomerRegistered) eventsequences.AppendOnceResult {
+		t.Helper()
+		result, err := log.AppendOnce(ctx, "k1", source, value, scope)
+		if err != nil || result.Err() != nil {
+			t.Fatalf("append once = %+v, %v; result error = %v", result, err, result.Err())
+		}
+		return result
 	}
-	first := appendSuccessfully(t, ctx, store, source, value, options...)
-	replay := appendSuccessfully(t, ctx, store, source, value, options...)
+	first, replay := appendOnce(value), appendOnce(value)
 	if first.Outcome != eventsequences.OutcomeCommitted || replay.Outcome != eventsequences.OutcomeAlreadyAppended || first.Position == nil || replay.Position == nil || *first.Position != *replay.Position {
 		t.Fatalf("initial append = %+v; identical retry = %+v", first, replay)
 	}
-	conflict, err := store.EventLog().Append(ctx, source, CustomerRegistered{Name: "Grace"}, options...)
+	conflict, err := log.AppendOnce(ctx, "k1", source, CustomerRegistered{Name: "Grace"}, scope)
 	if err != nil || conflict.Disposition != eventsequences.Rejected || !errors.Is(conflict.Err(), eventsequences.ErrIdempotencyKeyConflict) {
 		t.Fatalf("retry with different content = %+v, %v; result error = %v", conflict, err, conflict.Err())
 	}
-	history, err := store.EventLog().ReadSource(ctx, source, eventsequences.SourceFilter{})
+	history, err := log.ReadSource(ctx, source, eventsequences.SourceFilter{})
 	if err != nil || len(history) != 1 || history[0].Context.SequenceNumber != *first.Position {
 		t.Fatalf("history = %+v, %v", history, err)
 	}

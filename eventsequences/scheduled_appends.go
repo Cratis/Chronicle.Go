@@ -170,9 +170,6 @@ func (s *Sequence) ScheduleAppend(ctx context.Context, key string, due time.Time
 	if err != nil {
 		return ScheduleResult{}, err
 	}
-	if config.idempotencyKey != "" {
-		return ScheduleResult{}, fmt.Errorf("%w: ScheduleAppend: keyed schedules are not supported yet", faults.ErrInvalidConfiguration)
-	}
 	if config.scope != nil {
 		return ScheduleResult{}, fmt.Errorf("%w: a schedule sends no concurrency scope", faults.ErrInvalidConfiguration)
 	}

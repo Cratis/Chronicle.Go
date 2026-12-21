@@ -22,18 +22,16 @@ A result includes correlation, whether concurrency checking actually ran, every 
 
 ## Append once
 
-Use `WithIdempotencyKey` with `Append` or `AppendWithMetadata` when the same
-intent may be submitted more than once. The kernel scopes the key to the
-store, namespace, and event sequence. Choose a stable, caller-owned key for
-that intent and reuse it with the same event type, generation, source, route,
-and content. Keys are persisted: never put personal data in them. A key must
-be 1–512 bytes without surrounding whitespace. The last option wins; an empty
-key clears it and uses ordinary append.
+Use `AppendOnce` instead of `Append` when the same intent may be submitted more
+than once. The kernel scopes the key to the store, namespace, and event
+sequence. Choose a stable, caller-owned key for that intent and reuse it with
+the same event type, generation, source, route, and content. Keys are persisted:
+never put personal data in them. A key must be 1–512 bytes without surrounding
+whitespace. An empty key is invalid; use `Append` for an unkeyed write.
 
 ```go
-result, err := store.EventLog().Append(ctx, "customer-42",
-    CustomerRegistered{Name: "Ada"},
-    eventsequences.WithIdempotencyKey("request-27491"))
+result, err := store.EventLog().AppendOnce(ctx, "request-27491", "customer-42",
+    CustomerRegistered{Name: "Ada"})
 if err != nil {
     return err
 }
@@ -42,12 +40,14 @@ if err := result.Err(); err != nil {
 }
 ```
 
-`OutcomeCommitted` confirms a new commit. `OutcomeAlreadyAppended` confirms
-that an earlier append settled the key and returns its original position.
+`AppendOnceResult` embeds `AppendResult` and adds `Outcome`. Read it only when
+`Disposition` is `Committed`. `OutcomeCommitted` confirms a new commit.
+`OutcomeAlreadyAppended` confirms that an earlier append settled the key and
+returns its original position.
 `OutcomeAlreadyAppendedAfterErasure` also returns the original position;
 no event was written and no erased data was restored. A replay does not rerun
 concurrency checks on the original append. See the compiling
-[`ExampleWithIdempotencyKey`](../../eventsequences/idempotency_test.go).
+[`ExampleSequence_AppendOnce`](../../eventsequences/idempotency_test.go).
 
 A different append with the same key can be rejected. Inspect `result.Err()`
 with `errors.Is` and `ErrIdempotencyKeyConflict`, `ErrIdempotencyKeyUnsettled`,
