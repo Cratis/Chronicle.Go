@@ -22,11 +22,12 @@ type enrichmentRouteConnection struct {
 	config   outgoing.Config
 	contents []string
 	method   string
+	request  any
 }
 
 func (c *enrichmentRouteConnection) OutgoingConfiguration() outgoing.Config { return c.config }
 func (c *enrichmentRouteConnection) Invoke(_ context.Context, method string, input, output any, _ ...grpc.CallOption) error {
-	c.method = method
+	c.method, c.request = method, input
 	switch request := input.(type) {
 	case *sequences.AppendRequest:
 		c.contents = append(c.contents, request.Content)

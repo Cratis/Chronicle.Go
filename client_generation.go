@@ -48,6 +48,7 @@ type generation struct {
 	observers     sync.WaitGroup
 
 	registrationWork sync.WaitGroup
+	definitionPasses definitionPasses
 }
 
 func (c *Client) newGeneration(ctx context.Context, droppedAddress string) (*generation, error) {
@@ -186,6 +187,10 @@ func (c *Client) establish(ctx context.Context, g *generation) error {
 		}
 	}
 	if c.config.skipKeepAlive {
+		// Without the session stream, grpc-go can reconnect to another kernel
+		// without replacing this generation, so its verified version can go
+		// stale. Never admit classified projection Watch on such a generation.
+		g.capabilities.ProtectedWatch = false
 		// Compatibility is anonymous on the kernel. A protected, read-only RPC
 		// verifies credentials without registering a fabricated logical session.
 		return probeConnectionReadiness(ctx, service)
@@ -207,6 +212,8 @@ func (g *generation) checkCompatibility(ctx context.Context, service clients.Con
 	g.decisions = decision.Supported(response.ServerVersion, response.ServerProtocolVersion)
 	// Skipped verification leaves the zero value: no fix is assumed present.
 	g.capabilities = kernelcapability.FromVersion(response.ServerVersion)
+	g.capabilities.IdempotentAppends = slices.Contains(response.Capabilities, kernelcapability.IdempotentAppends)
+	g.capabilities.ClosesStreamConstraints = slices.Contains(response.Capabilities, kernelcapability.ClosesStreamConstraints)
 	return nil
 }
 

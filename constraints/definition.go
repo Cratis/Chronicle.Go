@@ -11,12 +11,12 @@ import (
 	"github.com/cratis/chronicle.go/events"
 )
 
-// EventFields identifies the ordered properties forming a composite unique value
-// on one event type. Different event types may use different property paths.
+// EventFields identifies serialized properties on one event type. Unique values
+// can use different ordered paths per event; closes-stream uses a shared path.
 type EventFields struct {
 	// Event is the immutable registered event descriptor.
 	Event events.Descriptor
-	// Properties contains serialized JSON paths, in composite-key order.
+	// Properties contains serialized JSON paths, in composite-key order for uniqueness.
 	Properties []string
 }
 
@@ -48,7 +48,7 @@ type Definition struct {
 	scope           Scope
 	sequences       []events.SequenceID
 	ignoreCasing    bool
-	mode            UniqueMode
+	mode            UniqueMode // ClosesStreamConstraint uses these bits for its dimension mask.
 	message         MessageProvider
 	messageProvider bool
 }
@@ -56,10 +56,10 @@ type Definition struct {
 // Name returns the stable constraint identity.
 func (d Definition) Name() string { return d.name }
 
-// Kind returns Unique or UniqueEventType for a built definition.
+// Kind returns Unique, UniqueEventType or ClosesStreamConstraint.
 func (d Definition) Kind() Type { return d.kind }
 
-// Fields returns ordered event/property declarations; empty for event-type constraints.
+// Fields returns ordered event/property declarations, if the definition uses payload paths.
 func (d Definition) Fields() []EventFields {
 	fields := slices.Clone(d.fields)
 	for i := range fields {
@@ -71,7 +71,7 @@ func (d Definition) Fields() []EventFields {
 // EventTypes returns participating event types in declaration order.
 func (d Definition) EventTypes() []events.Descriptor { return slices.Clone(d.types) }
 
-// RemovalTypes returns event types that release the owner's claim or lifecycle.
+// RemovalTypes returns event types that release the owner's claim, lifecycle or closure.
 func (d Definition) RemovalTypes() []events.Descriptor { return slices.Clone(d.removers) }
 
 // Scope returns the selected additional dimensions.
@@ -84,8 +84,13 @@ func (d Definition) EventSequences() []events.SequenceID { return slices.Clone(d
 func (d Definition) IgnoresCasing() bool { return d.ignoreCasing }
 
 // Mode returns the property constraint's retention mode. The default is
-// PerEventSource. For event-type constraints it returns zero and has no meaning.
-func (d Definition) Mode() UniqueMode { return d.mode }
+// PerEventSource. For other kinds it returns zero and has no meaning.
+func (d Definition) Mode() UniqueMode {
+	if d.kind == Unique {
+		return d.mode
+	}
+	return 0
+}
 
 // HasMessageProvider distinguishes runtime callbacks from static WithMessage
 // templates. Temporary definition factories cannot retain runtime collaborators.
@@ -97,7 +102,11 @@ func (d Definition) HasMessageProvider() bool { return d.messageProvider }
 // Values containing placeholder text are inserted literally, not recursively.
 func (d Definition) ResolveMessage(violation Violation) Violation {
 	violation.Details = maps.Clone(violation.Details)
-	if d.message == nil || violation.ConstraintName != d.name {
+	name := violation.ConstraintName
+	if d.kind == ClosesStreamConstraint && violation.Type == StreamClosed {
+		name = violation.Details[ClosedBy]
+	}
+	if d.message == nil || name != d.name {
 		return violation
 	}
 	input := violation

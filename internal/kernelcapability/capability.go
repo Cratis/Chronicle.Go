@@ -18,6 +18,10 @@ import (
 
 // Capabilities are positive evidence only; the zero value admits nothing.
 type Capabilities struct {
+	// IdempotentAppends is advertised during compatibility preflight, not derived from version.
+	IdempotentAppends bool
+	// ClosesStreamConstraints is advertised during compatibility preflight.
+	ClosesStreamConstraints bool
 	// MixedAllReplay means replay and history fold every event a projection
 	// that subscribes to all events handles live (Chronicle#4562, 19.32.1).
 	MixedAllReplay bool
@@ -32,7 +36,19 @@ type Capabilities struct {
 	// AppendWithSchedules means an append can carry scheduled appends that the kernel
 	// commits with its events or not at all (Chronicle 19.245.0).
 	AppendWithSchedules bool
+	// ProtectedWatch means projection Watch changes carry released protected
+	// values, including cipher-shaped plaintext and namespace-encrypted values
+	// after PII erasure (Chronicle#4566, 19.182.0). The client clears it when
+	// keep-alive is skipped: a transport reconnect then cannot be tied to the
+	// verified kernel.
+	ProtectedWatch bool
 }
+
+// IdempotentAppends is the kernel's capability advertisement for keyed appends.
+const IdempotentAppends = "idempotent-appends"
+
+// ClosesStreamConstraints is the kernel's event-driven stream closure advertisement.
+const ClosesStreamConstraints = "closes-stream-constraints"
 
 // Minimum kernel releases for each capability.
 const (
@@ -42,6 +58,8 @@ const (
 	ScheduledAppendsVersion = "19.244.0"
 	// AppendWithSchedulesVersion is the first release that commits scheduled appends with an append.
 	AppendWithSchedulesVersion = "19.245.0"
+	// ProtectedWatchVersion is the first release whose projection Watch releases protected values.
+	ProtectedWatchVersion = "19.182.0"
 )
 
 // FromVersion derives capabilities from a reported kernel version. Unknown or
@@ -54,6 +72,7 @@ func FromVersion(version string) Capabilities {
 		ScheduledAppends: atLeast(version, ScheduledAppendsVersion),
 
 		AppendWithSchedules: atLeast(version, AppendWithSchedulesVersion),
+		ProtectedWatch:      atLeast(version, ProtectedWatchVersion),
 	}
 }
 
@@ -89,11 +108,15 @@ type Release struct {
 	Prerelease bool
 }
 
-// ParseRelease parses "major.minor.patch" with an optional "-suffix". Anything
-// else, such as leading zeros or "+build" directly on the numbers, is not a
-// release.
+// ParseRelease parses "major.minor.patch" with an optional "-suffix" of
+// non-empty dot-separated alphanumeric or hyphen identifiers. Anything else,
+// such as leading zeros (in the core or in a numeric suffix identifier), an
+// empty or malformed suffix, or "+build" metadata, is not a release.
 func ParseRelease(version string) (Release, bool) {
 	core, suffix, prerelease := strings.Cut(version, "-")
+	if prerelease && !validSuffix(suffix) {
+		return Release{}, false
+	}
 	parts := strings.Split(core, ".")
 	if len(parts) != 3 {
 		return Release{}, false
@@ -107,6 +130,27 @@ func ParseRelease(version string) (Release, bool) {
 		numbers[i] = n
 	}
 	return Release{Core: Core{numbers[0], numbers[1], numbers[2]}, Prerelease: prerelease && suffix != "development"}, true
+}
+
+func validSuffix(suffix string) bool {
+	for _, identifier := range strings.Split(suffix, ".") {
+		if identifier == "" {
+			return false
+		}
+		numeric := true
+		for _, r := range identifier {
+			isDigit := r >= '0' && r <= '9'
+			isLetter := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+			if r != '-' && !isDigit && !isLetter {
+				return false
+			}
+			numeric = numeric && isDigit
+		}
+		if numeric && len(identifier) > 1 && identifier[0] == '0' {
+			return false
+		}
+	}
+	return true
 }
 
 // Provider reports the capabilities of the connection an operation will most
@@ -135,16 +179,22 @@ type Need struct {
 
 // The capabilities gated operations depend on, with payload-free feature names.
 var (
+	NeedIdempotentAppends          = Need{IdempotentAppends, "", func(c Capabilities) bool { return c.IdempotentAppends }}
+	NeedClosesStreamConstraints    = Need{ClosesStreamConstraints, "", func(c Capabilities) bool { return c.ClosesStreamConstraints }}
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
 	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
+	NeedProtectedWatch             = Need{"classified projection watch on a kept-alive connection", ProtectedWatchVersion, func(c Capabilities) bool { return c.ProtectedWatch }}
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 )
 
-// Refusal returns the payload-free ErrUnsupported naming the minimum release.
+// Refusal returns the payload-free ErrUnsupported naming the missing requirement.
 func (n Need) Refusal() error {
+	if n.minimum == "" {
+		return fmt.Errorf("%w: kernel does not advertise %s", faults.ErrUnsupported, n.feature)
+	}
 	return fmt.Errorf("%w: %s requires Chronicle %s or later", faults.ErrUnsupported, n.feature, n.minimum)
 }
 

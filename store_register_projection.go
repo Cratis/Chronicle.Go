@@ -5,7 +5,6 @@ package chronicle
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"slices"
 
@@ -16,13 +15,23 @@ import (
 	"github.com/cratis/chronicle.go/serialization"
 )
 
-// ProjectionRegistration separates retained local publication from registration
-// acknowledgement. Published remains true after cancellation or remote failure.
-// Use WaitForRegistration to retry; submitting the declaration again conflicts.
+// ProjectionRegistration separates local publication from registration
+// acknowledgement. A confirmed refusal can roll back an unacknowledged addition
+// and return Published=false. A failed batch can leave Published=true with an
+// unknown receipt even though the addition is no longer in the desired snapshot.
 type ProjectionRegistration struct {
-	Published bool                // Published means the complete local desired snapshot includes the addition.
+	Published bool                // Published reports local publication, not current membership or remote application.
 	Outcome   RegistrationOutcome // Outcome is the real registration pass, not materialization or attachment evidence.
+	receipt   *runtimeAddition
 }
+
+// Wait reports the addition's disposition, not observer attachment. It returns
+// nil once registered, a *RegistrationError after rollback, or ErrNotPublished
+// if no publication occurred. A failed batch reports
+// ErrProjectionRegistrationOutcomeUnknown on that receipt even if an explicit
+// resubmission succeeds later. It returns ctx.Err() or ErrClosed if waiting
+// ends without a disposition. Wait starts no registration work.
+func (r ProjectionRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterProjection adds one new ordinary projection and its new read model.
 // It reuses the existing declaration/builders and exact known event generations.
@@ -31,8 +40,10 @@ type ProjectionRegistration struct {
 // original snapshots; new ReadModels calls select the new root. Publication
 // invalidates every previously issued/enrolled decision guard in this store.
 //
-// Cancellation before publication changes nothing. After publication the desired
-// addition survives failure and reconnect. ErrDestructiveRegistrationUnknown
+// Cancellation before publication changes nothing. A failed batch with an
+// indeterminate per-projection outcome keeps Published=true but removes the
+// addition from future submissions. Re-register explicitly to converge. Other
+// transient failures retain the addition for retry. ErrDestructiveRegistrationUnknown
 // refuses future additions but does not withdraw ordinary acknowledged readiness.
 // It can accompany Published=true and a successful Outcome after a cumulative
 // attempt became uncertain and a retry acknowledged the same root.
@@ -65,83 +76,22 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 	if err != nil {
 		return result, err
 	}
-	for {
-		if err = s.waitDefinitionFlight(ctx); err != nil {
-			return result, err
-		}
-		base = s.definitionRoot()
-		if err = validateProjectionAddition(base.snapshot, delta.Identifier(), delta.Model()); err != nil {
-			return result, err
+	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeProjectionKind, id: delta.Identifier(), model: delta.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
+		if err := validateProjectionAddition(base.snapshot, delta.Identifier(), delta.Model()); err != nil {
+			return nil, err
 		}
 		snapshot := base.snapshot
+		var err error
 		snapshot.models, err = readmodels.NewCatalog(append(base.snapshot.models.Descriptors(), delta.Model())...)
 		if err != nil {
-			return result, err
+			return nil, err
 		}
 		snapshot.projections = append(slices.Clone(base.snapshot.projections), delta)
-		root := newDefinitionRoot(snapshot, s.definitions.clock, base.revision+1)
-		root.previous, root.delta = base.revision, delta
-		// Prepare namespace readers outside the publication lock. If acquisition
-		// adds a namespace, repeat this callback-free composition, not preparation.
-		readers := make(map[*storeOwner]*readmodels.Service)
-		for {
-			for _, store := range s.client.storeOwnerSnapshot() {
-				if store.name != s.name || readers[store] != nil {
-					continue
-				}
-				readers[store], err = (&EventStore{storeOwner: store}).readersFor(root)
-				if err != nil {
-					return result, err
-				}
-			}
-			s.client.mu.Lock()
-			switch {
-			case s.client.closed:
-				err = ErrClosed
-			case ctx.Err() != nil:
-				err = ctx.Err()
-			case s.definitions.destructiveUnknown:
-				err = ErrDestructiveRegistrationUnknown
-			}
-			if err != nil {
-				s.client.mu.Unlock()
-				return result, err
-			}
-			if s.definitions.root != base || s.definitions.flight {
-				s.client.mu.Unlock()
-				break
-			}
-			complete := true
-			for _, store := range s.client.storeOwners {
-				if store.name == s.name && readers[store] == nil {
-					complete = false
-					break
-				}
-			}
-			if !complete {
-				s.client.mu.Unlock()
-				continue
-			}
-			// Fixed expected epochs make even old readers unable to mint current
-			// evidence. Invalidation precedes visibility of every new reader/root.
-			s.definitions.clock.Store(root.revision)
-			s.definitions.root = root
-			for store, service := range readers {
-				store.latestReaders, store.readerRoot = service, root
-			}
-			s.definitions.notifyLocked()
-			s.client.mu.Unlock()
-			result.Published = true
-			result.Outcome, err = s.waitForRegistration(ctx, true)
-			s.client.mu.Lock()
-			unknown := s.definitions.destructiveUnknown
-			s.client.mu.Unlock()
-			if unknown {
-				err = errors.Join(err, ErrDestructiveRegistrationUnknown)
-			}
-			return result, err
-		}
-	}
+		root := base.next(snapshot, s.definitions.clock)
+		root.definitionRevision, root.previous, root.delta = root.revision, base.definitionRevision, delta
+		return root, nil
+	})
+	return result, err
 }
 
 func (s *EventStore) prepareProjectionAddition(declaration projections.Declaration) (projections.Definition, error) {
@@ -264,7 +214,7 @@ func (s *EventStore) readersFor(root *definitionRoot) (*readmodels.Service, erro
 	if err != nil {
 		return nil, err
 	}
-	// Reducer plans cannot change in this workflow. Closures retain the original
-	// handle's compiled plans, never a new producer selected by model identity.
+	// Reducer plans can be added but not replaced. A reader resolving a plan
+	// for its own model always gets the same producer it would have pinned.
 	return readmodels.New(s.name, s.namespace, root.snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithProjectionReplayValidator(validator), readmodels.WithSnapshotEventCatalog(root.snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
 }

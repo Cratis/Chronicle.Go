@@ -26,8 +26,10 @@ var eventLogStatisticsObservers = []string{"$system.statistics.event-types"}
 // open; the kernel subscribes those observers asynchronously afterwards. Kernel
 // 19.32.3 fixed dropped live delivery after a first-subscription catch-up
 // (https://github.com/Cratis/Chronicle/issues/4558), so most tests append right
-// after registration. The explicit-reconnect cache test still needs this wait:
-// without it the reactor received the previous event again after reconnect.
+// after registration. The explicit-reconnect cache test keeps this wait so its
+// appends exercise live delivery; its reactor redelivery after reconnect came
+// from a cut before the reactor result reached the kernel (see
+// awaitReactorHandled and https://github.com/Cratis/Chronicle.Go/issues/85).
 // It polls server state; it does not retry or relax any assertion.
 func awaitObserversObserving(t *testing.T, f *kernelFixture, namespace chronicle.Namespace, ids ...string) {
 	t.Helper()

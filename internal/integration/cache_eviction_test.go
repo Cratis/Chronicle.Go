@@ -18,6 +18,7 @@ import (
 	"github.com/cratis/chronicle.go/contracts/clients"
 	"github.com/cratis/chronicle.go/contracts/observation"
 	reactorcontracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
+	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/google/uuid"
 	"google.golang.org/grpc"
@@ -110,9 +111,10 @@ func TestKernelCacheEvictionRetainsWatchAndExplicitReconnect(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The reactor stream is open, but the kernel subscribes it asynchronously.
-	// Chronicle#4558 (dropped live delivery) is fixed in 19.32.3, but without
-	// this wait 19.32.3 redelivered "after-eviction" to the reactor after the
-	// explicit reconnect below. Keep both waits until that is understood.
+	// Wait for the subscription so the appends below exercise live delivery
+	// rather than a catch-up. This wait does not prevent the redelivery tracked
+	// in https://github.com/Cratis/Chronicle.Go/issues/85; awaitReactorHandled
+	// in observe does. Whether live delivery still needs it is unverified.
 	awaitObserversObserving(t, f, old.Namespace(), append([]string{"eviction", string(model.Identifier())}, eventLogStatisticsObservers...)...)
 	reader := readmodels.For(old.ReadModels(), model)
 	watch, err := reader.Watch(f.ctx)
@@ -123,7 +125,7 @@ func TestKernelCacheEvictionRetainsWatchAndExplicitReconnect(t *testing.T) {
 	observed := make(map[string]bool)
 	observe := func(store *chronicle.EventStore, subscription *readmodels.Subscription[readmodels.Change[WatchedPerson]], name string, allowRedelivery bool) {
 		t.Helper()
-		appendSuccessfully(t, f.ctx, store, "person", WatchedPersonNamed{Name: name})
+		position := appendSuccessfully(t, f.ctx, store, "person", WatchedPersonNamed{Name: name}).Position
 		change, err := subscription.Recv()
 		if err != nil || change.Value.Name != name || change.Key != "person" {
 			t.Fatal("watch delivery", change, err)
@@ -136,8 +138,8 @@ func TestKernelCacheEvictionRetainsWatchAndExplicitReconnect(t *testing.T) {
 			select {
 			case got := <-handled:
 				// Reactor delivery is at-least-once: after reconnect, tolerate only
-				// events already observed here. The redelivery root cause remains
-				// tracked in https://github.com/Cratis/Chronicle.Go/issues/85.
+				// events already observed here. awaitReactorHandled below removes
+				// the known cause (https://github.com/Cratis/Chronicle.Go/issues/85).
 				if allowRedelivery && observed[got] {
 					duplicates++
 					continue
@@ -146,6 +148,10 @@ func TestKernelCacheEvictionRetainsWatchAndExplicitReconnect(t *testing.T) {
 					t.Fatal("reactor delivery", got, name)
 				}
 				observed[got] = true
+				// The handler ran, but the kernel advances the reactor only when its
+				// result arrives. A cut before then loses the in-flight result, and
+				// the kernel correctly redelivers the event to the next generation.
+				awaitReactorHandled(t, f, store.Namespace(), "eviction", uint64(*position))
 				return
 			case <-f.ctx.Done():
 				t.Fatal(f.ctx.Err())
@@ -182,8 +188,10 @@ func TestKernelCacheEvictionRetainsWatchAndExplicitReconnect(t *testing.T) {
 	if err != nil || !after.IsSuccess() || after.Generation <= before.Generation {
 		t.Fatal("explicit retained registration", before, after, err)
 	}
-	// The new generation resubscribes the reactor asynchronously; wait until it
-	// observes before appending (see the first wait above).
+	// The new generation resubscribes the reactor asynchronously. Wait until the
+	// kernel's subscription targets the new connection, so a stale
+	// previous-generation subscription cannot satisfy the observing check, and
+	// then until it observes before appending (see the first wait above).
 	awaitReactorConnection(t, f, old.Namespace(), "eviction", reconnected)
 	awaitObserversObserving(t, f, old.Namespace(), append([]string{"eviction", string(model.Identifier())}, eventLogStatisticsObservers...)...)
 	next, err := reader.Watch(f.ctx)
@@ -199,6 +207,31 @@ func TestKernelCacheEvictionRetainsWatchAndExplicitReconnect(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("cache eviction: old watch delivered; facades distinct; reactor streams=2 across generations %d -> %d; explicit retained registration and rewatch delivered", before.Generation, after.Generation)
+}
+
+// awaitReactorHandled waits until the kernel has recorded the reactor's result
+// for position. A handler signal only proves the handler ran: the client sends
+// the result afterwards, and the kernel does not advance the observer for a
+// result that a connection loss drops in flight.
+func awaitReactorHandled(t *testing.T, f *kernelFixture, namespace chronicle.Namespace, id string, position uint64) {
+	t.Helper()
+	client := observation.NewObserversClient(f.conn)
+	ticker := time.NewTicker(10 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		info, err := client.GetObserverInformation(f.ctx, &observation.GetObserverInformationRequest{EventStore: string(f.storeName), Namespace: string(namespace), EventSequenceId: "event-log", ObserverId: id})
+		if err != nil {
+			t.Fatalf("observer %s handled position: %v", id, err)
+		}
+		if last := info.GetLastHandledEventSequenceNumber(); last != uint64(events.Unavailable) && last >= position {
+			return
+		}
+		select {
+		case <-f.ctx.Done():
+			t.Fatalf("observer %s did not record handling position %d (last %v): %v", id, position, info, f.ctx.Err())
+		case <-ticker.C:
+		}
+	}
 }
 
 // awaitReactorConnection waits until the kernel's reactor subscription targets

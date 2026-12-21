@@ -234,13 +234,23 @@ func TestProjectionRegistrationWaitsUntilTheKernelAppliesIt(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			registry, _ := projectionRegistry(t)
 			var polls atomic.Int32
+			registered := make(chan string, 1)
 			kernel := &supervisedKernel{readModels: &readModelKernel{register: func(context.Context, *modelcontracts.RegisterManyRequest) error { return nil }}, projections: &projectionKernel{
-				register: func(context.Context, *contracts.RegisterRequest) error { return nil },
+				register: func(_ context.Context, r *contracts.RegisterRequest) error {
+					registered <- r.Registrant
+					return nil
+				},
 				status: func(_ context.Context, r *contracts.GetRegistrationStatusRequest) (*contracts.RegistrationStatus, error) {
-					if r.EventStore != "store" || r.Registrant != "" {
+					if r.EventStore != "store" {
 						t.Error("status asked for another registration")
 					}
-					if polls.Add(1) < 3 {
+					if n := polls.Add(1); n < 3 {
+						if n == 1 {
+							want := <-registered
+							if want == "" || r.Registrant != want {
+								t.Error("status did not use the submission registrant")
+							}
+						}
 						return &contracts.RegistrationStatus{State: contracts.RegistrationState_Pending}, nil
 					}
 					return &contracts.RegistrationStatus{State: tc.final, Failure: "PRIVATE kernel reason"}, nil

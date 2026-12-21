@@ -20,7 +20,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/reducers"
-	"google.golang.org/grpc"
+	"google.golang.org/grpc/stats"
 )
 
 type ReleaseRouteChanged struct {
@@ -51,17 +51,20 @@ type ReleaseRouteReduced struct {
 	Tick   int32
 }
 
-// This wrapper observes the public RPC boundary before SDK decoding. It neither
-// rewrites payloads nor bypasses registration, server release, or SDK admission.
-// Only synthetic fixture documents are retained, never credentials or metadata.
+// This stats handler observes the SDK's own gRPC transport before SDK decoding,
+// so the store's real connection, kernel version and admission checks apply. It
+// neither rewrites payloads nor bypasses registration, server release, or SDK
+// admission. Only synthetic fixture documents are retained, never credentials
+// or metadata.
 type releaseRouteTransport struct {
-	grpc.ClientConnInterface
 	releases  atomic.Int32
 	mu        sync.Mutex
 	documents []releaseRouteDocument
 }
 
 type releaseRouteDocument struct{ route, data string }
+
+type releaseRouteMethod struct{}
 
 func (c *releaseRouteTransport) record(message any) {
 	c.mu.Lock()
@@ -81,36 +84,29 @@ func (c *releaseRouteTransport) record(message any) {
 		}
 	}
 }
-func (c *releaseRouteTransport) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
-	if method == compliancecontracts.Compliance_Release_FullMethodName {
-		c.releases.Add(1)
-	}
-	err := c.ClientConnInterface.Invoke(ctx, method, args, reply, options...)
-	if err == nil {
-		c.record(reply)
-	}
-	return err
-}
-func (c *releaseRouteTransport) NewStream(ctx context.Context, descriptor *grpc.StreamDesc, method string, options ...grpc.CallOption) (grpc.ClientStream, error) {
-	stream, err := c.ClientConnInterface.NewStream(ctx, descriptor, method, options...)
-	if err != nil {
-		return nil, err
-	}
-	return &releaseRouteStream{ClientStream: stream, owner: c}, nil
+
+func (c *releaseRouteTransport) TagRPC(ctx context.Context, info *stats.RPCTagInfo) context.Context {
+	return context.WithValue(ctx, releaseRouteMethod{}, info.FullMethodName)
 }
 
-type releaseRouteStream struct {
-	grpc.ClientStream
-	owner *releaseRouteTransport
+func (c *releaseRouteTransport) HandleRPC(ctx context.Context, s stats.RPCStats) {
+	switch v := s.(type) {
+	case *stats.Begin:
+		if v.Client && ctx.Value(releaseRouteMethod{}) == compliancecontracts.Compliance_Release_FullMethodName {
+			c.releases.Add(1)
+		}
+	case *stats.InPayload:
+		if v.Client {
+			c.record(v.Payload)
+		}
+	}
 }
 
-func (s *releaseRouteStream) RecvMsg(message any) error {
-	err := s.ClientStream.RecvMsg(message)
-	if err == nil {
-		s.owner.record(message)
-	}
-	return err
+func (*releaseRouteTransport) TagConn(ctx context.Context, _ *stats.ConnTagInfo) context.Context {
+	return ctx
 }
+
+func (*releaseRouteTransport) HandleConn(context.Context, stats.ConnStats) {}
 
 func TestKernelReleaseRouteProfiles(t *testing.T) {
 	t.Run("default_Id", func(t *testing.T) { releaseRouteProfile[ReleaseRouteDefault](t) })
@@ -154,40 +150,32 @@ func releaseRouteProfile[T any](t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	store, err := f.client(r).EventStore(f.ctx, f.storeName)
+	transport := &releaseRouteTransport{}
+	store, err := f.client(r, chronicle.WithGRPCStatsHandler(transport)).EventStore(f.ctx, f.storeName)
 	if err != nil {
 		t.Fatal(err)
 	}
-	transport := &releaseRouteTransport{ClientConnInterface: f.conn}
-	service, err := readmodels.New(f.storeName, store.Namespace(), store.ReadModels().Catalog(), transport)
-	if err != nil {
-		t.Fatal(err)
-	}
+	service := store.ReadModels()
 	reader := readmodels.For(service, model)
-	if sub, err := service.Watch(f.ctx, model.Identifier()); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
-		t.Fatal("raw protected watch admitted", err)
-	}
-	if sub, err := reader.Watch(f.ctx); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
-		t.Fatal("typed protected watch admitted", err)
-	}
 	if sub, err := store.ReadModels().Watch(f.ctx, reduced.Identifier()); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
 		t.Fatal("raw classified local watch admitted", err)
 	}
 	if sub, err := readmodels.For(store.ReadModels(), reduced).Watch(f.ctx); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
 		t.Fatal("typed classified local watch admitted", err)
 	}
-	// Public raw RPC characterizes why SDK admission refuses this route. This
-	// is not a private release bypass and its output is never called safe.
-	watchContext, cancelWatch := context.WithCancel(f.ctx)
-	defer cancelWatch()
-	rawWatch, err := contracts.NewReadModelsClient(transport).Watch(watchContext, &contracts.WatchRequest{EventStore: string(f.storeName), Namespace: string(store.Namespace()), ReadModelIdentifier: string(model.Identifier()), EventSequenceId: "event-log"})
+	// Chronicle#4566 is fixed (19.182.0): the public projection Watch now
+	// returns the same released values as every other route, with no second
+	// Release, before and after erasure.
+	rawWatch, err := service.Watch(f.ctx, model.Identifier())
 	if err != nil {
-		t.Fatal(err)
+		t.Fatal("raw protected watch", err)
 	}
-	ack, err := rawWatch.Recv()
-	if err != nil || !ack.Subscribed {
-		t.Fatal("watch readiness", err)
+	defer closeReleaseRoute(t, rawWatch)
+	typedWatch, err := reader.Watch(f.ctx)
+	if err != nil {
+		t.Fatal("typed protected watch", err)
 	}
+	defer closeReleaseRoute(t, typedWatch)
 	plaintext := base64.StdEncoding.EncodeToString(make([]byte, 256))
 	for _, erased := range []bool{false, true} {
 		want := plaintext
@@ -214,9 +202,16 @@ func releaseRouteProfile[T any](t *testing.T) {
 			}
 			return !erased || fields.Tick == 1
 		})
-		if _, err := rawWatch.Recv(); err != nil {
-			t.Fatal("raw watch witness", err)
+		rawChange, err := rawWatch.Recv()
+		if err != nil || !rawChange.HasValue {
+			t.Fatal("raw watch", err)
 		}
+		checkReleaseRouteValue(t, "raw watch", rawChange.Value, nil, want, plaintext)
+		typedChange, err := typedWatch.Recv()
+		if err != nil || !typedChange.HasValue {
+			t.Fatal("typed watch", err)
+		}
+		checkReleaseRouteTyped(t, "typed watch", model.Descriptor(), typedChange.Value, nil, want, plaintext)
 		select {
 		case value := <-folds:
 			checkReleaseRouteTyped(t, "actual successful fold", reduced.Descriptor(), value, nil, want, plaintext)
@@ -263,8 +258,8 @@ func releaseRouteProfile[T any](t *testing.T) {
 		documents := append([]releaseRouteDocument(nil), transport.documents...)
 		transport.documents = nil
 		transport.mu.Unlock()
-		if len(documents) != 5 {
-			t.Errorf("captured public response documents=%d, want 5", len(documents))
+		if len(documents) != 6 {
+			t.Errorf("captured public response documents=%d, want 6", len(documents))
 		}
 		for _, document := range documents {
 			var fields map[string]json.RawMessage
@@ -275,10 +270,7 @@ func releaseRouteProfile[T any](t *testing.T) {
 			if fields["__subject"] != nil || fields["__subjects"] != nil || fields["name"] == nil || fields["secret"] == nil {
 				t.Fatal("release response shape witness changed")
 			}
-			// Chronicle#4566 (loaded-state watch updates corrupting plaintext, which
-			// 19.32.3 emptied) is fixed by 19.240.0: the raw watch now releases what
-			// every other route releases. The SDK still refuses protected watches
-			// until that guard is lifted deliberately (Chronicle.Go#96).
+			// Every route, including both watches, carries server-released values.
 			checkReleaseRouteValue(t, "pre-decode server "+document.route, json.RawMessage(document.data), nil, want, plaintext)
 		}
 		if calls := transport.releases.Swap(0); calls != 0 {

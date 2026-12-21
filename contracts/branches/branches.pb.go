@@ -538,6 +538,98 @@ func (x *CommandResult) GetAuthorizationFailureReason() string {
 	return ""
 }
 
+type CommandResult_DiscardRehearsalResponse struct {
+	state                      protoimpl.MessageState    `protogen:"open.v1"`
+	CorrelationId              *bcl.Guid                 `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized               bool                      `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults          []*ValidationResult       `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages          []string                  `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace        string                    `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	AuthorizationFailureReason string                    `protobuf:"bytes,6,opt,name=AuthorizationFailureReason,proto3" json:"AuthorizationFailureReason,omitempty"`
+	Response                   *DiscardRehearsalResponse `protobuf:"bytes,7,opt,name=Response,proto3" json:"Response,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) Reset() {
+	*x = CommandResult_DiscardRehearsalResponse{}
+	mi := &file_branches_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommandResult_DiscardRehearsalResponse) ProtoMessage() {}
+
+func (x *CommandResult_DiscardRehearsalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_branches_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommandResult_DiscardRehearsalResponse.ProtoReflect.Descriptor instead.
+func (*CommandResult_DiscardRehearsalResponse) Descriptor() ([]byte, []int) {
+	return file_branches_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetAuthorizationFailureReason() string {
+	if x != nil {
+		return x.AuthorizationFailureReason
+	}
+	return ""
+}
+
+func (x *CommandResult_DiscardRehearsalResponse) GetResponse() *DiscardRehearsalResponse {
+	if x != nil {
+		return x.Response
+	}
+	return nil
+}
+
 type DiscardBranchRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -550,7 +642,7 @@ type DiscardBranchRequest struct {
 
 func (x *DiscardBranchRequest) Reset() {
 	*x = DiscardBranchRequest{}
-	mi := &file_branches_proto_msgTypes[4]
+	mi := &file_branches_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -562,7 +654,7 @@ func (x *DiscardBranchRequest) String() string {
 func (*DiscardBranchRequest) ProtoMessage() {}
 
 func (x *DiscardBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[4]
+	mi := &file_branches_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -575,7 +667,7 @@ func (x *DiscardBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscardBranchRequest.ProtoReflect.Descriptor instead.
 func (*DiscardBranchRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{4}
+	return file_branches_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DiscardBranchRequest) GetEventStore() string {
@@ -606,6 +698,134 @@ func (x *DiscardBranchRequest) GetId() string {
 	return ""
 }
 
+type DiscardRehearsalRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	Rehearsal     string                 `protobuf:"bytes,3,opt,name=Rehearsal,proto3" json:"Rehearsal,omitempty"`
+	DryRun        bool                   `protobuf:"varint,4,opt,name=DryRun,proto3" json:"DryRun,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DiscardRehearsalRequest) Reset() {
+	*x = DiscardRehearsalRequest{}
+	mi := &file_branches_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DiscardRehearsalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DiscardRehearsalRequest) ProtoMessage() {}
+
+func (x *DiscardRehearsalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_branches_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DiscardRehearsalRequest.ProtoReflect.Descriptor instead.
+func (*DiscardRehearsalRequest) Descriptor() ([]byte, []int) {
+	return file_branches_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DiscardRehearsalRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *DiscardRehearsalRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *DiscardRehearsalRequest) GetRehearsal() string {
+	if x != nil {
+		return x.Rehearsal
+	}
+	return ""
+}
+
+func (x *DiscardRehearsalRequest) GetDryRun() bool {
+	if x != nil {
+		return x.DryRun
+	}
+	return false
+}
+
+type DiscardRehearsalResponse struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	ScopedNamespace     string                 `protobuf:"bytes,1,opt,name=ScopedNamespace,proto3" json:"ScopedNamespace,omitempty"`
+	EventStoreDatabase  string                 `protobuf:"bytes,2,opt,name=EventStoreDatabase,proto3" json:"EventStoreDatabase,omitempty"`
+	ReadModelContainers []string               `protobuf:"bytes,3,rep,name=ReadModelContainers,proto3" json:"ReadModelContainers,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *DiscardRehearsalResponse) Reset() {
+	*x = DiscardRehearsalResponse{}
+	mi := &file_branches_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DiscardRehearsalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DiscardRehearsalResponse) ProtoMessage() {}
+
+func (x *DiscardRehearsalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_branches_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DiscardRehearsalResponse.ProtoReflect.Descriptor instead.
+func (*DiscardRehearsalResponse) Descriptor() ([]byte, []int) {
+	return file_branches_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DiscardRehearsalResponse) GetScopedNamespace() string {
+	if x != nil {
+		return x.ScopedNamespace
+	}
+	return ""
+}
+
+func (x *DiscardRehearsalResponse) GetEventStoreDatabase() string {
+	if x != nil {
+		return x.EventStoreDatabase
+	}
+	return ""
+}
+
+func (x *DiscardRehearsalResponse) GetReadModelContainers() []string {
+	if x != nil {
+		return x.ReadModelContainers
+	}
+	return nil
+}
+
 type GetBranchHistoryRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -618,7 +838,7 @@ type GetBranchHistoryRequest struct {
 
 func (x *GetBranchHistoryRequest) Reset() {
 	*x = GetBranchHistoryRequest{}
-	mi := &file_branches_proto_msgTypes[5]
+	mi := &file_branches_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -630,7 +850,7 @@ func (x *GetBranchHistoryRequest) String() string {
 func (*GetBranchHistoryRequest) ProtoMessage() {}
 
 func (x *GetBranchHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[5]
+	mi := &file_branches_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -643,7 +863,7 @@ func (x *GetBranchHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchHistoryRequest.ProtoReflect.Descriptor instead.
 func (*GetBranchHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{5}
+	return file_branches_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetBranchHistoryRequest) GetEventStore() string {
@@ -686,7 +906,7 @@ type GetBranchRequest struct {
 
 func (x *GetBranchRequest) Reset() {
 	*x = GetBranchRequest{}
-	mi := &file_branches_proto_msgTypes[6]
+	mi := &file_branches_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -698,7 +918,7 @@ func (x *GetBranchRequest) String() string {
 func (*GetBranchRequest) ProtoMessage() {}
 
 func (x *GetBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[6]
+	mi := &file_branches_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -711,7 +931,7 @@ func (x *GetBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBranchRequest.ProtoReflect.Descriptor instead.
 func (*GetBranchRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{6}
+	return file_branches_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetBranchRequest) GetEventStore() string {
@@ -753,7 +973,7 @@ type GetOpenBranchesRequest struct {
 
 func (x *GetOpenBranchesRequest) Reset() {
 	*x = GetOpenBranchesRequest{}
-	mi := &file_branches_proto_msgTypes[7]
+	mi := &file_branches_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -765,7 +985,7 @@ func (x *GetOpenBranchesRequest) String() string {
 func (*GetOpenBranchesRequest) ProtoMessage() {}
 
 func (x *GetOpenBranchesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[7]
+	mi := &file_branches_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -778,7 +998,7 @@ func (x *GetOpenBranchesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOpenBranchesRequest.ProtoReflect.Descriptor instead.
 func (*GetOpenBranchesRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{7}
+	return file_branches_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetOpenBranchesRequest) GetEventStore() string {
@@ -815,7 +1035,7 @@ type MergeBranchRequest struct {
 
 func (x *MergeBranchRequest) Reset() {
 	*x = MergeBranchRequest{}
-	mi := &file_branches_proto_msgTypes[8]
+	mi := &file_branches_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -827,7 +1047,7 @@ func (x *MergeBranchRequest) String() string {
 func (*MergeBranchRequest) ProtoMessage() {}
 
 func (x *MergeBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[8]
+	mi := &file_branches_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -840,7 +1060,7 @@ func (x *MergeBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MergeBranchRequest.ProtoReflect.Descriptor instead.
 func (*MergeBranchRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{8}
+	return file_branches_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MergeBranchRequest) GetEventStore() string {
@@ -890,7 +1110,7 @@ type MergeRehearsalRequest struct {
 
 func (x *MergeRehearsalRequest) Reset() {
 	*x = MergeRehearsalRequest{}
-	mi := &file_branches_proto_msgTypes[9]
+	mi := &file_branches_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -902,7 +1122,7 @@ func (x *MergeRehearsalRequest) String() string {
 func (*MergeRehearsalRequest) ProtoMessage() {}
 
 func (x *MergeRehearsalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[9]
+	mi := &file_branches_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -915,7 +1135,7 @@ func (x *MergeRehearsalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MergeRehearsalRequest.ProtoReflect.Descriptor instead.
 func (*MergeRehearsalRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{9}
+	return file_branches_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *MergeRehearsalRequest) GetEventStore() string {
@@ -960,7 +1180,7 @@ type QueryResult_BranchInformationResponse struct {
 
 func (x *QueryResult_BranchInformationResponse) Reset() {
 	*x = QueryResult_BranchInformationResponse{}
-	mi := &file_branches_proto_msgTypes[10]
+	mi := &file_branches_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -972,7 +1192,7 @@ func (x *QueryResult_BranchInformationResponse) String() string {
 func (*QueryResult_BranchInformationResponse) ProtoMessage() {}
 
 func (x *QueryResult_BranchInformationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[10]
+	mi := &file_branches_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -985,7 +1205,7 @@ func (x *QueryResult_BranchInformationResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use QueryResult_BranchInformationResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_BranchInformationResponse) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{10}
+	return file_branches_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *QueryResult_BranchInformationResponse) GetCorrelationId() *bcl.Guid {
@@ -1044,7 +1264,7 @@ type QueryResult_IEnumerable_BranchHistoryEntryResponse struct {
 
 func (x *QueryResult_IEnumerable_BranchHistoryEntryResponse) Reset() {
 	*x = QueryResult_IEnumerable_BranchHistoryEntryResponse{}
-	mi := &file_branches_proto_msgTypes[11]
+	mi := &file_branches_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1056,7 +1276,7 @@ func (x *QueryResult_IEnumerable_BranchHistoryEntryResponse) String() string {
 func (*QueryResult_IEnumerable_BranchHistoryEntryResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_BranchHistoryEntryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[11]
+	mi := &file_branches_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1069,7 +1289,7 @@ func (x *QueryResult_IEnumerable_BranchHistoryEntryResponse) ProtoReflect() prot
 
 // Deprecated: Use QueryResult_IEnumerable_BranchHistoryEntryResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_BranchHistoryEntryResponse) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{11}
+	return file_branches_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *QueryResult_IEnumerable_BranchHistoryEntryResponse) GetCorrelationId() *bcl.Guid {
@@ -1128,7 +1348,7 @@ type QueryResult_IEnumerable_BranchInformationResponse struct {
 
 func (x *QueryResult_IEnumerable_BranchInformationResponse) Reset() {
 	*x = QueryResult_IEnumerable_BranchInformationResponse{}
-	mi := &file_branches_proto_msgTypes[12]
+	mi := &file_branches_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1140,7 +1360,7 @@ func (x *QueryResult_IEnumerable_BranchInformationResponse) String() string {
 func (*QueryResult_IEnumerable_BranchInformationResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_BranchInformationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[12]
+	mi := &file_branches_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1153,7 +1373,7 @@ func (x *QueryResult_IEnumerable_BranchInformationResponse) ProtoReflect() proto
 
 // Deprecated: Use QueryResult_IEnumerable_BranchInformationResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_BranchInformationResponse) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{12}
+	return file_branches_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *QueryResult_IEnumerable_BranchInformationResponse) GetCorrelationId() *bcl.Guid {
@@ -1210,7 +1430,7 @@ type RegisterRehearsalRequest struct {
 
 func (x *RegisterRehearsalRequest) Reset() {
 	*x = RegisterRehearsalRequest{}
-	mi := &file_branches_proto_msgTypes[13]
+	mi := &file_branches_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1222,7 +1442,7 @@ func (x *RegisterRehearsalRequest) String() string {
 func (*RegisterRehearsalRequest) ProtoMessage() {}
 
 func (x *RegisterRehearsalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[13]
+	mi := &file_branches_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1235,7 +1455,7 @@ func (x *RegisterRehearsalRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterRehearsalRequest.ProtoReflect.Descriptor instead.
 func (*RegisterRehearsalRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{13}
+	return file_branches_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RegisterRehearsalRequest) GetEventStore() string {
@@ -1278,7 +1498,7 @@ type RenewBranchRequest struct {
 
 func (x *RenewBranchRequest) Reset() {
 	*x = RenewBranchRequest{}
-	mi := &file_branches_proto_msgTypes[14]
+	mi := &file_branches_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1290,7 +1510,7 @@ func (x *RenewBranchRequest) String() string {
 func (*RenewBranchRequest) ProtoMessage() {}
 
 func (x *RenewBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[14]
+	mi := &file_branches_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1303,7 +1523,7 @@ func (x *RenewBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewBranchRequest.ProtoReflect.Descriptor instead.
 func (*RenewBranchRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{14}
+	return file_branches_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RenewBranchRequest) GetEventStore() string {
@@ -1344,7 +1564,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_branches_proto_msgTypes[15]
+	mi := &file_branches_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1356,7 +1576,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[15]
+	mi := &file_branches_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1369,7 +1589,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{15}
+	return file_branches_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -1395,7 +1615,7 @@ type StartBranchRequest struct {
 
 func (x *StartBranchRequest) Reset() {
 	*x = StartBranchRequest{}
-	mi := &file_branches_proto_msgTypes[16]
+	mi := &file_branches_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1407,7 +1627,7 @@ func (x *StartBranchRequest) String() string {
 func (*StartBranchRequest) ProtoMessage() {}
 
 func (x *StartBranchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[16]
+	mi := &file_branches_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1420,7 +1640,7 @@ func (x *StartBranchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartBranchRequest.ProtoReflect.Descriptor instead.
 func (*StartBranchRequest) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{16}
+	return file_branches_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *StartBranchRequest) GetEventStore() string {
@@ -1490,7 +1710,7 @@ type ValidationResult struct {
 
 func (x *ValidationResult) Reset() {
 	*x = ValidationResult{}
-	mi := &file_branches_proto_msgTypes[17]
+	mi := &file_branches_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1502,7 +1722,7 @@ func (x *ValidationResult) String() string {
 func (*ValidationResult) ProtoMessage() {}
 
 func (x *ValidationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_branches_proto_msgTypes[17]
+	mi := &file_branches_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1515,7 +1735,7 @@ func (x *ValidationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
 func (*ValidationResult) Descriptor() ([]byte, []int) {
-	return file_branches_proto_rawDescGZIP(), []int{17}
+	return file_branches_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
@@ -1579,14 +1799,33 @@ const file_branches_proto_rawDesc = "" +
 	"\x11ValidationResults\x18\x03 \x03(\v25.Cratis.Chronicle.Contracts.Branches.ValidationResultR\x11ValidationResults\x12,\n" +
 	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
 	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12>\n" +
-	"\x1aAuthorizationFailureReason\x18\x06 \x01(\tR\x1aAuthorizationFailureReason\"x\n" +
+	"\x1aAuthorizationFailureReason\x18\x06 \x01(\tR\x1aAuthorizationFailureReason\"\xdd\x03\n" +
+	"&CommandResult_DiscardRehearsalResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12c\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v25.Cratis.Chronicle.Contracts.Branches.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12>\n" +
+	"\x1aAuthorizationFailureReason\x18\x06 \x01(\tR\x1aAuthorizationFailureReason\x12Y\n" +
+	"\bResponse\x18\a \x01(\v2=.Cratis.Chronicle.Contracts.Branches.DiscardRehearsalResponseR\bResponse\"x\n" +
 	"\x14DiscardBranchRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
 	"EventStore\x12\x1c\n" +
 	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\x12\n" +
 	"\x04Name\x18\x03 \x01(\tR\x04Name\x12\x0e\n" +
-	"\x02Id\x18\x04 \x01(\tR\x02Id\"{\n" +
+	"\x02Id\x18\x04 \x01(\tR\x02Id\"\x8d\x01\n" +
+	"\x17DiscardRehearsalRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\x1c\n" +
+	"\tRehearsal\x18\x03 \x01(\tR\tRehearsal\x12\x16\n" +
+	"\x06DryRun\x18\x04 \x01(\bR\x06DryRun\"\xa6\x01\n" +
+	"\x18DiscardRehearsalResponse\x12(\n" +
+	"\x0fScopedNamespace\x18\x01 \x01(\tR\x0fScopedNamespace\x12.\n" +
+	"\x12EventStoreDatabase\x18\x02 \x01(\tR\x12EventStoreDatabase\x120\n" +
+	"\x13ReadModelContainers\x18\x03 \x03(\tR\x13ReadModelContainers\"{\n" +
 	"\x17GetBranchHistoryRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -1695,10 +1934,11 @@ const file_branches_proto_rawDesc = "" +
 	"\aUnknown\x10\x00\x12\x0f\n" +
 	"\vInformation\x10\x01\x12\v\n" +
 	"\aWarning\x10\x02\x12\t\n" +
-	"\x05Error\x10\x032\x91\v\n" +
+	"\x05Error\x10\x032\xb1\f\n" +
 	"\bBranches\x12\x9e\x01\n" +
 	"\vAllBranches\x127.Cratis.Chronicle.Contracts.Branches.AllBranchesRequest\x1aV.Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse\x12~\n" +
-	"\rDiscardBranch\x129.Cratis.Chronicle.Contracts.Branches.DiscardBranchRequest\x1a2.Cratis.Chronicle.Contracts.Branches.CommandResult\x12\x8e\x01\n" +
+	"\rDiscardBranch\x129.Cratis.Chronicle.Contracts.Branches.DiscardBranchRequest\x1a2.Cratis.Chronicle.Contracts.Branches.CommandResult\x12\x9d\x01\n" +
+	"\x10DiscardRehearsal\x12<.Cratis.Chronicle.Contracts.Branches.DiscardRehearsalRequest\x1aK.Cratis.Chronicle.Contracts.Branches.CommandResult_DiscardRehearsalResponse\x12\x8e\x01\n" +
 	"\tGetBranch\x125.Cratis.Chronicle.Contracts.Branches.GetBranchRequest\x1aJ.Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse\x12\xa9\x01\n" +
 	"\x10GetBranchHistory\x12<.Cratis.Chronicle.Contracts.Branches.GetBranchHistoryRequest\x1aW.Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse\x12\xa6\x01\n" +
 	"\x0fGetOpenBranches\x12;.Cratis.Chronicle.Contracts.Branches.GetOpenBranchesRequest\x1aV.Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse\x12z\n" +
@@ -1722,7 +1962,7 @@ func file_branches_proto_rawDescGZIP() []byte {
 }
 
 var file_branches_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_branches_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_branches_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_branches_proto_goTypes = []any{
 	(BranchKind)(0),                                            // 0: Cratis.Chronicle.Contracts.Branches.BranchKind
 	(BranchStatus)(0),                                          // 1: Cratis.Chronicle.Contracts.Branches.BranchStatus
@@ -1731,71 +1971,79 @@ var file_branches_proto_goTypes = []any{
 	(*BranchHistoryEntryResponse)(nil),                         // 4: Cratis.Chronicle.Contracts.Branches.BranchHistoryEntryResponse
 	(*BranchInformationResponse)(nil),                          // 5: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse
 	(*CommandResult)(nil),                                      // 6: Cratis.Chronicle.Contracts.Branches.CommandResult
-	(*DiscardBranchRequest)(nil),                               // 7: Cratis.Chronicle.Contracts.Branches.DiscardBranchRequest
-	(*GetBranchHistoryRequest)(nil),                            // 8: Cratis.Chronicle.Contracts.Branches.GetBranchHistoryRequest
-	(*GetBranchRequest)(nil),                                   // 9: Cratis.Chronicle.Contracts.Branches.GetBranchRequest
-	(*GetOpenBranchesRequest)(nil),                             // 10: Cratis.Chronicle.Contracts.Branches.GetOpenBranchesRequest
-	(*MergeBranchRequest)(nil),                                 // 11: Cratis.Chronicle.Contracts.Branches.MergeBranchRequest
-	(*MergeRehearsalRequest)(nil),                              // 12: Cratis.Chronicle.Contracts.Branches.MergeRehearsalRequest
-	(*QueryResult_BranchInformationResponse)(nil),              // 13: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse
-	(*QueryResult_IEnumerable_BranchHistoryEntryResponse)(nil), // 14: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse
-	(*QueryResult_IEnumerable_BranchInformationResponse)(nil),  // 15: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse
-	(*RegisterRehearsalRequest)(nil),                           // 16: Cratis.Chronicle.Contracts.Branches.RegisterRehearsalRequest
-	(*RenewBranchRequest)(nil),                                 // 17: Cratis.Chronicle.Contracts.Branches.RenewBranchRequest
-	(*SerializableDateTimeOffset)(nil),                         // 18: Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
-	(*StartBranchRequest)(nil),                                 // 19: Cratis.Chronicle.Contracts.Branches.StartBranchRequest
-	(*ValidationResult)(nil),                                   // 20: Cratis.Chronicle.Contracts.Branches.ValidationResult
-	(*bcl.TimeSpan)(nil),                                       // 21: bcl.TimeSpan
-	(*bcl.Guid)(nil),                                           // 22: bcl.Guid
+	(*CommandResult_DiscardRehearsalResponse)(nil),             // 7: Cratis.Chronicle.Contracts.Branches.CommandResult_DiscardRehearsalResponse
+	(*DiscardBranchRequest)(nil),                               // 8: Cratis.Chronicle.Contracts.Branches.DiscardBranchRequest
+	(*DiscardRehearsalRequest)(nil),                            // 9: Cratis.Chronicle.Contracts.Branches.DiscardRehearsalRequest
+	(*DiscardRehearsalResponse)(nil),                           // 10: Cratis.Chronicle.Contracts.Branches.DiscardRehearsalResponse
+	(*GetBranchHistoryRequest)(nil),                            // 11: Cratis.Chronicle.Contracts.Branches.GetBranchHistoryRequest
+	(*GetBranchRequest)(nil),                                   // 12: Cratis.Chronicle.Contracts.Branches.GetBranchRequest
+	(*GetOpenBranchesRequest)(nil),                             // 13: Cratis.Chronicle.Contracts.Branches.GetOpenBranchesRequest
+	(*MergeBranchRequest)(nil),                                 // 14: Cratis.Chronicle.Contracts.Branches.MergeBranchRequest
+	(*MergeRehearsalRequest)(nil),                              // 15: Cratis.Chronicle.Contracts.Branches.MergeRehearsalRequest
+	(*QueryResult_BranchInformationResponse)(nil),              // 16: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse
+	(*QueryResult_IEnumerable_BranchHistoryEntryResponse)(nil), // 17: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse
+	(*QueryResult_IEnumerable_BranchInformationResponse)(nil),  // 18: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse
+	(*RegisterRehearsalRequest)(nil),                           // 19: Cratis.Chronicle.Contracts.Branches.RegisterRehearsalRequest
+	(*RenewBranchRequest)(nil),                                 // 20: Cratis.Chronicle.Contracts.Branches.RenewBranchRequest
+	(*SerializableDateTimeOffset)(nil),                         // 21: Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
+	(*StartBranchRequest)(nil),                                 // 22: Cratis.Chronicle.Contracts.Branches.StartBranchRequest
+	(*ValidationResult)(nil),                                   // 23: Cratis.Chronicle.Contracts.Branches.ValidationResult
+	(*bcl.TimeSpan)(nil),                                       // 24: bcl.TimeSpan
+	(*bcl.Guid)(nil),                                           // 25: bcl.Guid
 }
 var file_branches_proto_depIdxs = []int32{
-	18, // 0: Cratis.Chronicle.Contracts.Branches.BranchHistoryEntryResponse.Occurred:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
+	21, // 0: Cratis.Chronicle.Contracts.Branches.BranchHistoryEntryResponse.Occurred:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
 	0,  // 1: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.Kind:type_name -> Cratis.Chronicle.Contracts.Branches.BranchKind
-	21, // 2: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.LeaseDuration:type_name -> bcl.TimeSpan
-	21, // 3: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.GracePeriod:type_name -> bcl.TimeSpan
+	24, // 2: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.LeaseDuration:type_name -> bcl.TimeSpan
+	24, // 3: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.GracePeriod:type_name -> bcl.TimeSpan
 	1,  // 4: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.Status:type_name -> Cratis.Chronicle.Contracts.Branches.BranchStatus
-	18, // 5: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.Started:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
-	18, // 6: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.LeaseExpires:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
-	18, // 7: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.LastChanged:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
-	22, // 8: Cratis.Chronicle.Contracts.Branches.CommandResult.CorrelationId:type_name -> bcl.Guid
-	20, // 9: Cratis.Chronicle.Contracts.Branches.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
-	22, // 10: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse.CorrelationId:type_name -> bcl.Guid
-	20, // 11: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
-	5,  // 12: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse.Data:type_name -> Cratis.Chronicle.Contracts.Branches.BranchInformationResponse
-	22, // 13: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse.CorrelationId:type_name -> bcl.Guid
-	20, // 14: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
-	4,  // 15: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse.Data:type_name -> Cratis.Chronicle.Contracts.Branches.BranchHistoryEntryResponse
-	22, // 16: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse.CorrelationId:type_name -> bcl.Guid
-	20, // 17: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
-	5,  // 18: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse.Data:type_name -> Cratis.Chronicle.Contracts.Branches.BranchInformationResponse
-	21, // 19: Cratis.Chronicle.Contracts.Branches.StartBranchRequest.LeaseDuration:type_name -> bcl.TimeSpan
-	21, // 20: Cratis.Chronicle.Contracts.Branches.StartBranchRequest.GracePeriod:type_name -> bcl.TimeSpan
-	2,  // 21: Cratis.Chronicle.Contracts.Branches.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResultSeverity
-	3,  // 22: Cratis.Chronicle.Contracts.Branches.Branches.AllBranches:input_type -> Cratis.Chronicle.Contracts.Branches.AllBranchesRequest
-	7,  // 23: Cratis.Chronicle.Contracts.Branches.Branches.DiscardBranch:input_type -> Cratis.Chronicle.Contracts.Branches.DiscardBranchRequest
-	9,  // 24: Cratis.Chronicle.Contracts.Branches.Branches.GetBranch:input_type -> Cratis.Chronicle.Contracts.Branches.GetBranchRequest
-	8,  // 25: Cratis.Chronicle.Contracts.Branches.Branches.GetBranchHistory:input_type -> Cratis.Chronicle.Contracts.Branches.GetBranchHistoryRequest
-	10, // 26: Cratis.Chronicle.Contracts.Branches.Branches.GetOpenBranches:input_type -> Cratis.Chronicle.Contracts.Branches.GetOpenBranchesRequest
-	11, // 27: Cratis.Chronicle.Contracts.Branches.Branches.MergeBranch:input_type -> Cratis.Chronicle.Contracts.Branches.MergeBranchRequest
-	12, // 28: Cratis.Chronicle.Contracts.Branches.Branches.MergeRehearsal:input_type -> Cratis.Chronicle.Contracts.Branches.MergeRehearsalRequest
-	16, // 29: Cratis.Chronicle.Contracts.Branches.Branches.RegisterRehearsal:input_type -> Cratis.Chronicle.Contracts.Branches.RegisterRehearsalRequest
-	17, // 30: Cratis.Chronicle.Contracts.Branches.Branches.RenewBranch:input_type -> Cratis.Chronicle.Contracts.Branches.RenewBranchRequest
-	19, // 31: Cratis.Chronicle.Contracts.Branches.Branches.StartBranch:input_type -> Cratis.Chronicle.Contracts.Branches.StartBranchRequest
-	15, // 32: Cratis.Chronicle.Contracts.Branches.Branches.AllBranches:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse
-	6,  // 33: Cratis.Chronicle.Contracts.Branches.Branches.DiscardBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
-	13, // 34: Cratis.Chronicle.Contracts.Branches.Branches.GetBranch:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse
-	14, // 35: Cratis.Chronicle.Contracts.Branches.Branches.GetBranchHistory:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse
-	15, // 36: Cratis.Chronicle.Contracts.Branches.Branches.GetOpenBranches:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse
-	6,  // 37: Cratis.Chronicle.Contracts.Branches.Branches.MergeBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
-	6,  // 38: Cratis.Chronicle.Contracts.Branches.Branches.MergeRehearsal:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
-	6,  // 39: Cratis.Chronicle.Contracts.Branches.Branches.RegisterRehearsal:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
-	6,  // 40: Cratis.Chronicle.Contracts.Branches.Branches.RenewBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
-	6,  // 41: Cratis.Chronicle.Contracts.Branches.Branches.StartBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
-	32, // [32:42] is the sub-list for method output_type
-	22, // [22:32] is the sub-list for method input_type
-	22, // [22:22] is the sub-list for extension type_name
-	22, // [22:22] is the sub-list for extension extendee
-	0,  // [0:22] is the sub-list for field type_name
+	21, // 5: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.Started:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
+	21, // 6: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.LeaseExpires:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
+	21, // 7: Cratis.Chronicle.Contracts.Branches.BranchInformationResponse.LastChanged:type_name -> Cratis.Chronicle.Contracts.Branches.SerializableDateTimeOffset
+	25, // 8: Cratis.Chronicle.Contracts.Branches.CommandResult.CorrelationId:type_name -> bcl.Guid
+	23, // 9: Cratis.Chronicle.Contracts.Branches.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
+	25, // 10: Cratis.Chronicle.Contracts.Branches.CommandResult_DiscardRehearsalResponse.CorrelationId:type_name -> bcl.Guid
+	23, // 11: Cratis.Chronicle.Contracts.Branches.CommandResult_DiscardRehearsalResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
+	10, // 12: Cratis.Chronicle.Contracts.Branches.CommandResult_DiscardRehearsalResponse.Response:type_name -> Cratis.Chronicle.Contracts.Branches.DiscardRehearsalResponse
+	25, // 13: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse.CorrelationId:type_name -> bcl.Guid
+	23, // 14: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
+	5,  // 15: Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse.Data:type_name -> Cratis.Chronicle.Contracts.Branches.BranchInformationResponse
+	25, // 16: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse.CorrelationId:type_name -> bcl.Guid
+	23, // 17: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
+	4,  // 18: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse.Data:type_name -> Cratis.Chronicle.Contracts.Branches.BranchHistoryEntryResponse
+	25, // 19: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse.CorrelationId:type_name -> bcl.Guid
+	23, // 20: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResult
+	5,  // 21: Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse.Data:type_name -> Cratis.Chronicle.Contracts.Branches.BranchInformationResponse
+	24, // 22: Cratis.Chronicle.Contracts.Branches.StartBranchRequest.LeaseDuration:type_name -> bcl.TimeSpan
+	24, // 23: Cratis.Chronicle.Contracts.Branches.StartBranchRequest.GracePeriod:type_name -> bcl.TimeSpan
+	2,  // 24: Cratis.Chronicle.Contracts.Branches.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Branches.ValidationResultSeverity
+	3,  // 25: Cratis.Chronicle.Contracts.Branches.Branches.AllBranches:input_type -> Cratis.Chronicle.Contracts.Branches.AllBranchesRequest
+	8,  // 26: Cratis.Chronicle.Contracts.Branches.Branches.DiscardBranch:input_type -> Cratis.Chronicle.Contracts.Branches.DiscardBranchRequest
+	9,  // 27: Cratis.Chronicle.Contracts.Branches.Branches.DiscardRehearsal:input_type -> Cratis.Chronicle.Contracts.Branches.DiscardRehearsalRequest
+	12, // 28: Cratis.Chronicle.Contracts.Branches.Branches.GetBranch:input_type -> Cratis.Chronicle.Contracts.Branches.GetBranchRequest
+	11, // 29: Cratis.Chronicle.Contracts.Branches.Branches.GetBranchHistory:input_type -> Cratis.Chronicle.Contracts.Branches.GetBranchHistoryRequest
+	13, // 30: Cratis.Chronicle.Contracts.Branches.Branches.GetOpenBranches:input_type -> Cratis.Chronicle.Contracts.Branches.GetOpenBranchesRequest
+	14, // 31: Cratis.Chronicle.Contracts.Branches.Branches.MergeBranch:input_type -> Cratis.Chronicle.Contracts.Branches.MergeBranchRequest
+	15, // 32: Cratis.Chronicle.Contracts.Branches.Branches.MergeRehearsal:input_type -> Cratis.Chronicle.Contracts.Branches.MergeRehearsalRequest
+	19, // 33: Cratis.Chronicle.Contracts.Branches.Branches.RegisterRehearsal:input_type -> Cratis.Chronicle.Contracts.Branches.RegisterRehearsalRequest
+	20, // 34: Cratis.Chronicle.Contracts.Branches.Branches.RenewBranch:input_type -> Cratis.Chronicle.Contracts.Branches.RenewBranchRequest
+	22, // 35: Cratis.Chronicle.Contracts.Branches.Branches.StartBranch:input_type -> Cratis.Chronicle.Contracts.Branches.StartBranchRequest
+	18, // 36: Cratis.Chronicle.Contracts.Branches.Branches.AllBranches:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse
+	6,  // 37: Cratis.Chronicle.Contracts.Branches.Branches.DiscardBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
+	7,  // 38: Cratis.Chronicle.Contracts.Branches.Branches.DiscardRehearsal:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult_DiscardRehearsalResponse
+	16, // 39: Cratis.Chronicle.Contracts.Branches.Branches.GetBranch:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_BranchInformationResponse
+	17, // 40: Cratis.Chronicle.Contracts.Branches.Branches.GetBranchHistory:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchHistoryEntryResponse
+	18, // 41: Cratis.Chronicle.Contracts.Branches.Branches.GetOpenBranches:output_type -> Cratis.Chronicle.Contracts.Branches.QueryResult_IEnumerable_BranchInformationResponse
+	6,  // 42: Cratis.Chronicle.Contracts.Branches.Branches.MergeBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
+	6,  // 43: Cratis.Chronicle.Contracts.Branches.Branches.MergeRehearsal:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
+	6,  // 44: Cratis.Chronicle.Contracts.Branches.Branches.RegisterRehearsal:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
+	6,  // 45: Cratis.Chronicle.Contracts.Branches.Branches.RenewBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
+	6,  // 46: Cratis.Chronicle.Contracts.Branches.Branches.StartBranch:output_type -> Cratis.Chronicle.Contracts.Branches.CommandResult
+	36, // [36:47] is the sub-list for method output_type
+	25, // [25:36] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_branches_proto_init() }
@@ -1809,7 +2057,7 @@ func file_branches_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_branches_proto_rawDesc), len(file_branches_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   18,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

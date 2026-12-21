@@ -9,13 +9,13 @@ permissions:
 jobs:
   integration:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       GOWORK: 'off'
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.245.0-development
+        image: cratis/chronicle:19.261.2-development
         ports:
           - 35000:35000
     steps:
@@ -39,7 +39,20 @@ jobs:
         # Since kernel 19.240.0 the suite can take longer than 6 minutes: the client
         # now waits for projection registrations the kernel applies in the
         # background, and each PII erasure covers every event store the suite adds.
-        run: go test -tags=integration -count=1 -timeout=10m ./internal/integration ./chronicletest/...
+        # The package reached about 500s of its 10-minute budget in December 2026,
+        # so the budget is 14 minutes inside a 20-minute job (one kernel start).
+        # go test -json keeps per-test timings for the summary step below.
+        run: |
+          set +e
+          go test -tags=integration -count=1 -timeout=14m -json ./internal/integration ./chronicletest/... > integration-results.json
+          status=$?
+          jq -rj 'select(.Action == "output") | .Output' integration-results.json
+          exit "$status"
+      - name: Slowest integration tests
+        if: always()
+        run: |
+          test -s integration-results.json || exit 0
+          jq -r 'select((.Action == "pass" or .Action == "fail") and .Test != null and (.Test | contains("/") | not)) | "\(.Elapsed)s\t\(.Action)\t\(.Test)"' integration-results.json | sort -rn | head -15
       - name: Kernel diagnostics on failure
         if: failure()
         env:
@@ -54,7 +67,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.245.0-development
+        image: cratis/chronicle:19.261.2-development
         ports:
           - 35000:35000
         options: --label org.cratis.go-kernel-restart=${{ github.run_id }}-${{ github.run_attempt }}

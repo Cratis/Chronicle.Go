@@ -164,10 +164,30 @@ The client never retains that context or the operation scope.
 
 Call `store.PrepareSeeds(seeding.Func(...))` to build a `*chronicle.SeedBatch` from
 that store's catalog without sending it. Then call `batch.Register(ctx)`. The
-batch waits for the store's observers, retains entries after failure and consumes
-pending work only after success. Retrying it never reruns the callback; repeated
-successful calls do nothing. Prepare a new batch when correcting definitions.
-Unscoped manual entries are still global.
+batch waits for the store's observers, retains entries after a failed call and
+consumes pending work after the kernel acknowledges the command. Retrying it
+never reruns the callback; repeated successful calls do nothing. Prepare a new
+batch when correcting definitions. Unscoped manual entries are still global.
+
+## Seed a connected store
+
+`PrepareSeeds` plus `Register` works at any time after you obtain the store. It
+is the runtime counterpart of C# `IEventStore.Seeding.Register()`. `Register`
+follows this handle's current registration pass, including runtime additions
+published before the call and the rollback of a refused addition, so seeds never
+follow a refused definition. Seeding changes no definitions or revisions.
+
+A successful `Register` acknowledges the seeding command; it does not confirm
+that every event was persisted. The kernel attempts to apply global entries to
+existing namespaces during the call. For new namespaces, it applies recorded
+entries asynchronously. Seeding can be incomplete, for example if a constraint
+rejects a global seed in one namespace. Read back any seeds that must exist in
+the namespaces where you need them.
+
+Namespaced entries stay in their namespace. An identical entry appends nothing,
+and changed content appends a new event. Seeds cannot be replaced or removed.
+A consumed batch is not re-sent on reconnect, while registered seeders re-send
+their frozen request, which is harmless.
 
 ## Run the example
 

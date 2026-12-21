@@ -20,6 +20,46 @@ C# exposes `IsSuccess` and `Errors` without a disposition. Go classifies errors-
 
 A result includes correlation, whether concurrency checking actually ran, every constraint's name/type/message/details/type ID/position, all append error codes, and a client-independent observer completion target. Append success means persistence, not completed side effects. To wait for observers, append with `AppendWithMetadata`, `AppendManyWithMetadata` or `AppendBatchWithMetadata` and call `WaitForCompletion` on the result with `store.Observers()`; see [waiting for appended events to be processed](../operations.md#wait-for-appended-events-to-be-processed).
 
+## Append once
+
+Use `AppendOnce` instead of `Append` when the same intent may be submitted more
+than once. The kernel scopes the key to the store, namespace, and event
+sequence. Choose a stable, caller-owned key for that intent and reuse it with
+the same event type, generation, source, route, and content. Keys are persisted:
+never put personal data in them. A key must be nonblank and at most 512 UTF-16
+code units. Surrounding whitespace is preserved. Use `Append` for an unkeyed
+write.
+
+```go
+result, err := store.EventLog().AppendOnce(ctx, "request-27491", "customer-42",
+    CustomerRegistered{Name: "Ada"})
+if err != nil {
+    return err
+}
+if err := result.Err(); err != nil {
+    return err
+}
+```
+
+`AppendOnceResult` embeds `AppendResult` and adds `Outcome`. Read it only when
+`Disposition` is `Committed`. `OutcomeCommitted` confirms a new commit.
+`OutcomeAlreadyAppended` confirms that an earlier append settled the key and
+returns its original position.
+`OutcomeAlreadyAppendedAfterErasure` also returns the original position;
+no event was written and no erased data was restored. A replay does not rerun
+concurrency checks on the original append. See the compiling
+[`ExampleSequence_AppendOnce`](../../eventsequences/idempotency_test.go).
+
+A different append with the same key can be rejected. Inspect `result.Err()`
+with `errors.Is` and `ErrIdempotencyKeyConflict`, `ErrIdempotencyKeyUnsettled`,
+or `ErrIdempotencyKeyUnverifiable`; `result.Errors` retains the kernel's
+original diagnostics. The SDK never retries a write automatically.
+
+The kernel must advertise `idempotent-appends` during compatibility preflight.
+If it does not, or does not implement the keyed RPC, the append returns
+`ErrUnsupported` without falling back to an unkeyed write. Keyed batches,
+schedules, and compensations are not supported yet.
+
 ## Choose a concurrency expectation
 
 | Expectation | Behavior |
@@ -78,6 +118,37 @@ Use `WithRoute`, `WithOccurred`, `WithSubject`, `WithTags`, `WithNamedTags` and 
 Named tags retain exact name/value pairs. A name must be nonblank; an empty value is valid. Identical records are coalesced without flattening values to strings or losing distinct values under one name.
 
 For more than one event, use [atomic batches](batches.md). Enrichment hooks and field-derived subjects are supported; field-derived routing is not yet implemented. Use explicit [units of work](unit-of-work.md), [constraint declarations](constraints.md) and the scoped append notifications below. Use only the supported options; unimplemented field tags fail explicitly. See [parity and limitations](../parity.md).
+
+## Add dynamic named tags
+
+Use `chronicle.WithEventTagEnrichers` when creating the client to register functions
+that return named tags for each event. Each `events.EventTagEnricher` receives the
+selected audit context, event store, sequence, source, registered type, read-only
+event value and a private copy of the event's deduplicated explicit tags.
+Enrichers do not see ambient tags or tags returned by earlier enrichers.
+
+Use `events.WithAmbientTags` to apply tags to appends made with a derived context:
+
+```go
+ctx = events.WithAmbientTags(ctx, events.NamedTag{Name: "region", Value: "north"})
+```
+
+Pass the derived context when calling append or preparing an event. Nested scopes
+add their tags after the parent's and leave the parent unchanged.
+
+Tags are sent in this order: per-entry tags, per-call tags, ambient tags (outer
+scopes first), then enricher tags in registration order. The first occurrence of
+an exact name/value pair wins. Different values for the same name are retained;
+this order does not make one value override another. Ambient and enricher tags
+use the same validation as explicit named tags. Ambient `audience` applies only
+to the outbox; Go does not implement .NET `[Audience]` type or property declarations.
+An explicit or enricher-supplied `audience` tag is not subject to that ambient rule.
+
+An invalid tag or enricher failure prevents an append RPC. Enricher errors are
+reported as preparation errors without exposing callback error details. Prepared
+batches and staged events capture tags at preparation time; committing does not
+read a new ambient scope or run the enrichers again. Streaming imports do not
+apply dynamic tags.
 
 ## Attribute an append to a registered source
 

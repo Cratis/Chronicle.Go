@@ -10,6 +10,12 @@ convention discovery, replay policies, returned effects and scoped activation.
 
 For the basic path, use the [plain closure](#plain-go-first), then follow [connection, delivery and shutdown](#delivery-failure-and-shutdown). Before running the example, read its development-only settings and the [version-specific first-append limits](#wait-for-observers-before-the-first-append). [Convention discovery](#convention-based-reactors) and [dependency injection](#dependency-injection-is-opt-in) are optional alternatives, not additional setup steps.
 
+## Generated registration
+
+The optional [`chroniclegen` preview](registration-generation.md#reactor-constructors)
+writes ordinary SDK calls for marked convention-based event reactors. Use generated
+or manual registration for a reactor, not both.
+
 ## Plain Go first
 
 The [complete program](https://github.com/Cratis/Chronicle.Go/blob/main/examples/reactors/main.go) registers `OrderPlaced`,
@@ -35,6 +41,61 @@ callbacks, use `chronicle.RegisterReactorHandlers(registry, id, []reactors.Handl
 Reactors run in rehearsals as in production, but not in branches. To run a
 reactor in branches with a given name, add `reactors.RunsInBranch(name)`; see
 [rehearsals and branches](rehearsals.md#reactors).
+
+## Add a reactor to a connected store
+
+`store.RegisterReactor(ctx, declaration)` adds one new reactor after an
+`EventStore` exists. Build the declaration with `reactors.Define`,
+`reactors.DefineHandler` or `reactors.DefineHandlers`; its events must already
+belong to the store's catalog. It is compiled like a startup reactor, with the
+registry's middleware and side-effect handlers. The addition itself sends no
+read-model or projection definition. Its registration pass may still replay
+outstanding definitions (a queued or failed earlier addition, or a reconnect),
+and an identity used by a graph counts as already registered.
+`WithSkipKeepAlive` refuses runtime reactor additions before publication.
+
+```go
+declaration, err := reactors.DefineHandler("audit", func(ctx context.Context, e OrderPlaced) error { return nil })
+if err != nil {
+    return err
+}
+registration, err := store.RegisterReactor(ctx, declaration)
+```
+
+`ReactorRegistration.Published` says the addition belongs to the retained
+store-wide state. A confirmed opening refusal rolls back an unacknowledged
+addition and returns `Published=false`. Use `WaitForRegistration` to retry a
+retained declaration. `Outcome` reports this namespace's registration pass.
+When the reactor is eligible, success means the observer registration was sent,
+not that the kernel accepted it or that the reactor caught up. The reactor is
+retained across reconnect without running its constructor again.
+
+Before a dependent write, call `registration.Wait(ctx)` if the addition was
+published. It returns `nil` for a registered addition or a `RegistrationError`
+after rollback, even if the registering call was canceled. When a refused Open
+can trigger rollback, the disposition depends on the first eligible Open. A
+branch skips reactors without `RunsInBranch`: its pass can succeed while the
+receipt remains pending. Call `WaitForRegistration` on an eligible namespace
+such as main to attempt registration there. If main's handle was evicted and no
+eligible namespace attempts registration, `Wait(ctx)` can remain pending until
+`ctx` ends. `Wait` does not prove observer attachment or catch-up. `WaitForRegistration` can succeed on the store's
+replacement snapshot after rollback, while the original receipt reports the
+refusal.
+
+- **Other namespaces:** the reactor is published to the whole store. The handle
+  awaits the observer's registration only if its namespace admits the reactor.
+  Other eligible cached namespaces attach on their next registration pass
+  (`WaitForRegistration`, `Ready` or reconnect).
+- **Decision guards:** publication invalidates every previously issued decision
+  guard in the store, as a runtime projection does.
+- **Refused:** an identity already used by any observer, a source store other
+  than this one or an inbox sequence (`ErrUnsupported`), and any addition after
+  `ErrDestructiveRegistrationUnknown`.
+- **Not supported:** replacement and re-registering an unregistered ID. To seed
+  after connect, use [`PrepareSeeds`](events/seeding.md#seed-a-connected-store).
+  See [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store) and
+  [`RegisterConstraint`](events/constraints.md#add-a-constraint-to-a-connected-store)
+  for other supported additions.
 
 ## Delivery, failure and shutdown
 
@@ -101,41 +162,18 @@ any events exist for the keys involved. `observation.Active` means the observer 
 active, not necessarily caught up. The wait does not protect observers added later
 or after a reconnect.
 
-### Known limitation: catch-up across partitions
+### Catch-up across partitions
 
-Chronicle has an open defect,
-[Chronicle#4583](https://github.com/Cratis/Chronicle/issues/4583), that the
-pinned kernel does not fix. When an observer catches up several partitions (event
-source IDs) at once, an event for one partition that arrives after that
-partition's catch-up has finished, while another partition is still catching up,
-can be skipped. The observer's position moves past it and nothing reads it again.
-It applies to reactors and reducers:
+Chronicle 19.254.0 fixes [Chronicle#4583](https://github.com/Cratis/Chronicle/issues/4583):
+reactors and reducers on earlier kernels could miss an event for one partition
+while another partition was still catching up. `Active` still does not mean an
+observer has caught up.
 
-- a reactor can miss the side effect for that event;
-- a reducer's read model can stay stale for that partition.
-
-The client cannot repair this, and waiting for observers to be `Active` before
-appending is **not** a fix: `Active` does not mean caught up, and the catch-up can
-start after the wait. Until a kernel with a fix is pinned:
-
-- reconcile effects that matter against the authoritative event history, for
-  example by reading the partition with `store.EventLog().ReadSource`;
-- replay the observer when you detect a gap, and keep handlers idempotent so a
-  replay or repeat is safe.
-
-The upstream issue holds the code-path analysis. Events excluded by the
-observer's filters can move the catch-up position further and widen the window.
-`TestKernelCatchUpAcrossPartitionsDeliversEveryEvent` covers this case across
-several partitions, one of them with only filtered events left. It is skipped by
-default: the race depends on kernel scheduling and storage-cursor timing that the
-client cannot control, so it cannot be made to reproduce, or to rule the defect
-out, deterministically. Set `CHRONICLE_CATCHUP_PARTITION_WITNESS=1` to run it
-against a kernel. Earlier repeated-run symptoms, such as a stale projection while
-the observer had advanced, are unconfirmed for this mechanism. Projections catch
-up through a single step and their variant is tracked separately in
-[Chronicle#4600](https://github.com/Cratis/Chronicle/issues/4600). This section
-and the witness's default skip are removed when a kernel bump
-([#96](https://github.com/Cratis/Chronicle.Go/issues/96)) pins a fixed kernel.
+`TestKernelCatchUpAcrossPartitionsDeliversEveryEvent` checks reactor delivery and
+reducer state across several partitions, including one with only filtered events
+left. It runs by default on the pinned kernel, but the old race cannot be forced
+deterministically from the client. Projections use a separate catch-up path,
+tracked in [Chronicle#4600](https://github.com/Cratis/Chronicle/issues/4600).
 
 Events execute in received order, with no application queue. A failed event stops
 the batch; the result names only the last successful sequence number, or

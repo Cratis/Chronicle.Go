@@ -16,6 +16,8 @@
       href: events/event-types.md
     - name: Event evolution
       href: events/evolution.md
+    - name: Generate Chronicle registrations
+      href: registration-generation.md
     - name: Appending events
       href: events/appending-events.md
     - name: Enrichment and auditing
@@ -96,3 +98,5 @@
   href: releases.md
 - name: Module policy
   href: module-policy.md
+- name: C# analyzer invariants
+  href: analyzer-invariants.md

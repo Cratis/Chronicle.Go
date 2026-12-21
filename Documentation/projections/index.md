@@ -85,8 +85,8 @@ is not a sink-completion signal. Always check `Exists` before using `Value`.
 An open kernel issue,
 [Chronicle#4600](https://github.com/Cratis/Chronicle/issues/4600), tracks a
 projection catch-up that can skip an event for a catching-up partition. It is
-tracked separately from the reactor and reducer
-[catch-up limitation](../reactors.md#known-limitation-catch-up-across-partitions)
+tracked separately from the fixed reactor and reducer
+[catch-up defect](../reactors.md#catch-up-across-partitions)
 and is not asserted to share its mechanism.
 The example uses development TLS settings and leaves its store in the development
 kernel; use a disposable kernel for repeat runs, not production credentials/data.

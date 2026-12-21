@@ -86,6 +86,9 @@ func TestRuntimeProjectionPublishesStoreRootAndRetainsOldReaders(t *testing.T) {
 	if err != nil || !result.Published || !result.Outcome.IsSuccess() {
 		t.Fatalf("%+v %v", result, err)
 	}
+	if err := result.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
 	modelRequest, projectionRequest := <-models, <-projectionsSent
 	if len(modelRequest.ReadModels) != 1 || len(projectionRequest.Projections) != 1 || projectionRequest.FullSet {
 		t.Fatal("addition was not model-first additive delta")

@@ -1323,6 +1323,334 @@ func (x *FailedPartitionAttempt) GetKind() FailureKind {
 	return FailureKind_FAILURE_KIND_Unknown
 }
 
+type FailedPartitionAttemptDetails struct {
+	state          protoimpl.MessageState      `protogen:"open.v1"`
+	Occurred       *SerializableDateTimeOffset `protobuf:"bytes,1,opt,name=Occurred,proto3" json:"Occurred,omitempty"`
+	SequenceNumber uint64                      `protobuf:"varint,2,opt,name=SequenceNumber,proto3" json:"SequenceNumber,omitempty"`
+	Messages       []string                    `protobuf:"bytes,3,rep,name=Messages,proto3" json:"Messages,omitempty"`
+	StackTrace     string                      `protobuf:"bytes,4,opt,name=StackTrace,proto3" json:"StackTrace,omitempty"`
+	Kind           FailureKind                 `protobuf:"varint,5,opt,name=Kind,proto3,enum=Cratis.Chronicle.Contracts.Observation.FailureKind" json:"Kind,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *FailedPartitionAttemptDetails) Reset() {
+	*x = FailedPartitionAttemptDetails{}
+	mi := &file_observation_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailedPartitionAttemptDetails) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailedPartitionAttemptDetails) ProtoMessage() {}
+
+func (x *FailedPartitionAttemptDetails) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailedPartitionAttemptDetails.ProtoReflect.Descriptor instead.
+func (*FailedPartitionAttemptDetails) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *FailedPartitionAttemptDetails) GetOccurred() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.Occurred
+	}
+	return nil
+}
+
+func (x *FailedPartitionAttemptDetails) GetSequenceNumber() uint64 {
+	if x != nil {
+		return x.SequenceNumber
+	}
+	return 0
+}
+
+func (x *FailedPartitionAttemptDetails) GetMessages() []string {
+	if x != nil {
+		return x.Messages
+	}
+	return nil
+}
+
+func (x *FailedPartitionAttemptDetails) GetStackTrace() string {
+	if x != nil {
+		return x.StackTrace
+	}
+	return ""
+}
+
+func (x *FailedPartitionAttemptDetails) GetKind() FailureKind {
+	if x != nil {
+		return x.Kind
+	}
+	return FailureKind_FAILURE_KIND_Unknown
+}
+
+type FailedPartitionDetailResponse struct {
+	state         protoimpl.MessageState           `protogen:"open.v1"`
+	Id            *bcl.Guid                        `protobuf:"bytes,1,opt,name=Id,proto3" json:"Id,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	ObserverId    string                           `protobuf:"bytes,2,opt,name=ObserverId,proto3" json:"ObserverId,omitempty"`
+	Partition     string                           `protobuf:"bytes,3,opt,name=Partition,proto3" json:"Partition,omitempty"`
+	IsResolved    bool                             `protobuf:"varint,4,opt,name=IsResolved,proto3" json:"IsResolved,omitempty"`
+	IsQuarantined bool                             `protobuf:"varint,5,opt,name=IsQuarantined,proto3" json:"IsQuarantined,omitempty"`
+	Attempts      []*FailedPartitionAttemptDetails `protobuf:"bytes,6,rep,name=Attempts,proto3" json:"Attempts,omitempty"`
+	Found         bool                             `protobuf:"varint,7,opt,name=Found,proto3" json:"Found,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FailedPartitionDetailResponse) Reset() {
+	*x = FailedPartitionDetailResponse{}
+	mi := &file_observation_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailedPartitionDetailResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailedPartitionDetailResponse) ProtoMessage() {}
+
+func (x *FailedPartitionDetailResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailedPartitionDetailResponse.ProtoReflect.Descriptor instead.
+func (*FailedPartitionDetailResponse) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *FailedPartitionDetailResponse) GetId() *bcl.Guid {
+	if x != nil {
+		return x.Id
+	}
+	return nil
+}
+
+func (x *FailedPartitionDetailResponse) GetObserverId() string {
+	if x != nil {
+		return x.ObserverId
+	}
+	return ""
+}
+
+func (x *FailedPartitionDetailResponse) GetPartition() string {
+	if x != nil {
+		return x.Partition
+	}
+	return ""
+}
+
+func (x *FailedPartitionDetailResponse) GetIsResolved() bool {
+	if x != nil {
+		return x.IsResolved
+	}
+	return false
+}
+
+func (x *FailedPartitionDetailResponse) GetIsQuarantined() bool {
+	if x != nil {
+		return x.IsQuarantined
+	}
+	return false
+}
+
+func (x *FailedPartitionDetailResponse) GetAttempts() []*FailedPartitionAttemptDetails {
+	if x != nil {
+		return x.Attempts
+	}
+	return nil
+}
+
+func (x *FailedPartitionDetailResponse) GetFound() bool {
+	if x != nil {
+		return x.Found
+	}
+	return false
+}
+
+type FailedPartitionListItem struct {
+	state            protoimpl.MessageState      `protogen:"open.v1"`
+	Id               *bcl.Guid                   `protobuf:"bytes,1,opt,name=Id,proto3" json:"Id,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	ObserverId       string                      `protobuf:"bytes,2,opt,name=ObserverId,proto3" json:"ObserverId,omitempty"`
+	Partition        string                      `protobuf:"bytes,3,opt,name=Partition,proto3" json:"Partition,omitempty"`
+	IsResolved       bool                        `protobuf:"varint,4,opt,name=IsResolved,proto3" json:"IsResolved,omitempty"`
+	IsQuarantined    bool                        `protobuf:"varint,5,opt,name=IsQuarantined,proto3" json:"IsQuarantined,omitempty"`
+	AttemptCount     int32                       `protobuf:"varint,6,opt,name=AttemptCount,proto3" json:"AttemptCount,omitempty"`
+	LastAttemptAt    *SerializableDateTimeOffset `protobuf:"bytes,7,opt,name=LastAttemptAt,proto3" json:"LastAttemptAt,omitempty"`
+	LastErrorGlimpse string                      `protobuf:"bytes,8,opt,name=LastErrorGlimpse,proto3" json:"LastErrorGlimpse,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *FailedPartitionListItem) Reset() {
+	*x = FailedPartitionListItem{}
+	mi := &file_observation_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailedPartitionListItem) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailedPartitionListItem) ProtoMessage() {}
+
+func (x *FailedPartitionListItem) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailedPartitionListItem.ProtoReflect.Descriptor instead.
+func (*FailedPartitionListItem) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *FailedPartitionListItem) GetId() *bcl.Guid {
+	if x != nil {
+		return x.Id
+	}
+	return nil
+}
+
+func (x *FailedPartitionListItem) GetObserverId() string {
+	if x != nil {
+		return x.ObserverId
+	}
+	return ""
+}
+
+func (x *FailedPartitionListItem) GetPartition() string {
+	if x != nil {
+		return x.Partition
+	}
+	return ""
+}
+
+func (x *FailedPartitionListItem) GetIsResolved() bool {
+	if x != nil {
+		return x.IsResolved
+	}
+	return false
+}
+
+func (x *FailedPartitionListItem) GetIsQuarantined() bool {
+	if x != nil {
+		return x.IsQuarantined
+	}
+	return false
+}
+
+func (x *FailedPartitionListItem) GetAttemptCount() int32 {
+	if x != nil {
+		return x.AttemptCount
+	}
+	return 0
+}
+
+func (x *FailedPartitionListItem) GetLastAttemptAt() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.LastAttemptAt
+	}
+	return nil
+}
+
+func (x *FailedPartitionListItem) GetLastErrorGlimpse() string {
+	if x != nil {
+		return x.LastErrorGlimpse
+	}
+	return ""
+}
+
+type FailedPartitionListPageResponse struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Items         []*FailedPartitionListItem `protobuf:"bytes,1,rep,name=Items,proto3" json:"Items,omitempty"`
+	TotalCount    int64                      `protobuf:"varint,2,opt,name=TotalCount,proto3" json:"TotalCount,omitempty"`
+	Next          *bcl.Guid                  `protobuf:"bytes,3,opt,name=Next,proto3" json:"Next,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FailedPartitionListPageResponse) Reset() {
+	*x = FailedPartitionListPageResponse{}
+	mi := &file_observation_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FailedPartitionListPageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FailedPartitionListPageResponse) ProtoMessage() {}
+
+func (x *FailedPartitionListPageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FailedPartitionListPageResponse.ProtoReflect.Descriptor instead.
+func (*FailedPartitionListPageResponse) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *FailedPartitionListPageResponse) GetItems() []*FailedPartitionListItem {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *FailedPartitionListPageResponse) GetTotalCount() int64 {
+	if x != nil {
+		return x.TotalCount
+	}
+	return 0
+}
+
+func (x *FailedPartitionListPageResponse) GetNext() *bcl.Guid {
+	if x != nil {
+		return x.Next
+	}
+	return nil
+}
+
 type FastForward struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	EventStore      string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -1335,7 +1663,7 @@ type FastForward struct {
 
 func (x *FastForward) Reset() {
 	*x = FastForward{}
-	mi := &file_observation_proto_msgTypes[10]
+	mi := &file_observation_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1347,7 +1675,7 @@ func (x *FastForward) String() string {
 func (*FastForward) ProtoMessage() {}
 
 func (x *FastForward) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[10]
+	mi := &file_observation_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1360,7 +1688,7 @@ func (x *FastForward) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FastForward.ProtoReflect.Descriptor instead.
 func (*FastForward) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{10}
+	return file_observation_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *FastForward) GetEventStore() string {
@@ -1402,7 +1730,7 @@ type FastForwardResponse struct {
 
 func (x *FastForwardResponse) Reset() {
 	*x = FastForwardResponse{}
-	mi := &file_observation_proto_msgTypes[11]
+	mi := &file_observation_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1414,7 +1742,7 @@ func (x *FastForwardResponse) String() string {
 func (*FastForwardResponse) ProtoMessage() {}
 
 func (x *FastForwardResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[11]
+	mi := &file_observation_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1427,7 +1755,7 @@ func (x *FastForwardResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FastForwardResponse.ProtoReflect.Descriptor instead.
 func (*FastForwardResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{11}
+	return file_observation_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *FastForwardResponse) GetOutcome() FastForwardOutcome {
@@ -1463,7 +1791,7 @@ type GetConnectedClientsForObserverRequest struct {
 
 func (x *GetConnectedClientsForObserverRequest) Reset() {
 	*x = GetConnectedClientsForObserverRequest{}
-	mi := &file_observation_proto_msgTypes[12]
+	mi := &file_observation_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1475,7 +1803,7 @@ func (x *GetConnectedClientsForObserverRequest) String() string {
 func (*GetConnectedClientsForObserverRequest) ProtoMessage() {}
 
 func (x *GetConnectedClientsForObserverRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[12]
+	mi := &file_observation_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,7 +1816,7 @@ func (x *GetConnectedClientsForObserverRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use GetConnectedClientsForObserverRequest.ProtoReflect.Descriptor instead.
 func (*GetConnectedClientsForObserverRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{12}
+	return file_observation_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GetConnectedClientsForObserverRequest) GetEventStore() string {
@@ -1519,6 +1847,142 @@ func (x *GetConnectedClientsForObserverRequest) GetEventSequenceId() string {
 	return ""
 }
 
+type GetFailedPartitionDetailRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	Id            *bcl.Guid              `protobuf:"bytes,3,opt,name=Id,proto3" json:"Id,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetFailedPartitionDetailRequest) Reset() {
+	*x = GetFailedPartitionDetailRequest{}
+	mi := &file_observation_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetFailedPartitionDetailRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetFailedPartitionDetailRequest) ProtoMessage() {}
+
+func (x *GetFailedPartitionDetailRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetFailedPartitionDetailRequest.ProtoReflect.Descriptor instead.
+func (*GetFailedPartitionDetailRequest) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *GetFailedPartitionDetailRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *GetFailedPartitionDetailRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *GetFailedPartitionDetailRequest) GetId() *bcl.Guid {
+	if x != nil {
+		return x.Id
+	}
+	return nil
+}
+
+type GetFailedPartitionSummariesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	ObserverId    string                 `protobuf:"bytes,3,opt,name=ObserverId,proto3" json:"ObserverId,omitempty"`
+	After         *bcl.Guid              `protobuf:"bytes,4,opt,name=After,proto3" json:"After,omitempty"`
+	Limit         int32                  `protobuf:"varint,5,opt,name=Limit,proto3" json:"Limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetFailedPartitionSummariesRequest) Reset() {
+	*x = GetFailedPartitionSummariesRequest{}
+	mi := &file_observation_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetFailedPartitionSummariesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetFailedPartitionSummariesRequest) ProtoMessage() {}
+
+func (x *GetFailedPartitionSummariesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetFailedPartitionSummariesRequest.ProtoReflect.Descriptor instead.
+func (*GetFailedPartitionSummariesRequest) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *GetFailedPartitionSummariesRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *GetFailedPartitionSummariesRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *GetFailedPartitionSummariesRequest) GetObserverId() string {
+	if x != nil {
+		return x.ObserverId
+	}
+	return ""
+}
+
+func (x *GetFailedPartitionSummariesRequest) GetAfter() *bcl.Guid {
+	if x != nil {
+		return x.After
+	}
+	return nil
+}
+
+func (x *GetFailedPartitionSummariesRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
 type GetFailedPartitionsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -1530,7 +1994,7 @@ type GetFailedPartitionsRequest struct {
 
 func (x *GetFailedPartitionsRequest) Reset() {
 	*x = GetFailedPartitionsRequest{}
-	mi := &file_observation_proto_msgTypes[13]
+	mi := &file_observation_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1542,7 +2006,7 @@ func (x *GetFailedPartitionsRequest) String() string {
 func (*GetFailedPartitionsRequest) ProtoMessage() {}
 
 func (x *GetFailedPartitionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[13]
+	mi := &file_observation_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1555,7 +2019,7 @@ func (x *GetFailedPartitionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetFailedPartitionsRequest.ProtoReflect.Descriptor instead.
 func (*GetFailedPartitionsRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{13}
+	return file_observation_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetFailedPartitionsRequest) GetEventStore() string {
@@ -1591,7 +2055,7 @@ type GetObserverInformationRequest struct {
 
 func (x *GetObserverInformationRequest) Reset() {
 	*x = GetObserverInformationRequest{}
-	mi := &file_observation_proto_msgTypes[14]
+	mi := &file_observation_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1603,7 +2067,7 @@ func (x *GetObserverInformationRequest) String() string {
 func (*GetObserverInformationRequest) ProtoMessage() {}
 
 func (x *GetObserverInformationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[14]
+	mi := &file_observation_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1616,7 +2080,7 @@ func (x *GetObserverInformationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetObserverInformationRequest.ProtoReflect.Descriptor instead.
 func (*GetObserverInformationRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{14}
+	return file_observation_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GetObserverInformationRequest) GetEventStore() string {
@@ -1659,7 +2123,7 @@ type GetObserverLagRequest struct {
 
 func (x *GetObserverLagRequest) Reset() {
 	*x = GetObserverLagRequest{}
-	mi := &file_observation_proto_msgTypes[15]
+	mi := &file_observation_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1671,7 +2135,7 @@ func (x *GetObserverLagRequest) String() string {
 func (*GetObserverLagRequest) ProtoMessage() {}
 
 func (x *GetObserverLagRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[15]
+	mi := &file_observation_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1684,7 +2148,7 @@ func (x *GetObserverLagRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetObserverLagRequest.ProtoReflect.Descriptor instead.
 func (*GetObserverLagRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{15}
+	return file_observation_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *GetObserverLagRequest) GetEventStore() string {
@@ -1726,7 +2190,7 @@ type GetReplayableObserversForEventTypesRequest struct {
 
 func (x *GetReplayableObserversForEventTypesRequest) Reset() {
 	*x = GetReplayableObserversForEventTypesRequest{}
-	mi := &file_observation_proto_msgTypes[16]
+	mi := &file_observation_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1738,7 +2202,7 @@ func (x *GetReplayableObserversForEventTypesRequest) String() string {
 func (*GetReplayableObserversForEventTypesRequest) ProtoMessage() {}
 
 func (x *GetReplayableObserversForEventTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[16]
+	mi := &file_observation_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1751,7 +2215,7 @@ func (x *GetReplayableObserversForEventTypesRequest) ProtoReflect() protoreflect
 
 // Deprecated: Use GetReplayableObserversForEventTypesRequest.ProtoReflect.Descriptor instead.
 func (*GetReplayableObserversForEventTypesRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{16}
+	return file_observation_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetReplayableObserversForEventTypesRequest) GetEventStore() string {
@@ -1784,7 +2248,7 @@ type IEnumerable_ConnectedClient struct {
 
 func (x *IEnumerable_ConnectedClient) Reset() {
 	*x = IEnumerable_ConnectedClient{}
-	mi := &file_observation_proto_msgTypes[17]
+	mi := &file_observation_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1796,7 +2260,7 @@ func (x *IEnumerable_ConnectedClient) String() string {
 func (*IEnumerable_ConnectedClient) ProtoMessage() {}
 
 func (x *IEnumerable_ConnectedClient) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[17]
+	mi := &file_observation_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1809,7 +2273,7 @@ func (x *IEnumerable_ConnectedClient) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IEnumerable_ConnectedClient.ProtoReflect.Descriptor instead.
 func (*IEnumerable_ConnectedClient) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{17}
+	return file_observation_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *IEnumerable_ConnectedClient) GetItems() []*ConnectedClient {
@@ -1828,7 +2292,7 @@ type IEnumerable_FailedPartition struct {
 
 func (x *IEnumerable_FailedPartition) Reset() {
 	*x = IEnumerable_FailedPartition{}
-	mi := &file_observation_proto_msgTypes[18]
+	mi := &file_observation_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1840,7 +2304,7 @@ func (x *IEnumerable_FailedPartition) String() string {
 func (*IEnumerable_FailedPartition) ProtoMessage() {}
 
 func (x *IEnumerable_FailedPartition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[18]
+	mi := &file_observation_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1853,7 +2317,7 @@ func (x *IEnumerable_FailedPartition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IEnumerable_FailedPartition.ProtoReflect.Descriptor instead.
 func (*IEnumerable_FailedPartition) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{18}
+	return file_observation_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *IEnumerable_FailedPartition) GetItems() []*FailedPartition {
@@ -1872,7 +2336,7 @@ type IEnumerable_ObserverInformation struct {
 
 func (x *IEnumerable_ObserverInformation) Reset() {
 	*x = IEnumerable_ObserverInformation{}
-	mi := &file_observation_proto_msgTypes[19]
+	mi := &file_observation_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1884,7 +2348,7 @@ func (x *IEnumerable_ObserverInformation) String() string {
 func (*IEnumerable_ObserverInformation) ProtoMessage() {}
 
 func (x *IEnumerable_ObserverInformation) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[19]
+	mi := &file_observation_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1897,7 +2361,7 @@ func (x *IEnumerable_ObserverInformation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IEnumerable_ObserverInformation.ProtoReflect.Descriptor instead.
 func (*IEnumerable_ObserverInformation) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{19}
+	return file_observation_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *IEnumerable_ObserverInformation) GetItems() []*ObserverInformation {
@@ -1928,7 +2392,7 @@ type ObserverInformation struct {
 
 func (x *ObserverInformation) Reset() {
 	*x = ObserverInformation{}
-	mi := &file_observation_proto_msgTypes[20]
+	mi := &file_observation_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1940,7 +2404,7 @@ func (x *ObserverInformation) String() string {
 func (*ObserverInformation) ProtoMessage() {}
 
 func (x *ObserverInformation) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[20]
+	mi := &file_observation_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1953,7 +2417,7 @@ func (x *ObserverInformation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserverInformation.ProtoReflect.Descriptor instead.
 func (*ObserverInformation) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{20}
+	return file_observation_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ObserverInformation) GetId() string {
@@ -2068,7 +2532,7 @@ type ObserverLagResponse struct {
 
 func (x *ObserverLagResponse) Reset() {
 	*x = ObserverLagResponse{}
-	mi := &file_observation_proto_msgTypes[21]
+	mi := &file_observation_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2080,7 +2544,7 @@ func (x *ObserverLagResponse) String() string {
 func (*ObserverLagResponse) ProtoMessage() {}
 
 func (x *ObserverLagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[21]
+	mi := &file_observation_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2093,7 +2557,7 @@ func (x *ObserverLagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserverLagResponse.ProtoReflect.Descriptor instead.
 func (*ObserverLagResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{21}
+	return file_observation_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *ObserverLagResponse) GetEventStore() string {
@@ -2196,7 +2660,7 @@ type OptionalUInt64 struct {
 
 func (x *OptionalUInt64) Reset() {
 	*x = OptionalUInt64{}
-	mi := &file_observation_proto_msgTypes[22]
+	mi := &file_observation_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2208,7 +2672,7 @@ func (x *OptionalUInt64) String() string {
 func (*OptionalUInt64) ProtoMessage() {}
 
 func (x *OptionalUInt64) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[22]
+	mi := &file_observation_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2221,7 +2685,7 @@ func (x *OptionalUInt64) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OptionalUInt64.ProtoReflect.Descriptor instead.
 func (*OptionalUInt64) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{22}
+	return file_observation_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *OptionalUInt64) GetValue() uint64 {
@@ -2229,6 +2693,174 @@ func (x *OptionalUInt64) GetValue() uint64 {
 		return x.Value
 	}
 	return 0
+}
+
+type QueryResult_FailedPartitionDetailResponse struct {
+	state               protoimpl.MessageState         `protogen:"open.v1"`
+	CorrelationId       *bcl.Guid                      `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized        bool                           `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults   []*ValidationResult            `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages   []string                       `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace string                         `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	Data                *FailedPartitionDetailResponse `protobuf:"bytes,6,opt,name=Data,proto3" json:"Data,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) Reset() {
+	*x = QueryResult_FailedPartitionDetailResponse{}
+	mi := &file_observation_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryResult_FailedPartitionDetailResponse) ProtoMessage() {}
+
+func (x *QueryResult_FailedPartitionDetailResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryResult_FailedPartitionDetailResponse.ProtoReflect.Descriptor instead.
+func (*QueryResult_FailedPartitionDetailResponse) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *QueryResult_FailedPartitionDetailResponse) GetData() *FailedPartitionDetailResponse {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type QueryResult_FailedPartitionListPageResponse struct {
+	state               protoimpl.MessageState           `protogen:"open.v1"`
+	CorrelationId       *bcl.Guid                        `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized        bool                             `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults   []*ValidationResult              `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages   []string                         `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace string                           `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	Data                *FailedPartitionListPageResponse `protobuf:"bytes,6,opt,name=Data,proto3" json:"Data,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) Reset() {
+	*x = QueryResult_FailedPartitionListPageResponse{}
+	mi := &file_observation_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryResult_FailedPartitionListPageResponse) ProtoMessage() {}
+
+func (x *QueryResult_FailedPartitionListPageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryResult_FailedPartitionListPageResponse.ProtoReflect.Descriptor instead.
+func (*QueryResult_FailedPartitionListPageResponse) Descriptor() ([]byte, []int) {
+	return file_observation_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *QueryResult_FailedPartitionListPageResponse) GetData() *FailedPartitionListPageResponse {
+	if x != nil {
+		return x.Data
+	}
+	return nil
 }
 
 type QueryResult_ObserverLagResponse struct {
@@ -2245,7 +2877,7 @@ type QueryResult_ObserverLagResponse struct {
 
 func (x *QueryResult_ObserverLagResponse) Reset() {
 	*x = QueryResult_ObserverLagResponse{}
-	mi := &file_observation_proto_msgTypes[23]
+	mi := &file_observation_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2257,7 +2889,7 @@ func (x *QueryResult_ObserverLagResponse) String() string {
 func (*QueryResult_ObserverLagResponse) ProtoMessage() {}
 
 func (x *QueryResult_ObserverLagResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[23]
+	mi := &file_observation_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2270,7 +2902,7 @@ func (x *QueryResult_ObserverLagResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QueryResult_ObserverLagResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_ObserverLagResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{23}
+	return file_observation_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *QueryResult_ObserverLagResponse) GetCorrelationId() *bcl.Guid {
@@ -2327,7 +2959,7 @@ type RemoveObserver struct {
 
 func (x *RemoveObserver) Reset() {
 	*x = RemoveObserver{}
-	mi := &file_observation_proto_msgTypes[24]
+	mi := &file_observation_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2339,7 +2971,7 @@ func (x *RemoveObserver) String() string {
 func (*RemoveObserver) ProtoMessage() {}
 
 func (x *RemoveObserver) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[24]
+	mi := &file_observation_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2352,7 +2984,7 @@ func (x *RemoveObserver) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveObserver.ProtoReflect.Descriptor instead.
 func (*RemoveObserver) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{24}
+	return file_observation_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RemoveObserver) GetEventStore() string {
@@ -2393,7 +3025,7 @@ type RemoveObserverResponse struct {
 
 func (x *RemoveObserverResponse) Reset() {
 	*x = RemoveObserverResponse{}
-	mi := &file_observation_proto_msgTypes[25]
+	mi := &file_observation_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2405,7 +3037,7 @@ func (x *RemoveObserverResponse) String() string {
 func (*RemoveObserverResponse) ProtoMessage() {}
 
 func (x *RemoveObserverResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[25]
+	mi := &file_observation_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2418,7 +3050,7 @@ func (x *RemoveObserverResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveObserverResponse.ProtoReflect.Descriptor instead.
 func (*RemoveObserverResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{25}
+	return file_observation_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RemoveObserverResponse) GetOutcome() ObserverRemovalOutcome {
@@ -2447,7 +3079,7 @@ type Replay struct {
 
 func (x *Replay) Reset() {
 	*x = Replay{}
-	mi := &file_observation_proto_msgTypes[26]
+	mi := &file_observation_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2459,7 +3091,7 @@ func (x *Replay) String() string {
 func (*Replay) ProtoMessage() {}
 
 func (x *Replay) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[26]
+	mi := &file_observation_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2472,7 +3104,7 @@ func (x *Replay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Replay.ProtoReflect.Descriptor instead.
 func (*Replay) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{26}
+	return file_observation_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *Replay) GetEventStore() string {
@@ -2516,7 +3148,7 @@ type ReplayPartition struct {
 
 func (x *ReplayPartition) Reset() {
 	*x = ReplayPartition{}
-	mi := &file_observation_proto_msgTypes[27]
+	mi := &file_observation_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2528,7 +3160,7 @@ func (x *ReplayPartition) String() string {
 func (*ReplayPartition) ProtoMessage() {}
 
 func (x *ReplayPartition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[27]
+	mi := &file_observation_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2541,7 +3173,7 @@ func (x *ReplayPartition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplayPartition.ProtoReflect.Descriptor instead.
 func (*ReplayPartition) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{27}
+	return file_observation_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ReplayPartition) GetEventStore() string {
@@ -2588,7 +3220,7 @@ type ReplayResponse struct {
 
 func (x *ReplayResponse) Reset() {
 	*x = ReplayResponse{}
-	mi := &file_observation_proto_msgTypes[28]
+	mi := &file_observation_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2600,7 +3232,7 @@ func (x *ReplayResponse) String() string {
 func (*ReplayResponse) ProtoMessage() {}
 
 func (x *ReplayResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[28]
+	mi := &file_observation_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2613,7 +3245,7 @@ func (x *ReplayResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplayResponse.ProtoReflect.Descriptor instead.
 func (*ReplayResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{28}
+	return file_observation_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ReplayResponse) GetJobId() string {
@@ -2635,7 +3267,7 @@ type RetryFailedPartitions struct {
 
 func (x *RetryFailedPartitions) Reset() {
 	*x = RetryFailedPartitions{}
-	mi := &file_observation_proto_msgTypes[29]
+	mi := &file_observation_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2647,7 +3279,7 @@ func (x *RetryFailedPartitions) String() string {
 func (*RetryFailedPartitions) ProtoMessage() {}
 
 func (x *RetryFailedPartitions) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[29]
+	mi := &file_observation_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2660,7 +3292,7 @@ func (x *RetryFailedPartitions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryFailedPartitions.ProtoReflect.Descriptor instead.
 func (*RetryFailedPartitions) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{29}
+	return file_observation_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RetryFailedPartitions) GetEventStore() string {
@@ -2700,7 +3332,7 @@ type RetryFailedPartitionsResponse struct {
 
 func (x *RetryFailedPartitionsResponse) Reset() {
 	*x = RetryFailedPartitionsResponse{}
-	mi := &file_observation_proto_msgTypes[30]
+	mi := &file_observation_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2712,7 +3344,7 @@ func (x *RetryFailedPartitionsResponse) String() string {
 func (*RetryFailedPartitionsResponse) ProtoMessage() {}
 
 func (x *RetryFailedPartitionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[30]
+	mi := &file_observation_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2725,7 +3357,7 @@ func (x *RetryFailedPartitionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryFailedPartitionsResponse.ProtoReflect.Descriptor instead.
 func (*RetryFailedPartitionsResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{30}
+	return file_observation_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RetryFailedPartitionsResponse) GetFailedPartitions() int32 {
@@ -2748,7 +3380,7 @@ type RetryPartition struct {
 
 func (x *RetryPartition) Reset() {
 	*x = RetryPartition{}
-	mi := &file_observation_proto_msgTypes[31]
+	mi := &file_observation_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2760,7 +3392,7 @@ func (x *RetryPartition) String() string {
 func (*RetryPartition) ProtoMessage() {}
 
 func (x *RetryPartition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[31]
+	mi := &file_observation_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2773,7 +3405,7 @@ func (x *RetryPartition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryPartition.ProtoReflect.Descriptor instead.
 func (*RetryPartition) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{31}
+	return file_observation_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *RetryPartition) GetEventStore() string {
@@ -2820,7 +3452,7 @@ type RetryPartitionResponse struct {
 
 func (x *RetryPartitionResponse) Reset() {
 	*x = RetryPartitionResponse{}
-	mi := &file_observation_proto_msgTypes[32]
+	mi := &file_observation_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2832,7 +3464,7 @@ func (x *RetryPartitionResponse) String() string {
 func (*RetryPartitionResponse) ProtoMessage() {}
 
 func (x *RetryPartitionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[32]
+	mi := &file_observation_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2845,7 +3477,7 @@ func (x *RetryPartitionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryPartitionResponse.ProtoReflect.Descriptor instead.
 func (*RetryPartitionResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{32}
+	return file_observation_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *RetryPartitionResponse) GetOutcome() PartitionRecoveryOutcome {
@@ -2865,7 +3497,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_observation_proto_msgTypes[33]
+	mi := &file_observation_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2877,7 +3509,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[33]
+	mi := &file_observation_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2890,7 +3522,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{33}
+	return file_observation_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -2911,7 +3543,7 @@ type ValidationResult struct {
 
 func (x *ValidationResult) Reset() {
 	*x = ValidationResult{}
-	mi := &file_observation_proto_msgTypes[34]
+	mi := &file_observation_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2923,7 +3555,7 @@ func (x *ValidationResult) String() string {
 func (*ValidationResult) ProtoMessage() {}
 
 func (x *ValidationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[34]
+	mi := &file_observation_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2936,7 +3568,7 @@ func (x *ValidationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
 func (*ValidationResult) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{34}
+	return file_observation_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
@@ -2976,7 +3608,7 @@ type WaitForObserverCompletionRequest struct {
 
 func (x *WaitForObserverCompletionRequest) Reset() {
 	*x = WaitForObserverCompletionRequest{}
-	mi := &file_observation_proto_msgTypes[35]
+	mi := &file_observation_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2988,7 +3620,7 @@ func (x *WaitForObserverCompletionRequest) String() string {
 func (*WaitForObserverCompletionRequest) ProtoMessage() {}
 
 func (x *WaitForObserverCompletionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[35]
+	mi := &file_observation_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3001,7 +3633,7 @@ func (x *WaitForObserverCompletionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WaitForObserverCompletionRequest.ProtoReflect.Descriptor instead.
 func (*WaitForObserverCompletionRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{35}
+	return file_observation_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *WaitForObserverCompletionRequest) GetEventStore() string {
@@ -3072,7 +3704,7 @@ type WaitForObserverCompletionResponse struct {
 
 func (x *WaitForObserverCompletionResponse) Reset() {
 	*x = WaitForObserverCompletionResponse{}
-	mi := &file_observation_proto_msgTypes[36]
+	mi := &file_observation_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3084,7 +3716,7 @@ func (x *WaitForObserverCompletionResponse) String() string {
 func (*WaitForObserverCompletionResponse) ProtoMessage() {}
 
 func (x *WaitForObserverCompletionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[36]
+	mi := &file_observation_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3097,7 +3729,7 @@ func (x *WaitForObserverCompletionResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use WaitForObserverCompletionResponse.ProtoReflect.Descriptor instead.
 func (*WaitForObserverCompletionResponse) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{36}
+	return file_observation_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *WaitForObserverCompletionResponse) GetIsSuccess() bool {
@@ -3141,7 +3773,7 @@ type WaitForObserversCaughtUpRequest struct {
 
 func (x *WaitForObserversCaughtUpRequest) Reset() {
 	*x = WaitForObserversCaughtUpRequest{}
-	mi := &file_observation_proto_msgTypes[37]
+	mi := &file_observation_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3153,7 +3785,7 @@ func (x *WaitForObserversCaughtUpRequest) String() string {
 func (*WaitForObserversCaughtUpRequest) ProtoMessage() {}
 
 func (x *WaitForObserversCaughtUpRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_proto_msgTypes[37]
+	mi := &file_observation_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3166,7 +3798,7 @@ func (x *WaitForObserversCaughtUpRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WaitForObserversCaughtUpRequest.ProtoReflect.Descriptor instead.
 func (*WaitForObserversCaughtUpRequest) Descriptor() ([]byte, []int) {
-	return file_observation_proto_rawDescGZIP(), []int{37}
+	return file_observation_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *WaitForObserversCaughtUpRequest) GetEventStore() string {
@@ -3285,7 +3917,46 @@ const file_observation_proto_rawDesc = "" +
 	"\n" +
 	"StackTrace\x18\x04 \x01(\tR\n" +
 	"StackTrace\x12G\n" +
-	"\x04Kind\x18\x05 \x01(\x0e23.Cratis.Chronicle.Contracts.Observation.FailureKindR\x04Kind\"\x95\x01\n" +
+	"\x04Kind\x18\x05 \x01(\x0e23.Cratis.Chronicle.Contracts.Observation.FailureKindR\x04Kind\"\xac\x02\n" +
+	"\x1dFailedPartitionAttemptDetails\x12^\n" +
+	"\bOccurred\x18\x01 \x01(\v2B.Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffsetR\bOccurred\x12&\n" +
+	"\x0eSequenceNumber\x18\x02 \x01(\x04R\x0eSequenceNumber\x12\x1a\n" +
+	"\bMessages\x18\x03 \x03(\tR\bMessages\x12\x1e\n" +
+	"\n" +
+	"StackTrace\x18\x04 \x01(\tR\n" +
+	"StackTrace\x12G\n" +
+	"\x04Kind\x18\x05 \x01(\x0e23.Cratis.Chronicle.Contracts.Observation.FailureKindR\x04Kind\"\xb7\x02\n" +
+	"\x1dFailedPartitionDetailResponse\x12\x19\n" +
+	"\x02Id\x18\x01 \x01(\v2\t.bcl.GuidR\x02Id\x12\x1e\n" +
+	"\n" +
+	"ObserverId\x18\x02 \x01(\tR\n" +
+	"ObserverId\x12\x1c\n" +
+	"\tPartition\x18\x03 \x01(\tR\tPartition\x12\x1e\n" +
+	"\n" +
+	"IsResolved\x18\x04 \x01(\bR\n" +
+	"IsResolved\x12$\n" +
+	"\rIsQuarantined\x18\x05 \x01(\bR\rIsQuarantined\x12a\n" +
+	"\bAttempts\x18\x06 \x03(\v2E.Cratis.Chronicle.Contracts.Observation.FailedPartitionAttemptDetailsR\bAttempts\x12\x14\n" +
+	"\x05Found\x18\a \x01(\bR\x05Found\"\xf2\x02\n" +
+	"\x17FailedPartitionListItem\x12\x19\n" +
+	"\x02Id\x18\x01 \x01(\v2\t.bcl.GuidR\x02Id\x12\x1e\n" +
+	"\n" +
+	"ObserverId\x18\x02 \x01(\tR\n" +
+	"ObserverId\x12\x1c\n" +
+	"\tPartition\x18\x03 \x01(\tR\tPartition\x12\x1e\n" +
+	"\n" +
+	"IsResolved\x18\x04 \x01(\bR\n" +
+	"IsResolved\x12$\n" +
+	"\rIsQuarantined\x18\x05 \x01(\bR\rIsQuarantined\x12\"\n" +
+	"\fAttemptCount\x18\x06 \x01(\x05R\fAttemptCount\x12h\n" +
+	"\rLastAttemptAt\x18\a \x01(\v2B.Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffsetR\rLastAttemptAt\x12*\n" +
+	"\x10LastErrorGlimpse\x18\b \x01(\tR\x10LastErrorGlimpse\"\xb7\x01\n" +
+	"\x1fFailedPartitionListPageResponse\x12U\n" +
+	"\x05Items\x18\x01 \x03(\v2?.Cratis.Chronicle.Contracts.Observation.FailedPartitionListItemR\x05Items\x12\x1e\n" +
+	"\n" +
+	"TotalCount\x18\x02 \x01(\x03R\n" +
+	"TotalCount\x12\x1d\n" +
+	"\x04Next\x18\x03 \x01(\v2\t.bcl.GuidR\x04Next\"\x95\x01\n" +
 	"\vFastForward\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -3308,6 +3979,22 @@ const file_observation_proto_rawDesc = "" +
 	"ObserverId\x18\x03 \x01(\tR\n" +
 	"ObserverId\x12(\n" +
 	"\x0fEventSequenceId\x18\x04 \x01(\tR\x0fEventSequenceId\"z\n" +
+	"\x1fGetFailedPartitionDetailRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\x19\n" +
+	"\x02Id\x18\x03 \x01(\v2\t.bcl.GuidR\x02Id\"\xb9\x01\n" +
+	"\"GetFailedPartitionSummariesRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12\x1e\n" +
+	"\n" +
+	"ObserverId\x18\x03 \x01(\tR\n" +
+	"ObserverId\x12\x1f\n" +
+	"\x05After\x18\x04 \x01(\v2\t.bcl.GuidR\x05After\x12\x14\n" +
+	"\x05Limit\x18\x05 \x01(\x05R\x05Limit\"z\n" +
 	"\x1aGetFailedPartitionsRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -3385,7 +4072,21 @@ const file_observation_proto_rawDesc = "" +
 	"\tSampledAt\x18\f \x01(\v2B.Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffsetR\tSampledAt\x12`\n" +
 	"\tExpiresAt\x18\r \x01(\v2B.Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffsetR\tExpiresAt\"&\n" +
 	"\x0eOptionalUInt64\x12\x14\n" +
-	"\x05Value\x18\x01 \x01(\x04R\x05Value\"\x8f\x03\n" +
+	"\x05Value\x18\x01 \x01(\x04R\x05Value\"\xa3\x03\n" +
+	")QueryResult_FailedPartitionDetailResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12f\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v28.Cratis.Chronicle.Contracts.Observation.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12Y\n" +
+	"\x04Data\x18\x06 \x01(\v2E.Cratis.Chronicle.Contracts.Observation.FailedPartitionDetailResponseR\x04Data\"\xa7\x03\n" +
+	"+QueryResult_FailedPartitionListPageResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12f\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v28.Cratis.Chronicle.Contracts.Observation.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12[\n" +
+	"\x04Data\x18\x06 \x01(\v2G.Cratis.Chronicle.Contracts.Observation.FailedPartitionListPageResponseR\x04Data\"\x8f\x03\n" +
 	"\x1fQueryResult_ObserverLagResponse\x12/\n" +
 	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
 	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12f\n" +
@@ -3548,7 +4249,10 @@ const file_observation_proto_rawDesc = "" +
 	"\x05Error\x10\x032\xda\x02\n" +
 	"\x10FailedPartitions\x12\x9e\x01\n" +
 	"\x13GetFailedPartitions\x12B.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest\x1aC.Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition\x12\xa4\x01\n" +
-	"\x17ObserveFailedPartitions\x12B.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest\x1aC.Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition0\x012\xad\x01\n" +
+	"\x17ObserveFailedPartitions\x12B.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest\x1aC.Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition0\x012\x94\x03\n" +
+	"\x18FailedPartitionSummaries\x12\xb6\x01\n" +
+	"\x18GetFailedPartitionDetail\x12G.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionDetailRequest\x1aQ.Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionDetailResponse\x12\xbe\x01\n" +
+	"\x1bGetFailedPartitionSummaries\x12J.Cratis.Chronicle.Contracts.Observation.GetFailedPartitionSummariesRequest\x1aS.Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionListPageResponse2\xad\x01\n" +
 	"\x10ObserverProgress\x12\x98\x01\n" +
 	"\x0eGetObserverLag\x12=.Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest\x1aG.Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse2\xc7\x12\n" +
 	"\tObservers\x12n\n" +
@@ -3583,139 +4287,167 @@ func file_observation_proto_rawDescGZIP() []byte {
 }
 
 var file_observation_proto_enumTypes = make([]protoimpl.EnumInfo, 11)
-var file_observation_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_observation_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_observation_proto_goTypes = []any{
-	(ClearPartitionQuarantineOutcome)(0),               // 0: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineOutcome
-	(FailureKind)(0),                                   // 1: Cratis.Chronicle.Contracts.Observation.FailureKind
-	(FastForwardOutcome)(0),                            // 2: Cratis.Chronicle.Contracts.Observation.FastForwardOutcome
-	(ObserverLagCause)(0),                              // 3: Cratis.Chronicle.Contracts.Observation.ObserverLagCause
-	(ObserverLagStatus)(0),                             // 4: Cratis.Chronicle.Contracts.Observation.ObserverLagStatus
-	(ObserverOwner)(0),                                 // 5: Cratis.Chronicle.Contracts.Observation.ObserverOwner
-	(ObserverRemovalOutcome)(0),                        // 6: Cratis.Chronicle.Contracts.Observation.ObserverRemovalOutcome
-	(ObserverRunningState)(0),                          // 7: Cratis.Chronicle.Contracts.Observation.ObserverRunningState
-	(ObserverType)(0),                                  // 8: Cratis.Chronicle.Contracts.Observation.ObserverType
-	(PartitionRecoveryOutcome)(0),                      // 9: Cratis.Chronicle.Contracts.Observation.PartitionRecoveryOutcome
-	(ValidationResultSeverity)(0),                      // 10: Cratis.Chronicle.Contracts.Observation.ValidationResultSeverity
-	(*AllObserversRequest)(nil),                        // 11: Cratis.Chronicle.Contracts.Observation.AllObserversRequest
-	(*AppendedEventTypeTail)(nil),                      // 12: Cratis.Chronicle.Contracts.Observation.AppendedEventTypeTail
-	(*ClearFailedPartitions)(nil),                      // 13: Cratis.Chronicle.Contracts.Observation.ClearFailedPartitions
-	(*ClearObserverQuarantine)(nil),                    // 14: Cratis.Chronicle.Contracts.Observation.ClearObserverQuarantine
-	(*ClearPartitionQuarantine)(nil),                   // 15: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantine
-	(*ClearPartitionQuarantineResponse)(nil),           // 16: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse
-	(*ConnectedClient)(nil),                            // 17: Cratis.Chronicle.Contracts.Observation.ConnectedClient
-	(*EventType)(nil),                                  // 18: Cratis.Chronicle.Contracts.Observation.EventType
-	(*FailedPartition)(nil),                            // 19: Cratis.Chronicle.Contracts.Observation.FailedPartition
-	(*FailedPartitionAttempt)(nil),                     // 20: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt
-	(*FastForward)(nil),                                // 21: Cratis.Chronicle.Contracts.Observation.FastForward
-	(*FastForwardResponse)(nil),                        // 22: Cratis.Chronicle.Contracts.Observation.FastForwardResponse
-	(*GetConnectedClientsForObserverRequest)(nil),      // 23: Cratis.Chronicle.Contracts.Observation.GetConnectedClientsForObserverRequest
-	(*GetFailedPartitionsRequest)(nil),                 // 24: Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest
-	(*GetObserverInformationRequest)(nil),              // 25: Cratis.Chronicle.Contracts.Observation.GetObserverInformationRequest
-	(*GetObserverLagRequest)(nil),                      // 26: Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest
-	(*GetReplayableObserversForEventTypesRequest)(nil), // 27: Cratis.Chronicle.Contracts.Observation.GetReplayableObserversForEventTypesRequest
-	(*IEnumerable_ConnectedClient)(nil),                // 28: Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient
-	(*IEnumerable_FailedPartition)(nil),                // 29: Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
-	(*IEnumerable_ObserverInformation)(nil),            // 30: Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	(*ObserverInformation)(nil),                        // 31: Cratis.Chronicle.Contracts.Observation.ObserverInformation
-	(*ObserverLagResponse)(nil),                        // 32: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse
-	(*OptionalUInt64)(nil),                             // 33: Cratis.Chronicle.Contracts.Observation.OptionalUInt64
-	(*QueryResult_ObserverLagResponse)(nil),            // 34: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse
-	(*RemoveObserver)(nil),                             // 35: Cratis.Chronicle.Contracts.Observation.RemoveObserver
-	(*RemoveObserverResponse)(nil),                     // 36: Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse
-	(*Replay)(nil),                                     // 37: Cratis.Chronicle.Contracts.Observation.Replay
-	(*ReplayPartition)(nil),                            // 38: Cratis.Chronicle.Contracts.Observation.ReplayPartition
-	(*ReplayResponse)(nil),                             // 39: Cratis.Chronicle.Contracts.Observation.ReplayResponse
-	(*RetryFailedPartitions)(nil),                      // 40: Cratis.Chronicle.Contracts.Observation.RetryFailedPartitions
-	(*RetryFailedPartitionsResponse)(nil),              // 41: Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse
-	(*RetryPartition)(nil),                             // 42: Cratis.Chronicle.Contracts.Observation.RetryPartition
-	(*RetryPartitionResponse)(nil),                     // 43: Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse
-	(*SerializableDateTimeOffset)(nil),                 // 44: Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	(*ValidationResult)(nil),                           // 45: Cratis.Chronicle.Contracts.Observation.ValidationResult
-	(*WaitForObserverCompletionRequest)(nil),           // 46: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
-	(*WaitForObserverCompletionResponse)(nil),          // 47: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
-	(*WaitForObserversCaughtUpRequest)(nil),            // 48: Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest
-	(*bcl.Guid)(nil),                                   // 49: bcl.Guid
-	(*emptypb.Empty)(nil),                              // 50: google.protobuf.Empty
+	(ClearPartitionQuarantineOutcome)(0),                // 0: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineOutcome
+	(FailureKind)(0),                                    // 1: Cratis.Chronicle.Contracts.Observation.FailureKind
+	(FastForwardOutcome)(0),                             // 2: Cratis.Chronicle.Contracts.Observation.FastForwardOutcome
+	(ObserverLagCause)(0),                               // 3: Cratis.Chronicle.Contracts.Observation.ObserverLagCause
+	(ObserverLagStatus)(0),                              // 4: Cratis.Chronicle.Contracts.Observation.ObserverLagStatus
+	(ObserverOwner)(0),                                  // 5: Cratis.Chronicle.Contracts.Observation.ObserverOwner
+	(ObserverRemovalOutcome)(0),                         // 6: Cratis.Chronicle.Contracts.Observation.ObserverRemovalOutcome
+	(ObserverRunningState)(0),                           // 7: Cratis.Chronicle.Contracts.Observation.ObserverRunningState
+	(ObserverType)(0),                                   // 8: Cratis.Chronicle.Contracts.Observation.ObserverType
+	(PartitionRecoveryOutcome)(0),                       // 9: Cratis.Chronicle.Contracts.Observation.PartitionRecoveryOutcome
+	(ValidationResultSeverity)(0),                       // 10: Cratis.Chronicle.Contracts.Observation.ValidationResultSeverity
+	(*AllObserversRequest)(nil),                         // 11: Cratis.Chronicle.Contracts.Observation.AllObserversRequest
+	(*AppendedEventTypeTail)(nil),                       // 12: Cratis.Chronicle.Contracts.Observation.AppendedEventTypeTail
+	(*ClearFailedPartitions)(nil),                       // 13: Cratis.Chronicle.Contracts.Observation.ClearFailedPartitions
+	(*ClearObserverQuarantine)(nil),                     // 14: Cratis.Chronicle.Contracts.Observation.ClearObserverQuarantine
+	(*ClearPartitionQuarantine)(nil),                    // 15: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantine
+	(*ClearPartitionQuarantineResponse)(nil),            // 16: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse
+	(*ConnectedClient)(nil),                             // 17: Cratis.Chronicle.Contracts.Observation.ConnectedClient
+	(*EventType)(nil),                                   // 18: Cratis.Chronicle.Contracts.Observation.EventType
+	(*FailedPartition)(nil),                             // 19: Cratis.Chronicle.Contracts.Observation.FailedPartition
+	(*FailedPartitionAttempt)(nil),                      // 20: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt
+	(*FailedPartitionAttemptDetails)(nil),               // 21: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttemptDetails
+	(*FailedPartitionDetailResponse)(nil),               // 22: Cratis.Chronicle.Contracts.Observation.FailedPartitionDetailResponse
+	(*FailedPartitionListItem)(nil),                     // 23: Cratis.Chronicle.Contracts.Observation.FailedPartitionListItem
+	(*FailedPartitionListPageResponse)(nil),             // 24: Cratis.Chronicle.Contracts.Observation.FailedPartitionListPageResponse
+	(*FastForward)(nil),                                 // 25: Cratis.Chronicle.Contracts.Observation.FastForward
+	(*FastForwardResponse)(nil),                         // 26: Cratis.Chronicle.Contracts.Observation.FastForwardResponse
+	(*GetConnectedClientsForObserverRequest)(nil),       // 27: Cratis.Chronicle.Contracts.Observation.GetConnectedClientsForObserverRequest
+	(*GetFailedPartitionDetailRequest)(nil),             // 28: Cratis.Chronicle.Contracts.Observation.GetFailedPartitionDetailRequest
+	(*GetFailedPartitionSummariesRequest)(nil),          // 29: Cratis.Chronicle.Contracts.Observation.GetFailedPartitionSummariesRequest
+	(*GetFailedPartitionsRequest)(nil),                  // 30: Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest
+	(*GetObserverInformationRequest)(nil),               // 31: Cratis.Chronicle.Contracts.Observation.GetObserverInformationRequest
+	(*GetObserverLagRequest)(nil),                       // 32: Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest
+	(*GetReplayableObserversForEventTypesRequest)(nil),  // 33: Cratis.Chronicle.Contracts.Observation.GetReplayableObserversForEventTypesRequest
+	(*IEnumerable_ConnectedClient)(nil),                 // 34: Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient
+	(*IEnumerable_FailedPartition)(nil),                 // 35: Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
+	(*IEnumerable_ObserverInformation)(nil),             // 36: Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	(*ObserverInformation)(nil),                         // 37: Cratis.Chronicle.Contracts.Observation.ObserverInformation
+	(*ObserverLagResponse)(nil),                         // 38: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse
+	(*OptionalUInt64)(nil),                              // 39: Cratis.Chronicle.Contracts.Observation.OptionalUInt64
+	(*QueryResult_FailedPartitionDetailResponse)(nil),   // 40: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionDetailResponse
+	(*QueryResult_FailedPartitionListPageResponse)(nil), // 41: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionListPageResponse
+	(*QueryResult_ObserverLagResponse)(nil),             // 42: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse
+	(*RemoveObserver)(nil),                              // 43: Cratis.Chronicle.Contracts.Observation.RemoveObserver
+	(*RemoveObserverResponse)(nil),                      // 44: Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse
+	(*Replay)(nil),                                      // 45: Cratis.Chronicle.Contracts.Observation.Replay
+	(*ReplayPartition)(nil),                             // 46: Cratis.Chronicle.Contracts.Observation.ReplayPartition
+	(*ReplayResponse)(nil),                              // 47: Cratis.Chronicle.Contracts.Observation.ReplayResponse
+	(*RetryFailedPartitions)(nil),                       // 48: Cratis.Chronicle.Contracts.Observation.RetryFailedPartitions
+	(*RetryFailedPartitionsResponse)(nil),               // 49: Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse
+	(*RetryPartition)(nil),                              // 50: Cratis.Chronicle.Contracts.Observation.RetryPartition
+	(*RetryPartitionResponse)(nil),                      // 51: Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse
+	(*SerializableDateTimeOffset)(nil),                  // 52: Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	(*ValidationResult)(nil),                            // 53: Cratis.Chronicle.Contracts.Observation.ValidationResult
+	(*WaitForObserverCompletionRequest)(nil),            // 54: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
+	(*WaitForObserverCompletionResponse)(nil),           // 55: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
+	(*WaitForObserversCaughtUpRequest)(nil),             // 56: Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest
+	(*bcl.Guid)(nil),                                    // 57: bcl.Guid
+	(*emptypb.Empty)(nil),                               // 58: google.protobuf.Empty
 }
 var file_observation_proto_depIdxs = []int32{
 	18, // 0: Cratis.Chronicle.Contracts.Observation.AppendedEventTypeTail.EventType:type_name -> Cratis.Chronicle.Contracts.Observation.EventType
 	0,  // 1: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineOutcome
 	9,  // 2: Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse.RetryOutcome:type_name -> Cratis.Chronicle.Contracts.Observation.PartitionRecoveryOutcome
-	44, // 3: Cratis.Chronicle.Contracts.Observation.ConnectedClient.LastSeen:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	49, // 4: Cratis.Chronicle.Contracts.Observation.FailedPartition.Id:type_name -> bcl.Guid
+	52, // 3: Cratis.Chronicle.Contracts.Observation.ConnectedClient.LastSeen:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	57, // 4: Cratis.Chronicle.Contracts.Observation.FailedPartition.Id:type_name -> bcl.Guid
 	20, // 5: Cratis.Chronicle.Contracts.Observation.FailedPartition.Attempts:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt
-	44, // 6: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	52, // 6: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
 	1,  // 7: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttempt.Kind:type_name -> Cratis.Chronicle.Contracts.Observation.FailureKind
-	2,  // 8: Cratis.Chronicle.Contracts.Observation.FastForwardResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.FastForwardOutcome
-	18, // 9: Cratis.Chronicle.Contracts.Observation.GetReplayableObserversForEventTypesRequest.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventType
-	17, // 10: Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient.items:type_name -> Cratis.Chronicle.Contracts.Observation.ConnectedClient
-	19, // 11: Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition.items:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartition
-	31, // 12: Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation.items:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverInformation
-	8,  // 13: Cratis.Chronicle.Contracts.Observation.ObserverInformation.Type:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverType
-	5,  // 14: Cratis.Chronicle.Contracts.Observation.ObserverInformation.Owner:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverOwner
-	18, // 15: Cratis.Chronicle.Contracts.Observation.ObserverInformation.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventType
-	7,  // 16: Cratis.Chronicle.Contracts.Observation.ObserverInformation.RunningState:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverRunningState
-	44, // 17: Cratis.Chronicle.Contracts.Observation.ObserverInformation.RunningStateChangedAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	4,  // 18: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Status:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagStatus
-	3,  // 19: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Cause:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagCause
-	33, // 20: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.TailEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
-	33, // 21: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.NextEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
-	33, // 22: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.LastHandledEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
-	33, // 23: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.RelevantPendingEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
-	33, // 24: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Distance:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
-	44, // 25: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.SampledAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	44, // 26: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.ExpiresAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
-	49, // 27: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.CorrelationId:type_name -> bcl.Guid
-	45, // 28: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResult
-	32, // 29: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.Data:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagResponse
-	6,  // 30: Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverRemovalOutcome
-	9,  // 31: Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.PartitionRecoveryOutcome
-	10, // 32: Cratis.Chronicle.Contracts.Observation.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResultSeverity
-	12, // 33: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest.EventTypeTails:type_name -> Cratis.Chronicle.Contracts.Observation.AppendedEventTypeTail
-	19, // 34: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse.FailedPartitions:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartition
-	24, // 35: Cratis.Chronicle.Contracts.Observation.FailedPartitions.GetFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest
-	24, // 36: Cratis.Chronicle.Contracts.Observation.FailedPartitions.ObserveFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest
-	26, // 37: Cratis.Chronicle.Contracts.Observation.ObserverProgress.GetObserverLag:input_type -> Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest
-	13, // 38: Cratis.Chronicle.Contracts.Observation.Observers.ClearFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.ClearFailedPartitions
-	14, // 39: Cratis.Chronicle.Contracts.Observation.Observers.ClearObserverQuarantine:input_type -> Cratis.Chronicle.Contracts.Observation.ClearObserverQuarantine
-	15, // 40: Cratis.Chronicle.Contracts.Observation.Observers.ClearPartitionQuarantine:input_type -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantine
-	21, // 41: Cratis.Chronicle.Contracts.Observation.Observers.FastForward:input_type -> Cratis.Chronicle.Contracts.Observation.FastForward
-	23, // 42: Cratis.Chronicle.Contracts.Observation.Observers.GetConnectedClientsForObserver:input_type -> Cratis.Chronicle.Contracts.Observation.GetConnectedClientsForObserverRequest
-	25, // 43: Cratis.Chronicle.Contracts.Observation.Observers.GetObserverInformation:input_type -> Cratis.Chronicle.Contracts.Observation.GetObserverInformationRequest
-	11, // 44: Cratis.Chronicle.Contracts.Observation.Observers.GetObservers:input_type -> Cratis.Chronicle.Contracts.Observation.AllObserversRequest
-	27, // 45: Cratis.Chronicle.Contracts.Observation.Observers.GetReplayableObserversForEventTypes:input_type -> Cratis.Chronicle.Contracts.Observation.GetReplayableObserversForEventTypesRequest
-	11, // 46: Cratis.Chronicle.Contracts.Observation.Observers.ObserveObservers:input_type -> Cratis.Chronicle.Contracts.Observation.AllObserversRequest
-	35, // 47: Cratis.Chronicle.Contracts.Observation.Observers.RemoveObserver:input_type -> Cratis.Chronicle.Contracts.Observation.RemoveObserver
-	37, // 48: Cratis.Chronicle.Contracts.Observation.Observers.Replay:input_type -> Cratis.Chronicle.Contracts.Observation.Replay
-	38, // 49: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:input_type -> Cratis.Chronicle.Contracts.Observation.ReplayPartition
-	40, // 50: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitions
-	42, // 51: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:input_type -> Cratis.Chronicle.Contracts.Observation.RetryPartition
-	48, // 52: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCaughtUp:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest
-	46, // 53: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
-	29, // 54: Cratis.Chronicle.Contracts.Observation.FailedPartitions.GetFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
-	29, // 55: Cratis.Chronicle.Contracts.Observation.FailedPartitions.ObserveFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
-	34, // 56: Cratis.Chronicle.Contracts.Observation.ObserverProgress.GetObserverLag:output_type -> Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse
-	50, // 57: Cratis.Chronicle.Contracts.Observation.Observers.ClearFailedPartitions:output_type -> google.protobuf.Empty
-	50, // 58: Cratis.Chronicle.Contracts.Observation.Observers.ClearObserverQuarantine:output_type -> google.protobuf.Empty
-	16, // 59: Cratis.Chronicle.Contracts.Observation.Observers.ClearPartitionQuarantine:output_type -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse
-	22, // 60: Cratis.Chronicle.Contracts.Observation.Observers.FastForward:output_type -> Cratis.Chronicle.Contracts.Observation.FastForwardResponse
-	28, // 61: Cratis.Chronicle.Contracts.Observation.Observers.GetConnectedClientsForObserver:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient
-	31, // 62: Cratis.Chronicle.Contracts.Observation.Observers.GetObserverInformation:output_type -> Cratis.Chronicle.Contracts.Observation.ObserverInformation
-	30, // 63: Cratis.Chronicle.Contracts.Observation.Observers.GetObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	30, // 64: Cratis.Chronicle.Contracts.Observation.Observers.GetReplayableObserversForEventTypes:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	30, // 65: Cratis.Chronicle.Contracts.Observation.Observers.ObserveObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
-	36, // 66: Cratis.Chronicle.Contracts.Observation.Observers.RemoveObserver:output_type -> Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse
-	39, // 67: Cratis.Chronicle.Contracts.Observation.Observers.Replay:output_type -> Cratis.Chronicle.Contracts.Observation.ReplayResponse
-	50, // 68: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:output_type -> google.protobuf.Empty
-	41, // 69: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse
-	43, // 70: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:output_type -> Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse
-	47, // 71: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCaughtUp:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
-	47, // 72: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
-	54, // [54:73] is the sub-list for method output_type
-	35, // [35:54] is the sub-list for method input_type
-	35, // [35:35] is the sub-list for extension type_name
-	35, // [35:35] is the sub-list for extension extendee
-	0,  // [0:35] is the sub-list for field type_name
+	52, // 8: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttemptDetails.Occurred:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	1,  // 9: Cratis.Chronicle.Contracts.Observation.FailedPartitionAttemptDetails.Kind:type_name -> Cratis.Chronicle.Contracts.Observation.FailureKind
+	57, // 10: Cratis.Chronicle.Contracts.Observation.FailedPartitionDetailResponse.Id:type_name -> bcl.Guid
+	21, // 11: Cratis.Chronicle.Contracts.Observation.FailedPartitionDetailResponse.Attempts:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartitionAttemptDetails
+	57, // 12: Cratis.Chronicle.Contracts.Observation.FailedPartitionListItem.Id:type_name -> bcl.Guid
+	52, // 13: Cratis.Chronicle.Contracts.Observation.FailedPartitionListItem.LastAttemptAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	23, // 14: Cratis.Chronicle.Contracts.Observation.FailedPartitionListPageResponse.Items:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartitionListItem
+	57, // 15: Cratis.Chronicle.Contracts.Observation.FailedPartitionListPageResponse.Next:type_name -> bcl.Guid
+	2,  // 16: Cratis.Chronicle.Contracts.Observation.FastForwardResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.FastForwardOutcome
+	57, // 17: Cratis.Chronicle.Contracts.Observation.GetFailedPartitionDetailRequest.Id:type_name -> bcl.Guid
+	57, // 18: Cratis.Chronicle.Contracts.Observation.GetFailedPartitionSummariesRequest.After:type_name -> bcl.Guid
+	18, // 19: Cratis.Chronicle.Contracts.Observation.GetReplayableObserversForEventTypesRequest.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventType
+	17, // 20: Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient.items:type_name -> Cratis.Chronicle.Contracts.Observation.ConnectedClient
+	19, // 21: Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition.items:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartition
+	37, // 22: Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation.items:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverInformation
+	8,  // 23: Cratis.Chronicle.Contracts.Observation.ObserverInformation.Type:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverType
+	5,  // 24: Cratis.Chronicle.Contracts.Observation.ObserverInformation.Owner:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverOwner
+	18, // 25: Cratis.Chronicle.Contracts.Observation.ObserverInformation.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventType
+	7,  // 26: Cratis.Chronicle.Contracts.Observation.ObserverInformation.RunningState:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverRunningState
+	52, // 27: Cratis.Chronicle.Contracts.Observation.ObserverInformation.RunningStateChangedAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	4,  // 28: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Status:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagStatus
+	3,  // 29: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Cause:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagCause
+	39, // 30: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.TailEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
+	39, // 31: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.NextEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
+	39, // 32: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.LastHandledEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
+	39, // 33: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.RelevantPendingEventSequenceNumber:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
+	39, // 34: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.Distance:type_name -> Cratis.Chronicle.Contracts.Observation.OptionalUInt64
+	52, // 35: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.SampledAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	52, // 36: Cratis.Chronicle.Contracts.Observation.ObserverLagResponse.ExpiresAt:type_name -> Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffset
+	57, // 37: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionDetailResponse.CorrelationId:type_name -> bcl.Guid
+	53, // 38: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionDetailResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResult
+	22, // 39: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionDetailResponse.Data:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartitionDetailResponse
+	57, // 40: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionListPageResponse.CorrelationId:type_name -> bcl.Guid
+	53, // 41: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionListPageResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResult
+	24, // 42: Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionListPageResponse.Data:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartitionListPageResponse
+	57, // 43: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.CorrelationId:type_name -> bcl.Guid
+	53, // 44: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResult
+	38, // 45: Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse.Data:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverLagResponse
+	6,  // 46: Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.ObserverRemovalOutcome
+	9,  // 47: Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.PartitionRecoveryOutcome
+	10, // 48: Cratis.Chronicle.Contracts.Observation.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Observation.ValidationResultSeverity
+	12, // 49: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest.EventTypeTails:type_name -> Cratis.Chronicle.Contracts.Observation.AppendedEventTypeTail
+	19, // 50: Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse.FailedPartitions:type_name -> Cratis.Chronicle.Contracts.Observation.FailedPartition
+	30, // 51: Cratis.Chronicle.Contracts.Observation.FailedPartitions.GetFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest
+	30, // 52: Cratis.Chronicle.Contracts.Observation.FailedPartitions.ObserveFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.GetFailedPartitionsRequest
+	28, // 53: Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries.GetFailedPartitionDetail:input_type -> Cratis.Chronicle.Contracts.Observation.GetFailedPartitionDetailRequest
+	29, // 54: Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries.GetFailedPartitionSummaries:input_type -> Cratis.Chronicle.Contracts.Observation.GetFailedPartitionSummariesRequest
+	32, // 55: Cratis.Chronicle.Contracts.Observation.ObserverProgress.GetObserverLag:input_type -> Cratis.Chronicle.Contracts.Observation.GetObserverLagRequest
+	13, // 56: Cratis.Chronicle.Contracts.Observation.Observers.ClearFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.ClearFailedPartitions
+	14, // 57: Cratis.Chronicle.Contracts.Observation.Observers.ClearObserverQuarantine:input_type -> Cratis.Chronicle.Contracts.Observation.ClearObserverQuarantine
+	15, // 58: Cratis.Chronicle.Contracts.Observation.Observers.ClearPartitionQuarantine:input_type -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantine
+	25, // 59: Cratis.Chronicle.Contracts.Observation.Observers.FastForward:input_type -> Cratis.Chronicle.Contracts.Observation.FastForward
+	27, // 60: Cratis.Chronicle.Contracts.Observation.Observers.GetConnectedClientsForObserver:input_type -> Cratis.Chronicle.Contracts.Observation.GetConnectedClientsForObserverRequest
+	31, // 61: Cratis.Chronicle.Contracts.Observation.Observers.GetObserverInformation:input_type -> Cratis.Chronicle.Contracts.Observation.GetObserverInformationRequest
+	11, // 62: Cratis.Chronicle.Contracts.Observation.Observers.GetObservers:input_type -> Cratis.Chronicle.Contracts.Observation.AllObserversRequest
+	33, // 63: Cratis.Chronicle.Contracts.Observation.Observers.GetReplayableObserversForEventTypes:input_type -> Cratis.Chronicle.Contracts.Observation.GetReplayableObserversForEventTypesRequest
+	11, // 64: Cratis.Chronicle.Contracts.Observation.Observers.ObserveObservers:input_type -> Cratis.Chronicle.Contracts.Observation.AllObserversRequest
+	43, // 65: Cratis.Chronicle.Contracts.Observation.Observers.RemoveObserver:input_type -> Cratis.Chronicle.Contracts.Observation.RemoveObserver
+	45, // 66: Cratis.Chronicle.Contracts.Observation.Observers.Replay:input_type -> Cratis.Chronicle.Contracts.Observation.Replay
+	46, // 67: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:input_type -> Cratis.Chronicle.Contracts.Observation.ReplayPartition
+	48, // 68: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:input_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitions
+	50, // 69: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:input_type -> Cratis.Chronicle.Contracts.Observation.RetryPartition
+	56, // 70: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCaughtUp:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserversCaughtUpRequest
+	54, // 71: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:input_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionRequest
+	35, // 72: Cratis.Chronicle.Contracts.Observation.FailedPartitions.GetFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
+	35, // 73: Cratis.Chronicle.Contracts.Observation.FailedPartitions.ObserveFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_FailedPartition
+	40, // 74: Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries.GetFailedPartitionDetail:output_type -> Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionDetailResponse
+	41, // 75: Cratis.Chronicle.Contracts.Observation.FailedPartitionSummaries.GetFailedPartitionSummaries:output_type -> Cratis.Chronicle.Contracts.Observation.QueryResult_FailedPartitionListPageResponse
+	42, // 76: Cratis.Chronicle.Contracts.Observation.ObserverProgress.GetObserverLag:output_type -> Cratis.Chronicle.Contracts.Observation.QueryResult_ObserverLagResponse
+	58, // 77: Cratis.Chronicle.Contracts.Observation.Observers.ClearFailedPartitions:output_type -> google.protobuf.Empty
+	58, // 78: Cratis.Chronicle.Contracts.Observation.Observers.ClearObserverQuarantine:output_type -> google.protobuf.Empty
+	16, // 79: Cratis.Chronicle.Contracts.Observation.Observers.ClearPartitionQuarantine:output_type -> Cratis.Chronicle.Contracts.Observation.ClearPartitionQuarantineResponse
+	26, // 80: Cratis.Chronicle.Contracts.Observation.Observers.FastForward:output_type -> Cratis.Chronicle.Contracts.Observation.FastForwardResponse
+	34, // 81: Cratis.Chronicle.Contracts.Observation.Observers.GetConnectedClientsForObserver:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ConnectedClient
+	37, // 82: Cratis.Chronicle.Contracts.Observation.Observers.GetObserverInformation:output_type -> Cratis.Chronicle.Contracts.Observation.ObserverInformation
+	36, // 83: Cratis.Chronicle.Contracts.Observation.Observers.GetObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	36, // 84: Cratis.Chronicle.Contracts.Observation.Observers.GetReplayableObserversForEventTypes:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	36, // 85: Cratis.Chronicle.Contracts.Observation.Observers.ObserveObservers:output_type -> Cratis.Chronicle.Contracts.Observation.IEnumerable_ObserverInformation
+	44, // 86: Cratis.Chronicle.Contracts.Observation.Observers.RemoveObserver:output_type -> Cratis.Chronicle.Contracts.Observation.RemoveObserverResponse
+	47, // 87: Cratis.Chronicle.Contracts.Observation.Observers.Replay:output_type -> Cratis.Chronicle.Contracts.Observation.ReplayResponse
+	58, // 88: Cratis.Chronicle.Contracts.Observation.Observers.ReplayPartition:output_type -> google.protobuf.Empty
+	49, // 89: Cratis.Chronicle.Contracts.Observation.Observers.RetryFailedPartitions:output_type -> Cratis.Chronicle.Contracts.Observation.RetryFailedPartitionsResponse
+	51, // 90: Cratis.Chronicle.Contracts.Observation.Observers.RetryPartition:output_type -> Cratis.Chronicle.Contracts.Observation.RetryPartitionResponse
+	55, // 91: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCaughtUp:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
+	55, // 92: Cratis.Chronicle.Contracts.Observation.Observers.WaitForCompletion:output_type -> Cratis.Chronicle.Contracts.Observation.WaitForObserverCompletionResponse
+	72, // [72:93] is the sub-list for method output_type
+	51, // [51:72] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() { file_observation_proto_init() }
@@ -3729,9 +4461,9 @@ func file_observation_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_observation_proto_rawDesc), len(file_observation_proto_rawDesc)),
 			NumEnums:      11,
-			NumMessages:   38,
+			NumMessages:   46,
 			NumExtensions: 0,
-			NumServices:   3,
+			NumServices:   4,
 		},
 		GoTypes:           file_observation_proto_goTypes,
 		DependencyIndexes: file_observation_proto_depIdxs,

@@ -66,6 +66,12 @@ func refusedWithoutStoring(errs []AppendError) bool {
 
 func (e AppendError) Error() string { return string(e) }
 
+// Is matches a recognized idempotency refusal without discarding its diagnostic.
+func (e AppendError) Is(target error) bool {
+	sentinel, _ := idempotencyRefusal(e)
+	return sentinel != nil && sentinel == target
+}
+
 // ConcurrencyViolation preserves expected and actual tails, including sentinels.
 type ConcurrencyViolation struct {
 	// SourceID is the source or independent batch scope label named by the kernel.

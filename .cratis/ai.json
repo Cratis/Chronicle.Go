@@ -20,7 +20,8 @@
     "cratis/fundamentals",
     "cratis/methodology/governed-releases",
     "cratis/engineering/go",
-    "cratis/chronicle/client-go"
+    "cratis/chronicle/client-go",
+    "cratis/direct"
   ],
   "languages": [
     "language-agnostic",
