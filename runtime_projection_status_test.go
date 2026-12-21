@@ -25,6 +25,7 @@ type projectionStatusInbox struct {
 	applied  []*contracts.RegisterRequest
 	latest   map[string]contracts.RegistrationState
 	requests []*contracts.RegisterRequest
+	refused  string
 }
 
 func (i *projectionStatusInbox) register(_ context.Context, request *contracts.RegisterRequest) error {
@@ -36,7 +37,7 @@ func (i *projectionStatusInbox) register(_ context.Context, request *contracts.R
 			return nil
 		}
 	}
-	if !request.FullSet {
+	if slices.ContainsFunc(request.Projections, func(d *contracts.ProjectionDefinition) bool { return d.GetIdentifier() == i.refused }) {
 		i.latest[request.Registrant] = contracts.RegistrationState_Failed
 		return nil
 	}
@@ -70,29 +71,27 @@ func runtimeProjectionStatusStore(t *testing.T, inbox *projectionStatusInbox) (c
 	return ctx, store
 }
 
-func TestRuntimeProjectionFailedStatusRetainsDeltaForReconciliation(t *testing.T) {
-	inbox := &projectionStatusInbox{latest: make(map[string]contracts.RegistrationState)}
-	ctx, store := runtimeProjectionStatusStore(t, inbox)
+func TestRuntimeProjectionFailedStatusDoesNotBlockAppends(t *testing.T) {
 	_, projection := runtimeModel(t)
+	inbox := &projectionStatusInbox{latest: make(map[string]contracts.RegistrationState), refused: projection.Identifier()}
+	ctx, store := runtimeProjectionStatusStore(t, inbox)
 	result, err := store.RegisterProjection(ctx, projection)
-	var refusal *ProjectionRegistrationNotAppliedError
-	if !result.Published || !errors.As(err, &refusal) || len(store.Projections()) != 2 {
-		t.Fatalf("failed delta did not retain its desired state: %+v, %v", result, err)
+	if !result.Published || !errors.Is(err, ErrProjectionRegistrationOutcomeUnknown) {
+		t.Fatalf("failed delta = %+v, %v; want publication with unknown outcome", result, err)
 	}
-	requireReducerWait(t, ctx, store)
-	if err := result.Wait(ctx); err != nil {
-		t.Fatalf("receipt after successful reconciliation: %v", err)
-	}
+	// The kernel always rejects this projection, even in a cumulative request.
 	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
+	if err := result.Wait(ctx); !errors.Is(err, ErrProjectionRegistrationOutcomeUnknown) {
+		t.Fatalf("successful append changed the original projection receipt: %v", err)
+	}
 	inbox.mu.Lock()
 	defer inbox.mu.Unlock()
 	if len(inbox.requests) != 3 {
 		t.Fatalf("projection submissions = %d, want baseline, delta, recovery", len(inbox.requests))
 	}
 	baseline, delta, retry := inbox.requests[0], inbox.requests[1], inbox.requests[2]
-	if baseline.Registrant == "" || delta.Registrant == "" || delta.Registrant == baseline.Registrant ||
-		retry.Registrant == baseline.Registrant || retry.Registrant == delta.Registrant || !retry.FullSet || len(retry.Projections) != 2 {
-		t.Fatal("projection registrations did not correlate to their submissions")
+	if baseline.Registrant == "" || delta.Registrant == "" || delta.Registrant == baseline.Registrant || !proto.Equal(baseline, retry) {
+		t.Fatal("recovery did not replay the deduplicated baseline under its own registrant")
 	}
 }
 
@@ -108,7 +107,12 @@ func TestRuntimeProjectionStatusCorrelatesToSubmission(t *testing.T) {
 	requireRuntimeAppend(t, ctx, second, ProjectionOpened{})
 }
 
-func TestRuntimeProjectionPartialBatchKeepsPendingAdditions(t *testing.T) {
+type RuntimeLaterProjectionModel struct {
+	ID   string `json:"id" chronicle:"key"`
+	Name string `json:"name" chronicle:"set(ProjectionOpened)"`
+}
+
+func TestRuntimeProjectionPartialBatchDoesNotPoisonLaterAddition(t *testing.T) {
 	registry, baseline := projectionRegistry(t)
 	if err := registry.AddProjection(projections.ModelBound(baseline)); err != nil {
 		t.Fatal(err)
@@ -120,24 +124,28 @@ func TestRuntimeProjectionPartialBatchKeepsPendingAdditions(t *testing.T) {
 	}
 	a := projections.ModelBound(first, projections.WithIdentifier("first-projection"))
 	b := projections.ModelBound(second, projections.WithIdentifier("second-projection"))
+	third, err := readmodels.Define[RuntimeLaterProjectionModel]()
+	if err != nil {
+		t.Fatal(err)
+	}
+	c := projections.ModelBound(third, projections.WithIdentifier("third-projection"))
 	var mu sync.Mutex
 	applied := map[string]bool{}
 	latest := map[string]contracts.RegistrationState{}
-	allowSecond := false
 	kernel := runtimeKernel()
 	kernel.projections = &projectionKernel{
 		register: func(_ context.Context, request *contracts.RegisterRequest) error {
 			mu.Lock()
 			defer mu.Unlock()
 			latest[request.Registrant] = contracts.RegistrationState_Pending
-			if !request.FullSet {
+			if !request.FullSet && len(request.Projections) == 1 && request.Projections[0].GetIdentifier() == a.Identifier() && !applied[a.Identifier()] {
 				// Lose the first delta's status, so A remains pending when B is added.
 				return nil
 			}
 			latest[request.Registrant] = contracts.RegistrationState_Applied
 			for _, definition := range request.Projections {
 				id := definition.GetIdentifier()
-				if id == b.Identifier() && !allowSecond {
+				if id == b.Identifier() {
 					latest[request.Registrant] = contracts.RegistrationState_Failed
 					continue
 				}
@@ -168,31 +176,31 @@ func TestRuntimeProjectionPartialBatchKeepsPendingAdditions(t *testing.T) {
 		t.Fatalf("kernel applied first=%t, second=%t; want partial application", appliedFirst, appliedSecond)
 	}
 
-	var unconfirmed *ProjectionRegistrationNotAppliedError
-	if !secondResult.Published || !errors.As(err, &unconfirmed) {
-		t.Errorf("second result = %+v, %v; want retained addition and failed batch status", secondResult, err)
+	if !secondResult.Published || !errors.Is(err, ErrProjectionRegistrationOutcomeUnknown) {
+		t.Errorf("second result = %+v, %v; want publication with unknown outcome", secondResult, err)
 	}
 	for _, declaration := range []projections.Declaration{a, b} {
-		if !slices.ContainsFunc(store.Projections(), func(d projections.Definition) bool { return d.Identifier() == declaration.Identifier() }) {
-			t.Errorf("desired state lost projection %q after partial application", declaration.Identifier())
+		if slices.ContainsFunc(store.Projections(), func(d projections.Definition) bool { return d.Identifier() == declaration.Identifier() }) {
+			t.Errorf("desired state still includes uncertain projection %q", declaration.Identifier())
+		}
+	}
+	thirdResult, err := store.RegisterProjection(ctx, c)
+	if err != nil || !thirdResult.Published {
+		t.Errorf("later addition = %+v, %v; want successful registration", thirdResult, err)
+	} else if err := thirdResult.Wait(ctx); err != nil {
+		t.Errorf("later addition receipt = %v; want nil", err)
+	}
+	if !t.Failed() {
+		resubmitted, err := store.RegisterProjection(ctx, a)
+		if err != nil || !resubmitted.Published {
+			t.Errorf("resubmission = %+v, %v; want successful registration", resubmitted, err)
+		} else if err := resubmitted.Wait(ctx); err != nil {
+			t.Errorf("resubmission receipt = %v; want nil", err)
 		}
 	}
 	for _, receipt := range []ProjectionRegistration{firstResult, secondResult} {
-		if err := receipt.Wait(ctx); !errors.As(err, &unconfirmed) {
-			t.Errorf("receipt did not expose the unconfirmed batch outcome: %v", err)
-		}
-	}
-	if t.Failed() {
-		return
-	}
-
-	mu.Lock()
-	allowSecond = true
-	mu.Unlock()
-	requireReducerWait(t, ctx, store)
-	for _, receipt := range []ProjectionRegistration{firstResult, secondResult} {
-		if err := receipt.Wait(ctx); err != nil {
-			t.Errorf("receipt after successful reconciliation: %v", err)
+		if err := receipt.Wait(ctx); !errors.Is(err, ErrProjectionRegistrationOutcomeUnknown) {
+			t.Errorf("receipt did not preserve the original unknown outcome: %v", err)
 		}
 	}
 }
