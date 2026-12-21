@@ -86,8 +86,9 @@ there is no Open to await. `Wait` does not prove observer attachment or catch-up
 - **Refused:** an identity already used by any observer, a source store other
   than this one or an inbox sequence (`ErrUnsupported`), and any addition after
   `ErrDestructiveRegistrationUnknown`.
-- **Not supported:** replacement, re-registering an unregistered ID and seeding;
-  see [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store) and
+- **Not supported:** replacement and re-registering an unregistered ID. To seed
+  after connect, use [`PrepareSeeds`](events/seeding.md#seed-a-connected-store).
+  See [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store) and
   [`RegisterConstraint`](events/constraints.md#add-a-constraint-to-a-connected-store)
   for other supported additions.
 

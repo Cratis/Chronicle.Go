@@ -38,6 +38,11 @@ authoring metadata, not inferred from their lowered wire representation.
 Passive models, relationships, nested/derived shapes, open-ended subscriptions,
 external-store subscriptions and protected inputs/models are unsupported. This
 API does not add other artifact families or unregister or replace definitions.
+Replacement is refused for every runtime family because the kernel applies a
+changed definition in place, with replay or reindexing. Go sends no registrant
+or version, so two instances with different definitions would alternate. Seed
+reference data after connect with
+[`PrepareSeeds`](../events/seeding.md#seed-a-connected-store).
 Use [`RegisterReactor`](../reactors.md#add-a-reactor-to-a-connected-store),
 [`RegisterReducer`](../reducers.md#add-a-reducer-to-a-connected-store) or
 [`RegisterConstraint`](../events/constraints.md#add-a-constraint-to-a-connected-store)
