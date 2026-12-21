@@ -35,11 +35,12 @@ func (r ReactorRegistration) Wait(ctx context.Context) error { return r.receipt.
 // surface ErrDestructiveRegistrationUnknown from that replay. It is refused after
 // that error like every other addition.
 //
-// The reactor is published store-wide. This handle's namespace is attached and
-// awaited: Outcome succeeds once the observer's registration has been sent.
-// Other cached namespaces of the store attach on their next registration pass
-// (Ready, WaitForRegistration or reconnect replay). Branch namespaces admit it
-// only when it opted in with RunsInBranch. The reactor is retained across
+// The reactor is published store-wide. When admitted in this handle's namespace,
+// Outcome succeeds once the observer's registration has been sent. A branch
+// skips reactors without RunsInBranch and can return a successful pass while
+// the receipt remains pending. Other cached namespaces of the store attach on
+// their next registration pass (Ready, WaitForRegistration or reconnect replay).
+// The reactor is retained across
 // reconnect without running its constructor again, and UnregisterReactor applies
 // locally. A reactor that is already registered, or was unregistered, is a
 // conflict; replacement is unsupported, as are sources other than this store's
@@ -75,8 +76,7 @@ func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.D
 	if err != nil {
 		return result, err
 	}
-	settleAtPublication := len(admittedReactors([]*reactors.Plan{plan}, s.namespace, s.branch)) == 0
-	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReactorKind, id: string(plan.Identifier())}, settleAtPublication, func(base *definitionRoot) (*definitionRoot, error) {
+	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReactorKind, id: string(plan.Identifier())}, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateReactorAddition(base.snapshot, string(plan.Identifier())); err != nil {
 			return nil, err
 		}

@@ -94,7 +94,7 @@ func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, 
 }
 
 // Hold the lane until disposition is recorded. An overlapping cumulative batch
-// may include the same entries; it must not dispatch between refusal and rollback.
+// may include the same entries; it must not dispatch before failure is handled.
 func (s *EventStore) lockRuntimeDispatch(ctx context.Context) (func(), error) {
 	s.client.mu.Lock()
 	if s.definitions.runtimeDispatch == nil {
@@ -156,9 +156,13 @@ func (s *EventStore) settleRuntimeDefinition(g *generation, root *definitionRoot
 		s.acknowledgeRuntimeStage(root, stage)
 		return
 	}
-	var confirmed *confirmedRuntimeRefusal
 	var notApplied *ProjectionRegistrationNotAppliedError
-	if errors.As(err, &confirmed) || errors.As(err, &notApplied) {
+	if errors.As(err, &notApplied) {
+		s.discardRuntimeStage(g, root, stage, &ProjectionRegistrationNotAppliedError{Reason: notApplied.Reason})
+		return
+	}
+	var confirmed *confirmedRuntimeRefusal
+	if errors.As(err, &confirmed) {
 		s.refuseRuntimeStage(g, root, stage, err)
 	}
 }

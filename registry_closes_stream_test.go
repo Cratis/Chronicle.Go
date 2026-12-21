@@ -23,8 +23,8 @@ func TestClosesStreamRegistrationMatchesKernelContract(t *testing.T) {
 	for _, via := range []string{"static", "runtime", "factory"} {
 		t.Run(via, func(t *testing.T) {
 			registry := NewRegistry()
-			closing := constraintEvent[EmailReserved](t, registry, "closing")
-			reopening := constraintEvent[EmailChanged](t, registry, "reopening")
+			closing := constraintEvent[EmailReserved](t, registry, "stream-closed")
+			reopening := constraintEvent[EmailChanged](t, registry, "stream-reopened")
 			definition, err := constraints.ClosesStream("end", closing).ReopenedBy(reopening, reopening).
 				PerEventSourceType().EventStreamIDFrom("tenant").ForEventLog().WithMessage("Closed at {ClosedAtSequenceNumber}").Build()
 			if err != nil {
@@ -65,7 +65,7 @@ func TestClosesStreamRegistrationMatchesKernelContract(t *testing.T) {
 			want := &constraintcontracts.RegisterConstraintsRequest{EventStore: "closing-store", Constraints: []*constraintcontracts.Constraint{{
 				Name: "end", Type: constraintcontracts.ConstraintType_ClosesStream, EventSequences: []string{"event-log"},
 				ClosesStream: &constraintcontracts.ClosesStreamConstraintDefinition{
-					EventTypeIds: []string{"closing"}, Dimensions: 10, ReopenedBy: []string{"reopening"}, EventStreamIdFrom: "tenant",
+					EventTypeIds: []string{"stream-closed"}, Dimensions: 10, ReopenedBy: []string{"stream-reopened"}, EventStreamIdFrom: "tenant",
 				},
 			}}}
 			select {
@@ -88,7 +88,7 @@ func TestClosesStreamRefusesUnadvertisedCapabilityBeforeRegistration(t *testing.
 		}
 		t.Run(name, func(t *testing.T) {
 			registry := NewRegistry()
-			closing := constraintEvent[EmailReleased](t, registry, "closing")
+			closing := constraintEvent[EmailReleased](t, registry, "stream-closed")
 			definition, err := constraints.ClosesStream("end", closing).Build()
 			if err != nil {
 				t.Fatal(err)
@@ -126,7 +126,7 @@ func TestClosesStreamRefusesUnadvertisedCapabilityBeforeRegistration(t *testing.
 
 func TestClosesStreamViolationRemainsInspectable(t *testing.T) {
 	registry := NewRegistry()
-	closing := constraintEvent[EmailReleased](t, registry, "closing")
+	closing := constraintEvent[EmailReleased](t, registry, "stream-closed")
 	addConstraint(t, registry, constraints.ClosesStream("end", closing).WithMessageProvider(func(v constraints.Violation) string {
 		if v.Type == constraints.StreamClosed {
 			return "Closed at {ClosedAtSequenceNumber}"
@@ -134,9 +134,9 @@ func TestClosesStreamViolationRemainsInspectable(t *testing.T) {
 		return ""
 	}))
 	want := []constraints.Violation{
-		{EventTypeID: "closing", SequenceNumber: 7, Type: constraints.StreamClosed, ConstraintName: "closed-stream", Message: "Closed at 7", Details: map[string]string{constraints.ClosedBy: "end", constraints.ClosedAtSequenceNumber: "7"}},
-		{EventTypeID: "closing", SequenceNumber: 9, Type: constraints.StreamClosed, ConstraintName: "closed-stream", Message: "kernel message", Details: map[string]string{constraints.ClosedBy: "", constraints.ClosedAtSequenceNumber: "9"}},
-		{EventTypeID: "closing", SequenceNumber: events.Unavailable, Type: constraints.ClosesStreamConstraint, ConstraintName: "end", Message: "invalid scope", Details: map[string]string{constraints.PropertyName: ""}},
+		{EventTypeID: "stream-closed", SequenceNumber: 7, Type: constraints.StreamClosed, ConstraintName: "closed-stream", Message: "Closed at 7", Details: map[string]string{constraints.ClosedBy: "end", constraints.ClosedAtSequenceNumber: "7"}},
+		{EventTypeID: "stream-closed", SequenceNumber: 9, Type: constraints.StreamClosed, ConstraintName: "closed-stream", Message: "kernel message", Details: map[string]string{constraints.ClosedBy: "", constraints.ClosedAtSequenceNumber: "9"}},
+		{EventTypeID: "stream-closed", SequenceNumber: events.Unavailable, Type: constraints.ClosesStreamConstraint, ConstraintName: "end", Message: "invalid scope", Details: map[string]string{constraints.PropertyName: ""}},
 	}
 	kernel := &supervisedKernel{
 		compatibility: &clients.CompatibilityResponse{IsCompatible: true, Capabilities: []string{"closes-stream-constraints"}},
@@ -144,9 +144,9 @@ func TestClosesStreamViolationRemainsInspectable(t *testing.T) {
 			return &sequences.CommandResult_AppendManyResponse{IsAuthorized: true, Response: &sequences.AppendManyResponse{
 				HasConstraintViolations: true,
 				ConstraintViolations: []*sequences.ConstraintViolation{
-					{EventTypeId: "closing", SequenceNumber: 7, ConstraintType: 4, ConstraintName: "closed-stream", Message: "kernel message", Details: map[string]string{"ClosedBy": "end", "ClosedAtSequenceNumber": "7"}},
-					{EventTypeId: "closing", SequenceNumber: 9, ConstraintType: 4, ConstraintName: "closed-stream", Message: "kernel message", Details: map[string]string{"ClosedBy": "", "ClosedAtSequenceNumber": "9"}},
-					{EventTypeId: "closing", SequenceNumber: uint64(events.Unavailable), ConstraintType: 5, ConstraintName: "end", Message: "invalid scope", Details: map[string]string{"PropertyName": ""}},
+					{EventTypeId: "stream-closed", SequenceNumber: 7, ConstraintType: 4, ConstraintName: "closed-stream", Message: "kernel message", Details: map[string]string{"ClosedBy": "end", "ClosedAtSequenceNumber": "7"}},
+					{EventTypeId: "stream-closed", SequenceNumber: 9, ConstraintType: 4, ConstraintName: "closed-stream", Message: "kernel message", Details: map[string]string{"ClosedBy": "", "ClosedAtSequenceNumber": "9"}},
+					{EventTypeId: "stream-closed", SequenceNumber: uint64(events.Unavailable), ConstraintType: 5, ConstraintName: "end", Message: "invalid scope", Details: map[string]string{"PropertyName": ""}},
 				},
 			}}
 		},

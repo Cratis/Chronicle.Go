@@ -105,6 +105,9 @@ func (r PageRequest) toWire() (*sequences.PageRequest, error) {
 		if strings.Contains(string(tag), ",") {
 			return nil, fmt.Errorf("%w: page tag cannot contain a comma", faults.ErrInvalidConfiguration)
 		}
+		if tag == "" || strings.TrimSpace(string(tag)) != string(tag) {
+			return nil, fmt.Errorf("%w: page tag cannot be blank or padded", faults.ErrInvalidConfiguration)
+		}
 		tags = append(tags, string(tag))
 	}
 	rpc := &sequences.PageRequest{Count: int32(r.Count), Backward: r.Backward,
@@ -135,6 +138,9 @@ func (s *Sequence) pageResult(response *sequences.QueryResult_EventSequencePageR
 	next, err := pageContinuation(data.Next, hasNext)
 	if err != nil {
 		return Page{}, err
+	}
+	if next != nil && (len(loaded) == 0 || !request.precedes(loaded[len(loaded)-1].Context.SequenceNumber, *next) || !request.contains(*next)) {
+		return Page{}, fmt.Errorf("%w: page continuation outside requested order or bounds", faults.ErrProtocol)
 	}
 	return Page{Events: loaded, Next: next}, nil
 }
