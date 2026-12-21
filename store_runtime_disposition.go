@@ -16,9 +16,10 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 	for {
 		c.mu.Lock()
 		select {
-		case <-r.settled:
+		case <-r.ready:
+			err := r.dispositionLocked()
 			c.mu.Unlock()
-			return r.disposition()
+			return err
 		default:
 		}
 		closed, changed := c.closed, c.changed
@@ -27,7 +28,7 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 			return ErrClosed
 		}
 		select {
-		case <-r.settled:
+		case <-r.ready:
 		case <-changed:
 		case <-ctx.Done():
 			return ctx.Err()
@@ -35,12 +36,29 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 	}
 }
 
-// disposition reads the immutable result after settled has been closed.
-func (r *runtimeAddition) disposition() error {
-	if r.refusal == nil {
+// dispositionLocked reads the receipt while holding Client.mu.
+func (r *runtimeAddition) dispositionLocked() error {
+	outcome := r.failureLocked()
+	if outcome == nil {
 		return nil
 	}
-	outcome := *r.refusal
+	if batch, ok := outcome.Failure.(*ProjectionRegistrationNotAppliedError); ok {
+		return batch
+	}
+	return &RegistrationError{Outcome: *outcome}
+}
+
+// failureLocked returns an independent copy of a failed receipt's outcome.
+func (r *runtimeAddition) failureLocked() *RegistrationOutcome {
+	if r.failure == nil {
+		return nil
+	}
+	outcome := *r.failure
 	outcome.Artifacts = slices.Clone(outcome.Artifacts)
-	return &RegistrationError{Outcome: outcome}
+	if batch, ok := outcome.Failure.(*ProjectionRegistrationNotAppliedError); ok {
+		failure := *batch
+		outcome.Failure = &failure
+		outcome.Artifacts[0].Failure = &failure
+	}
+	return &outcome
 }

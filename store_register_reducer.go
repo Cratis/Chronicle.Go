@@ -57,7 +57,7 @@ func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.D
 	if err != nil {
 		return ReducerRegistration{}, err
 	}
-	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReducerKind, id: string(plan.Identifier()), model: plan.Model().Identifier()}, false, func(base *definitionRoot) (*definitionRoot, error) {
+	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReducerKind, id: string(plan.Identifier()), model: plan.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeReducerAddition(base, plan)
 	})
 	return ReducerRegistration{Published: published, Outcome: outcome, receipt: receipt}, err

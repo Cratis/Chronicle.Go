@@ -210,7 +210,7 @@ func (s *EventStore) registerWithOwnership(ctx context.Context, g *generation, w
 		}
 		root := s.definitionRoot()
 		outcome, err := s.registerRoot(ctx, g, waitReady, root, addition != nil)
-		if addition != nil && s.runtimeRefusal(addition) != nil {
+		if addition != nil && s.runtimeAdditionFailed(addition) {
 			return outcome, err
 		}
 		if !s.definitionCurrent(root) || errors.Is(err, errDefinitionSuperseded) {

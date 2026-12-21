@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"slices"
 	"time"
 
@@ -26,16 +27,25 @@ const (
 	projectionRegistrationMaxPoll   = 2 * time.Second
 )
 
-// ProjectionRegistrationNotAppliedError reports projections the kernel accepted
-// but could not apply in the background. Reason is the kernel's description and
-// is kept out of Error because it is server-supplied.
+// ErrProjectionRegistrationOutcomeUnknown means a failed batch may have applied
+// some projections. The status does not identify which projections applied.
+var ErrProjectionRegistrationOutcomeUnknown = errors.New("chronicle: projection registration outcome unknown")
+
+// ProjectionRegistrationNotAppliedError reports a failed batch accepted for
+// background application. It matches ErrProjectionRegistrationOutcomeUnknown;
+// a batch failure does not establish that none of its projections applied.
 type ProjectionRegistrationNotAppliedError struct {
-	// Reason is the kernel's description of why it could not apply them.
+	// Reason is the kernel's description of the batch failure, omitted from Error.
 	Reason string
 }
 
 func (e *ProjectionRegistrationNotAppliedError) Error() string {
-	return "chronicle: the kernel accepted the projections but could not apply them"
+	return ErrProjectionRegistrationOutcomeUnknown.Error()
+}
+
+// Is preserves an outcome check independent of the server's failure text.
+func (e *ProjectionRegistrationNotAppliedError) Is(target error) bool {
+	return target == ErrProjectionRegistrationOutcomeUnknown
 }
 
 // Projections returns a detached list of this store's immutable compiled
@@ -56,7 +66,11 @@ func (s *EventStore) projectionDefinitions() []projections.Definition {
 	return s.client.projections
 }
 func (s *EventStore) registerProjections(ctx context.Context, g *generation, root *definitionRoot, full bool) error {
-	return s.definitionStage(ctx, g, root, runtimeStage{name: "projections", kind: runtimeProjectionKind}, full, func(ctx context.Context) error {
+	stage := runtimeStage{name: "projections", kind: runtimeProjectionKind}
+	if !full {
+		stage.id = root.delta.Identifier()
+	}
+	return s.definitionStage(ctx, g, root, stage, full, func(ctx context.Context) error {
 		request := &contracts.RegisterRequest{EventStore: string(s.name), Owner: contracts.ProjectionOwner_PROJECTION_OWNER_Client, FullSet: full}
 		definitions := root.snapshot.projections
 		if !full {

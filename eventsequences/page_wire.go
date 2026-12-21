@@ -15,8 +15,12 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 )
 
-// protobuf-net uses nullable uint64 for the bounds, but the pinned proto3
-// descriptor lacks presence. Explicit zero is not an absent bound.
+// Chronicle 19.261.2 (3bbb50e01b3a02574316b97bb47823b37ef2b8e7),
+// Source/Kernel/Contracts/Sequences/IEventSequences.cs: protobuf-net uses
+// nullable uint64 for PageRequest.From (4), PageRequest.Until (7) and
+// EventSequencePageResponse.Next (2). The pinned sequences.proto descriptor
+// lacks scalar presence. Explicit zero is not an absent bound. No upstream
+// paging wire vectors were found at this pin; see the local wire fixture spec.
 func setPageBound(request *sequences.PageRequest, field protoreflect.Name, bound *events.SequenceNumber, target *uint64) error {
 	if bound == nil {
 		return nil

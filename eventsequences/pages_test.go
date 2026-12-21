@@ -4,6 +4,7 @@
 package eventsequences_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"slices"
@@ -14,8 +15,11 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/internal/wire"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/protowire"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestReadPageMapsWindowAndContinuation(t *testing.T) {
@@ -101,6 +105,10 @@ func TestPageRejectsInvalidInputsWithoutCallingKernel(t *testing.T) {
 		"reserved stop":  {Count: 1, Until: new(events.BeforeFirst)},
 		"invalid type":   {Count: 1, Filter: eventsequences.PageFilter{ScopeFilter: eventsequences.ScopeFilter{EventTypes: []events.TypeRef{{ID: "opened"}}}}},
 		"ambiguous tag":  {Count: 1, Filter: eventsequences.PageFilter{Tags: []events.Tag{"red,blue"}}},
+		"empty tag":      {Count: 1, Filter: eventsequences.PageFilter{Tags: []events.Tag{""}}},
+		"blank tag":      {Count: 1, Filter: eventsequences.PageFilter{Tags: []events.Tag{" \t"}}},
+		"leading space":  {Count: 1, Filter: eventsequences.PageFilter{Tags: []events.Tag{"red", " blue"}}},
+		"trailing space": {Count: 1, Filter: eventsequences.PageFilter{Tags: []events.Tag{"red\u00a0"}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := sequence.ReadPage(ctx, request); !errors.Is(err, chronicle.ErrInvalidConfiguration) {
@@ -146,4 +154,122 @@ func TestReadPageFailureDoesNotReturnPartialEvents(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestReadPageRejectsInvalidContinuations(t *testing.T) {
+	for _, tc := range []struct {
+		name              string
+		backward          bool
+		positions         []uint64
+		next, from, until uint64
+	}{
+		{"repeated after last event", false, []uint64{6, 7}, 7, 5, 9},
+		{"reversed direction", true, []uint64{8, 7}, 8, 9, 5},
+		{"past forward bound", false, []uint64{7}, 10, 5, 9},
+		{"past backward bound", true, []uint64{7}, 4, 9, 5},
+		{"empty page with continuation", false, nil, 7, 5, 9},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, _ := sequenceFixture(t, map[string]rpcHandler{"Page": func(context.Context, any) (any, error) {
+				data := &sequences.EventSequencePageResponse{Next: tc.next}
+				for _, position := range tc.positions {
+					data.Events = append(data.Events, readEvent("source", position))
+				}
+				return &sequences.QueryResult_EventSequencePageResponse{IsAuthorized: true, Data: data}, nil
+			}})
+			page, err := sequence.ReadPage(testContext(t), eventsequences.PageRequest{
+				From: new(events.SequenceNumber(tc.from)), Until: new(events.SequenceNumber(tc.until)), Count: 2, Backward: tc.backward,
+			})
+			if !errors.Is(err, chronicle.ErrProtocol) || page.Events != nil || page.Next != nil {
+				t.Fatalf("expected protocol error without a partial page, got %+v, %v", page, err)
+			}
+		})
+	}
+}
+
+func TestReadPageDistinguishesOmittedFromExplicitZeroOnWire(t *testing.T) {
+	// Locally authored wire fixtures for the pinned nullable protobuf-net contract:
+	// PageRequest.From (4), PageRequest.Until (7) and EventSequencePageResponse.Next (2).
+	for _, tc := range []struct {
+		name                 string
+		from, until          *events.SequenceNumber
+		bounds, continuation []byte
+	}{
+		{"omitted bounds and continuation", nil, nil, nil, nil},
+		{"zero start", new(events.First), nil, []byte{0x20, 0x00}, nil},
+		{"zero stop and continuation", nil, new(events.First), []byte{0x38, 0x00}, []byte{0x10, 0x00}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			descriptor, err := events.Define[opened](events.WithID("opened"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			catalog, err := events.NewCatalog(descriptor.Descriptor())
+			if err != nil {
+				t.Fatal(err)
+			}
+			data := &sequences.EventSequencePageResponse{Events: []*sequences.AppendedEventResponse{readEvent("source", 1)}}
+			data.ProtoReflect().SetUnknown(tc.continuation)
+			response, err := proto.Marshal(&sequences.QueryResult_EventSequencePageResponse{IsAuthorized: true, Data: data})
+			if err != nil {
+				t.Fatal(err)
+			}
+			conn := &pageWireFixture{response: response}
+			sequence, err := eventsequences.New("store", "tenant", events.EventLog, catalog, conn)
+			if err != nil {
+				t.Fatal(err)
+			}
+			page, err := sequence.ReadPage(testContext(t), eventsequences.PageRequest{
+				From: tc.from, Until: tc.until, Count: 1, Backward: tc.until != nil,
+			})
+			if err != nil || len(page.Events) != 1 {
+				t.Fatalf("page = %+v, %v", page, err)
+			}
+			if got := pageBoundFields(t, conn.request); !bytes.Equal(got, tc.bounds) {
+				t.Errorf("wire bounds = %x; want %x", got, tc.bounds)
+			}
+			if tc.continuation == nil && page.Next != nil || tc.continuation != nil && (page.Next == nil || *page.Next != events.First) {
+				t.Fatalf("incorrect zero presence in continuation: %+v", page)
+			}
+		})
+	}
+}
+
+// Exercise the codec selected for the Page RPC before a proto3 server consumes
+// scalar presence. The response is sent through that same codec as raw bytes.
+type pageWireFixture struct {
+	grpc.ClientConnInterface
+	request, response []byte
+}
+
+func (f *pageWireFixture) Invoke(_ context.Context, method string, input, output any, options ...grpc.CallOption) error {
+	if method == sequences.EventSequences_Page_FullMethodName {
+		for _, option := range options {
+			if codec, ok := option.(grpc.ForceCodecCallOption); ok {
+				var err error
+				f.request, err = codec.Codec.Marshal(input)
+				if err != nil {
+					return err
+				}
+				return codec.Codec.Unmarshal(f.response, output)
+			}
+		}
+	}
+	return status.Errorf(codes.Unimplemented, "unexpected call to %s without page codec", method)
+}
+
+func pageBoundFields(t *testing.T, request []byte) []byte {
+	t.Helper()
+	var bounds []byte
+	for len(request) != 0 {
+		field, _, size := protowire.ConsumeField(request)
+		if size < 0 {
+			t.Fatalf("malformed page request: %v", protowire.ParseError(size))
+		}
+		if field == 4 || field == 7 {
+			bounds = append(bounds, request[:size]...)
+		}
+		request = request[size:]
+	}
+	return bounds
 }
