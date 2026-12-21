@@ -167,7 +167,10 @@ Register the built definition with `Registry.AddConstraint`,
 `RegisterConstraintFactory`, or `store.RegisterConstraint`. The kernel must
 advertise `closes-stream-constraints` during compatibility preflight. Without
 it, registration fails with `errors.Is(err, chronicle.ErrUnsupported)` before
-issuing registration RPCs.
+issuing registration RPCs. `WithSkipCompatibilityCheck` leaves the capability
+unknown, so a store with a closing declaration cannot register until
+compatibility is checked; the C# client sends the declaration when it cannot
+see the capabilities.
 
 A later append to a closed scope is rejected with a `constraints.StreamClosed`
 violation. Inspect `constraints.ClosedBy` for the owner (empty for a manual
