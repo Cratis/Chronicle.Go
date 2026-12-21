@@ -45,11 +45,11 @@ func (s *EventStore) runtimeRefusal(entry *runtimeAddition) *RegistrationOutcome
 }
 
 func permanentRegistrationRefusal(err error) bool {
-	if err == nil || errors.Is(err, ErrDestructiveRegistrationUnknown) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
-		return false
-	}
 	var before *faults.BeforeDispatch
-	if errors.As(err, &before) {
+	switch {
+	case err == nil, errors.Is(err, ErrDestructiveRegistrationUnknown):
+		return false
+	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded), errors.As(err, &before):
 		return false
 	}
 	var envelope *wire.EnvelopeError
@@ -128,33 +128,14 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	if d.destructiveUnknown || !s.runtimeStagePendingLocked(attempted, stage) {
 		return false
 	}
-	removed := make(map[runtimeKind]map[string]bool)
-	models := make(map[readmodels.Identifier]bool)
-	for _, entry := range d.pending {
-		if entry.kind&stage.kind == 0 {
-			continue
-		}
-		if removed[entry.kind] == nil {
-			removed[entry.kind] = make(map[string]bool)
-		}
-		removed[entry.kind][entry.id] = true
-		if entry.model != "" {
-			models[entry.model] = true
-		}
-	}
+	removed, models := pendingRemovals(d.pending, stage)
 	root, err := rollbackDefinitionRoot(d, removed, models)
 	if err != nil {
 		return false
 	}
-	readers := make(map[*storeOwner]*readmodels.Service)
-	for _, owner := range s.client.storeOwners {
-		if owner.name != s.name {
-			continue
-		}
-		readers[owner], err = (&EventStore{storeOwner: owner}).readersFor(root)
-		if err != nil {
-			return false
-		}
+	readers, err := s.rollbackReaders(root)
+	if err != nil {
+		return false
 	}
 	outcome := &RegistrationOutcome{Generation: g.number, HasRun: true, Failure: cause, Artifacts: []ArtifactRegistration{{Name: stage.name, Failure: cause}}}
 	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool {
@@ -170,6 +151,39 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	}
 	s.publishReadersLocked(root, readers)
 	return true
+}
+
+func pendingRemovals(pending []*runtimeAddition, stage runtimeStage) (map[runtimeKind]map[string]bool, map[readmodels.Identifier]bool) {
+	removed := make(map[runtimeKind]map[string]bool)
+	models := make(map[readmodels.Identifier]bool)
+	for _, entry := range pending {
+		if entry.kind&stage.kind == 0 || (stage.id != "" && stage.id != entry.id) {
+			continue
+		}
+		if removed[entry.kind] == nil {
+			removed[entry.kind] = make(map[string]bool)
+		}
+		removed[entry.kind][entry.id] = true
+		if entry.model != "" {
+			models[entry.model] = true
+		}
+	}
+	return removed, models
+}
+
+func (s *EventStore) rollbackReaders(root *definitionRoot) (map[*storeOwner]*readmodels.Service, error) {
+	readers := make(map[*storeOwner]*readmodels.Service)
+	for _, owner := range s.client.storeOwners {
+		if owner.name != s.name {
+			continue
+		}
+		service, err := (&EventStore{storeOwner: owner}).readersFor(root)
+		if err != nil {
+			return nil, err
+		}
+		readers[owner] = service
+	}
+	return readers, nil
 }
 
 func rollbackDefinitionRoot(d *definitionCoordinator, removed map[runtimeKind]map[string]bool, models map[readmodels.Identifier]bool) (*definitionRoot, error) {

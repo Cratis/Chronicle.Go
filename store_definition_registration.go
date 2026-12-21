@@ -79,6 +79,11 @@ func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, 
 		return barrier.Run(ctx, g.number, policy, retryRegistration, pass).Failure
 	}
 	outcome := barrier.RunShared(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
+		release, err := s.lockRuntimeDispatch(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
 		artifacts, err := pass(ctx)
 		s.settleRuntimeDefinition(g, root, stage, err)
 		return artifacts, err
@@ -87,6 +92,23 @@ func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, 
 	})
 	invalidateRejectedToken(g.tokens, outcome.Failure)
 	return outcome.Failure
+}
+
+// Hold the lane until disposition is recorded. An overlapping cumulative batch
+// may include the same entries; it must not dispatch between refusal and rollback.
+func (s *EventStore) lockRuntimeDispatch(ctx context.Context) (func(), error) {
+	s.client.mu.Lock()
+	if s.definitions.runtimeDispatch == nil {
+		s.definitions.runtimeDispatch = make(chan struct{}, 1)
+	}
+	lane := s.definitions.runtimeDispatch
+	s.client.mu.Unlock()
+	select {
+	case lane <- struct{}{}:
+		return func() { <-lane }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // Caller authorization must finish before work is admitted: a token source may

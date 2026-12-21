@@ -53,6 +53,7 @@ type definitionCoordinator struct {
 	destructiveUnknown bool
 	changed            chan struct{}
 	pending            []*runtimeAddition
+	runtimeDispatch    chan struct{} // Serializes owned definition dispatch through disposition.
 }
 
 func (d *definitionCoordinator) notifyLocked() {
