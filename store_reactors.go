@@ -19,18 +19,28 @@ func (s *EventStore) reactorPlans() []*reactors.Plan {
 	return admittedReactors(s.registeredReactorPlans(), s.namespace, s.branch)
 }
 
+// reactorPlansFor returns the reactors admitted in this namespace by one
+// definition root, so a registration pass uses the reactor set of its own root.
+func (s *EventStore) reactorPlansFor(root *definitionRoot) []*reactors.Plan {
+	return admittedReactors(root.snapshot.reactors, s.namespace, s.branch)
+}
+
+// registeredReactorPlans reads the current store-wide root, which a runtime
+// reactor addition replaces. Only a handle without a coordinator falls back to
+// the client's prepared catalogs.
 func (s *EventStore) registeredReactorPlans() []*reactors.Plan {
-	if s.reactorSnapshot != nil {
-		return s.reactorSnapshot
+	if s.definitions != nil {
+		return s.definitionRoot().snapshot.reactors
 	}
 	if plans, ok := s.client.reactors.stores[s.name]; ok {
 		return plans
 	}
 	return s.client.reactors.defaults
 }
-func (s *EventStore) startReactors(ctx context.Context, g *generation, waitReady bool) error {
+
+func (s *EventStore) startReactors(ctx context.Context, g *generation, root *definitionRoot, waitReady bool) error {
 	var plans []observerPlan
-	for _, plan := range s.reactorPlans() {
+	for _, plan := range s.reactorPlansFor(root) {
 		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), operation: "reactor", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
 			runtime, err := observerruntime.Open(ctx, g.transport, g.id, s.name, s.namespace, plan, reactorStoreRuntime{s})
 			if err == nil {

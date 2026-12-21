@@ -43,6 +43,10 @@ type registryAuthoringOutput struct {
 type registryPreparationOutput struct {
 	authoring registryAuthoringOutput
 	frozen    registrySnapshot
+	// Registry-level reactor extensions, retained so a runtime reactor addition
+	// compiles exactly like a startup one. Factories are borrowed, never run here.
+	reactorMiddlewares []any
+	reactorSideEffects []reactorSideEffectHandler
 }
 
 // compose makes a detached publication view without application code, catalog

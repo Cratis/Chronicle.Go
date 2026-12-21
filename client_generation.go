@@ -48,6 +48,7 @@ type generation struct {
 	observers     sync.WaitGroup
 
 	registrationWork sync.WaitGroup
+	definitionPasses definitionPasses
 }
 
 func (c *Client) newGeneration(ctx context.Context, droppedAddress string) (*generation, error) {

@@ -52,6 +52,44 @@ snapshot or concurrency token. Like C#, passive source/type reads do not apply
 the active observer's metadata filters. `WithActive(false)` alone only stops
 materialization; it does not turn reads into passive folds.
 
+## Add a reducer to a connected store
+
+For an event already registered on the store, define the model and declare the fold
+without adding either to the startup registry. This snippet uses the `Balance` and
+`fold` from the preceding example:
+
+```go
+model, err := readmodels.Define[Balance]()
+if err != nil {
+    return err
+}
+declaration, err := reducers.DefineHandlers(model, "runtime-balance",
+    []reducers.Handler{reducers.On(fold)})
+if err != nil {
+    return err
+}
+registration, err := store.RegisterReducer(ctx, declaration)
+```
+
+`RegisterReducer` accepts one new model with a materialized sink, scalar fields
+and no protection. It supports this store's event log or a non-inbox sequence.
+It refuses passive reducers, replacement, an existing model or observer identity,
+and cross-store or inbox sources.
+
+Inspect `registration.Published` as well as `err`. Publication changes the
+store's desired definitions and invalidates existing decision guards. A
+successful `Outcome` means the additive `reducer-models` stage acknowledged the
+model and the observer Open was sent in this namespace, not that the observer
+has caught up or materialized state. After publication, cancellation or remote
+failure does not undo the addition. Use `WaitForRegistration` to retry it, not
+`RegisterReducer`. See [publication and acknowledgement](projections/runtime-registration.md#publication-and-acknowledgement)
+for the shared destructive-registration rule.
+
+The compiled reducer is retained across reconnects. Other cached namespaces
+attach on their next registration pass. `UnregisterReducer` stops the local
+observer for that namespace across reconnects; it does not delete kernel
+definitions or release the ID for re-registration.
+
 ## Failure and shutdown
 
 Chronicle 19.254.0 fixes a defect that could leave a reducer's read model stale
