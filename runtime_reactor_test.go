@@ -1,0 +1,157 @@
+// Copyright (c) Cratis. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+package chronicle
+
+import (
+	"context"
+	"errors"
+	"sync"
+	"testing"
+	"time"
+
+	contracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
+	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/internal/decision"
+	"github.com/cratis/chronicle.go/reactors"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+)
+
+func runtimeReactor(t *testing.T, id reactors.ID, options ...reactors.Option) reactors.Declaration {
+	t.Helper()
+	declaration, err := reactors.DefineHandler(id, func(context.Context, ProjectionOpened) error { return nil }, options...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return declaration
+}
+
+func runtimeReactorClient(t *testing.T, options ...ClientOption) (*Client, context.Context, *EventStore, *openingReactorServer, *supervisedKernel) {
+	t.Helper()
+	registry, _ := projectionRegistry(t)
+	if err := RegisterReactorHandler(registry, "startup", func(context.Context, ProjectionOpened) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	server := &openingReactorServer{registered: make(chan *contracts.RegisterReactor, 16)}
+	kernel := runtimeKernel()
+	kernel.reactors = server
+	client, ctx := supervisionClient(t, kernel, append(options, WithRegistry(registry))...)
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first := receiveOpening(t, ctx, server.registered); first.Reactor.ReactorId != "startup" {
+		t.Fatal("startup reactor not opened", first.Reactor.ReactorId)
+	}
+	return client, ctx, store, server, kernel
+}
+
+func TestRuntimeReactorAddedAfterConnectOpensAndSurvivesReconnect(t *testing.T) {
+	_, ctx, store, server, kernel := runtimeReactorClient(t)
+	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "added"))
+	if err != nil || !result.Published || !result.Outcome.IsSuccess() {
+		t.Fatal(result, err)
+	}
+	if got := receiveOpening(t, ctx, server.registered); got.Reactor.ReactorId != "added" {
+		t.Fatal("added reactor not opened", got.Reactor.ReactorId)
+	}
+	kernel.endStream <- status.Error(codes.Unavailable, "restart")
+	seen := map[string]bool{}
+	for len(seen) < 2 {
+		seen[receiveOpening(t, ctx, server.registered).Reactor.ReactorId] = true
+	}
+	if !seen["startup"] || !seen["added"] {
+		t.Fatal("reconnect replay lost a reactor", seen)
+	}
+}
+
+func TestRuntimeReactorRefusesConflictsAndUnsupportedSourcesWithoutPublication(t *testing.T) {
+	for name, tc := range map[string]struct {
+		declaration reactors.Declaration
+		want        error
+	}{
+		"duplicate startup identity": {runtimeReactor(t, "startup"), ErrInvalidConfiguration},
+		"inbox sequence":             {runtimeReactor(t, "inbox", reactors.WithEventSequence("inbox-origin")), ErrUnsupported},
+		"cross store source":         {runtimeReactor(t, "cross", reactors.WithSourceStore("elsewhere")), ErrUnsupported},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, ctx, store, _, _ := runtimeReactorClient(t)
+			before := store.definitionRoot()
+			result, err := store.RegisterReactor(ctx, tc.declaration)
+			if !errors.Is(err, tc.want) || result.Published || store.definitionRoot() != before {
+				t.Fatal(result, err)
+			}
+		})
+	}
+}
+
+func TestRuntimeReactorPublicationStalesGuardsAndKeepsReadModelStages(t *testing.T) {
+	client, ctx, store, _, _ := runtimeReactorClient(t)
+	_, model := projectionRegistry(t)
+	catalog := store.definitionRoot().decisions
+	token := decision.Issue(decision.Evidence{Target: decision.Target{Client: client, Store: string(store.name), Namespace: string(store.namespace), Sequence: string(events.EventLog)}, Model: string(model.Identifier()), Key: "key", Types: []events.TypeRef{{ID: "ProjectionOpened", Generation: 1}}, Catalog: catalog, Epoch: catalog.ExpectedEpoch, Generation: 1, Check: func() error { return nil }})
+	if _, err := store.RegisterReactor(ctx, runtimeReactor(t, "added")); err != nil {
+		t.Fatal(err)
+	}
+	target := (&clientTransport{client: client, store: store}).DecisionTarget(events.EventLog)
+	if err := decision.Enroll(token, target, store, func(*decision.Guard) error { return nil }); !errors.Is(err, decision.ErrStale) {
+		t.Fatal("guard issued before the addition stayed valid", err)
+	}
+	root := store.definitionRoot()
+	if root.revision != 2 || root.definitionRevision != 1 || len(root.snapshot.reactors) != 2 {
+		t.Fatal("root revisions", root.revision, root.definitionRevision)
+	}
+}
+
+func TestRuntimeReactorConcurrentAddsAllPublish(t *testing.T) {
+	_, ctx, store, server, _ := runtimeReactorClient(t)
+	ids := []reactors.ID{"a", "b", "c", "d"}
+	var wg sync.WaitGroup
+	for _, id := range ids {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if result, err := store.RegisterReactor(ctx, runtimeReactor(t, id)); err != nil || !result.Published {
+				t.Error(id, result, err)
+			}
+		}()
+	}
+	wg.Wait()
+	seen := map[string]bool{}
+	deadline := time.After(10 * time.Second)
+	for len(seen) < len(ids) {
+		select {
+		case got := <-server.registered:
+			seen[got.Reactor.ReactorId] = true
+		case <-deadline:
+			t.Fatal("not every concurrent reactor opened", seen)
+		}
+	}
+	if got := len(store.definitionRoot().snapshot.reactors); got != 5 {
+		t.Fatal("lost a concurrent addition", got)
+	}
+}
+
+func TestRuntimeReactorAttachesToOtherCachedNamespaceOnItsNextPass(t *testing.T) {
+	client, ctx, one, server, _ := runtimeReactorClient(t)
+	two, err := client.EventStore(ctx, "store", WithNamespace("two"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := receiveOpening(t, ctx, server.registered); got.Reactor.ReactorId != "startup" || got.Namespace != "two" {
+		t.Fatal("second namespace startup", got)
+	}
+	if _, err := one.RegisterReactor(ctx, runtimeReactor(t, "added")); err != nil {
+		t.Fatal(err)
+	}
+	if got := receiveOpening(t, ctx, server.registered); got.Reactor.ReactorId != "added" || got.Namespace == "two" {
+		t.Fatal("addition attached to the wrong namespace first", got)
+	}
+	if outcome, err := two.WaitForRegistration(ctx); err != nil || !outcome.IsSuccess() {
+		t.Fatal(outcome, err)
+	}
+	if got := receiveOpening(t, ctx, server.registered); got.Reactor.ReactorId != "added" || got.Namespace != "two" {
+		t.Fatal("other namespace did not attach lazily", got)
+	}
+}
