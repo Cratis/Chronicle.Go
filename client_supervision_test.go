@@ -46,6 +46,7 @@ type supervisedKernel struct {
 	register            func(context.Context) error
 	registerEventTypes  func(context.Context, *eventtypes.RegisterEventTypesRequest) error
 	appendCall          func(context.Context) error
+	appendMany          func(*sequences.AppendManyRequest) *sequences.CommandResult_AppendManyResponse
 	mu                  sync.Mutex
 	namespaceCounts     map[string]int
 	readModels          readmodelcontracts.ReadModelsServer
@@ -97,6 +98,13 @@ func (k *supervisedKernel) Append(ctx context.Context, r *sequences.AppendReques
 		}
 	}
 	return &sequences.CommandResult_AppendResponse{IsAuthorized: true, Response: &sequences.AppendResponse{IsSuccess: true, CorrelationId: r.CorrelationId}}, nil
+}
+
+func (k *supervisedKernel) AppendMany(ctx context.Context, request *sequences.AppendManyRequest) (*sequences.CommandResult_AppendManyResponse, error) {
+	if k.appendMany != nil {
+		return k.appendMany(request), nil
+	}
+	return k.UnimplementedEventSequencesServer.AppendMany(ctx, request)
 }
 
 func supervisionClient(t *testing.T, k *supervisedKernel, options ...ClientOption) (*Client, context.Context) {
