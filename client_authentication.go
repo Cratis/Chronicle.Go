@@ -130,7 +130,7 @@ func (t *generationTransport) NewStream(ctx context.Context, desc *grpc.StreamDe
 	if err := kernelcapability.Check(ctx, t.generation.capabilities); err != nil {
 		return nil, &faults.BeforeDispatch{Cause: err}
 	}
-	ctx, err := authorize(ctx, t.generation.tokens)
+	ctx, err := authorizeRegistrationDispatch(ctx, t.generation.tokens)
 	if err != nil {
 		return nil, &faults.BeforeDispatch{Cause: err}
 	}

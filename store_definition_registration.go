@@ -93,17 +93,29 @@ func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, 
 // itself close the client. Transfer only outgoing metadata (not the caller's
 // deadline, cancellation, or value callbacks) to the joined registration worker.
 func (s *EventStore) admitRuntimeDefinition(ctx context.Context, g *generation, run func(context.Context)) error {
+	md, err := registrationMetadata(ctx, g)
+	if err != nil {
+		return err
+	}
+	return s.client.startRegistrationFor(ctx, g, func(owned context.Context) {
+		run(authorizedRegistrationContext(owned, md))
+	})
+}
+
+func registrationMetadata(ctx context.Context, g *generation) (metadata.MD, error) {
 	authorized, err := authorize(ctx, g.tokens)
 	if err != nil {
-		return &faults.BeforeDispatch{Cause: err}
+		return nil, &faults.BeforeDispatch{Cause: err}
 	}
 	if err := ctx.Err(); err != nil {
-		return &faults.BeforeDispatch{Cause: err}
+		return nil, &faults.BeforeDispatch{Cause: err}
 	}
 	md, _ := metadata.FromOutgoingContext(authorized)
-	return s.client.startRegistrationFor(ctx, g, func(owned context.Context) {
-		run(metadata.NewOutgoingContext(context.WithValue(owned, runtimeAuthorizedKey{}, true), md))
-	})
+	return md, nil
+}
+
+func authorizedRegistrationContext(ctx context.Context, md metadata.MD) context.Context {
+	return metadata.NewOutgoingContext(context.WithValue(ctx, runtimeAuthorizedKey{}, true), md)
 }
 
 type runtimeAuthorizedKey struct{}

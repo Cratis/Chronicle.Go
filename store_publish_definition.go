@@ -83,6 +83,9 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 				failure.Artifacts = slices.Clone(outcome.Artifacts)
 				return false, outcome, &RegistrationError{Outcome: failure}
 			}
+			if canceled := ctx.Err(); canceled != nil {
+				err = canceled
+			}
 			if unknown {
 				err = errors.Join(err, ErrDestructiveRegistrationUnknown)
 			}

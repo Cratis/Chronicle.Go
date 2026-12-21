@@ -79,11 +79,16 @@ func (s *storeObservers) ensureRun(g *generation, plan observerPlan, retry obser
 	if g.client != nil {
 		g.client.mu.Lock()
 		defer g.client.mu.Unlock()
+		if g.client.closed {
+			return nil
+		}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	switch {
-	case g.ctx.Err() != nil, g.number < s.generation, s.removed[plan.id], plan.current != nil && !plan.current():
+	case g.ctx.Err() != nil, g.number < s.generation, s.removed[plan.id]:
+		return nil
+	case plan.current != nil && !plan.current():
 		return nil
 	}
 	s.generation = g.number
