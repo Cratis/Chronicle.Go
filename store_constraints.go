@@ -15,16 +15,19 @@ import (
 	"github.com/cratis/chronicle.go/internal/wire"
 )
 
-// Constraints returns the frozen definitions registered for this logical store.
-// The slice is a copy. Enforcement and removal are kernel operations at append time.
-func (s *EventStore) Constraints() []constraints.Definition { return slices.Clone(s.constraints) }
+// Constraints returns a copy of the current desired definitions for this logical
+// store, including published runtime additions awaiting acknowledgement.
+func (s *EventStore) Constraints() []constraints.Definition {
+	return slices.Clone(s.definitionRoot().snapshot.constraints)
+}
 
-func (s *EventStore) registerConstraints(ctx context.Context, g *generation) error {
-	if len(s.constraints) == 0 {
+func (s *EventStore) registerConstraints(ctx context.Context, g *generation, root *definitionRoot) error {
+	definitions := root.snapshot.constraints
+	if len(definitions) == 0 {
 		return nil
 	}
 	request := &constraintcontracts.RegisterConstraintsRequest{EventStore: string(s.name)}
-	for _, definition := range s.constraints {
+	for _, definition := range definitions {
 		request.Constraints = append(request.Constraints, constraintContract(definition))
 	}
 	// This RPC returns Empty, not a CommandResult envelope. Its gRPC status is
@@ -97,20 +100,29 @@ func (s *EventStore) resolveConstraintMessages(reply any) {
 		}
 		violations = result.GetResponse().GetConstraintViolations()
 	}
+	if len(violations) == 0 {
+		return
+	}
+	// The root is immutable. Run message providers after releasing Client.mu.
+	definitions := s.definitionRoot().snapshot.constraints
 	for _, violation := range violations {
-		if violation == nil {
-			continue // The sequence decoder rejects malformed responses.
+		if violation != nil { // The sequence decoder rejects malformed responses.
+			resolveConstraintViolation(violation, definitions)
 		}
-		for _, definition := range s.constraints {
-			if definition.Name() == violation.ConstraintName {
-				resolved := definition.ResolveMessage(constraints.Violation{
-					EventTypeID: events.TypeID(violation.EventTypeId), SequenceNumber: events.SequenceNumber(violation.SequenceNumber),
-					Type: constraints.Type(violation.ConstraintType), ConstraintName: violation.ConstraintName,
-					Message: violation.Message, Details: violation.Details,
-				})
-				violation.Message = resolved.Message
-				break
-			}
+	}
+}
+
+func resolveConstraintViolation(violation *sequences.ConstraintViolation, definitions []constraints.Definition) {
+	for _, definition := range definitions {
+		if definition.Name() != violation.ConstraintName {
+			continue
 		}
+		resolved := definition.ResolveMessage(constraints.Violation{
+			EventTypeID: events.TypeID(violation.EventTypeId), SequenceNumber: events.SequenceNumber(violation.SequenceNumber),
+			Type: constraints.Type(violation.ConstraintType), ConstraintName: violation.ConstraintName,
+			Message: violation.Message, Details: violation.Details,
+		})
+		violation.Message = resolved.Message
+		return
 	}
 }

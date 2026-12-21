@@ -47,7 +47,7 @@ func (t *definitionTransport) Invoke(ctx context.Context, method string, args, r
 			err = ctx.Err()
 		case g.ctx.Err() != nil:
 			err = g.ctx.Err()
-		case d.root != t.root:
+		case d.root.definitionRevision != t.root.definitionRevision:
 			err = errDefinitionSuperseded
 		}
 		if err != nil {

@@ -101,7 +101,7 @@ func prepareRegistryOutput(ctx context.Context, captured *registryDeclarations, 
 		if err != nil {
 			return err
 		}
-		output = &registryPreparationOutput{authoring: authoring, frozen: frozen}
+		output = &registryPreparationOutput{authoring: authoring, frozen: frozen, reactorMiddlewares: slices.Clone(captured.reactorMiddlewares), reactorSideEffects: slices.Clone(captured.reactorSideEffects)}
 		return nil
 	})
 	if err != nil {

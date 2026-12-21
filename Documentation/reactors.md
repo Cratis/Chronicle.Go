@@ -42,6 +42,45 @@ Reactors run in rehearsals as in production, but not in branches. To run a
 reactor in branches with a given name, add `reactors.RunsInBranch(name)`; see
 [rehearsals and branches](rehearsals.md#reactors).
 
+## Add a reactor to a connected store
+
+`store.RegisterReactor(ctx, declaration)` adds one new reactor after an
+`EventStore` exists. Build the declaration with `reactors.Define`,
+`reactors.DefineHandler` or `reactors.DefineHandlers`; its events must already
+belong to the store's catalog. It is compiled like a startup reactor, with the
+registry's middleware and side-effect handlers. The addition itself sends no
+read-model or projection definition. Its registration pass may still replay
+outstanding definitions (a queued or failed earlier addition, or a reconnect),
+and an identity used by a graph counts as already registered.
+
+```go
+declaration, err := reactors.DefineHandler("audit", func(ctx context.Context, e OrderPlaced) error { return nil })
+if err != nil {
+    return err
+}
+registration, err := store.RegisterReactor(ctx, declaration)
+```
+
+`ReactorRegistration.Published` says the addition belongs to the retained
+store-wide state; it stays true after cancellation or a remote failure, so do
+not submit again, call `WaitForRegistration`. `Outcome` reports this namespace's
+registration pass: the observer `Open` was sent, not that the kernel accepted it
+or that the reactor caught up. The reactor is retained across reconnect without
+running its constructor again.
+
+- **Other namespaces:** the reactor is published to the whole store, but only the
+  handle's namespace is attached and awaited. Other cached namespaces attach on
+  their next registration pass (`WaitForRegistration`, `Ready` or reconnect).
+- **Decision guards:** publication invalidates every previously issued decision
+  guard in the store, as a runtime projection does.
+- **Refused:** an identity already used by any observer, a source store other
+  than this one or an inbox sequence (`ErrUnsupported`), and any addition after
+  `ErrDestructiveRegistrationUnknown`.
+- **Not supported:** replacement, re-registering an unregistered ID and seeding;
+  see [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store) and
+  [`RegisterConstraint`](events/constraints.md#add-a-constraint-to-a-connected-store)
+  for other supported additions.
+
 ## Delivery, failure and shutdown
 
 After checking registration errors, the [complete program](https://github.com/Cratis/Chronicle.Go/blob/main/examples/reactors/main.go) constructs a client with the registry, opens its event store, appends an order, checks the append result, waits for the handler's signal and closes the client. Use [lifecycle/readiness](connection-strings/lifecycle.md) for connection choices; keep the registration-sent and kernel-version limits below in view before appending.

@@ -230,7 +230,7 @@ func (s *EventStore) registerRoot(ctx context.Context, g *generation, waitReady 
 	// replay. Without seeds, retain the nonblocking observer startup path.
 	hasExternalSubscriptions := len(s.externalSubscriptions()) > 0
 	waitReady = s.registrationNeedsReadiness(waitReady, hasExternalSubscriptions)
-	if name, err := s.startRegistrationObservers(ctx, g, waitReady); err != nil {
+	if name, err := s.startRegistrationObservers(ctx, g, root, waitReady); err != nil {
 		outcome.Failure = err
 		outcome.RetryPending = ctx.Err() == nil && g.ctx.Err() == nil
 		outcome.Artifacts = append(outcome.Artifacts, ArtifactRegistration{Name: name, Failure: err})
@@ -268,11 +268,11 @@ func (s *EventStore) registrationNeedsReadiness(waitReady, hasExternalSubscripti
 	return waitReady || !s.seedDefinition().IsEmpty() || hasExternalSubscriptions
 }
 
-func (s *EventStore) startRegistrationObservers(ctx context.Context, g *generation, waitReady bool) (string, error) {
-	if err := s.startReactors(ctx, g, waitReady); err != nil {
+func (s *EventStore) startRegistrationObservers(ctx context.Context, g *generation, root *definitionRoot, waitReady bool) (string, error) {
+	if err := s.startReactors(ctx, g, root, waitReady); err != nil {
 		return "reactors", err
 	}
-	if err := s.startReducers(ctx, g, waitReady); err != nil {
+	if err := s.startReducers(ctx, g, root, waitReady); err != nil {
 		return "reducers", err
 	}
 	return "", nil

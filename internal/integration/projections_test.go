@@ -116,6 +116,9 @@ func awaitProjection[T any](t *testing.T, parent context.Context, reader *readmo
 	for {
 		instance, err := reader.Get(ctx, key)
 		if err != nil {
+			if ctx.Err() != nil {
+				t.Fatalf("projection did not materialize: %+v: %v", instance, ctx.Err())
+			}
 			t.Fatal(err)
 		}
 		if instance.Exists && ready(instance.Value) {

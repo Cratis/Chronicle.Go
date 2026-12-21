@@ -19,12 +19,9 @@ type identityReadiness struct {
 }
 
 func (s *EventStore) identityReadiness(root *definitionRoot) identityReadiness {
-	p := identityReadiness{namespace: registrationKey(s.name, s.namespace, root.revision)}
-	if registersReadModels(root.snapshot) {
-		p.definitionKeys = append(p.definitionKeys, [2]string{definitionStageKey(s.name, root.revision, "read-models", false), definitionStageKey(s.name, root.revision, "read-models", true)})
-	}
-	if registersProjections(root.snapshot) {
-		p.definitionKeys = append(p.definitionKeys, [2]string{definitionStageKey(s.name, root.revision, "projections", false), definitionStageKey(s.name, root.revision, "projections", true)})
+	p := identityReadiness{
+		namespace:      registrationKey(s.name, s.namespace, root.revision),
+		definitionKeys: s.identityDefinitionKeys(root),
 	}
 	if len(s.externalSubscriptions()) > 0 {
 		p.external = fmt.Sprintf("external-subscriptions:%q", s.name)
@@ -32,16 +29,31 @@ func (s *EventStore) identityReadiness(root *definitionRoot) identityReadiness {
 	if !s.seedDefinition().IsEmpty() {
 		p.seed = s.seedingKey()
 	}
-	for _, plan := range s.reactorPlans() {
+	for _, plan := range s.reactorPlansFor(root) {
 		p.reactors = append(p.reactors, string(plan.Identifier()))
 	}
-	for _, plan := range s.reducerPlans() {
+	for _, plan := range s.reducerPlansFor(root) {
 		p.reducers = append(p.reducers, string(plan.Identifier()))
 	}
 	for _, plan := range s.readModelReactorPlans() {
 		p.readModelReactors = append(p.readModelReactors, string(plan.Identifier()))
 	}
 	return p
+}
+
+func (s *EventStore) identityDefinitionKeys(root *definitionRoot) [][2]string {
+	var keys [][2]string
+	if root.registersDefinitionReadModels() {
+		keys = append(keys, [2]string{definitionStageKey(s.name, root.definitionRevision, "read-models", false), definitionStageKey(s.name, root.definitionRevision, "read-models", true)})
+	}
+	if root.reducerRevision != 0 {
+		key := reducerModelsKey(s.name, root.reducerRevision)
+		keys = append(keys, [2]string{key, key})
+	}
+	if registersProjections(root.snapshot) {
+		keys = append(keys, [2]string{definitionStageKey(s.name, root.definitionRevision, "projections", false), definitionStageKey(s.name, root.definitionRevision, "projections", true)})
+	}
+	return keys
 }
 
 // identityReadyLocked never starts or joins a producer and never traverses its
