@@ -38,8 +38,10 @@ authoring metadata, not inferred from their lowered wire representation.
 Passive models, relationships, nested/derived shapes, open-ended subscriptions,
 external-store subscriptions and protected inputs/models are unsupported. This
 API does not add other artifact families or unregister or replace definitions.
-Use [`RegisterReactor`](../reactors.md#add-a-reactor-to-a-connected-store) or
-[`RegisterReducer`](../reducers.md#add-a-reducer-to-a-connected-store) for those additions.
+Use [`RegisterReactor`](../reactors.md#add-a-reactor-to-a-connected-store),
+[`RegisterReducer`](../reducers.md#add-a-reducer-to-a-connected-store) or
+[`RegisterConstraint`](../events/constraints.md#add-a-constraint-to-a-connected-store)
+for those additions.
 
 ## Publication and acknowledgement
 

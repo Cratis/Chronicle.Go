@@ -79,7 +79,11 @@ func (s *EventStore) definitionRegistrationStages(g *generation, root *definitio
 		stages = append(stages, registrationStage{"reducer-models", func(ctx context.Context) error { return s.registerReducerModels(ctx, g, root) }})
 	}
 	stages = append(stages, registrationStage{"constraints", func(ctx context.Context) error {
-		return s.sharedStage(ctx, g, "constraints", func(ctx context.Context) error { return s.registerConstraints(ctx, g) })
+		// The kernel upserts by name; older roots only carry a subset of a newer set.
+		key := definitionStageKey(s.name, root.constraintRevision, "constraints", false)
+		return s.sharedStageWithKey(ctx, g, "constraints", key, func(ctx context.Context) error {
+			return s.registerConstraints(ctx, g, root)
+		})
 	}})
 	if registersProjections(root.snapshot) {
 		stages = append(stages, registrationStage{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
@@ -88,9 +92,13 @@ func (s *EventStore) definitionRegistrationStages(g *generation, root *definitio
 }
 
 func (s *EventStore) sharedStage(ctx context.Context, g *generation, name string, run func(context.Context) error) error {
+	return s.sharedStageWithKey(ctx, g, name, fmt.Sprintf("%s:%q", name, s.name), run)
+}
+
+func (s *EventStore) sharedStageWithKey(ctx context.Context, g *generation, name, key string, run func(context.Context) error) error {
 	policy := s.client.config.registrationRetry
 	policy.MaxAttempts = 1 // The outer namespace pass owns backoff; no multiplied retry loop.
-	outcome := g.registrations.For(fmt.Sprintf("%s:%q", name, s.name)).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
+	outcome := g.registrations.For(key).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
 		err := run(ctx)
 		return []ArtifactRegistration{{Name: name, Failure: err}}, err
 	})

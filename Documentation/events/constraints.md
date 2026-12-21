@@ -84,7 +84,7 @@ func declarations() (*chronicle.Registry, error) {
 }
 ```
 
-The example imports `chronicle`, `constraints`, and `events` from `github.com/cratis/chronicle.go`. Go scans field declarations only on explicitly registered roots and has no package-global registry. Both `WithRegistry` and `WithRegistryForStore` take frozen snapshots at `NewClient`; adding definitions later does not update an existing client. A store-specific registry replaces the default one, including constraints. `EventStore.Constraints()` returns a defensive copy of its definitions.
+The example imports `chronicle`, `constraints`, and `events` from `github.com/cratis/chronicle.go`. Go scans field declarations only on explicitly registered roots and has no package-global registry. Both `WithRegistry` and `WithRegistryForStore` take frozen snapshots at `NewClient`; editing a registry later does not update an existing client. To add a constraint at runtime, [register it on the store](#add-a-constraint-to-a-connected-store). A store-specific registry replaces the default one, including constraints. `EventStore.Constraints()` returns a defensive copy of its definitions.
 
 ## Choose the constraint kind
 
@@ -138,6 +138,50 @@ See the [executable mode example](https://github.com/Cratis/Chronicle.Go/blob/ma
 Scope dimensions combine; omission adds no extra dimensions. Source ID identifies the owner, not an optional dimension. Every namespace and sequence has separate constraint state. **No sequence selection means all sequences**, including outbox, rather than just the event log. Scope and sequence selection also govern removers.
 
 The kernel owns batch semantics. A rejected [atomic batch](batches.md) persists none of its events. Event-type lifecycle removals can open a new cycle for later events in the same batch; do not assume property-value claims have identical intermediate-release semantics.
+
+## Add a constraint to a connected store
+
+Use `store.RegisterConstraint` to add one built definition to a connected
+store. Build it with descriptors from `store.EventTypes()` so the paths use the
+store's naming policy. All participating and removal events must already be
+registered for the store.
+
+```go
+claimed, ok := store.EventTypes().Lookup(EmailReserved{})
+if !ok {
+    return fmt.Errorf("EmailReserved is not registered for this store")
+}
+definition, err := constraints.UniqueValues("accounts-unique-email").
+    On(claimed, "email").
+    Build()
+if err != nil {
+    return err
+}
+registration, err := store.RegisterConstraint(ctx, definition)
+```
+
+- `registration.Published` means the constraint is in the store's desired set,
+  visible through `Constraints()` in every namespace. Publication invalidates
+  the store's issued decision guards. Cancellation before publication leaves
+  the store unchanged.
+- `registration.Outcome` describes the namespace's registration pass. If
+  `Published` is true and `err` is non-nil, the definition is retained: call
+  `WaitForRegistration` rather than submitting it again. Reconnect replays the
+  complete desired constraint set. Adding a constraint does not resend
+  read-model or projection definitions.
+
+Successful registration acknowledges that the kernel persisted the definition.
+On a store with history, acknowledgement can arrive before reindex catch-up
+finishes. Until it finishes, governed appends can be rejected with
+`eventsequences.ConstraintIndexUnavailable`. Nothing is stored on that refusal;
+treat it as retryable and retry the unchanged append after a delay. This is
+different from a constraint violation, which is not retryable without a change
+in state. Existing duplicates are not rejected retroactively.
+
+Replacement and removal are not supported by this API. The SDK refuses names
+already in its desired set, but cannot see definitions owned by other clients.
+The kernel upserts by name, so a collision can overwrite another client's
+constraint. Use stable, application-prefixed names.
 
 ## Handle violations without retrying blindly
 

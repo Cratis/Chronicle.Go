@@ -11,7 +11,6 @@ import (
 
 	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/compliance"
-	"github.com/cratis/chronicle.go/constraints"
 	"github.com/cratis/chronicle.go/contracts/eventstores"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
@@ -73,7 +72,6 @@ type storeOwner struct {
 	namespace     Namespace
 	branch        branches.Name // Set when a branch namespace is opened through its handle.
 	catalog       *events.Catalog
-	constraints   []constraints.Definition
 	log           *eventsequences.Sequence
 	sequencesMu   sync.Mutex
 	sequences     map[events.SequenceID]*eventsequences.Sequence
@@ -181,7 +179,7 @@ func (c *Client) storeOwnerLocked(key storeKey) (*storeOwner, error) {
 	if err != nil {
 		return nil, err
 	}
-	owner := &storeOwner{client: c, name: key.name, namespace: key.namespace, branch: c.branchNames[key], catalog: snapshot.events, constraints: snapshot.constraints, definitions: c.definitions[key.name]}
+	owner := &storeOwner{client: c, name: key.name, namespace: key.namespace, branch: c.branchNames[key], catalog: snapshot.events, definitions: c.definitions[key.name]}
 	store := &EventStore{storeOwner: owner}
 	store.log, err = eventsequences.New(key.name, key.namespace, events.EventLog, snapshot.events, &clientTransport{client: c, store: store})
 	if err != nil {

@@ -124,6 +124,9 @@ func awaitProjectionAbsent[M any](t *testing.T, parent context.Context, reader *
 	for {
 		state, err := reader.Get(ctx, key)
 		if err != nil {
+			if ctx.Err() != nil {
+				t.Fatalf("variant was not removed: %v", ctx.Err())
+			}
 			t.Fatal(err)
 		}
 		if !state.Exists {
