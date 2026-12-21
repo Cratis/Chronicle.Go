@@ -76,8 +76,8 @@ running its constructor again.
 - **Refused:** an identity already used by any observer, a source store other
   than this one or an inbox sequence (`ErrUnsupported`), and any addition after
   `ErrDestructiveRegistrationUnknown`.
-- **Not supported:** replacement, re-registering an unregistered ID, reducers,
-  constraints and seeding.
+- **Not supported:** replacement, re-registering an unregistered ID, constraints
+  and seeding; for reducers see [`RegisterReducer`](reducers.md#add-a-reducer-to-a-connected-store).
 
 ## Delivery, failure and shutdown
 
