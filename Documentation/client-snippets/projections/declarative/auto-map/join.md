@@ -7,7 +7,7 @@ import (
 
 type AutoMapJoinEmployeeHired struct {
     EmployeeName string `json:"employeeName"`
-    DepartmentID string `json:"departmentID"`
+    DepartmentID string `json:"departmentId"`
 }
 
 type AutoMapJoinDepartmentRenamed struct {
@@ -17,7 +17,7 @@ type AutoMapJoinDepartmentRenamed struct {
 type AutoMapJoinEmployee struct {
     ID             string `json:"id" chronicle:"key"`
     EmployeeName   string `json:"employeeName"`
-    DepartmentID   string `json:"departmentID"`
+    DepartmentID   string `json:"departmentId"`
     DepartmentName string `json:"departmentName"`
 }
 

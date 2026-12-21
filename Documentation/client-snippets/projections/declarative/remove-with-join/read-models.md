@@ -5,7 +5,7 @@ import (
 )
 
 type DecRWJGroupMembership struct {
-    GroupID   string    `json:"groupID"`
+    GroupID   string    `json:"groupId"`
     GroupName string    `json:"groupName"`
     GroupType string    `json:"groupType"`
     JoinedAt  time.Time `json:"joinedAt"`
@@ -14,7 +14,7 @@ type DecRWJGroupMembership struct {
 
 type DecRWJUserProfile struct {
     ID           string                  `json:"id" chronicle:"key"`
-    UserID       string                  `json:"userID"`
+    UserID       string                  `json:"userId"`
     Username     string                  `json:"username"`
     Email        string                  `json:"email"`
     RegisteredAt time.Time               `json:"registeredAt"`

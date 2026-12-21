@@ -7,12 +7,12 @@ import (
 )
 
 type DecECActivityPerformed struct {
-    ActivityID   string `json:"activityID"`
+    ActivityID   string `json:"activityId"`
     ActivityType string `json:"activityType"`
 }
 
 type DecECActivityLogEntry struct {
-    ActivityID     string    `json:"activityID"`
+    ActivityID     string    `json:"activityId"`
     Timestamp      time.Time `json:"timestamp"`
     SequenceNumber uint64    `json:"sequenceNumber"`
 }

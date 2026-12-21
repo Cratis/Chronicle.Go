@@ -11,20 +11,20 @@ type DeclEveryChildrenOrderCreated struct {
 }
 
 type DeclEveryChildrenItemAdded struct {
-    OrderID     string `json:"orderID"`
-    ProductID   string `json:"productID"`
+    OrderID     string `json:"orderId"`
+    ProductID   string `json:"productId"`
     ProductName string `json:"productName"`
     Quantity    int32  `json:"quantity"`
 }
 
 type DeclEveryChildrenItemQuantityChanged struct {
-    OrderID   string `json:"orderID"`
-    ProductID string `json:"productID"`
+    OrderID   string `json:"orderId"`
+    ProductID string `json:"productId"`
     Quantity  int32  `json:"quantity"`
 }
 
 type DeclEveryChildrenOrderItem struct {
-    ProductID   string `json:"productID"`
+    ProductID   string `json:"productId"`
     ProductName string `json:"productName"`
     Quantity    int32  `json:"quantity"`
 }

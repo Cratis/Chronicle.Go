@@ -7,12 +7,12 @@ import (
 )
 
 type DecNRAuditUserLoginAttempt struct {
-    UserID    string `json:"userID"`
+    UserID    string `json:"userId"`
     Succeeded bool   `json:"succeeded"`
 }
 
 type DecNRAuditPermissionChange struct {
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
     Permission string `json:"permission"`
 }
 

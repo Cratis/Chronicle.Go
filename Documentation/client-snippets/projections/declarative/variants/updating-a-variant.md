@@ -8,7 +8,7 @@ import (
 type DecVariantUpdWorkItem struct{}
 
 type DecVariantUpdPullRequestCreated struct {
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
 }
 
 type DecVariantUpdBuildCompleted struct {
@@ -17,7 +17,7 @@ type DecVariantUpdBuildCompleted struct {
 
 type DecVariantUpdPullRequestItem struct {
     ID             string `json:"id" chronicle:"key"`
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
     BuildStatus    string `json:"buildStatus"`
 }
 

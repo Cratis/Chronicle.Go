@@ -8,7 +8,7 @@ import (
 
 type DecFESOrderCreated struct {
     OrderNumber string  `json:"orderNumber"`
-    CustomerID  string  `json:"customerID"`
+    CustomerID  string  `json:"customerId"`
     TotalAmount float64 `json:"totalAmount"`
 }
 
@@ -25,7 +25,7 @@ type DecFESOrderShipped struct {
 type DecFESOrder struct {
     ID          string  `json:"id" chronicle:"key"`
     OrderNumber string  `json:"orderNumber"`
-    CustomerID  string  `json:"customerID"`
+    CustomerID  string  `json:"customerId"`
     TotalAmount float64 `json:"totalAmount"`
 }
 

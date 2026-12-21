@@ -13,7 +13,7 @@ type DecVariantBacklogItem struct {
 
 type DecVariantPullRequestItem struct {
     ID             string `json:"id" chronicle:"key"`
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
 }
 
 func registerVariantModels(registry *chronicle.Registry) error {

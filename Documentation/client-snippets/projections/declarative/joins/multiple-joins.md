@@ -6,9 +6,9 @@ import (
 )
 
 type DecJoinsMultiEmployeeAssigned struct {
-    GroupID      string `json:"groupID"`
-    DepartmentID string `json:"departmentID"`
-    LocationID   string `json:"locationID"`
+    GroupID      string `json:"groupId"`
+    DepartmentID string `json:"departmentId"`
+    LocationID   string `json:"locationId"`
 }
 
 type DecJoinsMultiGroupCreated struct {
@@ -25,11 +25,11 @@ type DecJoinsMultiLocationUpdated struct {
 
 type DecJoinsMultiEmployeeSummary struct {
     ID              string  `json:"id" chronicle:"key"`
-    GroupID         *string `json:"groupID"`
+    GroupID         *string `json:"groupId"`
     GroupName       *string `json:"groupName"`
-    DepartmentID    *string `json:"departmentID"`
+    DepartmentID    *string `json:"departmentId"`
     DepartmentName  *string `json:"departmentName"`
-    LocationID      *string `json:"locationID"`
+    LocationID      *string `json:"locationId"`
     LocationAddress *string `json:"locationAddress"`
 }
 

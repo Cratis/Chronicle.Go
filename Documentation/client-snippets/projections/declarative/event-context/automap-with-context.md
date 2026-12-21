@@ -7,17 +7,17 @@ import (
 )
 
 type DecECUserAction struct {
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
     ActionType string `json:"actionType"`
 }
 
 type DecECAuditEntry struct {
     ID            string    `json:"id" chronicle:"key"`
-    EventID       uint64    `json:"eventID"`
+    EventID       uint64    `json:"eventId"`
     OccurredAt    time.Time `json:"occurredAt"`
-    CorrelationID string    `json:"correlationID"`
+    CorrelationID string    `json:"correlationId"`
     ActionType    string    `json:"actionType"`
-    UserID        string    `json:"userID"`
+    UserID        string    `json:"userId"`
 }
 
 func decECAuditEntry(

@@ -11,7 +11,7 @@ type NestedContractEventsEmployeeHired struct {
 }
 
 type NestedContractEventsContractStarted struct {
-    ContractID string    `json:"contractID"`
+    ContractID string    `json:"contractId"`
     StartDate  time.Time `json:"startDate"`
     EndDate    time.Time `json:"endDate"`
     Type       string    `json:"type"`

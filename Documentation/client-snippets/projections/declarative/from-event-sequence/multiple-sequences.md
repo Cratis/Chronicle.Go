@@ -17,22 +17,22 @@ type DecFESMultiOrder struct {
 }
 
 type DecFESMultiPackageCreated struct {
-    PackageID string `json:"packageID"`
+    PackageID string `json:"packageId"`
 }
 
 type DecFESMultiPackageShipped struct {
-    PackageID string    `json:"packageID"`
+    PackageID string    `json:"packageId"`
     ShippedAt time.Time `json:"shippedAt"`
 }
 
 type DecFESMultiPackageDelivered struct {
-    PackageID   string    `json:"packageID"`
+    PackageID   string    `json:"packageId"`
     DeliveredAt time.Time `json:"deliveredAt"`
 }
 
 type DecFESMultiShipping struct {
     ID          string     `json:"id" chronicle:"key"`
-    PackageID   string     `json:"packageID"`
+    PackageID   string     `json:"packageId"`
     ShippedAt   *time.Time `json:"shippedAt"`
     DeliveredAt *time.Time `json:"deliveredAt"`
 }

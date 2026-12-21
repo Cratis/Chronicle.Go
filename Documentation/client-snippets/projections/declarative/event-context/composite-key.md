@@ -7,7 +7,7 @@ import (
 )
 
 type DecECUserActionForKey struct {
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
     ActionType string `json:"actionType"`
 }
 
@@ -19,7 +19,7 @@ type DecECEventLogKey struct {
 type DecECEventLogEntry struct {
     ID         string `json:"id" chronicle:"key"`
     ActionType string `json:"actionType"`
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
 }
 
 func decECEventLogEntry(model readmodels.Model[DecECEventLogEntry], action events.Type[DecECUserActionForKey]) (projections.Declaration, error) {

@@ -6,18 +6,18 @@ import (
 
 type DecECUserActivity struct {
     ID           string    `json:"id" chronicle:"key"`
-    UserID       string    `json:"userID"`
+    UserID       string    `json:"userId"`
     LastLogin    time.Time `json:"lastLogin"`
     LastActivity time.Time `json:"lastActivity"`
 }
 
 type DecECAuditEntry struct {
     ID            string    `json:"id" chronicle:"key"`
-    EventID       uint64    `json:"eventID"`
+    EventID       uint64    `json:"eventId"`
     OccurredAt    time.Time `json:"occurredAt"`
-    CorrelationID string    `json:"correlationID"`
+    CorrelationID string    `json:"correlationId"`
     ActionType    string    `json:"actionType"`
-    UserID        string    `json:"userID"`
+    UserID        string    `json:"userId"`
 }
 
 func registerEventContextModels(registry *chronicle.Registry) error {

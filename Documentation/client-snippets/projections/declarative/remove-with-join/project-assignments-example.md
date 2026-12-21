@@ -12,15 +12,15 @@ type DecRWJProjDeveloperOnboarded struct {
 }
 
 type DecRWJProjDeveloperAssignedToProject struct {
-    DeveloperID string `json:"developerID"`
-    ProjectID   string `json:"projectID"`
+    DeveloperID string `json:"developerId"`
+    ProjectID   string `json:"projectId"`
     Role        string `json:"role"`
     Allocation  int32  `json:"allocation"`
 }
 
 type DecRWJProjDeveloperUnassignedFromProject struct {
-    DeveloperID string `json:"developerID"`
-    ProjectID   string `json:"projectID"`
+    DeveloperID string `json:"developerId"`
+    ProjectID   string `json:"projectId"`
 }
 
 type DecRWJProjProjectInitiated struct {
@@ -34,7 +34,7 @@ type DecRWJProjProjectCancelled struct{}
 type DecRWJProjProjectCompleted struct{}
 
 type DecRWJProjProjectAssignment struct {
-    ProjectID   string    `json:"projectID"`
+    ProjectID   string    `json:"projectId"`
     ProjectName string    `json:"projectName"`
     Priority    string    `json:"priority"`
     Deadline    time.Time `json:"deadline"`
@@ -45,7 +45,7 @@ type DecRWJProjProjectAssignment struct {
 
 type DecRWJProjDeveloperProfile struct {
     ID              string                        `json:"id" chronicle:"key"`
-    DeveloperID     string                        `json:"developerID"`
+    DeveloperID     string                        `json:"developerId"`
     Name            string                        `json:"name"`
     Skills          []string                      `json:"skills"`
     OnboardedAt     time.Time                     `json:"onboardedAt"`

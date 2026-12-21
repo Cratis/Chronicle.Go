@@ -7,7 +7,7 @@ import (
 
 type DecNRAuditLogEntry struct {
     ID             string    `json:"id" chronicle:"key"`
-    UserID         string    `json:"userID"`
+    UserID         string    `json:"userId"`
     Action         string    `json:"action"`
     Details        string    `json:"details"`
     OccurredAt     time.Time `json:"occurredAt"`

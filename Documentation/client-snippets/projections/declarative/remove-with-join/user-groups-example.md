@@ -12,14 +12,14 @@ type DecRWJUGUserRegistered struct {
 }
 
 type DecRWJUGUserJoinedGroup struct {
-    UserID  string `json:"userID"`
-    GroupID string `json:"groupID"`
+    UserID  string `json:"userId"`
+    GroupID string `json:"groupId"`
     Role    string `json:"role"`
 }
 
 type DecRWJUGUserLeftGroup struct {
-    UserID  string `json:"userID"`
-    GroupID string `json:"groupID"`
+    UserID  string `json:"userId"`
+    GroupID string `json:"groupId"`
 }
 
 type DecRWJUGGroupCreated struct {
@@ -30,7 +30,7 @@ type DecRWJUGGroupCreated struct {
 type DecRWJUGGroupDisbanded struct{}
 
 type DecRWJUGGroupMembership struct {
-    GroupID   string    `json:"groupID"`
+    GroupID   string    `json:"groupId"`
     GroupName string    `json:"groupName"`
     GroupType string    `json:"groupType"`
     JoinedAt  time.Time `json:"joinedAt"`
@@ -39,7 +39,7 @@ type DecRWJUGGroupMembership struct {
 
 type DecRWJUGUserProfile struct {
     ID           string                    `json:"id" chronicle:"key"`
-    UserID       string                    `json:"userID"`
+    UserID       string                    `json:"userId"`
     Username     string                    `json:"username"`
     Email        string                    `json:"email"`
     RegisteredAt time.Time                 `json:"registeredAt"`

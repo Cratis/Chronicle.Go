@@ -7,15 +7,15 @@ import (
 )
 
 type DecNRCombinedOrderReceived struct {
-    OrderID string `json:"orderID"`
+    OrderID string `json:"orderId"`
 }
 
 type DecNRCombinedOrderProcessing struct {
-    OrderID string `json:"orderID"`
+    OrderID string `json:"orderId"`
 }
 
 type DecNRCombinedOrderCompleted struct {
-    OrderID string `json:"orderID"`
+    OrderID string `json:"orderId"`
 }
 
 type DecNRCombinedOrderStatus struct {

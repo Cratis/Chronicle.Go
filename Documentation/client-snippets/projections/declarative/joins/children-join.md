@@ -6,8 +6,8 @@ import (
 )
 
 type DecJoinsChildMemberAssignedToProject struct {
-    ProjectID string `json:"projectID"`
-    MemberID  string `json:"memberID"`
+    ProjectID string `json:"projectId"`
+    MemberID  string `json:"memberId"`
 }
 
 type DecJoinsChildMemberRegistered struct {
@@ -15,7 +15,7 @@ type DecJoinsChildMemberRegistered struct {
 }
 
 type DecJoinsChildProjectMember struct {
-    MemberID string  `json:"memberID"`
+    MemberID string  `json:"memberId"`
     Name     *string `json:"name"`
 }
 

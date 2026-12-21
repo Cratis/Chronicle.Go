@@ -9,7 +9,7 @@ type DecVariantIssueCreated struct {
 }
 
 type DecVariantPullRequestCreated struct {
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
 }
 
 func registerVariantEvents(registry *chronicle.Registry) error {

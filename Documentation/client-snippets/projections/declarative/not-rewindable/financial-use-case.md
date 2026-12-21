@@ -7,7 +7,7 @@ import (
 )
 
 type DecNRFinPaymentProcessed struct {
-    PaymentID string  `json:"paymentID"`
+    PaymentID string  `json:"paymentId"`
     Amount    float64 `json:"amount"`
 }
 

@@ -11,8 +11,8 @@ type DecJoinsBUserCreated struct {
 }
 
 type DecJoinsBUserAssignedToGroup struct {
-    UserID  string `json:"userID"`
-    GroupID string `json:"groupID"`
+    UserID  string `json:"userId"`
+    GroupID string `json:"groupId"`
 }
 
 type DecJoinsBGroupCreated struct {
@@ -28,7 +28,7 @@ type DecJoinsBUser struct {
     ID               string  `json:"id" chronicle:"key"`
     Name             string  `json:"name"`
     Email            string  `json:"email"`
-    GroupID          *string `json:"groupID"`
+    GroupID          *string `json:"groupId"`
     GroupName        *string `json:"groupName"`
     GroupDescription *string `json:"groupDescription"`
 }

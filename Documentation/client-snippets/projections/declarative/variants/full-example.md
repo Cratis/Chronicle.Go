@@ -12,7 +12,7 @@ type DecVariantFullIssueCreated struct {
 }
 
 type DecVariantFullPullRequestCreated struct {
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
 }
 
 type DecVariantFullBuildCompleted struct {
@@ -26,7 +26,7 @@ type DecVariantFullBacklogItem struct {
 
 type DecVariantFullPullRequestItem struct {
     ID             string `json:"id" chronicle:"key"`
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
     BuildStatus    string `json:"buildStatus"`
 }
 

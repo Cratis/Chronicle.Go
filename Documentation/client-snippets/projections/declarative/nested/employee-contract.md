@@ -7,7 +7,7 @@ import (
 )
 
 type NestedContractContract struct {
-    ContractID string    `json:"contractID"`
+    ContractID string    `json:"contractId"`
     StartDate  time.Time `json:"startDate"`
     EndDate    time.Time `json:"endDate"`
     Type       string    `json:"type"`
@@ -19,7 +19,7 @@ type NestedContractEmployeeHired struct {
 }
 
 type NestedContractContractStarted struct {
-    ContractID string    `json:"contractID"`
+    ContractID string    `json:"contractId"`
     StartDate  time.Time `json:"startDate"`
     EndDate    time.Time `json:"endDate"`
     Type       string    `json:"type"`

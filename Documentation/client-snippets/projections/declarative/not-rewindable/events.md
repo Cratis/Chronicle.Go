@@ -5,7 +5,7 @@ import (
 )
 
 type DecNRUserAction struct {
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
     ActionType string `json:"actionType"`
     Details    string `json:"details"`
 }

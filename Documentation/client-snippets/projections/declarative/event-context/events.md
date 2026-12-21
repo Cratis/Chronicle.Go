@@ -9,7 +9,7 @@ type DecEventContextUserLoggedIn struct {
 }
 
 type DecEventContextUserPerformedAction struct {
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
     ActionType string `json:"actionType"`
 }
 

@@ -11,12 +11,12 @@ type AutoMapTeamFormed struct {
 }
 
 type AutoMapMemberJoinedTeam struct {
-    MemberID    string `json:"memberID"`
+    MemberID    string `json:"memberId"`
     DisplayName string `json:"displayName"`
 }
 
 type AutoMapTeamMember struct {
-    MemberID    string `json:"memberID"`
+    MemberID    string `json:"memberId"`
     DisplayName string `json:"displayName"`
 }
 

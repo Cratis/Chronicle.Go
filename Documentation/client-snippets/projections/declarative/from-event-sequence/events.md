@@ -7,7 +7,7 @@ import (
 
 type DecFromEventSequenceOrderCreated struct {
     OrderNumber string  `json:"orderNumber"`
-    CustomerID  string  `json:"customerID"`
+    CustomerID  string  `json:"customerId"`
     TotalAmount float64 `json:"totalAmount"`
 }
 

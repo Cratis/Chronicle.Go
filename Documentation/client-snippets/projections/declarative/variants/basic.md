@@ -12,7 +12,7 @@ type DecVariantIssueCreated struct {
 }
 
 type DecVariantPullRequestCreated struct {
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
 }
 
 type DecVariantBacklogItem struct {
@@ -22,7 +22,7 @@ type DecVariantBacklogItem struct {
 
 type DecVariantPullRequestItem struct {
     ID             string `json:"id" chronicle:"key"`
-    PullRequestURL string `json:"pullRequestURL"`
+    PullRequestURL string `json:"pullRequestUrl"`
 }
 
 func decVariantVariants(

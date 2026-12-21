@@ -11,13 +11,13 @@ type DecECUserLoggedIn struct {
 }
 
 type DecECUserPerformedAction struct {
-    UserID     string `json:"userID"`
+    UserID     string `json:"userId"`
     ActionType string `json:"actionType"`
 }
 
 type DecECUserActivity struct {
     ID           string    `json:"id" chronicle:"key"`
-    UserID       string    `json:"userID"`
+    UserID       string    `json:"userId"`
     LastLogin    time.Time `json:"lastLogin"`
     LastActivity time.Time `json:"lastActivity"`
 }

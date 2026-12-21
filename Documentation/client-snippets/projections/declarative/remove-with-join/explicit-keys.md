@@ -11,8 +11,8 @@ type DecRWJExplicitEmployeeHired struct {
 }
 
 type DecRWJExplicitEmployeeAssignedToProject struct {
-    EmployeeID string `json:"employeeID"`
-    ProjectID  string `json:"projectID"`
+    EmployeeID string `json:"employeeId"`
+    ProjectID  string `json:"projectId"`
 }
 
 type DecRWJExplicitProjectCreated struct {
@@ -20,11 +20,11 @@ type DecRWJExplicitProjectCreated struct {
 }
 
 type DecRWJExplicitProjectCancelled struct {
-    ProjectID string `json:"projectID"`
+    ProjectID string `json:"projectId"`
 }
 
 type DecRWJExplicitEmployeeProject struct {
-    ProjectID  string    `json:"projectID"`
+    ProjectID  string    `json:"projectId"`
     Name       string    `json:"name"`
     AssignedAt time.Time `json:"assignedAt"`
 }

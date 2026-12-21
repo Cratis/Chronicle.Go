@@ -10,8 +10,8 @@ type DecJoinsUserCreated struct {
 }
 
 type DecJoinsUserAssignedToGroup struct {
-    UserID  string `json:"userID"`
-    GroupID string `json:"groupID"`
+    UserID  string `json:"userId"`
+    GroupID string `json:"groupId"`
 }
 
 type DecJoinsGroupCreated struct {

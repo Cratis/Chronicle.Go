@@ -11,8 +11,8 @@ type DecRWJBasicUserCreated struct {
 }
 
 type DecRWJBasicUserAddedToGroup struct {
-    UserID  string `json:"userID"`
-    GroupID string `json:"groupID"`
+    UserID  string `json:"userId"`
+    GroupID string `json:"groupId"`
 }
 
 type DecRWJBasicGroupCreated struct {
@@ -22,7 +22,7 @@ type DecRWJBasicGroupCreated struct {
 type DecRWJBasicGroupDeleted struct{}
 
 type DecRWJBasicUserGroup struct {
-    GroupID  string    `json:"groupID"`
+    GroupID  string    `json:"groupId"`
     Name     string    `json:"name"`
     JoinedAt time.Time `json:"joinedAt"`
 }
