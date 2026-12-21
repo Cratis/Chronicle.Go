@@ -75,8 +75,8 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 			return nil, err
 		}
 		snapshot.projections = append(slices.Clone(base.snapshot.projections), delta)
-		root := newDefinitionRoot(snapshot, s.definitions.clock, base.revision+1)
-		root.previous, root.delta = base.definitionRevision, delta
+		root := base.next(snapshot, s.definitions.clock)
+		root.definitionRevision, root.previous, root.delta = root.revision, base.definitionRevision, delta
 		return root, nil
 	})
 	return result, err
@@ -202,7 +202,7 @@ func (s *EventStore) readersFor(root *definitionRoot) (*readmodels.Service, erro
 	if err != nil {
 		return nil, err
 	}
-	// Reducer plans cannot change in this workflow. Closures retain the original
-	// handle's compiled plans, never a new producer selected by model identity.
+	// Reducer plans can be added but not replaced. A reader resolving a plan
+	// for its own model always gets the same producer it would have pinned.
 	return readmodels.New(s.name, s.namespace, root.snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithProjectionReplayValidator(validator), readmodels.WithSnapshotEventCatalog(root.snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
 }

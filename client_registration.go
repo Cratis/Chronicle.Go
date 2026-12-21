@@ -272,7 +272,7 @@ func (s *EventStore) startRegistrationObservers(ctx context.Context, g *generati
 	if err := s.startReactors(ctx, g, root, waitReady); err != nil {
 		return "reactors", err
 	}
-	if err := s.startReducers(ctx, g, waitReady); err != nil {
+	if err := s.startReducers(ctx, g, root, waitReady); err != nil {
 		return "reducers", err
 	}
 	return "", nil

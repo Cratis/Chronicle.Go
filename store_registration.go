@@ -18,15 +18,16 @@ import (
 	"github.com/cratis/chronicle.go/serialization"
 )
 
+type registrationStage struct {
+	name string
+	run  func(context.Context) error
+}
+
 func (s *EventStore) registerStages(ctx context.Context, g *generation, root *definitionRoot) ([]ArtifactRegistration, error) {
 	full, release := s.joinDefinitionPass(g, root)
 	defer release()
 	var artifacts []ArtifactRegistration
-	type stage struct {
-		name string
-		run  func(context.Context) error
-	}
-	stages := []stage{
+	stages := []registrationStage{
 		{"store", func(ctx context.Context) error {
 			return s.sharedStage(ctx, g, "store", func(ctx context.Context) error {
 				result, err := eventstores.NewEventStoresClient(g.transport).EnsureEventStore(ctx, &eventstores.EnsureEventStoreRequest{Name: string(s.name)})
@@ -42,7 +43,7 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 	// ensure a namespace containing '~'. Like .NET's OpenScope, a scoped store
 	// runs every other stage without ensuring its namespace.
 	if !isScopedNamespace(s.namespace) {
-		stages = append(stages, stage{"namespace", func(ctx context.Context) error {
+		stages = append(stages, registrationStage{"namespace", func(ctx context.Context) error {
 			result, err := namespaces.NewNamespacesClient(g.transport).EnsureNamespace(ctx, &namespaces.EnsureNamespaceRequest{EventStore: string(s.name), Namespace: string(s.namespace)})
 			if err != nil {
 				return err
@@ -50,20 +51,10 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 			return wire.CheckEnvelope(result)
 		}})
 	}
-	stages = append(stages, stage{"event-types", func(ctx context.Context) error {
+	stages = append(stages, registrationStage{"event-types", func(ctx context.Context) error {
 		return s.sharedStage(ctx, g, "event-types", func(ctx context.Context) error { return s.registerEventTypes(ctx, g) })
 	}})
-	// C# EventStore.RegisterAllArtifacts registers event types and read models
-	// first, then constraints and observers.
-	if registersReadModels(root.snapshot) {
-		stages = append(stages, stage{"read-models", func(ctx context.Context) error { return s.registerReadModels(ctx, g, root, full) }})
-	}
-	stages = append(stages, stage{"constraints", func(ctx context.Context) error {
-		return s.sharedStage(ctx, g, "constraints", func(ctx context.Context) error { return s.registerConstraints(ctx, g) })
-	}})
-	if registersProjections(root.snapshot) {
-		stages = append(stages, stage{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
-	}
+	stages = append(stages, s.definitionRegistrationStages(g, root, full)...)
 	for _, stage := range stages {
 		if err := ctx.Err(); err != nil {
 			return artifacts, err
@@ -75,6 +66,25 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 		}
 	}
 	return artifacts, nil
+}
+
+func (s *EventStore) definitionRegistrationStages(g *generation, root *definitionRoot, full bool) []registrationStage {
+	stages := make([]registrationStage, 0, 4)
+	// C# EventStore.RegisterAllArtifacts registers event types and read models
+	// first, then constraints and observers.
+	if root.registersDefinitionReadModels() {
+		stages = append(stages, registrationStage{"read-models", func(ctx context.Context) error { return s.registerReadModels(ctx, g, root, full) }})
+	}
+	if root.reducerRevision != 0 {
+		stages = append(stages, registrationStage{"reducer-models", func(ctx context.Context) error { return s.registerReducerModels(ctx, g, root) }})
+	}
+	stages = append(stages, registrationStage{"constraints", func(ctx context.Context) error {
+		return s.sharedStage(ctx, g, "constraints", func(ctx context.Context) error { return s.registerConstraints(ctx, g) })
+	}})
+	if registersProjections(root.snapshot) {
+		stages = append(stages, registrationStage{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
+	}
+	return stages
 }
 
 func (s *EventStore) sharedStage(ctx context.Context, g *generation, name string, run func(context.Context) error) error {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/cratis/chronicle.go/internal/decision"
 	"github.com/cratis/chronicle.go/projections"
+	"github.com/cratis/chronicle.go/readmodels"
 )
 
 // ErrDestructiveRegistrationUnknown refuses new definitions after a dispatched
@@ -24,14 +25,17 @@ type definitionRoot struct {
 	revision  uint64
 	snapshot  registrySnapshot
 	decisions *decision.Catalog
-	// definitionRevision is the revision that last changed read models or
-	// projections; read-model and projection stages are keyed by it. A reactor-only
-	// root inherits it so it reuses their acknowledged outcomes. previous is the
+	// definitionRevision keys the read-model and projection stages. Observer-only
+	// additions inherit it to reuse their acknowledgements. previous is the
 	// preceding definition revision, and delta the definition added at
 	// definitionRevision.
 	definitionRevision uint64
 	previous           uint64
 	delta              projections.Definition
+	// reducerRevision keys the most recent reducer-models stage; zero means none.
+	reducerRevision uint64
+	// reducerModels contains all runtime-added reducer models in publication order.
+	reducerModels []readmodels.Descriptor
 }
 
 // definitionCoordinator exists before the first registration and survives failed
@@ -89,6 +93,22 @@ func newDefinitionRoot(snapshot registrySnapshot, clock *atomic.Uint64, revision
 		catalog.Projections = append(catalog.Projections, definition.KernelDefinition())
 	}
 	return &definitionRoot{revision: revision, definitionRevision: revision, snapshot: snapshot, decisions: catalog}
+}
+
+func (base *definitionRoot) next(snapshot registrySnapshot, clock *atomic.Uint64) *definitionRoot {
+	root := newDefinitionRoot(snapshot, clock, base.revision+1)
+	root.definitionRevision, root.previous, root.delta = base.definitionRevision, base.previous, base.delta
+	root.reducerRevision, root.reducerModels = base.reducerRevision, base.reducerModels
+	return root
+}
+
+func (root *definitionRoot) registersDefinitionReadModels() bool {
+	if root.reducerRevision == 0 {
+		return registersReadModels(root.snapshot)
+	}
+	// On a store with no ordinary definitions, reducer additions only need
+	// their own stage; do not create a read-models stage on an unchanged key.
+	return len(root.snapshot.graphs) != 0 || len(root.snapshot.models.Descriptors()) > len(root.reducerModels)
 }
 
 func (s *EventStore) definitionRoot() *definitionRoot {

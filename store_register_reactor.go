@@ -70,9 +70,7 @@ func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.D
 		}
 		snapshot := base.snapshot
 		snapshot.reactors = append(slices.Clone(base.snapshot.reactors), plan)
-		root := newDefinitionRoot(snapshot, s.definitions.clock, base.revision+1)
-		root.definitionRevision, root.previous, root.delta = base.definitionRevision, base.previous, base.delta
-		return root, nil
+		return base.next(snapshot, s.definitions.clock), nil
 	})
 	return result, err
 }

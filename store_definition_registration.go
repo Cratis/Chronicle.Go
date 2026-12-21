@@ -55,9 +55,13 @@ func (s *EventStore) joinDefinitionPass(g *generation, root *definitionRoot) (bo
 }
 
 func (s *EventStore) definitionStage(ctx context.Context, g *generation, root *definitionRoot, stage string, full bool, run func(context.Context) error) error {
+	return s.definitionStageWithKey(ctx, g, root, stage, definitionStageKey(s.name, root.definitionRevision, stage, full), run)
+}
+
+func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, root *definitionRoot, stage, key string, run func(context.Context) error) error {
 	policy := s.client.config.registrationRetry
 	policy.MaxAttempts = 1
-	outcome := g.registrations.For(definitionStageKey(s.name, root.definitionRevision, stage, full)).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
+	outcome := g.registrations.For(key).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
 		if !s.definitionRevisionCurrent(root) {
 			return nil, errDefinitionSuperseded
 		}
