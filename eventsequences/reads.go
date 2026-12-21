@@ -12,6 +12,8 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/wire"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // ReadSource returns complete matching source history in ascending sequence order.
@@ -95,6 +97,9 @@ func (s *Sequence) Tail(ctx context.Context, filter TailFilter) (events.Sequence
 func (s *Sequence) tail(ctx context.Context, filter ScopeFilter) (events.SequenceNumber, bool, error) {
 	response, err := s.service.TailSequenceNumber(ctx, &sequences.TailSequenceNumberRequest{EventStore: string(s.store), Namespace: string(s.namespace), EventSequenceId: string(s.id), EventSourceId: stringValue(filter.SourceID), EventSourceType: stringValue(filter.SourceType), EventStreamType: stringValue(filter.StreamType), EventStreamId: stringValue(filter.StreamID), EventTypeIds: typeIDs(filter.EventTypes)})
 	if err != nil {
+		if status.Code(err) == codes.DeadlineExceeded {
+			err = wire.RPCError(err)
+		}
 		return 0, false, err
 	}
 	if err = wire.CheckEnvelope(response); err != nil {
