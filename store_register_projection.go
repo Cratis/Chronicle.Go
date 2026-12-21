@@ -15,11 +15,12 @@ import (
 	"github.com/cratis/chronicle.go/serialization"
 )
 
-// ProjectionRegistration separates retained local publication from registration
+// ProjectionRegistration separates local publication from registration
 // acknowledgement. A confirmed refusal can roll back an unacknowledged addition
-// and return Published=false. Retry a retained addition with WaitForRegistration.
+// and return Published=false. A failed batch can leave Published=true with an
+// unknown receipt even though the addition is no longer in the desired snapshot.
 type ProjectionRegistration struct {
-	Published bool                // Published means the complete local desired snapshot includes the addition.
+	Published bool                // Published reports local publication, not current membership or remote application.
 	Outcome   RegistrationOutcome // Outcome is the real registration pass, not materialization or attachment evidence.
 	receipt   *runtimeAddition
 }
@@ -27,9 +28,9 @@ type ProjectionRegistration struct {
 // Wait reports the addition's disposition, not observer attachment. It returns
 // nil once registered, a *RegistrationError after rollback, or ErrNotPublished
 // if no publication occurred. A failed batch reports
-// ErrProjectionRegistrationOutcomeUnknown until a later pass acknowledges the
-// addition. It returns ctx.Err() or ErrClosed if waiting ends without a
-// disposition. Wait starts no registration work; use WaitForRegistration to retry.
+// ErrProjectionRegistrationOutcomeUnknown on that receipt even if an explicit
+// resubmission succeeds later. It returns ctx.Err() or ErrClosed if waiting
+// ends without a disposition. Wait starts no registration work.
 func (r ProjectionRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterProjection adds one new ordinary projection and its new read model.
@@ -39,8 +40,10 @@ func (r ProjectionRegistration) Wait(ctx context.Context) error { return r.recei
 // original snapshots; new ReadModels calls select the new root. Publication
 // invalidates every previously issued/enrolled decision guard in this store.
 //
-// Cancellation before publication changes nothing. Uncertain outcomes retain the
-// addition for retry and reconnect. ErrDestructiveRegistrationUnknown
+// Cancellation before publication changes nothing. A failed batch with an
+// indeterminate per-projection outcome keeps Published=true but removes the
+// addition from future submissions. Re-register explicitly to converge. Other
+// transient failures retain the addition for retry. ErrDestructiveRegistrationUnknown
 // refuses future additions but does not withdraw ordinary acknowledged readiness.
 // It can accompany Published=true and a successful Outcome after a cumulative
 // attempt became uncertain and a retry acknowledged the same root.

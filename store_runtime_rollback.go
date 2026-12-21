@@ -35,16 +35,15 @@ type runtimeAddition struct {
 	id       string
 	model    readmodels.Identifier
 	revision uint64
-	refusal  *RegistrationOutcome
-	unknown  *ProjectionRegistrationNotAppliedError
-	ready    chan struct{} // Closes on the first known or indeterminate disposition.
+	failure  *RegistrationOutcome
+	ready    chan struct{} // Closes when the receipt has a disposition.
 	client   *Client
 }
 
-func (s *EventStore) runtimeRefusal(entry *runtimeAddition) *RegistrationOutcome {
+func (s *EventStore) runtimeAdditionFailed(entry *runtimeAddition) bool {
 	s.client.mu.Lock()
 	defer s.client.mu.Unlock()
-	return entry.refusal
+	return entry.failure != nil
 }
 
 func permanentRegistrationRefusal(err error) bool {
@@ -79,11 +78,6 @@ func (stage runtimeStage) includes(root *definitionRoot, entry *runtimeAddition)
 	return entry.revision <= root.revision && entry.kind&stage.kind != 0 && (stage.id == "" || stage.id == entry.id)
 }
 
-// A later refused submission cannot disprove application by an earlier batch.
-func (stage runtimeStage) canRollBack(root *definitionRoot, entry *runtimeAddition) bool {
-	return stage.includes(root, entry) && entry.unknown == nil
-}
-
 func (s *EventStore) runtimeStagePending(root *definitionRoot, stage runtimeStage) bool {
 	s.client.mu.Lock()
 	defer s.client.mu.Unlock()
@@ -102,45 +96,35 @@ func (s *EventStore) acknowledgeRuntimeStage(root *definitionRoot, stage runtime
 		if !stage.includes(root, entry) {
 			return false
 		}
-		if entry.unknown == nil {
-			close(entry.ready)
-		}
-		entry.unknown = nil
+		close(entry.ready)
 		return true
 	})
 }
 
-// The pinned inbox reports failure for the submission, not individual
-// definitions. Retain its desired additions pending a positive acknowledgement.
-func (s *EventStore) recordIndeterminateProjectionBatch(root *definitionRoot, stage runtimeStage, failure *ProjectionRegistrationNotAppliedError) {
-	s.client.mu.Lock()
-	defer s.client.mu.Unlock()
-	for _, entry := range s.definitions.pending {
-		if stage.includes(root, entry) {
-			if entry.unknown == nil {
-				close(entry.ready)
-			}
-			entry.unknown = &ProjectionRegistrationNotAppliedError{Reason: failure.Reason}
-		}
+func (s *EventStore) refuseRuntimeStage(g *generation, root *definitionRoot, stage runtimeStage, err error) {
+	if permanentRegistrationRefusal(err) {
+		s.discardRuntimeStage(g, root, stage, err)
 	}
 }
 
-func (s *EventStore) refuseRuntimeStage(g *generation, root *definitionRoot, stage runtimeStage, err error) {
-	if !permanentRegistrationRefusal(err) || !s.rollbackRuntimeWhenSettled(g, root, stage, err) {
+// Discard only the covered local additions. A failed projection batch is not
+// proof of remote rollback: keep its receipts indeterminate and recover on a
+// replacement snapshot that will not resubmit the offending definitions.
+func (s *EventStore) discardRuntimeStage(g *generation, root *definitionRoot, stage runtimeStage, cause error) {
+	if !s.discardRuntimeWhenSettled(g, root, stage, cause) {
 		return
 	}
-	// Registration on the replacement root is independent of the refused caller.
 	// The ordinary namespace barrier joins concurrent attempts at recovery.
 	_ = s.client.startRegistration(g, func(ctx context.Context) { _, _ = s.register(ctx, g) })
 }
 
-func (s *EventStore) rollbackRuntimeWhenSettled(g *generation, attempted *definitionRoot, stage runtimeStage, cause error) bool {
+func (s *EventStore) discardRuntimeWhenSettled(g *generation, attempted *definitionRoot, stage runtimeStage, cause error) bool {
 	for {
 		s.client.mu.Lock()
 		if !s.definitions.flight {
-			rolledBack := s.rollbackRuntimeStageLocked(g, attempted, stage, cause)
+			discarded := s.discardRuntimeStageLocked(g, attempted, stage, cause)
 			s.client.mu.Unlock()
-			return rolledBack
+			return discarded
 		}
 		changed := s.definitions.changed
 		s.client.mu.Unlock()
@@ -152,11 +136,11 @@ func (s *EventStore) rollbackRuntimeWhenSettled(g *generation, attempted *defini
 	}
 }
 
-func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *definitionRoot, stage runtimeStage, cause error) bool {
+func (s *EventStore) discardRuntimeStageLocked(g *generation, attempted *definitionRoot, stage runtimeStage, cause error) bool {
 	d := s.definitions
-	// Never roll back an old failure once the attempted entries have already
-	// been acknowledged/removed. The unknown-outcome latch is never cleared here.
-	if d.destructiveUnknown {
+	// A failed batch still requires local recovery even if another dispatch
+	// latched uncertainty. This does not clear the latch or undo remote work.
+	if d.destructiveUnknown && !errors.Is(cause, ErrProjectionRegistrationOutcomeUnknown) {
 		return false
 	}
 	removed, models := pendingRemovals(d.pending, attempted, stage)
@@ -173,10 +157,10 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	}
 	outcome := &RegistrationOutcome{Generation: g.number, HasRun: true, Failure: cause, Artifacts: []ArtifactRegistration{{Name: stage.name, Failure: cause}}}
 	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool {
-		if !stage.canRollBack(attempted, entry) {
+		if !stage.includes(attempted, entry) {
 			return false
 		}
-		entry.refusal = outcome
+		entry.failure = outcome
 		close(entry.ready)
 		return true
 	})
@@ -189,12 +173,12 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 }
 
 // Dispatch is serialized. Entries published after the attempted root were not
-// in the refused payload, even when their kind is covered by the same stage.
+// in the failed payload, even when their kind is covered by the same stage.
 func pendingRemovals(pending []*runtimeAddition, attempted *definitionRoot, stage runtimeStage) (map[runtimeKind]map[string]bool, map[readmodels.Identifier]bool) {
 	removed := make(map[runtimeKind]map[string]bool)
 	models := make(map[readmodels.Identifier]bool)
 	for _, entry := range pending {
-		if !stage.canRollBack(attempted, entry) {
+		if !stage.includes(attempted, entry) {
 			continue
 		}
 		if removed[entry.kind] == nil {

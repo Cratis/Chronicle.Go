@@ -76,8 +76,9 @@ after rollback, even if the registering call was canceled. When a refused Open
 can trigger rollback, the disposition depends on the first eligible Open. A
 branch skips reactors without `RunsInBranch`: its pass can succeed while the
 receipt remains pending. Call `WaitForRegistration` on an eligible namespace
-such as main to attempt registration there. `Wait` does not prove observer
-attachment or catch-up. `WaitForRegistration` can succeed on the store's
+such as main to attempt registration there. If main's handle was evicted and no
+eligible namespace attempts registration, `Wait(ctx)` can remain pending until
+`ctx` ends. `Wait` does not prove observer attachment or catch-up. `WaitForRegistration` can succeed on the store's
 replacement snapshot after rollback, while the original receipt reports the
 refusal.
 

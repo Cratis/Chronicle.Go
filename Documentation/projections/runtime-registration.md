@@ -39,9 +39,9 @@ Passive models, relationships, nested/derived shapes, open-ended subscriptions,
 external-store subscriptions and protected inputs/models are unsupported. This
 API does not add other artifact families or unregister or replace definitions.
 Replacement is refused for every runtime family because the kernel applies a
-changed definition in place, with replay or reindexing. Go sends no registrant
-or version, so two instances with different definitions would alternate. Seed
-reference data after connect with
+changed definition in place, with replay or reindexing. Go sends no registration
+version, so two instances with different definitions can override each other.
+Seed reference data after connect with
 [`PrepareSeeds`](../events/seeding.md#seed-a-connected-store).
 Use [`RegisterReactor`](../reactors.md#add-a-reactor-to-a-connected-store),
 [`RegisterReducer`](../reducers.md#add-a-reducer-to-a-connected-store) or
@@ -52,23 +52,24 @@ for those additions.
 
 `ProjectionRegistration` contains two independent facts:
 
-- `Published` says the validated addition belongs to the retained local desired
-  state. Cancellation before publication leaves that state unchanged.
+- `Published` reports local publication, not remote application or current
+  membership in the desired state. Cancellation before publication leaves that
+  state unchanged.
 - `Outcome` is the existing `RegistrationOutcome`: actual stage acknowledgements,
   failures and retries. It is not evidence that an observer attached or that
   materialization, replay or evolution finished.
 
 The SDK publishes one coherent store snapshot before registering it. A
 confirmed refusal can roll back only pending additions covered by the refused
-submission that are not already indeterminate from an earlier batch. Later
-additions keep their own disposition, and acknowledged definitions are not
-removed. The call returns `Published=false` with a
-`RegistrationError` when it observes the rollback before cancellation. Rollback publishes a new snapshot and invalidates
-prior guards. This changes local desired state, not previously accepted kernel
-definitions. For transient failures or an unknown outcome, the addition remains;
-call `WaitForRegistration` rather than resubmitting it. Canceling the caller
-stops its wait. The generation still handles the result of admitted dispatch,
-including a refusal that arrives after the caller has returned.
+submission. Later additions keep their own disposition, and acknowledged
+definitions are not removed. The call returns `Published=false` with a
+`RegistrationError` when it observes the rollback before cancellation. Rollback
+publishes a new snapshot and invalidates prior guards. This changes local desired
+state, not previously accepted kernel definitions. For a transient failure that
+leaves the outcome pending, call `WaitForRegistration` rather than resubmitting
+it. A [failed batch status](#failed-batch-status) is different. Canceling the
+caller stops its wait. The generation still handles the result of admitted
+dispatch, including a refusal that arrives after the caller has returned.
 Never blindly retry an application append whose outcome is unknown.
 
 Before a dependent write, call `registration.Wait(ctx)` if the registration was
@@ -79,8 +80,8 @@ applied. Do not treat an indeterminate addition as registered or rolled back. A 
 `ErrNotPublished`, including a zero-value result. `Wait` does not start work and
 can return a context error or `ErrClosed` while the disposition is pending.
 `WaitForRegistration` retries retained state at the store level: it can succeed
-on a replacement snapshot after the original addition was rolled back. Neither
-wait proves observer attachment or materialization.
+on a replacement snapshot after the original addition was removed from local
+desired state. Neither wait proves observer attachment or materialization.
 
 With an acknowledged predecessor, the new model is registered before an additive
 projection request with explicit `FullSet=false`. A new generation, an uncertain
@@ -104,14 +105,29 @@ can persist successful definitions before reporting a batch failure. The
 reports state, revision, applied revision and failure text, but no
 per-projection disposition. The SDK does not parse that text or infer rollback.
 
-Covered additions remain in the desired snapshot with `Published=true`.
-The registration error and each still-pending receipt covered by the failed
-batch match `ErrProjectionRegistrationOutcomeUnknown` via `errors.Is`; callers
-can still use `errors.As` with `*ProjectionRegistrationNotAppliedError`.
-Call `WaitForRegistration` to retry the desired set. After a pass acknowledges
-it, `Wait` returns `nil` for those additions. Do not resubmit the declarations;
-their IDs are still reserved. A failed status does not by itself trip the
-`ErrDestructiveRegistrationUnknown` latch.
+The registration error and each pending receipt covered by the failure match
+`ErrProjectionRegistrationOutcomeUnknown` via `errors.Is`; callers can still
+use `errors.As` with `*ProjectionRegistrationNotAppliedError`. `Published=true`
+records the local publication. The SDK removes those additions and their model
+definitions from its desired state so later submissions, append admission and
+other additions do not depend on retrying them. Previously acknowledged
+projections are not removed. `WaitForRegistration` can succeed on this reduced
+snapshot, but the original receipts stay outcome-unknown.
+
+In the pinned kernel, a full set can retire an omitted definition only when
+its owner and recorded registrant match the submission
+([retirement implementation](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Core/Projections/ProjectionsManager.Retirement.cs));
+a delta does not retire omissions. Omitting an addition changes Go's full-set
+payload and therefore its registrant. Any previously applied projection can
+remain registered and continue processing events. The SDK neither unregisters
+it nor proves what happened to its data or observer.
+
+If you need the projection, resolve the reported failure and call
+`RegisterProjection` again with that declaration (corrected if necessary).
+Check the new receipt for acknowledgement. Success does not change the original
+receipt or prove materialization. A failed batch status does not by itself trip
+the `ErrDestructiveRegistrationUnknown` latch; an independently set latch still
+refuses new declarations.
 
 ## Unknown destructive requests
 

@@ -71,26 +71,36 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 			s.publishRuntimeAdditionLocked(&addition, root)
 			s.publishReadersLocked(root, readers)
 			s.client.mu.Unlock()
-			outcome, err = s.waitForRegistration(ctx, &addition)
-			s.client.mu.Lock()
-			unknown, refusal := s.definitions.destructiveUnknown, addition.refusal
-			s.client.mu.Unlock()
-			if ctx.Err() == nil && refusal != nil {
-				outcome := *refusal
-				outcome.Artifacts = slices.Clone(outcome.Artifacts)
-				failure := outcome
-				failure.Artifacts = slices.Clone(outcome.Artifacts)
-				return false, outcome, &addition, &RegistrationError{Outcome: failure}
-			}
-			if canceled := ctx.Err(); canceled != nil {
-				err = canceled
-			}
-			if unknown {
-				err = errors.Join(err, ErrDestructiveRegistrationUnknown)
-			}
-			return true, outcome, &addition, err
+			return s.waitForPublication(ctx, &addition)
 		}
 	}
+}
+
+func (s *EventStore) waitForPublication(ctx context.Context, addition *runtimeAddition) (bool, RegistrationOutcome, *runtimeAddition, error) {
+	outcome, err := s.waitForRegistration(ctx, addition)
+	s.client.mu.Lock()
+	unknown, failure := s.definitions.destructiveUnknown, addition.failureLocked()
+	s.client.mu.Unlock()
+	if ctx.Err() == nil && failure != nil {
+		refused := !errors.Is(failure.Failure, ErrProjectionRegistrationOutcomeUnknown)
+		// A concurrent pass may have discarded this addition before this
+		// caller registered its root. Do not return replacement success.
+		if refused || !errors.Is(err, ErrProjectionRegistrationOutcomeUnknown) {
+			outcome = *failure
+			outcome.Artifacts = slices.Clone(failure.Artifacts)
+			err = &RegistrationError{Outcome: *failure}
+		}
+		if refused {
+			return false, outcome, addition, err
+		}
+	}
+	if canceled := ctx.Err(); canceled != nil {
+		err = canceled
+	}
+	if unknown {
+		err = errors.Join(err, ErrDestructiveRegistrationUnknown)
+	}
+	return true, outcome, addition, err
 }
 
 // publishRuntimeAdditionLocked initializes a receipt under the publication lock.

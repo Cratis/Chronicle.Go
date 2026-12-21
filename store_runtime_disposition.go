@@ -36,15 +36,29 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 	}
 }
 
-// dispositionLocked reads the latest result while holding Client.mu.
+// dispositionLocked reads the receipt while holding Client.mu.
 func (r *runtimeAddition) dispositionLocked() error {
-	if r.unknown != nil {
-		return &ProjectionRegistrationNotAppliedError{Reason: r.unknown.Reason}
-	}
-	if r.refusal == nil {
+	outcome := r.failureLocked()
+	if outcome == nil {
 		return nil
 	}
-	outcome := *r.refusal
+	if batch, ok := outcome.Failure.(*ProjectionRegistrationNotAppliedError); ok {
+		return batch
+	}
+	return &RegistrationError{Outcome: *outcome}
+}
+
+// failureLocked returns an independent copy of a failed receipt's outcome.
+func (r *runtimeAddition) failureLocked() *RegistrationOutcome {
+	if r.failure == nil {
+		return nil
+	}
+	outcome := *r.failure
 	outcome.Artifacts = slices.Clone(outcome.Artifacts)
-	return &RegistrationError{Outcome: outcome}
+	if batch, ok := outcome.Failure.(*ProjectionRegistrationNotAppliedError); ok {
+		failure := *batch
+		outcome.Failure = &failure
+		outcome.Artifacts[0].Failure = &failure
+	}
+	return &outcome
 }
