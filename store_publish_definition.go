@@ -17,7 +17,7 @@ import (
 // changed; an error it returns ends the attempt before publication. Publication
 // invalidates every previously issued decision guard in this store. Published
 // remains true on cancellation or an uncertain outcome; a known refusal can roll it back.
-func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtimeAddition, settleAtPublication bool, compose func(base *definitionRoot) (*definitionRoot, error)) (published bool, outcome RegistrationOutcome, receipt *runtimeAddition, err error) {
+func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtimeAddition, compose func(base *definitionRoot) (*definitionRoot, error)) (published bool, outcome RegistrationOutcome, receipt *runtimeAddition, err error) {
 	for {
 		if err = s.waitDefinitionFlight(ctx); err != nil {
 			return false, outcome, nil, err
@@ -68,7 +68,7 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 				s.client.mu.Unlock()
 				continue
 			}
-			s.publishRuntimeAdditionLocked(&addition, root, settleAtPublication)
+			s.publishRuntimeAdditionLocked(&addition, root)
 			s.publishReadersLocked(root, readers)
 			s.client.mu.Unlock()
 			outcome, err = s.waitForRegistration(ctx, &addition)
@@ -94,15 +94,10 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 }
 
 // publishRuntimeAdditionLocked initializes a receipt under the publication lock.
-func (s *EventStore) publishRuntimeAdditionLocked(addition *runtimeAddition, root *definitionRoot, settleAtPublication bool) {
+func (s *EventStore) publishRuntimeAdditionLocked(addition *runtimeAddition, root *definitionRoot) {
 	addition.revision = root.revision
-	addition.settled = make(chan struct{})
+	addition.ready = make(chan struct{})
 	addition.client = s.client
-	if settleAtPublication {
-		// This namespace will not open the reactor, so there is no refusal to await.
-		close(addition.settled)
-		return
-	}
 	s.definitions.pending = append(s.definitions.pending, addition)
 }
 

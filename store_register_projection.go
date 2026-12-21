@@ -26,8 +26,10 @@ type ProjectionRegistration struct {
 
 // Wait reports the addition's disposition, not observer attachment. It returns
 // nil once registered, a *RegistrationError after rollback, or ErrNotPublished
-// if no publication occurred. It returns ctx.Err() or ErrClosed if waiting ends
-// before settlement. Wait starts no registration work; use WaitForRegistration to retry.
+// if no publication occurred. A failed batch reports
+// ErrProjectionRegistrationOutcomeUnknown until a later pass acknowledges the
+// addition. It returns ctx.Err() or ErrClosed if waiting ends without a
+// disposition. Wait starts no registration work; use WaitForRegistration to retry.
 func (r ProjectionRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterProjection adds one new ordinary projection and its new read model.
@@ -71,7 +73,7 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 	if err != nil {
 		return result, err
 	}
-	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeProjectionKind, id: delta.Identifier(), model: delta.Model().Identifier()}, false, func(base *definitionRoot) (*definitionRoot, error) {
+	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeProjectionKind, id: delta.Identifier(), model: delta.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateProjectionAddition(base.snapshot, delta.Identifier(), delta.Model()); err != nil {
 			return nil, err
 		}

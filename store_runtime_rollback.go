@@ -36,7 +36,8 @@ type runtimeAddition struct {
 	model    readmodels.Identifier
 	revision uint64
 	refusal  *RegistrationOutcome
-	settled  chan struct{}
+	unknown  *ProjectionRegistrationNotAppliedError
+	ready    chan struct{} // Closes on the first known or indeterminate disposition.
 	client   *Client
 }
 
@@ -55,8 +56,7 @@ func permanentRegistrationRefusal(err error) bool {
 		return false
 	}
 	var envelope *wire.EnvelopeError
-	var notApplied *ProjectionRegistrationNotAppliedError
-	if errors.As(err, &envelope) || errors.As(err, &notApplied) {
+	if errors.As(err, &envelope) {
 		return true
 	}
 	switch status.Code(err) {
@@ -70,13 +70,18 @@ func permanentRegistrationRefusal(err error) bool {
 type runtimeStage struct {
 	name string
 	kind runtimeKind
-	// A reactor Open acknowledges one ID. Definition stages acknowledge the
-	// covered entries together (a projection's read model alone is not enough).
+	// Reactor opens and projection deltas cover one ID. Definition batches
+	// of other stages cover all included entries of their kind.
 	id string
 }
 
 func (stage runtimeStage) includes(root *definitionRoot, entry *runtimeAddition) bool {
 	return entry.revision <= root.revision && entry.kind&stage.kind != 0 && (stage.id == "" || stage.id == entry.id)
+}
+
+// A later refused submission cannot disprove application by an earlier batch.
+func (stage runtimeStage) canRollBack(root *definitionRoot, entry *runtimeAddition) bool {
+	return stage.includes(root, entry) && entry.unknown == nil
 }
 
 func (s *EventStore) runtimeStagePending(root *definitionRoot, stage runtimeStage) bool {
@@ -97,9 +102,27 @@ func (s *EventStore) acknowledgeRuntimeStage(root *definitionRoot, stage runtime
 		if !stage.includes(root, entry) {
 			return false
 		}
-		close(entry.settled)
+		if entry.unknown == nil {
+			close(entry.ready)
+		}
+		entry.unknown = nil
 		return true
 	})
+}
+
+// The pinned inbox reports failure for the submission, not individual
+// definitions. Retain its desired additions pending a positive acknowledgement.
+func (s *EventStore) recordIndeterminateProjectionBatch(root *definitionRoot, stage runtimeStage, failure *ProjectionRegistrationNotAppliedError) {
+	s.client.mu.Lock()
+	defer s.client.mu.Unlock()
+	for _, entry := range s.definitions.pending {
+		if stage.includes(root, entry) {
+			if entry.unknown == nil {
+				close(entry.ready)
+			}
+			entry.unknown = &ProjectionRegistrationNotAppliedError{Reason: failure.Reason}
+		}
+	}
 }
 
 func (s *EventStore) refuseRuntimeStage(g *generation, root *definitionRoot, stage runtimeStage, err error) {
@@ -133,10 +156,13 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	d := s.definitions
 	// Never roll back an old failure once the attempted entries have already
 	// been acknowledged/removed. The unknown-outcome latch is never cleared here.
-	if d.destructiveUnknown || !s.runtimeStagePendingLocked(attempted, stage) {
+	if d.destructiveUnknown {
 		return false
 	}
 	removed, models := pendingRemovals(d.pending, attempted, stage)
+	if len(removed) == 0 {
+		return false
+	}
 	root, err := rollbackDefinitionRoot(d, removed, models)
 	if err != nil {
 		return false
@@ -147,11 +173,11 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	}
 	outcome := &RegistrationOutcome{Generation: g.number, HasRun: true, Failure: cause, Artifacts: []ArtifactRegistration{{Name: stage.name, Failure: cause}}}
 	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool {
-		if !stage.includes(attempted, entry) {
+		if !stage.canRollBack(attempted, entry) {
 			return false
 		}
 		entry.refusal = outcome
-		close(entry.settled)
+		close(entry.ready)
 		return true
 	})
 	for owner := range readers {
@@ -168,7 +194,7 @@ func pendingRemovals(pending []*runtimeAddition, attempted *definitionRoot, stag
 	removed := make(map[runtimeKind]map[string]bool)
 	models := make(map[readmodels.Identifier]bool)
 	for _, entry := range pending {
-		if !stage.includes(attempted, entry) {
+		if !stage.canRollBack(attempted, entry) {
 			continue
 		}
 		if removed[entry.kind] == nil {

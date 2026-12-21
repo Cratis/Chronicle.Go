@@ -16,9 +16,10 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 	for {
 		c.mu.Lock()
 		select {
-		case <-r.settled:
+		case <-r.ready:
+			err := r.dispositionLocked()
 			c.mu.Unlock()
-			return r.disposition()
+			return err
 		default:
 		}
 		closed, changed := c.closed, c.changed
@@ -27,7 +28,7 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 			return ErrClosed
 		}
 		select {
-		case <-r.settled:
+		case <-r.ready:
 		case <-changed:
 		case <-ctx.Done():
 			return ctx.Err()
@@ -35,8 +36,11 @@ func (r *runtimeAddition) wait(ctx context.Context) error {
 	}
 }
 
-// disposition reads the immutable result after settled has been closed.
-func (r *runtimeAddition) disposition() error {
+// dispositionLocked reads the latest result while holding Client.mu.
+func (r *runtimeAddition) dispositionLocked() error {
+	if r.unknown != nil {
+		return &ProjectionRegistrationNotAppliedError{Reason: r.unknown.Reason}
+	}
 	if r.refusal == nil {
 		return nil
 	}

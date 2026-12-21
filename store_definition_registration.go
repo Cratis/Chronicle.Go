@@ -156,9 +156,13 @@ func (s *EventStore) settleRuntimeDefinition(g *generation, root *definitionRoot
 		s.acknowledgeRuntimeStage(root, stage)
 		return
 	}
-	var confirmed *confirmedRuntimeRefusal
 	var notApplied *ProjectionRegistrationNotAppliedError
-	if errors.As(err, &confirmed) || errors.As(err, &notApplied) {
+	if errors.As(err, &notApplied) {
+		s.recordIndeterminateProjectionBatch(root, stage, notApplied)
+		return
+	}
+	var confirmed *confirmedRuntimeRefusal
+	if errors.As(err, &confirmed) {
 		s.refuseRuntimeStage(g, root, stage, err)
 	}
 }
