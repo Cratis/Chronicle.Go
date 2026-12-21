@@ -81,7 +81,8 @@ func (s *storeObservers) ensureRun(g *generation, plan observerPlan, retry obser
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if g.ctx.Err() != nil || g.number < s.generation || s.removed[plan.id] {
+	switch {
+	case g.ctx.Err() != nil, g.number < s.generation, s.removed[plan.id]:
 		return nil
 	}
 	s.generation = g.number

@@ -43,7 +43,7 @@ func TestStoreObserversStaleOpenCompletingAfterNewerCannotReplace(t *testing.T) 
 	older, _ := testObserverGeneration(t, 1)
 	newer, _ := testObserverGeneration(t, 2)
 	entered, release := make(chan struct{}), make(chan struct{})
-	plan := observerPlan{id: "observer", oneShot: true, open: func(ctx context.Context, g *generation, _ func()) (observerStream, error) {
+	plan := observerPlan{id: "observer", open: func(ctx context.Context, g *generation, _ func()) (observerStream, error) {
 		if g == older {
 			close(entered)
 			<-release
