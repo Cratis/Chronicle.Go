@@ -140,6 +140,35 @@ func TestImportOverTheImportsService(t *testing.T) {
 	assertImportedSourceEvent(t, server.chunks[0].Events[0], correlation)
 }
 
+func TestImportMergesNamedTagsOverGRPC(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	entry := events.NamedTag{Name: "region", Value: "entry"}
+	ambient := events.NamedTag{Name: "region", Value: "ambient"}
+	sequence.outgoing.TagEnrichers = []events.EventTagEnricher{
+		func(_ context.Context, data events.EventTagContext) ([]events.NamedTag, error) {
+			if data.EventType != (events.TypeRef{ID: "imported", Generation: 2}) || !slices.Equal(data.ExistingTags, []events.NamedTag{entry}) {
+				t.Errorf("enricher input: type=%v explicit tags=%v", data.EventType, data.ExistingTags)
+			}
+			return []events.NamedTag{{Name: "region", Value: "enriched"}, ambient}, nil
+		},
+	}
+	ctx := events.WithAmbientTags(t.Context(), entry, ambient, events.NamedTag{Name: "audience", Value: "billing"})
+	entries := []Entry{{Source: "a", Event: imported{Name: "1"}, Generation: 2, NamedTags: []events.NamedTag{entry, entry}}}
+	if _, err := sequence.Import(ctx, ImportEntries(entries), WithImportID(server.id), WithoutWaitingForCommit()); err != nil {
+		t.Fatal(err)
+	}
+	server.mu.Lock()
+	defer server.mu.Unlock()
+	if len(server.chunks) != 1 || len(server.chunks[0].Events) != 1 {
+		t.Fatalf("want one event in one import chunk, got %v", server.chunks)
+	}
+	want := []*imports.NamedTag{{Name: "region", Value: "entry"}, {Name: "region", Value: "ambient"}, {Name: "region", Value: "enriched"}}
+	got := server.chunks[0].Events[0].NamedTags
+	if !slices.EqualFunc(got, want, func(a, b *imports.NamedTag) bool { return proto.Equal(a, b) }) {
+		t.Fatalf("wire named tags = %v, want %v", got, want)
+	}
+}
+
 func assertSuccessfulImport(t *testing.T, result ImportResult, id ImportID) {
 	t.Helper()
 	if !result.IsSuccess() {
