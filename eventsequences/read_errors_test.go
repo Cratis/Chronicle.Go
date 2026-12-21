@@ -96,6 +96,46 @@ func TestReadCancellationAndValidation(t *testing.T) {
 	}
 }
 
+func TestServerTailDeadlineIsNotAnUnknownWriteOutcome(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		run  func(context.Context, *eventsequences.Sequence) error
+	}{
+		{"Append", func(ctx context.Context, sequence *eventsequences.Sequence) error {
+			_, err := sequence.Append(ctx, "source", opened{})
+			return err
+		}},
+		{"AppendOnce", func(ctx context.Context, sequence *eventsequences.Sequence) error {
+			_, err := sequence.AppendOnce(ctx, "key", "source", opened{})
+			return err
+		}},
+		{"Tail", func(ctx context.Context, sequence *eventsequences.Sequence) error {
+			_, _, err := sequence.Tail(ctx, eventsequences.TailFilter{})
+			return err
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, calls := scheduleFixture(t, appendOnceKernel, map[string]rpcHandler{
+				"TailSequenceNumber": func(context.Context, any) (any, error) {
+					return nil, status.Error(codes.DeadlineExceeded, "server deadline")
+				},
+			})
+			ctx := testContext(t)
+			err := tc.run(ctx, sequence)
+			if ctx.Err() != nil || calls() != 1 {
+				t.Fatalf("caller context = %v; calls = %d, want only the tail read", ctx.Err(), calls())
+			}
+			if !errors.Is(err, context.DeadlineExceeded) || status.Code(err) != codes.DeadlineExceeded {
+				t.Fatalf("tail deadline = %v", err)
+			}
+			var unknown *eventsequences.OutcomeUnknownError
+			if errors.As(err, &unknown) {
+				t.Fatalf("tail read reported an unknown write outcome: %v", err)
+			}
+		})
+	}
+}
+
 func TestReadInclusiveBoundaryAndMissingTailPayload(t *testing.T) {
 	sequence, _ := sequenceFixture(t, map[string]rpcHandler{
 		"FromSequenceNumber": func(_ context.Context, raw any) (any, error) {

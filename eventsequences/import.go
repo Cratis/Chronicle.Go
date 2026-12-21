@@ -50,10 +50,9 @@ func (id *ImportID) UnmarshalText(data []byte) error {
 // IdempotencyKey identifies one intended append. For an import it is typically
 // the source system's event ID: re-importing an event with the same key into
 // the same sequence reports it as already appended instead of appending it
-// again. With [Sequence.AppendOnce] it makes a single append settle at most
-// once and is required. For imports, an empty key means no deduplication.
-// A set key is 1 to 512 bytes without surrounding whitespace. Keys are
-// persisted: never put personal data in a key.
+// again. For imports, an empty key means no deduplication. [Sequence.AppendOnce]
+// requires a nonblank key of at most 512 UTF-16 code units and preserves
+// surrounding whitespace. Keys are persisted: never put personal data in a key.
 type IdempotencyKey string
 
 // ImportState is the lifecycle state of an import session. Values match the

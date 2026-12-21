@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
@@ -160,13 +161,65 @@ func TestAppendOncePreservesRefusalDiagnostics(t *testing.T) {
 	}
 }
 
+func TestAppendOnceRejectsSuccessWithIdempotencyConflicts(t *testing.T) {
+	sequence, _ := scheduleFixture(t, appendOnceKernel, map[string]rpcHandler{
+		"AppendOnce": func(context.Context, any) (any, error) {
+			return onceResponse(&sequences.AppendOnceResponse{
+				IsSuccess: true, SequenceNumber: 15,
+				IdempotencyConflicts: []*sequences.IdempotencyKeyConflict{{Key: "key", ExistingSequenceNumber: 3}},
+			}), nil
+		},
+	})
+	result, err := sequence.AppendOnce(testContext(t), "key", "s", opened{}, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
+	var unknown *eventsequences.OutcomeUnknownError
+	if !errors.As(err, &unknown) || !errors.Is(err, chronicle.ErrProtocol) {
+		t.Fatalf("conflicting success error = %v", err)
+	}
+	if result.Disposition != eventsequences.Unknown || result.Position != nil {
+		t.Fatalf("conflicting success result = %+v", result)
+	}
+}
+
+func TestAppendOnceSendsKernelValidKeysUnchanged(t *testing.T) {
+	for _, tc := range []struct{ name, key string }{
+		{"multibyte", strings.Repeat("é", 257)},
+		{"surrounding spaces", " padded "},
+		{"512 UTF-16 units", strings.Repeat("🙂", 256)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, calls := scheduleFixture(t, appendOnceKernel, map[string]rpcHandler{
+				"AppendOnce": func(_ context.Context, request any) (any, error) {
+					if key := request.(*sequences.AppendOnceRequest).GetIdempotencyKey(); key != tc.key {
+						t.Errorf("dispatched key = %q, want %q", key, tc.key)
+					}
+					return onceResponse(&sequences.AppendOnceResponse{IsSuccess: true, Outcome: sequences.AppendOutcome_AlreadyAppended, SequenceNumber: 3}), nil
+				},
+			})
+			result, err := sequence.AppendOnce(testContext(t), eventsequences.IdempotencyKey(tc.key), "s", opened{}, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
+			if err != nil || calls() != 1 {
+				t.Fatalf("replay error = %v; calls=%d", err, calls())
+			}
+			if result.Outcome != eventsequences.OutcomeAlreadyAppended {
+				t.Fatalf("replay outcome = %v", result.Outcome)
+			}
+			if result.Position == nil || *result.Position != 3 {
+				t.Fatalf("replay did not return the original position: %+v", result)
+			}
+		})
+	}
+}
+
 func TestIdempotencyRejectsInvalidKeysBeforeIO(t *testing.T) {
-	for _, key := range []eventsequences.IdempotencyKey{"", " \t", " padded", "padded ", eventsequences.IdempotencyKey(strings.Repeat("é", 257))} {
-		sequence, calls := scheduleFixture(t, appendOnceKernel, nil)
-		_, err := sequence.AppendOnce(testContext(t), key, "s", opened{})
-		if !errors.Is(err, faults.ErrInvalidConfiguration) || calls() != 0 {
-			t.Fatalf("invalid key was not refused locally: err=%v calls=%d", err, calls())
-		}
+	for _, tc := range []struct{ name, key string }{
+		{"empty", ""}, {"blank", " \t\u0085"}, {"over 512 UTF-16 units", strings.Repeat("🙂", 256) + "x"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, calls := scheduleFixture(t, appendOnceKernel, nil)
+			_, err := sequence.AppendOnce(testContext(t), eventsequences.IdempotencyKey(tc.key), "s", opened{})
+			if !errors.Is(err, faults.ErrInvalidConfiguration) || calls() != 0 {
+				t.Fatalf("invalid key was not refused locally: err=%v calls=%d", err, calls())
+			}
+		})
 	}
 }
 
