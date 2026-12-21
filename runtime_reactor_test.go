@@ -334,3 +334,36 @@ func TestRuntimeReactorRefusedWithSkipKeepAliveBeforePublication(t *testing.T) {
 	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "added"))
 	requireSkipKeepAliveRefusal(t, err, startup, result.Published, before, store)
 }
+
+func TestRuntimeReactorAuthorizationCanCloseOnCallerContext(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	var client *Client
+	type closeKey struct{}
+	source := decisionTokenSource(func(ctx context.Context) (Token, error) {
+		if ctx.Value(closeKey{}) != nil {
+			if err := client.Close(); err != nil {
+				return Token{}, err
+			}
+		}
+		return Token{AccessToken: "valid"}, nil
+	})
+	var ctx context.Context
+	client, ctx = supervisionClient(t, runtimeKernel(), WithRegistry(registry), WithTokenSource(source))
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	type completion struct {
+		published bool
+		err       error
+	}
+	done := make(chan completion, 1)
+	declaration := runtimeReactor(t, "close-in-auth")
+	go func() {
+		result, err := store.RegisterReactor(context.WithValue(ctx, closeKey{}, true), declaration)
+		done <- completion{result.Published, err}
+	}()
+	if result := receiveOpening(t, ctx, done); !result.published || result.err == nil {
+		t.Fatal(result)
+	}
+}
