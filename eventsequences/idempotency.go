@@ -90,7 +90,10 @@ func validAppendOnceKey(key IdempotencyKey) bool {
 	return strings.TrimSpace(string(key)) != ""
 }
 
-func (s *Sequence) admitAppendOnce(ctx context.Context) (context.Context, error) {
+func (s *Sequence) admitAppendOnce(ctx context.Context, key IdempotencyKey, check bool) (context.Context, error) {
+	if key == "" || !check {
+		return ctx, nil
+	}
 	need := kernelcapability.NeedIdempotentAppends
 	if err := kernelcapability.Precheck(ctx, s.conn, need); err != nil {
 		return ctx, err
@@ -119,7 +122,7 @@ func idempotencyRefusal(diagnostic AppendError) (error, bool) {
 	}
 }
 
-func (s *Sequence) sendAppendOnce(ctx context.Context, request *sequences.AppendRequest, key IdempotencyKey, named []events.NamedTag) (*sequences.CommandResult_AppendOnceResponse, error) {
+func (s *Sequence) sendAppendOnce(ctx context.Context, request *sequences.AppendRequest, key IdempotencyKey, named []*sequences.NamedTag) (*sequences.CommandResult_AppendOnceResponse, error) {
 	if len(named) == 0 {
 		return s.service.AppendOnce(ctx, &sequences.AppendOnceRequest{
 			EventStore: request.EventStore, Namespace: request.Namespace, EventSequenceId: request.EventSequenceId,

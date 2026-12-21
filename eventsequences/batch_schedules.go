@@ -77,7 +77,8 @@ func (s *Sequence) AppendBatchWithSchedules(ctx context.Context, entries []Entry
 		}
 		option(&config)
 	}
-	if err := kernelcapability.Precheck(ctx, s.conn, kernelcapability.NeedAppendWithSchedules); err != nil {
+	deferAdmission := s.hasDynamicTags(ctx)
+	if err := s.precheckAppend(ctx, kernelcapability.NeedAppendWithSchedules, !deferAdmission); err != nil {
 		return ScheduledBatchResult{}, err
 	}
 	batch, err := s.snapshotBatch(ctx, entries, config)
@@ -89,6 +90,9 @@ func (s *Sequence) AppendBatchWithSchedules(ctx context.Context, entries []Entry
 		return ScheduledBatchResult{}, err
 	}
 	batch.request.Schedules = scheduled
+	if err := s.precheckAppend(ctx, kernelcapability.NeedAppendWithSchedules, deferAdmission); err != nil {
+		return ScheduledBatchResult{}, err
+	}
 	origin, err := s.resolveAppendOrigin(ctx)
 	if err != nil {
 		return ScheduledBatchResult{BatchResult: BatchResult{Disposition: Rejected}}, err

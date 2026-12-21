@@ -173,11 +173,15 @@ func (s *Sequence) ScheduleAppend(ctx context.Context, key string, due time.Time
 	if config.scope != nil {
 		return ScheduleResult{}, fmt.Errorf("%w: a schedule sends no concurrency scope", faults.ErrInvalidConfiguration)
 	}
-	if err := kernelcapability.Precheck(ctx, s.conn, kernelcapability.NeedScheduledAppends); err != nil {
+	deferAdmission := s.hasDynamicTags(ctx)
+	if err := s.precheckAppend(ctx, kernelcapability.NeedScheduledAppends, !deferAdmission); err != nil {
 		return ScheduleResult{}, err
 	}
 	batch, err := s.snapshotBatch(ctx, []Entry{{Source: source, Event: event, Route: config.route, EventSource: config.eventSource, Subject: config.subject, Occurred: config.occurred, Tags: config.tags, NamedTags: config.named}}, batchConfig{correlation: config.correlation, correlationSet: config.correlationSet})
 	if err != nil {
+		return ScheduleResult{}, err
+	}
+	if err := s.precheckAppend(ctx, kernelcapability.NeedScheduledAppends, deferAdmission); err != nil {
 		return ScheduleResult{}, err
 	}
 	ctx = batch.audit.Context(ctx)

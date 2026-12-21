@@ -54,7 +54,7 @@ func (s *EventStore) RegisterConstraint(ctx context.Context, definition constrai
 			return ConstraintRegistration{}, err
 		}
 	}
-	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeConstraintKind, id: prepared.Name()}, false, func(base *definitionRoot) (*definitionRoot, error) {
+	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeConstraintKind, id: prepared.Name()}, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeConstraintAddition(base, prepared)
 	})
 	return ConstraintRegistration{Published: published, Outcome: outcome, receipt: receipt}, err

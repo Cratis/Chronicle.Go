@@ -26,11 +26,20 @@ Empty dimensions and the kernel's `Default` source type, `All` stream type and `
 
 ## Read bounded pages
 
-Use `ForwardPage(from, count, filter)` to read oldest first, or `BackwardPage(from, count, filter)` to read newest first. Bounds are inclusive: nil `From` starts at the beginning for a forward read and at the tail for a backward read. Set `PageRequest.Until` to stop at an inclusive position in that direction. The count must be between 1 and 1,000. `PageFilter` adds ordinary tags to the `ScopeFilter` dimensions: an event can match any of the supplied tags.
+Use `ForwardPage(from, count, filter)` to read oldest first, or `BackwardPage(from, count, filter)` to read newest first. Bounds are inclusive: nil `From` starts at the beginning for a forward read and at the tail for a backward read. Set `PageRequest.Until` to stop at an inclusive position in that direction. The count must be between 1 and 1,000. `PageFilter` adds ordinary tags to the `ScopeFilter` dimensions: an event can match any of the supplied tags. Empty sets do not narrow. Individual tags containing commas, blank tags and tags with leading or trailing whitespace fail with `chronicle.ErrInvalidConfiguration` before dispatch.
 
-`ReadLatest` is shorthand for a backward page with no starting bound. For either direction, `Page.Next == nil` means the kernel found no more matching events. Otherwise, set `PageRequest.From` to `Page.Next` and keep the direction, stop and filter the same. Position zero is a valid continuation, and a continuation may point to a gap rather than a stored event. Each page is a separate read, not part of a snapshot or a `History` expectation.
+`ReadLatest` is shorthand for a backward page with no starting bound. For either direction, `Page.Next == nil` means the kernel found no more matching events. Otherwise, set `PageRequest.From` to `Page.Next` and keep the direction, stop and filter the same. Position zero is a valid backward continuation, and a continuation may point to a gap rather than a stored event. A continuation requires a nonempty page, must strictly follow its last event in the read direction, and must be within the requested bounds. An invalid continuation returns `chronicle.ErrProtocol` without page data. Each page is a separate read, not part of a snapshot or a `History` expectation.
 
 Paging and latest reads require Chronicle kernel 19.115 or newer. An `Unimplemented` response matches `chronicle.ErrUnsupported` via `errors.Is`.
+
+The [Chronicle 19.261.2 protobuf-net contract](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Contracts/Sequences/IEventSequences.cs#L3575-L3640)
+declares nullable `PageRequest.From` (field 4), `PageRequest.Until` (field 7)
+and `EventSequencePageResponse.Next` (field 2). The corresponding
+[proto3 descriptor](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Protobuf/sequences.proto)
+does not preserve scalar presence. The Go SDK preserves the difference between
+an omitted field and an explicit zero at the RPC boundary. No upstream paging
+wire vectors were found at this pin. `TestReadPageDistinguishesOmittedFromExplicitZeroOnWire`
+uses local byte fixtures derived from the pinned contract.
 
 ## Save against the history you loaded
 

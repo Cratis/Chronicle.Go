@@ -31,16 +31,19 @@ func causationContract(chain []metadata.Causation) []*sequences.Causation {
 	}
 	return result
 }
-func namedRequest(request *sequences.AppendRequest, tags []events.NamedTag) *sequences.AppendWithNamedTagsRequest {
-	result := &sequences.AppendWithNamedTagsRequest{EventStore: request.EventStore, Namespace: request.Namespace, EventSequenceId: request.EventSequenceId,
+func namedRequest(request *sequences.AppendRequest, tags []*sequences.NamedTag) *sequences.AppendWithNamedTagsRequest {
+	return &sequences.AppendWithNamedTagsRequest{EventStore: request.EventStore, Namespace: request.Namespace, EventSequenceId: request.EventSequenceId,
 		EventSourceId: request.EventSourceId, EventSourceType: request.EventSourceType, EventSource: request.EventSource, EventStreamType: request.EventStreamType, EventStreamId: request.EventStreamId,
-		EventType: request.EventType, Content: request.Content, CorrelationId: request.CorrelationId, Tags: request.Tags, Occurred: request.Occurred,
+		EventType: request.EventType, Content: request.Content, CorrelationId: request.CorrelationId, Tags: request.Tags, NamedTags: tags, Occurred: request.Occurred,
 		Subject: request.Subject, Causation: request.Causation, CausedBy: request.CausedBy, ConcurrencyScope: request.ConcurrencyScope}
-	seen := make(map[events.NamedTag]bool)
+}
+
+func namedTagContracts(tags []events.NamedTag) []*sequences.NamedTag {
+	var result []*sequences.NamedTag
+	seen := make(namedTagsSeen)
 	for _, tag := range tags {
-		if !seen[tag] {
-			seen[tag] = true
-			result.NamedTags = append(result.NamedTags, &sequences.NamedTag{Name: tag.Name, Value: tag.Value})
+		if !seen.duplicate(tag) {
+			result = append(result, &sequences.NamedTag{Name: tag.Name, Value: tag.Value})
 		}
 	}
 	return result

@@ -94,12 +94,21 @@ func (s *Sequence) appendSingle(ctx context.Context, key IdempotencyKey, source 
 	if strings.TrimSpace(string(source)) == "" || s.id == "" {
 		return AppendOnceResult{}, fmt.Errorf("%w: source and sequence are required", faults.ErrInvalidConfiguration)
 	}
-	ctx, config, err := s.admitSingleAppend(ctx, key, options)
+	config, err := singleAppendConfig(options)
+	if err != nil {
+		return AppendOnceResult{}, err
+	}
+	deferAdmission := key != "" && s.hasDynamicTags(ctx)
+	ctx, err = s.admitAppendOnce(ctx, key, !deferAdmission)
 	if err != nil {
 		return AppendOnceResult{}, err
 	}
 	scopes := singleAppendScopes(source, config)
 	batch, err := s.snapshotBatch(ctx, []Entry{{Source: source, Event: event, Route: config.route, EventSource: config.eventSource, Subject: config.subject, Occurred: config.occurred, Tags: config.tags, NamedTags: config.named}}, batchConfig{correlation: config.correlation, correlationSet: config.correlationSet, scopes: scopes})
+	if err != nil {
+		return AppendOnceResult{}, err
+	}
+	ctx, err = s.admitAppendOnce(ctx, key, deferAdmission)
 	if err != nil {
 		return AppendOnceResult{}, err
 	}
@@ -114,15 +123,7 @@ func (s *Sequence) appendSingle(ctx context.Context, key IdempotencyKey, source 
 	if err != nil {
 		return AppendOnceResult{}, err
 	}
-	return s.dispatchSingle(ctx, singleAppend{request: request, ref: batch.refs[0], route: config.route, named: config.named, origin: origin, key: key})
-}
-
-func (s *Sequence) admitSingleAppend(ctx context.Context, key IdempotencyKey, options []AppendOption) (context.Context, appendConfig, error) {
-	config, err := singleAppendConfig(options)
-	if err == nil && key != "" {
-		ctx, err = s.admitAppendOnce(ctx)
-	}
-	return ctx, config, err
+	return s.dispatchSingle(ctx, singleAppend{request: request, ref: batch.refs[0], route: config.route, named: batch.named[0], origin: origin, key: key})
 }
 
 func singleAppendConfig(options []AppendOption) (appendConfig, error) {
@@ -147,7 +148,7 @@ type singleAppend struct {
 	request *sequences.AppendRequest
 	ref     events.TypeRef
 	route   Route
-	named   []events.NamedTag
+	named   []*sequences.NamedTag
 	origin  Origin
 	key     IdempotencyKey
 }
@@ -183,7 +184,7 @@ func (s *Sequence) invokeSingle(ctx context.Context, write singleAppend) (Append
 	return AppendOnceResult{AppendResult: result}, dispatched, err
 }
 
-func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequest, named []events.NamedTag) (*sequences.CommandResult_AppendResponse, error) {
+func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequest, named []*sequences.NamedTag) (*sequences.CommandResult_AppendResponse, error) {
 	if len(named) == 0 {
 		return s.service.Append(ctx, request)
 	}

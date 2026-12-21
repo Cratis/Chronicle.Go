@@ -175,10 +175,11 @@ func (s *Sequence) snapshotBatch(ctx context.Context, entries []Entry, config ba
 	}
 	request := &sequences.AppendManyForEventSourcesRequest{EventStore: string(s.store), Namespace: string(s.namespace), EventSequenceId: string(s.id), CorrelationId: wire.Guid(audit.Correlation), Causation: causationContract(audit.Causes), CausedBy: identityContract(audit.Identity)}
 	batch := preparedBatch{request: request, audit: audit}
+	ambient := events.AmbientTags(ctx)
 	for i, entry := range entries {
 		entryCtx := metadata.WithCausationChain(selected, append(slices.Clone(audit.Causes), entry.Causation...))
 		frozen := frozenBatchEntry{entry: entry, descriptor: descriptors[i], subject: subjects[i], index: i, correlation: audit.Correlation}
-		event, named, err := s.snapshotEntry(entryCtx, frozen, config)
+		event, named, err := s.snapshotEntry(entryCtx, frozen, config, ambient)
 		if err != nil {
 			return preparedBatch{}, err
 		}
@@ -230,14 +231,18 @@ type frozenBatchEntry struct {
 	correlation metadata.CorrelationID
 }
 
-func (s *Sequence) snapshotEntry(ctx context.Context, frozen frozenBatchEntry, config batchConfig) (*sequences.EventForEventSourceId, []*sequences.NamedTag, error) {
+func (s *Sequence) snapshotEntry(ctx context.Context, frozen frozenBatchEntry, config batchConfig, ambient []events.NamedTag) (*sequences.EventForEventSourceId, []*sequences.NamedTag, error) {
 	entry := frozen.entry
 	content, err := s.outgoing.Encode(ctx, frozen.descriptor, entry.Event, entry.Subject != nil, frozen.index)
 	if err != nil {
 		return nil, nil, err
 	}
+	named, err := s.resolveNamedTags(ctx, frozen, append(slices.Clone(entry.NamedTags), config.named...), ambient)
+	if err != nil {
+		return nil, nil, err
+	}
 	options := appendConfig{route: entry.Route, eventSource: entry.EventSource, scope: &Scope{Expectation: NoCheck()}, correlation: frozen.correlation, subject: &frozen.subject, occurred: entry.Occurred,
-		tags: append(slices.Clone(entry.Tags), config.tags...), named: append(slices.Clone(entry.NamedTags), config.named...)}
+		tags: append(slices.Clone(entry.Tags), config.tags...), named: named}
 	one, err := s.request(ctx, entry.Source, frozen.descriptor, string(content), options)
 	if err != nil {
 		return nil, nil, err
@@ -246,7 +251,7 @@ func (s *Sequence) snapshotEntry(ctx context.Context, frozen frozenBatchEntry, c
 	if len(entry.Causation) > 0 {
 		event.Causation = one.Causation
 	}
-	return event, namedRequest(one, options.named).NamedTags, nil
+	return event, namedTagContracts(named), nil
 }
 
 func frozenSubject(ctx context.Context, descriptor events.Descriptor, value any, source events.SourceID, explicit *events.Subject, index int) (events.Subject, error) {
