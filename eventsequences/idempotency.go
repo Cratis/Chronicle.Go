@@ -16,10 +16,6 @@ import (
 	"github.com/cratis/chronicle.go/internal/wire"
 )
 
-// IdempotencyKey identifies one intended append. Use 1–512 bytes without
-// surrounding whitespace. Keys are persisted: never put personal data in a key.
-type IdempotencyKey string
-
 // AppendOutcome distinguishes a new commit from recovery of an existing one.
 // Inspect AppendResult.Disposition first: Outcome is meaningful only on success.
 type AppendOutcome int
