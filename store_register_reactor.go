@@ -19,7 +19,14 @@ import (
 type ReactorRegistration struct {
 	Published bool                // Published means the store-wide desired snapshot includes the reactor.
 	Outcome   RegistrationOutcome // Outcome is this namespace's registration pass: the observer Open was sent, not accepted by the kernel.
+	receipt   *runtimeAddition
 }
+
+// Wait reports the addition's disposition, not observer attachment. It returns
+// nil once registered, a *RegistrationError after rollback, or ErrNotPublished
+// if no publication occurred. It returns ctx.Err() or ErrClosed if waiting ends
+// before settlement. Wait starts no registration work; use WaitForRegistration to retry.
+func (r ReactorRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterReactor adds one new reactor to this store at runtime, from the
 // declaration's own compiled plan. It adds no read model or projection and sends
@@ -68,7 +75,8 @@ func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.D
 	if err != nil {
 		return result, err
 	}
-	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReactorKind, id: string(plan.Identifier())}, func(base *definitionRoot) (*definitionRoot, error) {
+	settleAtPublication := len(admittedReactors([]*reactors.Plan{plan}, s.namespace, s.branch)) == 0
+	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReactorKind, id: string(plan.Identifier())}, settleAtPublication, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateReactorAddition(base.snapshot, string(plan.Identifier())); err != nil {
 			return nil, err
 		}
@@ -129,5 +137,3 @@ func validateReactorAddition(snapshot registrySnapshot, id string) error {
 	}
 	return nil
 }
-
-func (r ReactorRegistration) Wait(context.Context) error { return ErrNotPublished }

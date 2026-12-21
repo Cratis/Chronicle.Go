@@ -73,6 +73,9 @@ func TestRuntimeConstraintRefusalRollsBackOnlyAttemptedSubmission(t *testing.T) 
 	a, b := receiveOpening(t, ctx, first), receiveOpening(t, ctx, later)
 	requirePermanentRuntimeRefusal(t, a.Published, a.Outcome, a.err, "constraints", codes.InvalidArgument)
 	requireRuntimeConstraintSuccess(t, b.ConstraintRegistration, b.err)
+	if err := b.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if got := runtimeConstraintNames(store.Constraints()); !slices.Equal(got, []string{"startup", "later"}) {
 		t.Fatal(got)
 	}

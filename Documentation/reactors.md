@@ -70,6 +70,14 @@ registration pass: the observer `Open` was sent, not that the kernel accepted it
 or that the reactor caught up. The reactor is retained across reconnect without
 running its constructor again.
 
+Before a dependent write, call `registration.Wait(ctx)` if the addition was
+published. It returns `nil` for a registered addition or a `RegistrationError`
+after rollback, even if the registering call was canceled. When a refused Open
+can trigger rollback, the disposition depends on the first eligible Open. A
+branch whose reactor did not opt in settles the disposition at publication;
+there is no Open to await. `Wait` does not prove observer attachment or catch-up.
+`WaitForRegistration` can succeed on the store's replacement snapshot after rollback.
+
 - **Other namespaces:** the reactor is published to the whole store, but only the
   handle's namespace is attached and awaited. Other cached namespaces attach on
   their next registration pass (`WaitForRegistration`, `Ready` or reconnect).

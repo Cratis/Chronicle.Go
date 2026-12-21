@@ -12,6 +12,7 @@ import (
 )
 
 var (
+	// ErrNotPublished identifies a runtime registration result with no publication.
 	ErrNotPublished = errors.New("chronicle: runtime addition was not published")
 	// ErrNotPrepared identifies access before successful preparation.
 	ErrNotPrepared = errors.New("chronicle: client is not prepared")

@@ -54,9 +54,10 @@ for those additions.
   materialization, replay or evolution finished.
 
 The SDK publishes one coherent store snapshot before registering it. A
-confirmed refusal rolls back pending additions for the refused stage and
-returns `Published=false` with a `RegistrationError`; it does not remove
-acknowledged definitions. Rollback publishes a new snapshot and invalidates
+confirmed refusal rolls back only pending additions covered by the refused
+submission. Later additions keep their own disposition, and acknowledged
+definitions are not removed. The call returns `Published=false` with a
+`RegistrationError` when it observes the rollback before cancellation. Rollback publishes a new snapshot and invalidates
 prior guards. This changes local desired state, not previously accepted kernel
 definitions. For transient failures or an unknown outcome, the addition remains;
 call `WaitForRegistration` rather than resubmitting it. Canceling the caller
@@ -64,10 +65,29 @@ stops its wait. The generation still handles the result of admitted dispatch,
 including a refusal that arrives after the caller has returned.
 Never blindly retry an application append whose outcome is unknown.
 
+Before a dependent write, call `registration.Wait(ctx)` if the registration was
+published. It returns `nil` when registered or a `RegistrationError` if the
+addition was rolled back. Do not rely on a rolled-back definition; correct the
+problem and submit it again if needed. A result with no publication returns
+`ErrNotPublished`, including a zero-value result. `Wait` does not start work and
+can return a context error or `ErrClosed` while the disposition is pending.
+`WaitForRegistration` retries retained state at the store level: it can succeed
+on a replacement snapshot after the original addition was rolled back. Neither
+wait proves observer attachment or materialization.
+
 With an acknowledged predecessor, the new model is registered before an additive
 projection request with explicit `FullSet=false`. A new generation, an uncertain
 model stage or accumulated unacknowledged additions instead registers the complete
 current model set before the complete projection set. No subset is labeled full.
+
+The Go SDK uses a content-derived registrant to poll the status of each exact
+submission. An unchanged baseline can succeed after a runtime projection is
+refused. On Chronicle 19.261.2 the previous empty registrant did not retire
+projections. A content-derived registrant does not retire projections either:
+submitting under the same registrant always describes the same set. Avoid
+sharing projection IDs with clients that use a stable registrant. A Go
+submission can take ownership of a shared ID and prevent the other client from
+retiring it later.
 
 ## Unknown destructive requests
 

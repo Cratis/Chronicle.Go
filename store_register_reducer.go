@@ -19,7 +19,14 @@ import (
 type ReducerRegistration struct {
 	Published bool                // Published means the store-wide desired snapshot includes the reducer and its model.
 	Outcome   RegistrationOutcome // Outcome reports this namespace's pass: the model was acknowledged and the observer Open sent on success.
+	receipt   *runtimeAddition
 }
+
+// Wait reports the addition's disposition, not observer attachment. It returns
+// nil once registered, a *RegistrationError after rollback, or ErrNotPublished
+// if no publication occurred. It returns ctx.Err() or ErrClosed if waiting ends
+// before settlement. Wait starts no registration work; use WaitForRegistration to retry.
+func (r ReducerRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterReducer adds one reducer and its new scalar, unprotected, non-passive
 // read model to this store at runtime. Replacement and cross-store or inbox
@@ -50,10 +57,10 @@ func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.D
 	if err != nil {
 		return ReducerRegistration{}, err
 	}
-	published, outcome, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReducerKind, id: string(plan.Identifier()), model: plan.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
+	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReducerKind, id: string(plan.Identifier()), model: plan.Model().Identifier()}, false, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeReducerAddition(base, plan)
 	})
-	return ReducerRegistration{Published: published, Outcome: outcome}, err
+	return ReducerRegistration{Published: published, Outcome: outcome, receipt: receipt}, err
 }
 
 func (s *EventStore) validReducerRegistrationTarget(ctx context.Context, declaration reducers.Declaration) bool {
@@ -160,5 +167,3 @@ func reducerModelConflicts(models []readmodels.Descriptor, id string, model read
 			existing.ContainerName() == model.ContainerName() || producer == id
 	})
 }
-
-func (r ReducerRegistration) Wait(context.Context) error { return ErrNotPublished }

@@ -167,9 +167,16 @@ registration, err := store.RegisterConstraint(ctx, definition)
 - `registration.Outcome` describes the namespace's registration pass. If
   `Published` is true and `err` is non-nil, the definition is retained: call
   `WaitForRegistration` rather than submitting it again. A confirmed refusal
-  rolls back an unacknowledged addition and returns `Published=false`. Reconnect replays the
-  complete desired constraint set. Adding a constraint does not resend
+  rolls back only pending additions in the refused submission. An in-call
+  rollback returns `Published=false`. Reconnect replays the complete desired
+  constraint set. Adding a constraint does not resend
   read-model or projection definitions.
+
+Before a dependent write, call `registration.Wait(ctx)` if the addition was
+published. It reports this addition's disposition, even after the registering
+call was canceled: `nil` means registered, and a `RegistrationError` means it
+was rolled back. `WaitForRegistration` can succeed on a replacement snapshot
+that does not include the refused addition.
 
 Successful registration acknowledges that the kernel persisted the definition.
 On a store with history, acknowledgement can arrive before reindex catch-up
