@@ -17,6 +17,7 @@ import (
 	projectioncontracts "github.com/cratis/chronicle.go/contracts/projections"
 	modelcontracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/graphs"
 	"github.com/cratis/chronicle.go/internal/decision"
 	"github.com/cratis/chronicle.go/reactors"
@@ -619,7 +620,7 @@ func requirePermanentRuntimeRefusal(t *testing.T, published bool, outcome Regist
 
 func requireRuntimeAppend(t *testing.T, ctx context.Context, store *EventStore, event any) {
 	t.Helper()
-	result, err := store.EventLog().Append(ctx, "source", event)
+	result, err := store.EventLog().Append(ctx, "source", event, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
 	if err != nil {
 		t.Fatal(err)
 	}
