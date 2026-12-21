@@ -603,3 +603,212 @@ func requireReducerWait(t *testing.T, ctx context.Context, store *EventStore) {
 		t.Fatal(outcome, err)
 	}
 }
+
+func requirePermanentRuntimeRefusal(t *testing.T, published bool, outcome RegistrationOutcome, err error, stage string, code codes.Code) {
+	t.Helper()
+	var refusal *RegistrationError
+	if published || !errors.As(err, &refusal) || status.Code(err) != code {
+		t.Errorf("published=%v, err=%v; want an unpublished registration refusal (%v)", published, err, code)
+	}
+	if !slices.ContainsFunc(outcome.Artifacts, func(a ArtifactRegistration) bool {
+		return a.Name == stage && status.Code(a.Failure) == code
+	}) {
+		t.Errorf("missing %s refusal in %+v", stage, outcome)
+	}
+}
+
+func requireRuntimeAppend(t *testing.T, ctx context.Context, store *EventStore, event any) {
+	t.Helper()
+	result, err := store.EventLog().Append(ctx, "source", event)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = result.Err(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestRuntimeReducerPermanentRefusalRollsBackAndAppendsProceed(t *testing.T) {
+	kernel, _ := newRuntimeReducerKernel()
+	counts := &reducerDefinitionRPCs{modelHook: func(_ context.Context, _ *modelcontracts.RegisterManyRequest, n int) error {
+		if n == 2 {
+			return status.Error(codes.FailedPrecondition, "refused")
+		}
+		return nil
+	}}
+	counts.attach(kernel)
+	_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+	before := store.definitionRoot().revision
+	model := runtimeReducerModel[runtimeReducedModel](t)
+	declaration := runtimeReduction(t, model, "added")
+	result, err := store.RegisterReducer(ctx, declaration)
+	requirePermanentRuntimeRefusal(t, result.Published, result.Outcome, err, "reducer-models", codes.FailedPrecondition)
+	requireRolledBackReducer(t, store, before+1, model.Identifier())
+	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
+	requireReducerWait(t, ctx, store)
+	result, err = store.RegisterReducer(ctx, declaration)
+	requireReducerRegistration(t, result, err)
+}
+
+func requireRolledBackReducer(t *testing.T, store *EventStore, publishedRevision uint64, models ...readmodels.Identifier) {
+	t.Helper()
+	if revision := store.definitionRoot().revision; revision <= publishedRevision {
+		t.Errorf("rollback revision %d does not follow publication %d", revision, publishedRevision)
+	}
+	for _, model := range models {
+		if _, found := store.ReadModels().Catalog().LookupIdentifier(model); found {
+			t.Errorf("refused model %q retained", model)
+		}
+	}
+}
+
+type runtimeReducerResult struct {
+	registration ReducerRegistration
+	err          error
+}
+
+func startRuntimeReduction(ctx context.Context, store *EventStore, declaration reducers.Declaration) <-chan runtimeReducerResult {
+	done := make(chan runtimeReducerResult, 1)
+	go func() {
+		registration, err := store.RegisterReducer(ctx, declaration)
+		done <- runtimeReducerResult{registration, err}
+	}()
+	return done
+}
+
+func waitForRuntimeRevision(t *testing.T, ctx context.Context, store *EventStore, revision uint64) {
+	t.Helper()
+	ticker := time.NewTicker(time.Millisecond)
+	defer ticker.Stop()
+	for store.definitionRoot().revision < revision {
+		select {
+		case <-ticker.C:
+		case <-ctx.Done():
+			t.Fatalf("revision never reached %d: %v", revision, ctx.Err())
+		}
+	}
+}
+
+func pauseRefusedModelRPC(kernel *supervisedKernel, model readmodels.Identifier) (<-chan struct{}, func()) {
+	entered, release := make(chan struct{}), make(chan struct{})
+	var releaseOnce sync.Once
+	counts := &reducerDefinitionRPCs{modelHook: func(ctx context.Context, request *modelcontracts.RegisterManyRequest, n int) error {
+		if n == 2 {
+			close(entered)
+			select {
+			case <-release:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		if slices.ContainsFunc(request.ReadModels, func(m *modelcontracts.ReadModelDefinition) bool { return m.Type.Identifier == string(model) }) {
+			return status.Error(codes.FailedPrecondition, "refused")
+		}
+		return nil
+	}}
+	counts.attach(kernel)
+	return entered, func() { releaseOnce.Do(func() { close(release) }) }
+}
+
+func TestRuntimeReducerRefusalWithConcurrentAdditionRefusesBoth(t *testing.T) {
+	kernel, _ := newRuntimeReducerKernel()
+	one, two := runtimeReducerModel[runtimeReducedModel](t), runtimeReducerModel[runtimeSecondReducedModel](t)
+	entered, release := pauseRefusedModelRPC(kernel, one.Identifier())
+	_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+	defer release()
+	before := store.definitionRoot().revision
+	first := startRuntimeReduction(ctx, store, runtimeReduction(t, one, "one"))
+	awaitSignal(t, ctx, entered)
+	second := startRuntimeReduction(ctx, store, runtimeReduction(t, two, "two"))
+	waitForRuntimeRevision(t, ctx, store, before+2)
+	release()
+	for _, done := range []<-chan runtimeReducerResult{first, second} {
+		result := receiveOpening(t, ctx, done)
+		requirePermanentRuntimeRefusal(t, result.registration.Published, result.registration.Outcome, result.err, "reducer-models", codes.FailedPrecondition)
+	}
+	requireRolledBackReducer(t, store, before+2, one.Identifier(), two.Identifier())
+	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
+}
+
+func TestRuntimeReducerPermanentRefusalAfterCallerCancelStillRollsBack(t *testing.T) {
+	kernel, _ := newRuntimeReducerKernel()
+	model := runtimeReducerModel[runtimeReducedModel](t)
+	entered, release := pauseRefusedModelRPC(kernel, model.Identifier())
+	_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+	defer release()
+	before := store.definitionRoot().revision
+	caller, cancel := context.WithCancel(ctx)
+	defer cancel()
+	done := startRuntimeReduction(caller, store, runtimeReduction(t, model, "added"))
+	awaitSignal(t, ctx, entered)
+	cancel()
+	if result := receiveOpening(t, ctx, done); !errors.Is(result.err, context.Canceled) {
+		t.Fatal(result)
+	}
+	release()
+	rollbackCtx, stop := context.WithTimeout(ctx, 2*time.Second)
+	defer stop()
+	waitForRuntimeRevision(t, rollbackCtx, store, before+2)
+	requireRolledBackReducer(t, store, before+1, model.Identifier())
+	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
+}
+
+func TestRuntimeReducerAcknowledgedThenRefusedOnReconnectKeepsExistingFailure(t *testing.T) {
+	kernel, _ := newRuntimeReducerKernel()
+	refused := make(chan struct{}, 1)
+	counts := &reducerDefinitionRPCs{modelHook: func(_ context.Context, _ *modelcontracts.RegisterManyRequest, n int) error {
+		if n > 2 {
+			select {
+			case refused <- struct{}{}:
+			default:
+			}
+			return status.Error(codes.FailedPrecondition, "refused")
+		}
+		return nil
+	}}
+	counts.attach(kernel)
+	_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+	model := runtimeReducerModel[runtimeReducedModel](t)
+	result, err := store.RegisterReducer(ctx, runtimeReduction(t, model, "added"))
+	requireReducerRegistration(t, result, err)
+	root := store.definitionRoot()
+	kernel.endStream <- status.Error(codes.Unavailable, "restart")
+	awaitSignal(t, ctx, refused)
+	if _, err := store.WaitForRegistration(ctx); status.Code(err) != codes.FailedPrecondition || store.definitionRoot() != root {
+		t.Fatalf("previously acknowledged addition was not retained with the reconnect failure: %v", err)
+	}
+}
+
+func TestRuntimeReducerReconnectSendsEachModelOnce(t *testing.T) {
+	kernel, server := newRuntimeReducerKernel()
+	counts := &reducerDefinitionRPCs{}
+	counts.attach(kernel)
+	_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+	requireReducerOpen(t, ctx, server, "startup-fold", DefaultNamespace)
+	declaration, constructors := factoryRuntimeReduction(t, runtimeReducerModel[runtimeReducedModel](t))
+	result, err := store.RegisterReducer(ctx, declaration)
+	requireReducerRegistration(t, result, err)
+	requireReducerOpen(t, ctx, server, "added", DefaultNamespace)
+	before, _ := counts.snapshot()
+	kernel.endStream <- status.Error(codes.Unavailable, "restart")
+	requireReducerReopen(t, ctx, server, constructors)
+	after, _ := counts.snapshot()
+	seen := make(map[string]int)
+	for _, request := range after[len(before):] {
+		for _, model := range request.ReadModels {
+			seen[model.Type.Identifier]++
+		}
+	}
+	for _, model := range store.ReadModels().Catalog().Descriptors() {
+		if n := seen[string(model.Identifier())]; n != 1 {
+			t.Errorf("reconnect sent model %q %d times; want once", model.Identifier(), n)
+		}
+	}
+}
+
+func TestRuntimeReducerRefusedWithSkipKeepAliveBeforePublication(t *testing.T) {
+	store, ctx, startup := runtimeStoreSkippingSession(t)
+	before := store.definitionRoot().revision
+	result, err := store.RegisterReducer(ctx, runtimeReduction(t, runtimeReducerModel[runtimeReducedModel](t), "added"))
+	requireSkipKeepAliveRefusal(t, err, startup, result.Published, before, store)
+}
