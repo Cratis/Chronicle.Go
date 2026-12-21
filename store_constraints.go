@@ -44,14 +44,29 @@ func (s *EventStore) registerConstraints(ctx context.Context, g *generation, roo
 	return nil
 }
 
+func hasClosingConstraints(definitions []constraints.Definition) bool {
+	return slices.ContainsFunc(definitions, func(d constraints.Definition) bool {
+		return d.Kind() == constraints.ClosesStreamConstraint
+	})
+}
+
 func constraintContract(d constraints.Definition) *constraintcontracts.Constraint {
-	result := &constraintcontracts.Constraint{Name: d.Name(), Type: constraintcontracts.ConstraintType(d.Kind()),
-		Definition: &constraintcontracts.OneOf_UniqueConstraintDefinition_UniqueEventTypeConstraintDefinition{}}
-	for _, removal := range d.RemovalTypes() {
-		result.RemovedWith = append(result.RemovedWith, string(removal.Ref().ID))
-	}
+	result := &constraintcontracts.Constraint{Name: d.Name(), Type: constraintcontracts.ConstraintType(d.Kind())}
 	for _, sequence := range d.EventSequences() {
 		result.EventSequences = append(result.EventSequences, string(sequence))
+	}
+	if d.Kind() == constraints.ClosesStreamConstraint {
+		result.ClosesStream = closingConstraintContract(d)
+	} else {
+		setUniquenessContract(result, d)
+	}
+	return result
+}
+
+func setUniquenessContract(result *constraintcontracts.Constraint, d constraints.Definition) {
+	result.Definition = &constraintcontracts.OneOf_UniqueConstraintDefinition_UniqueEventTypeConstraintDefinition{}
+	for _, removal := range d.RemovalTypes() {
+		result.RemovedWith = append(result.RemovedWith, string(removal.Ref().ID))
 	}
 	scope := d.Scope()
 	if scope != (constraints.Scope{}) {
@@ -75,7 +90,19 @@ func constraintContract(d constraints.Definition) *constraintcontracts.Constrain
 		}
 		result.Definition.Value1 = unique
 	}
-	return result
+}
+
+func closingConstraintContract(d constraints.Definition) *constraintcontracts.ClosesStreamConstraintDefinition {
+	closing := &constraintcontracts.ClosesStreamConstraintDefinition{
+		Dimensions: uint32(d.ClosingDimensions()), EventStreamIdFrom: d.StreamIDPath(),
+	}
+	for _, event := range d.EventTypes() {
+		closing.EventTypeIds = append(closing.EventTypeIds, string(event.Ref().ID))
+	}
+	for _, event := range d.RemovalTypes() {
+		closing.ReopenedBy = append(closing.ReopenedBy, string(event.Ref().ID))
+	}
+	return closing
 }
 
 func uniqueConstraintContract(d constraints.Definition) *constraintcontracts.UniqueConstraintDefinition {
@@ -120,8 +147,14 @@ func (s *EventStore) resolveConstraintMessages(reply any) {
 }
 
 func resolveConstraintViolation(violation *sequences.ConstraintViolation, definitions []constraints.Definition) {
+	name := violation.ConstraintName
+	owner := violation.Details[constraints.ClosedBy]
+	ownedClosure := violation.ConstraintType == sequences.ConstraintType_StreamClosed && owner != ""
+	if ownedClosure {
+		name = owner
+	}
 	for _, definition := range definitions {
-		if definition.Name() != violation.ConstraintName {
+		if definition.Name() != name || (ownedClosure && definition.Kind() != constraints.ClosesStreamConstraint) {
 			continue
 		}
 		resolved := definition.ResolveMessage(constraints.Violation{

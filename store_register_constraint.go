@@ -10,13 +10,21 @@ import (
 	"strings"
 
 	"github.com/cratis/chronicle.go/constraints"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 )
 
 // ConstraintRegistration separates retained local publication from kernel acknowledgement.
 type ConstraintRegistration struct {
 	Published bool                // Published means the store-wide desired snapshot includes the constraint.
 	Outcome   RegistrationOutcome // Outcome reports this namespace's registration pass.
+	receipt   *runtimeAddition
 }
+
+// Wait reports the addition's disposition, not observer attachment. It returns
+// nil once registered, a *RegistrationError after rollback, or ErrNotPublished
+// if no publication occurred. It returns ctx.Err() or ErrClosed if waiting ends
+// before settlement. Wait starts no registration work; use WaitForRegistration to retry.
+func (r ConstraintRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterConstraint adds a built constraint whose events are already registered
 // for this store. The kernel holds definitions per event store, across namespaces.
@@ -39,10 +47,17 @@ func (s *EventStore) RegisterConstraint(ctx context.Context, definition constrai
 	if err != nil {
 		return ConstraintRegistration{}, err
 	}
-	published, outcome, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeConstraintKind, id: prepared.Name()}, func(base *definitionRoot) (*definitionRoot, error) {
+	if prepared.Kind() == constraints.ClosesStreamConstraint {
+		// Check the connected generation before changing the desired definitions.
+		// The registration pass checks again if the generation changes.
+		if err := kernelcapability.Precheck(ctx, &clientTransport{client: s.client}, kernelcapability.NeedClosesStreamConstraints); err != nil {
+			return ConstraintRegistration{}, err
+		}
+	}
+	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeConstraintKind, id: prepared.Name()}, false, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeConstraintAddition(base, prepared)
 	})
-	return ConstraintRegistration{Published: published, Outcome: outcome}, err
+	return ConstraintRegistration{Published: published, Outcome: outcome, receipt: receipt}, err
 }
 
 func (s *EventStore) validConstraintRegistrationTarget(ctx context.Context, definition constraints.Definition) bool {

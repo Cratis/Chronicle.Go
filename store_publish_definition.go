@@ -17,15 +17,15 @@ import (
 // changed; an error it returns ends the attempt before publication. Publication
 // invalidates every previously issued decision guard in this store. Published
 // remains true on cancellation or an uncertain outcome; a known refusal can roll it back.
-func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtimeAddition, compose func(base *definitionRoot) (*definitionRoot, error)) (published bool, outcome RegistrationOutcome, err error) {
+func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtimeAddition, settleAtPublication bool, compose func(base *definitionRoot) (*definitionRoot, error)) (published bool, outcome RegistrationOutcome, receipt *runtimeAddition, err error) {
 	for {
 		if err = s.waitDefinitionFlight(ctx); err != nil {
-			return false, outcome, err
+			return false, outcome, nil, err
 		}
 		base := s.definitionRoot()
 		root, err := compose(base)
 		if err != nil {
-			return false, outcome, err
+			return false, outcome, nil, err
 		}
 		// Prepare namespace readers outside the publication lock. If acquisition
 		// adds a namespace, repeat this callback-free composition, not preparation.
@@ -37,7 +37,7 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 				}
 				readers[store], err = (&EventStore{storeOwner: store}).readersFor(root)
 				if err != nil {
-					return false, outcome, err
+					return false, outcome, nil, err
 				}
 			}
 			s.client.mu.Lock()
@@ -51,7 +51,7 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 			}
 			if err != nil {
 				s.client.mu.Unlock()
-				return false, outcome, err
+				return false, outcome, nil, err
 			}
 			if s.definitions.root != base || s.definitions.flight {
 				s.client.mu.Unlock()
@@ -68,8 +68,7 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 				s.client.mu.Unlock()
 				continue
 			}
-			addition.revision = root.revision
-			s.definitions.pending = append(s.definitions.pending, &addition)
+			s.publishRuntimeAdditionLocked(&addition, root, settleAtPublication)
 			s.publishReadersLocked(root, readers)
 			s.client.mu.Unlock()
 			outcome, err = s.waitForRegistration(ctx, &addition)
@@ -81,7 +80,7 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 				outcome.Artifacts = slices.Clone(outcome.Artifacts)
 				failure := outcome
 				failure.Artifacts = slices.Clone(outcome.Artifacts)
-				return false, outcome, &RegistrationError{Outcome: failure}
+				return false, outcome, &addition, &RegistrationError{Outcome: failure}
 			}
 			if canceled := ctx.Err(); canceled != nil {
 				err = canceled
@@ -89,9 +88,22 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 			if unknown {
 				err = errors.Join(err, ErrDestructiveRegistrationUnknown)
 			}
-			return true, outcome, err
+			return true, outcome, &addition, err
 		}
 	}
+}
+
+// publishRuntimeAdditionLocked initializes a receipt under the publication lock.
+func (s *EventStore) publishRuntimeAdditionLocked(addition *runtimeAddition, root *definitionRoot, settleAtPublication bool) {
+	addition.revision = root.revision
+	addition.settled = make(chan struct{})
+	addition.client = s.client
+	if settleAtPublication {
+		// This namespace will not open the reactor, so there is no refusal to await.
+		close(addition.settled)
+		return
+	}
+	s.definitions.pending = append(s.definitions.pending, addition)
 }
 
 // publishReadersLocked invalidates prior guards before exposing any new reader or root.

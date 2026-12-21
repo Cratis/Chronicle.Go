@@ -59,6 +59,9 @@ func TestRuntimeReactorAddedAfterConnectOpensAndSurvivesReconnect(t *testing.T) 
 	if err != nil || !result.Published || !result.Outcome.IsSuccess() {
 		t.Fatal(result, err)
 	}
+	if err := result.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
 	if got := receiveOpening(t, ctx, server.registered); got.Reactor.ReactorId != "added" {
 		t.Fatal("added reactor not opened", got.Reactor.ReactorId)
 	}
@@ -301,6 +304,10 @@ func TestRuntimeReactorRefusedOpeningDoesNotBlockAppends(t *testing.T) {
 	_, ctx, store := runtimeReducerStore(t, registry, kernel)
 	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "refused"))
 	requirePermanentRuntimeRefusal(t, result.Published, result.Outcome, err, "reactors", codes.InvalidArgument)
+	var rollback *RegistrationError
+	if err := result.Wait(ctx); !errors.As(err, &rollback) || status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("refused reactor disposition = %v", err)
+	}
 	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
 }
 

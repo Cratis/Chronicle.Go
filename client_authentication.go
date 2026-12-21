@@ -117,9 +117,7 @@ func (t *generationTransport) Invoke(ctx context.Context, method string, args, r
 		}
 		return t.generation.raw.Invoke(ctx, method, args, reply, t.options(options)...)
 	}()
-	if ctx.Value(runtimeAuthorizedKey{}) == nil {
-		invalidateRejectedToken(t.generation.tokens, err)
-	}
+	invalidateRejectedToken(t.generation.tokens, err)
 	if err != nil && ctx.Err() != nil {
 		return errors.Join(err, ctx.Err())
 	}

@@ -20,6 +20,8 @@ import (
 type Capabilities struct {
 	// IdempotentAppends is advertised during compatibility preflight, not derived from version.
 	IdempotentAppends bool
+	// ClosesStreamConstraints is advertised during compatibility preflight.
+	ClosesStreamConstraints bool
 	// MixedAllReplay means replay and history fold every event a projection
 	// that subscribes to all events handles live (Chronicle#4562, 19.32.1).
 	MixedAllReplay bool
@@ -44,6 +46,9 @@ type Capabilities struct {
 
 // IdempotentAppends is the kernel's capability advertisement for keyed appends.
 const IdempotentAppends = "idempotent-appends"
+
+// ClosesStreamConstraints is the kernel's event-driven stream closure advertisement.
+const ClosesStreamConstraints = "closes-stream-constraints"
 
 // Minimum kernel releases for each capability.
 const (
@@ -175,6 +180,7 @@ type Need struct {
 // The capabilities gated operations depend on, with payload-free feature names.
 var (
 	NeedIdempotentAppends          = Need{IdempotentAppends, "", func(c Capabilities) bool { return c.IdempotentAppends }}
+	NeedClosesStreamConstraints    = Need{ClosesStreamConstraints, "", func(c Capabilities) bool { return c.ClosesStreamConstraints }}
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
 	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}

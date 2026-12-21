@@ -7,6 +7,7 @@ import (
 	"context"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 
 	seedcontracts "github.com/cratis/chronicle.go/contracts/seeding"
 	"github.com/cratis/chronicle.go/events"
@@ -44,32 +45,35 @@ func startRuntimeSeedBatch(ctx context.Context, batch *SeedBatch) <-chan error {
 }
 
 func TestRuntimeSeedBatchWaitsForPausedRuntimeReducerAndKeepsRoot(t *testing.T) {
-	kernel, _ := newRuntimeReducerKernel()
-	var released atomic.Bool
-	sent := make(chan bool, 1)
-	kernel.seeding = runtimeSeedKernel(&released, sent)
-	_, entered, release := pauseSecondModelRPC(kernel)
-	_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
-	added := startRuntimeReduction(ctx, store, runtimeReduction(t, runtimeReducerModel[runtimeReducedModel](t), "added"))
-	awaitSignal(t, ctx, entered)
-	batch := prepareRuntimeSeedBatch(t, store, "manual")
-	seeded := startRuntimeSeedBatch(ctx, batch)
+	synctest.Test(t, func(t *testing.T) {
+		kernel, _ := newRuntimeReducerKernel()
+		var released atomic.Bool
+		sent := make(chan bool, 1)
+		kernel.seeding = runtimeSeedKernel(&released, sent)
+		_, entered, release := pauseSecondModelRPC(kernel)
+		_, ctx, store := runtimeReducerStore(t, runtimeReducerRegistry(t), kernel)
+		added := startRuntimeReduction(ctx, store, runtimeReduction(t, runtimeReducerModel[runtimeReducedModel](t), "added"))
+		awaitSignal(t, ctx, entered)
+		batch := prepareRuntimeSeedBatch(t, store, "manual")
+		seeded := startRuntimeSeedBatch(ctx, batch)
+		synctest.Wait() // The batch must run up to its wait while the reducer RPC is paused.
 
-	released.Store(true)
-	close(release)
-	result := receiveOpening(t, ctx, added)
-	requireReducerRegistration(t, result.registration, result.err)
-	root := store.definitionRoot()
-	revision, definitionRevision := root.revision, root.definitionRevision
-	if err := receiveOpening(t, ctx, seeded); err != nil {
-		t.Fatal(err)
-	}
-	if !receiveOpening(t, ctx, sent) {
-		t.Fatal("seeds were sent while the runtime pass was still paused")
-	}
-	if after := store.definitionRoot(); after != root || after.revision != revision || after.definitionRevision != definitionRevision {
-		t.Fatal("seeding changed the definition root")
-	}
+		released.Store(true)
+		close(release)
+		result := receiveOpening(t, ctx, added)
+		requireReducerRegistration(t, result.registration, result.err)
+		root := store.definitionRoot()
+		revision, definitionRevision := root.revision, root.definitionRevision
+		if err := receiveOpening(t, ctx, seeded); err != nil {
+			t.Fatal(err)
+		}
+		if !receiveOpening(t, ctx, sent) {
+			t.Fatal("seeds were sent while the runtime pass was still paused")
+		}
+		if after := store.definitionRoot(); after != root || after.revision != revision || after.definitionRevision != definitionRevision {
+			t.Fatal("seeding changed the definition root")
+		}
+	})
 }
 
 // The batch goroutine may join the refused pass or start after its rollback.

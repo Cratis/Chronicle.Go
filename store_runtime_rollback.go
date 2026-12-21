@@ -36,6 +36,8 @@ type runtimeAddition struct {
 	model    readmodels.Identifier
 	revision uint64
 	refusal  *RegistrationOutcome
+	settled  chan struct{}
+	client   *Client
 }
 
 func (s *EventStore) runtimeRefusal(entry *runtimeAddition) *RegistrationOutcome {
@@ -91,7 +93,13 @@ func (s *EventStore) acknowledgeRuntimeStage(root *definitionRoot, stage runtime
 	s.client.mu.Lock()
 	defer s.client.mu.Unlock()
 	d := s.definitions
-	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool { return stage.includes(root, entry) })
+	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool {
+		if !stage.includes(root, entry) {
+			return false
+		}
+		close(entry.settled)
+		return true
+	})
 }
 
 func (s *EventStore) refuseRuntimeStage(g *generation, root *definitionRoot, stage runtimeStage, err error) {
@@ -128,7 +136,7 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	if d.destructiveUnknown || !s.runtimeStagePendingLocked(attempted, stage) {
 		return false
 	}
-	removed, models := pendingRemovals(d.pending, stage)
+	removed, models := pendingRemovals(d.pending, attempted, stage)
 	root, err := rollbackDefinitionRoot(d, removed, models)
 	if err != nil {
 		return false
@@ -139,10 +147,11 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	}
 	outcome := &RegistrationOutcome{Generation: g.number, HasRun: true, Failure: cause, Artifacts: []ArtifactRegistration{{Name: stage.name, Failure: cause}}}
 	d.pending = slices.DeleteFunc(d.pending, func(entry *runtimeAddition) bool {
-		if !removed[entry.kind][entry.id] {
+		if !stage.includes(attempted, entry) {
 			return false
 		}
 		entry.refusal = outcome
+		close(entry.settled)
 		return true
 	})
 	for owner := range readers {
@@ -153,11 +162,13 @@ func (s *EventStore) rollbackRuntimeStageLocked(g *generation, attempted *defini
 	return true
 }
 
-func pendingRemovals(pending []*runtimeAddition, stage runtimeStage) (map[runtimeKind]map[string]bool, map[readmodels.Identifier]bool) {
+// Dispatch is serialized. Entries published after the attempted root were not
+// in the refused payload, even when their kind is covered by the same stage.
+func pendingRemovals(pending []*runtimeAddition, attempted *definitionRoot, stage runtimeStage) (map[runtimeKind]map[string]bool, map[readmodels.Identifier]bool) {
 	removed := make(map[runtimeKind]map[string]bool)
 	models := make(map[readmodels.Identifier]bool)
 	for _, entry := range pending {
-		if entry.kind&stage.kind == 0 || (stage.id != "" && stage.id != entry.id) {
+		if !stage.includes(attempted, entry) {
 			continue
 		}
 		if removed[entry.kind] == nil {

@@ -13,6 +13,16 @@ With normal logical sessions, keep your client and store handles across transien
 
 `Ready(ctx)` waits for connection health and required registration of the cached handles captured when called. A concurrently created store has its own barrier. `store.WaitForRegistration(ctx)` returns a `RegistrationOutcome` and an error, joining a pass or starting a new one after failure. Registration means sent, not that observers are subscribed and caught up. Projections are sent and applied: Chronicle 19.240.0 answers a projection registration once it has taken it in and applies it in the background, so the projections stage waits until the kernel reports it applied and fails with `ProjectionRegistrationNotAppliedError` if the kernel could not apply it. Applied still does not mean caught up; see [Wait for observers before the first append](../reactors.md#wait-for-observers-before-the-first-append) for a known upstream hazard. Registration success refers to that generation, not a promise that the connection cannot subsequently fail.
 
+The projection stage polls by a content-derived registrant. A refused runtime
+projection no longer blocks an unchanged baseline from registering. For a
+runtime addition's own disposition, use the result's `Wait(ctx)`, not
+`WaitForRegistration`, which may report success on a replacement snapshot. See
+[runtime registration](../projections/runtime-registration.md#publication-and-acknowledgement).
+
+For an `Unauthenticated` registration reply, the registration worker invalidates
+the token once per rejected RPC, even if all callers stopped waiting. Custom
+`TokenInvalidator` implementations must remain concurrency-safe and nonblocking.
+
 An outcome contains:
 
 - `Generation` and `Pass` (the pass number is local to that namespace barrier).
