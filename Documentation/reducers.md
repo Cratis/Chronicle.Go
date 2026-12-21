@@ -74,7 +74,8 @@ registration, err := store.RegisterReducer(ctx, declaration)
 `RegisterReducer` accepts one new model with a materialized sink, scalar fields
 and no protection. It supports this store's event log or a non-inbox sequence.
 It refuses passive reducers, replacement, an existing model or observer identity,
-and cross-store or inbox sources.
+and cross-store or inbox sources. `WithSkipKeepAlive` refuses runtime reducer
+additions before publication.
 
 Inspect `registration.Published` as well as `err`. Publication changes the
 store's desired definitions and invalidates existing decision guards. A

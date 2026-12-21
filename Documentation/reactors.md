@@ -52,6 +52,7 @@ registry's middleware and side-effect handlers. The addition itself sends no
 read-model or projection definition. Its registration pass may still replay
 outstanding definitions (a queued or failed earlier addition, or a reconnect),
 and an identity used by a graph counts as already registered.
+`WithSkipKeepAlive` refuses runtime reactor additions before publication.
 
 ```go
 declaration, err := reactors.DefineHandler("audit", func(ctx context.Context, e OrderPlaced) error { return nil })
