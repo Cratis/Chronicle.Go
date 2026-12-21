@@ -12,6 +12,7 @@ import (
 )
 
 var (
+	ErrNotPublished = errors.New("chronicle: runtime addition was not published")
 	// ErrNotPrepared identifies access before successful preparation.
 	ErrNotPrepared = errors.New("chronicle: client is not prepared")
 	// ErrPreparationInProgress identifies a concurrent or reentrant Prepare call.

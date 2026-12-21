@@ -206,3 +206,5 @@ func (s *EventStore) readersFor(root *definitionRoot) (*readmodels.Service, erro
 	// for its own model always gets the same producer it would have pinned.
 	return readmodels.New(s.name, s.namespace, root.snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithProjectionReplayValidator(validator), readmodels.WithSnapshotEventCatalog(root.snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
 }
+
+func (r ProjectionRegistration) Wait(context.Context) error { return ErrNotPublished }

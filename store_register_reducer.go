@@ -160,3 +160,5 @@ func reducerModelConflicts(models []readmodels.Descriptor, id string, model read
 			existing.ContainerName() == model.ContainerName() || producer == id
 	})
 }
+
+func (r ReducerRegistration) Wait(context.Context) error { return ErrNotPublished }

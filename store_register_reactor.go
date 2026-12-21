@@ -129,3 +129,5 @@ func validateReactorAddition(snapshot registrySnapshot, id string) error {
 	}
 	return nil
 }
+
+func (r ReactorRegistration) Wait(context.Context) error { return ErrNotPublished }

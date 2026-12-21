@@ -87,3 +87,5 @@ func validateConstraintAddition(definitions []constraints.Definition, name strin
 	}
 	return nil
 }
+
+func (r ConstraintRegistration) Wait(context.Context) error { return ErrNotPublished }
