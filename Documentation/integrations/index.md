@@ -18,7 +18,8 @@ authorization.
 
 Source and target
 must differ. Definitions do not move events appended to the ordinary event log:
-the producer must publish into `source.EventSequence(events.Outbox)`.
+the producer must publish into `source.EventSequence(events.Outbox)`. On the
+producer, register published event types with [`events.WithPublic()`](../events/event-types.md#public-and-private-event-types).
 
 Declare the origin when registering a consumed event:
 
