@@ -7,11 +7,15 @@ import (
 	"context"
 	"errors"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	contracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
+	projectioncontracts "github.com/cratis/chronicle.go/contracts/projections"
+	modelcontracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/graphs"
 	"github.com/cratis/chronicle.go/internal/decision"
 	"github.com/cratis/chronicle.go/reactors"
 	"google.golang.org/grpc/codes"
@@ -153,5 +157,132 @@ func TestRuntimeReactorAttachesToOtherCachedNamespaceOnItsNextPass(t *testing.T)
 	}
 	if got := receiveOpening(t, ctx, server.registered); got.Reactor.ReactorId != "added" || got.Namespace != "two" {
 		t.Fatal("other namespace did not attach lazily", got)
+	}
+}
+
+func TestRuntimeReactorRefusesGraphNameBeforePublication(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	registered, err := RegisterEvent[GxPersonRegistered](registry, events.WithID("gx-person-registered"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	graph, err := gvGraph(t, "People", registered, func(*graphs.Node) []*graphs.View { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = registry.AddGraph(graph); err != nil {
+		t.Fatal(err)
+	}
+	kernel := runtimeKernel()
+	kernel.reactors = &openingReactorServer{registered: make(chan *contracts.RegisterReactor, 16)}
+	client, ctx := supervisionClient(t, kernel, WithRegistry(registry), WithDefaultGraphSinkType(graphs.InMemoryGraph))
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := store.definitionRoot()
+	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "People"))
+	if !errors.Is(err, ErrInvalidConfiguration) || result.Published || store.definitionRoot() != before {
+		t.Fatal(result, err)
+	}
+}
+
+// A reactor published while a projection delta is still dispatching supersedes
+// the root but not the definitions: the delta must neither fail nor escalate to
+// a destructive full set.
+func TestRuntimeReactorDuringQueuedProjectionDeltaSendsOneDeltaAndNoFullSet(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	if err := RegisterReactorHandler(registry, "startup", func(context.Context, ProjectionOpened) error { return nil }); err != nil {
+		t.Fatal(err)
+	}
+	kernel := runtimeKernel()
+	kernel.reactors = &openingReactorServer{registered: make(chan *contracts.RegisterReactor, 16)}
+	entered, release := make(chan struct{}), make(chan struct{})
+	var modelCalls, deltas, fulls atomic.Int32
+	kernel.readModels.(*readModelKernel).register = func(ctx context.Context, _ *modelcontracts.RegisterManyRequest) error {
+		if modelCalls.Add(1) == 2 {
+			close(entered)
+			select {
+			case <-release:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
+		return nil
+	}
+	var projectionCalls atomic.Int32
+	kernel.projections.(*projectionKernel).register = func(_ context.Context, r *projectioncontracts.RegisterRequest) error {
+		if projectionCalls.Add(1) == 1 {
+			return nil
+		}
+		if r.FullSet {
+			fulls.Add(1)
+		} else {
+			deltas.Add(1)
+		}
+		return nil
+	}
+	client, ctx := supervisionClient(t, kernel, WithRegistry(registry), singleRegistrationAttempt())
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, declaration := runtimeModel(t)
+	projectionDone, reactorDone := make(chan error, 1), make(chan error, 1)
+	go func() { _, err := store.RegisterProjection(ctx, declaration); projectionDone <- err }()
+	awaitSignal(t, ctx, entered)
+	// The reactor caller stops waiting once its root is published, so only the
+	// queued projection pass drives the definitions after the release.
+	reactorCtx, stopWaiting := context.WithCancel(ctx)
+	defer stopWaiting()
+	go func() { _, err := store.RegisterReactor(reactorCtx, runtimeReactor(t, "added")); reactorDone <- err }()
+	for store.definitionRoot().revision < 3 {
+		select {
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		case <-time.After(time.Millisecond):
+		}
+	}
+	stopWaiting()
+	if err := <-reactorDone; !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	close(release)
+	select {
+	case err := <-projectionDone:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-ctx.Done():
+		t.Fatal(ctx.Err())
+	}
+	if _, err := store.WaitForRegistration(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if fulls.Load() != 0 || deltas.Load() != 1 {
+		t.Fatalf("definition dispatches: %d delta, %d full set", deltas.Load(), fulls.Load())
+	}
+}
+
+// A revision that completed a full pass must be reused by a following
+// reactor-only pass even when its predecessor's acknowledgement lands late;
+// consulting the predecessor first would resend both stages as a delta.
+func TestRuntimeCumulativeReusesFullCurrentPassWhenPredecessorAcknowledgesLate(t *testing.T) {
+	client, ctx, store, _, _ := runtimeReactorClient(t)
+	g := client.current
+	policy := client.config.registrationRetry
+	policy.MaxAttempts = 1
+	succeed := func(revision uint64, full bool) {
+		for _, stage := range []string{"read-models", "projections"} {
+			g.registrations.For(definitionStageKey(store.name, revision, stage, full)).Run(ctx, g.number, policy, retryRegistration, func(context.Context) ([]ArtifactRegistration, error) {
+				return []ArtifactRegistration{{Name: stage}}, nil
+			})
+		}
+	}
+	root := &definitionRoot{revision: 12, definitionRevision: 11, previous: 10}
+	succeed(11, true)
+	succeed(10, false)
+	if !store.cumulativeRegistration(g, root) {
+		t.Fatal("a fully acknowledged current pass was not reused; the next pass would resend a delta")
 	}
 }
