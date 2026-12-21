@@ -213,6 +213,7 @@ func (g *generation) checkCompatibility(ctx context.Context, service clients.Con
 	// Skipped verification leaves the zero value: no fix is assumed present.
 	g.capabilities = kernelcapability.FromVersion(response.ServerVersion)
 	g.capabilities.IdempotentAppends = slices.Contains(response.Capabilities, kernelcapability.IdempotentAppends)
+	g.capabilities.ClosesStreamConstraints = slices.Contains(response.Capabilities, kernelcapability.ClosesStreamConstraints)
 	return nil
 }
 

@@ -40,6 +40,7 @@ type supervisedKernel struct {
 	eventtypes.UnimplementedEventTypesServer
 	namespaces.UnimplementedNamespacesServer
 	constraintcontracts.UnimplementedConstraintsServer
+	compatibility       *clients.CompatibilityResponse
 	registerConstraints func(context.Context, *constraintcontracts.RegisterConstraintsRequest) error
 	registrations       atomic.Int32
 	registered          chan struct{}
@@ -56,6 +57,13 @@ type supervisedKernel struct {
 	seeding             seedcontracts.EventSeedingServer
 	subscriptions       subscriptioncontracts.EventStoreSubscriptionsServer
 	streamInterceptor   grpc.StreamClientInterceptor
+}
+
+func (k *supervisedKernel) CheckCompatibility(ctx context.Context, request *clients.CompatibilityRequest) (*clients.CompatibilityResponse, error) {
+	if k.compatibility != nil {
+		return k.compatibility, nil
+	}
+	return k.lifecycleKernel.CheckCompatibility(ctx, request)
 }
 
 func (*supervisedKernel) EnsureEventStore(context.Context, *eventstores.EnsureEventStoreRequest) (*eventstores.CommandResult, error) {

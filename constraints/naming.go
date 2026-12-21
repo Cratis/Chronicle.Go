@@ -33,23 +33,38 @@ func (d Definition) Rebind(catalog *events.Catalog) (Definition, error) {
 			}
 		}
 	}
-	for i, fields := range d.fields {
+	for i := range d.fields {
+		fields := &d.fields[i]
 		event, err := resolve(fields.Event)
 		if err != nil {
 			return Definition{}, err
 		}
-		for j, path := range fields.Properties {
-			d.fields[i].Properties[j], err = serialization.RebindPath(path, fields.Event.Fields(), event.Fields())
-			if err != nil {
-				return Definition{}, err
-			}
-			rebound := d.fields[i].Properties[j]
-			field, ok := serialization.FieldAtWithCapability(event.Fields(), rebound, serialization.Field.ContainsBinary)
-			if ok && field.ContainsBinary() {
-				return Definition{}, fmt.Errorf("%w: binary unique property %q is not supported", faults.ErrUnsupported, rebound)
-			}
+		if err := fields.rebind(event, d.kind); err != nil {
+			return Definition{}, err
 		}
-		d.fields[i].Event = event
+		if d.kind == ClosesStreamConstraint && fields.Properties[0] != d.StreamIDPath() {
+			return Definition{}, fmt.Errorf("%w: closing and reopening events must serialize the stream ID path identically", faults.ErrInvalidConfiguration)
+		}
 	}
 	return d, nil
+}
+
+func (fields *EventFields) rebind(event events.Descriptor, kind Type) error {
+	for i, path := range fields.Properties {
+		rebound, err := serialization.RebindPath(path, fields.Event.Fields(), event.Fields())
+		if err != nil {
+			return err
+		}
+		if kind == Unique && isBinaryField(event, rebound) {
+			return fmt.Errorf("%w: binary unique property %q is not supported", faults.ErrUnsupported, rebound)
+		}
+		fields.Properties[i] = rebound
+	}
+	fields.Event = event
+	return nil
+}
+
+func isBinaryField(event events.Descriptor, path string) bool {
+	field, ok := serialization.FieldAtWithCapability(event.Fields(), path, serialization.Field.ContainsBinary)
+	return ok && field.ContainsBinary()
 }
