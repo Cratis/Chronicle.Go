@@ -26,8 +26,9 @@ Use `AppendOnce` instead of `Append` when the same intent may be submitted more
 than once. The kernel scopes the key to the store, namespace, and event
 sequence. Choose a stable, caller-owned key for that intent and reuse it with
 the same event type, generation, source, route, and content. Keys are persisted:
-never put personal data in them. A key must be 1–512 bytes without surrounding
-whitespace. An empty key is invalid; use `Append` for an unkeyed write.
+never put personal data in them. A key must be nonblank and at most 512 UTF-16
+code units. Surrounding whitespace is preserved. Use `Append` for an unkeyed
+write.
 
 ```go
 result, err := store.EventLog().AppendOnce(ctx, "request-27491", "customer-42",

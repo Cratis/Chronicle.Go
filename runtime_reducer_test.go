@@ -711,7 +711,7 @@ func pauseRefusedModelRPC(kernel *supervisedKernel, model readmodels.Identifier)
 	return entered, func() { releaseOnce.Do(func() { close(release) }) }
 }
 
-func TestRuntimeReducerRefusalWithConcurrentAdditionRefusesBoth(t *testing.T) {
+func TestRuntimeReducerRefusalLeavesLaterAdditionRegistered(t *testing.T) {
 	kernel, _ := newRuntimeReducerKernel()
 	one, two := runtimeReducerModel[runtimeReducedModel](t), runtimeReducerModel[runtimeSecondReducedModel](t)
 	entered, release := pauseRefusedModelRPC(kernel, one.Identifier())
@@ -723,11 +723,21 @@ func TestRuntimeReducerRefusalWithConcurrentAdditionRefusesBoth(t *testing.T) {
 	second := startRuntimeReduction(ctx, store, runtimeReduction(t, two, "two"))
 	waitForRuntimeRevision(t, ctx, store, before+2)
 	release()
-	for _, done := range []<-chan runtimeReducerResult{first, second} {
-		result := receiveOpening(t, ctx, done)
-		requirePermanentRuntimeRefusal(t, result.registration.Published, result.registration.Outcome, result.err, "reducer-models", codes.FailedPrecondition)
+	refused := receiveOpening(t, ctx, first)
+	requirePermanentRuntimeRefusal(t, refused.registration.Published, refused.registration.Outcome, refused.err, "reducer-models", codes.FailedPrecondition)
+	var rollback *RegistrationError
+	if err := refused.registration.Wait(ctx); !errors.As(err, &rollback) || status.Code(err) != codes.FailedPrecondition {
+		t.Fatalf("refused reducer disposition = %v", err)
 	}
-	requireRolledBackReducer(t, store, before+2, one.Identifier(), two.Identifier())
+	added := receiveOpening(t, ctx, second)
+	requireReducerRegistration(t, added.registration, added.err)
+	if err := added.registration.Wait(ctx); err != nil {
+		t.Fatal(err)
+	}
+	requireRolledBackReducer(t, store, before+2, one.Identifier())
+	if _, found := store.ReadModels().Catalog().LookupIdentifier(two.Identifier()); !found {
+		t.Fatal("later reducer model not retained")
+	}
 	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
 }
 

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"unicode/utf16"
 
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
@@ -61,6 +62,8 @@ var (
 	ErrIdempotencyKeyUnverifiable = errors.New("chronicle: idempotency key unverifiable")
 )
 
+const maxAppendOnceKeyUnits = 512 // The kernel measures the length of a .NET string.
+
 // AppendOnce serializes and persists one registered event at most once per key
 // within this store, namespace and sequence. The kernel must advertise
 // idempotent appends. An identical retry returns the original position without
@@ -71,16 +74,20 @@ func (s *Sequence) AppendOnce(ctx context.Context, key IdempotencyKey, source ev
 		return AppendOnceResult{}, err
 	}
 	if !validAppendOnceKey(key) {
-		return AppendOnceResult{}, fmt.Errorf("%w: idempotency key must be 1 to 512 bytes without surrounding whitespace", faults.ErrInvalidConfiguration)
+		return AppendOnceResult{}, fmt.Errorf("%w: idempotency key must be nonblank and at most %d UTF-16 code units", faults.ErrInvalidConfiguration, maxAppendOnceKeyUnits)
 	}
 	return s.appendSingle(ctx, key, source, event, options)
 }
 
 func validAppendOnceKey(key IdempotencyKey) bool {
-	if len(key) == 0 || len(key) > 512 {
-		return false
+	units := 0
+	for _, r := range key {
+		units += utf16.RuneLen(r)
+		if units > maxAppendOnceKeyUnits {
+			return false
+		}
 	}
-	return strings.TrimSpace(string(key)) == string(key)
+	return strings.TrimSpace(string(key)) != ""
 }
 
 func (s *Sequence) admitAppendOnce(ctx context.Context, key IdempotencyKey, check bool) (context.Context, error) {
@@ -162,6 +169,9 @@ func (s *Sequence) convertAppendOnce(response *sequences.AppendOnceResponse, ref
 	outcome := AppendOutcome(response.Outcome)
 	if !outcome.valid(response.IsSuccess) {
 		return AppendOnceResult{}, fmt.Errorf("%w: invalid keyed append outcome %d", faults.ErrProtocol, outcome)
+	}
+	if response.IsSuccess && len(response.IdempotencyConflicts) != 0 {
+		return AppendOnceResult{}, fmt.Errorf("%w: keyed append succeeded with idempotency conflicts", faults.ErrProtocol)
 	}
 	// Copy the shared response fields to use the same validation, diagnostics,
 	// and completion coordinates as an unkeyed append.

@@ -112,9 +112,9 @@ func (t *definitionTransport) Invoke(ctx context.Context, method string, args, r
 }
 
 func (t *definitionTransport) dispatchOutcome(ctx context.Context, err error) error {
-	if ctx.Value(runtimeAuthorizedKey{}) == nil {
-		invalidateRejectedToken(t.generation.tokens, err)
-	} else if t.knownRefusal(err) {
+	// Invalidate on completion of the RPC, even if every waiter left.
+	invalidateRejectedToken(t.generation.tokens, err)
+	if ctx.Value(runtimeAuthorizedKey{}) != nil && t.knownRefusal(err) {
 		return &confirmedRuntimeRefusal{err}
 	}
 	if err != nil && ctx.Err() != nil {

@@ -86,6 +86,13 @@ unacknowledged addition and returns `Published=false`. Use `WaitForRegistration`
 to retry a retained addition, not `RegisterReducer`. See [publication and acknowledgement](projections/runtime-registration.md#publication-and-acknowledgement)
 for the shared destructive-registration rule.
 
+Before a dependent write, call `registration.Wait(ctx)` if the addition was
+published. It returns `nil` for an acknowledged model registration or a
+`RegistrationError` after rollback. A refusal rolls back pending additions in
+that model submission, not later additions. `Wait` is not evidence that an
+observer attached. `WaitForRegistration` can succeed on a replacement snapshot
+after rollback.
+
 The compiled reducer is retained across reconnects. Other cached namespaces
 attach on their next registration pass. `UnregisterReducer` stops the local
 observer for that namespace across reconnects; it does not delete kernel

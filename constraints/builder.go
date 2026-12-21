@@ -11,12 +11,11 @@ import (
 
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
-	"github.com/cratis/chronicle.go/serialization"
 )
 
-// Builder declares kernel-enforced uniqueness; it never checks local event data.
-// Use UniqueValues or UniqueEventTypes. Builders are not concurrency-safe. Build
-// validates and snapshots the declaration; subsequent edits cannot change it.
+// Builder declares kernel-enforced constraints; it never checks local event data.
+// Use UniqueValues, UniqueEventTypes or ClosesStream. Builders are not concurrency-safe.
+// Build validates and snapshots the declaration; later edits cannot change it.
 type Builder struct {
 	definition Definition
 	err        error
@@ -116,24 +115,41 @@ func (b *Builder) WithMode(mode UniqueMode) *Builder {
 // Calls are additive; duplicate IDs are ignored. A different source cannot release
 // the owner's claim. Scope and sequence selection also apply to removal events.
 func (b *Builder) RemovedWith(types ...events.Descriptor) *Builder {
+	if b.definition.kind == ClosesStreamConstraint {
+		b.invalid("use ReopenedBy for a closes-stream constraint")
+		return b
+	}
 	b.definition.removers = b.distinctTypes(b.definition.removers, types)
 	return b
 }
 
-// PerEventSourceType partitions claims by the appending event's source type.
+// PerEventSourceType scopes the constraint to the appending event's source type.
 func (b *Builder) PerEventSourceType() *Builder {
+	if b.definition.kind == ClosesStreamConstraint {
+		return b.includeClosingDimension(CloseByEventSourceType)
+	}
 	b.definition.scope.PerEventSourceType = true
 	return b
 }
 
-// PerEventStreamType partitions claims by the appending event's stream type.
+// PerEventStreamType scopes the constraint to the appending event's stream type.
 func (b *Builder) PerEventStreamType() *Builder {
+	if b.definition.kind == ClosesStreamConstraint {
+		return b.includeClosingDimension(CloseByEventStreamType)
+	}
 	b.definition.scope.PerEventStreamType = true
 	return b
 }
 
-// PerEventStreamID partitions claims by the appending event's stream ID.
-func (b *Builder) PerEventStreamID() *Builder { b.definition.scope.PerEventStreamID = true; return b }
+// PerEventStreamID scopes the constraint to the appending stream ID, or to the
+// configured EventStreamIDFrom value for a closes-stream constraint.
+func (b *Builder) PerEventStreamID() *Builder {
+	if b.definition.kind == ClosesStreamConstraint {
+		return b.includeClosingDimension(CloseByEventStreamID)
+	}
+	b.definition.scope.PerEventStreamID = true
+	return b
+}
 
 // ForEventSequences restricts validation and indexing to the selected sequences.
 // Calls are additive and deduplicated in declaration order. Omission (or no IDs)
@@ -165,6 +181,12 @@ func (b *Builder) Build() (Definition, error) {
 		return Definition{}, b.err
 	}
 	d := b.definition
+	if path := d.StreamIDPath(); path != "" {
+		d.fields = nil
+		for _, event := range append(d.EventTypes(), d.removers...) {
+			d.fields = append(d.fields, EventFields{Event: event, Properties: []string{path}})
+		}
+	}
 	if err := d.validateConstraint(); err != nil {
 		return Definition{}, err
 	}
@@ -173,10 +195,12 @@ func (b *Builder) Build() (Definition, error) {
 }
 
 func (d Definition) hasRequiredMetadata() bool {
-	if d.kind != Unique && d.kind != UniqueEventType {
+	switch d.kind {
+	case Unique, UniqueEventType, ClosesStreamConstraint:
+		return strings.TrimSpace(d.name) != "" && len(d.types) > 0
+	default:
 		return false
 	}
-	return strings.TrimSpace(d.name) != "" && len(d.types) > 0
 }
 
 func (d Definition) validateConstraint() error {
@@ -189,7 +213,7 @@ func (d Definition) validateConstraint() error {
 		}
 	}
 	for _, fields := range d.fields {
-		if err := fields.validateProperties(); err != nil {
+		if err := fields.validateProperties(d.kind); err != nil {
 			return err
 		}
 	}
@@ -200,7 +224,7 @@ func validConstraintEvent(event events.Descriptor) bool {
 	return event.GoType() != nil && event.Ref().ID != "" && event.Ref().Generation != 0
 }
 
-func (fields EventFields) validateProperties() error {
+func (fields EventFields) validateProperties(kind Type) error {
 	if len(fields.Properties) == 0 {
 		return fmt.Errorf("%w: properties required for %s", faults.ErrInvalidConfiguration, fields.Event.Ref().ID)
 	}
@@ -209,19 +233,18 @@ func (fields EventFields) validateProperties() error {
 		return fmt.Errorf("%w: invalid event schema: %v", faults.ErrInvalidConfiguration, err)
 	}
 	for _, path := range fields.Properties {
-		if err := fields.validateProperty(schema, path); err != nil {
+		if err := fields.validateProperty(schema, path, kind); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (fields EventFields) validateProperty(schema propertySchema, path string) error {
+func (fields EventFields) validateProperty(schema propertySchema, path string, kind Type) error {
 	if !schema.hasPath(path) {
 		return fmt.Errorf("%w: property %q does not exist on event %s", faults.ErrInvalidConfiguration, path, fields.Event.Ref().ID)
 	}
-	field, ok := serialization.FieldAtWithCapability(fields.Event.Fields(), path, serialization.Field.ContainsBinary)
-	if ok && field.ContainsBinary() {
+	if kind == Unique && isBinaryField(fields.Event, path) {
 		// The pinned kernel hashes value.ToString(), not the binary content
 		// (nor the contents of an ExpandoObject containing binary).
 		return fmt.Errorf("%w: binary unique property %q is not supported", faults.ErrUnsupported, path)

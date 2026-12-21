@@ -90,7 +90,6 @@ func (s *EventStore) definitionStageWithKey(ctx context.Context, g *generation, 
 	}, func(run func(context.Context)) error {
 		return s.admitRuntimeDefinition(ctx, g, run)
 	})
-	invalidateRejectedToken(g.tokens, outcome.Failure)
 	return outcome.Failure
 }
 

@@ -21,7 +21,14 @@ import (
 type ProjectionRegistration struct {
 	Published bool                // Published means the complete local desired snapshot includes the addition.
 	Outcome   RegistrationOutcome // Outcome is the real registration pass, not materialization or attachment evidence.
+	receipt   *runtimeAddition
 }
+
+// Wait reports the addition's disposition, not observer attachment. It returns
+// nil once registered, a *RegistrationError after rollback, or ErrNotPublished
+// if no publication occurred. It returns ctx.Err() or ErrClosed if waiting ends
+// before settlement. Wait starts no registration work; use WaitForRegistration to retry.
+func (r ProjectionRegistration) Wait(ctx context.Context) error { return r.receipt.wait(ctx) }
 
 // RegisterProjection adds one new ordinary projection and its new read model.
 // It reuses the existing declaration/builders and exact known event generations.
@@ -64,7 +71,7 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 	if err != nil {
 		return result, err
 	}
-	result.Published, result.Outcome, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeProjectionKind, id: delta.Identifier(), model: delta.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
+	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeProjectionKind, id: delta.Identifier(), model: delta.Model().Identifier()}, false, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateProjectionAddition(base.snapshot, delta.Identifier(), delta.Model()); err != nil {
 			return nil, err
 		}
