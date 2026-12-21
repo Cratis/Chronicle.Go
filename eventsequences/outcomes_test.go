@@ -26,6 +26,10 @@ func TestAppendFailureDispositionAndErrorIdentity(t *testing.T) {
 			}{
 				{name: "index rebuilding", diagnostics: []string{"ConstraintIndexUnavailable"}, refused: true},
 				{name: "index rebuilding with another code", diagnostics: []string{"ConstraintIndexUnavailable", "FutureCode"}},
+				{name: "public on event log", diagnostics: []string{"PublicEventTypeCannotBeAppendedToEventLog"}, refused: true},
+				{name: "private on outbox", diagnostics: []string{"PrivateEventTypeCannotBeAppendedToOutbox"}, refused: true},
+				{name: "public on event log with another code", diagnostics: []string{"PublicEventTypeCannotBeAppendedToEventLog", "FutureCode"}},
+				{name: "private on outbox with another code", diagnostics: []string{"PrivateEventTypeCannotBeAppendedToOutbox", "FutureCode"}},
 				{name: "errors only", diagnostics: []string{"commit acknowledgment lost", "FutureCode"}},
 				{name: "constraints", constraints: true},
 				{name: "constraints with errors", constraints: true, diagnostics: []string{"FutureCode"}},

@@ -12,7 +12,8 @@ import (
 // DefineGeneration builds a historical descriptor referring to a current event.
 // Its ID cannot be overridden, and generation must be positive and lower than
 // current. Options configure the historical shape; WithID and WithGeneration
-// may only repeat the derived identity. Most callers use RegisterEventGeneration.
+// may only repeat the derived identity. Visibility is inherited from current and
+// an explicit option must match it. Most callers use RegisterEventGeneration.
 func DefineGeneration[Previous, Current any](current Type[Current], generation Generation, options ...TypeOption) (Type[Previous], error) {
 	target := current.Descriptor()
 	if target.typ == nil || target.historicalFor != nil || generation == 0 || generation >= target.ref.Generation {
@@ -26,8 +27,19 @@ func DefineGeneration[Previous, Current any](current Type[Current], generation G
 	if previous.Ref() != (TypeRef{ID: target.ref.ID, Generation: generation}) {
 		return Type[Previous]{}, fmt.Errorf("%w: historical identity cannot be overridden", faults.ErrInvalidConfiguration)
 	}
+	if err := previous.descriptor.inheritVisibility(target.visibility); err != nil {
+		return Type[Previous]{}, err
+	}
 	previous.descriptor.historicalFor = &target
 	return previous, nil
+}
+
+func (d *Descriptor) inheritVisibility(current Visibility) error {
+	if d.visibility != VisibilityUnspecified && d.visibility != current {
+		return fmt.Errorf("%w: historical generation visibility must match the current event", faults.ErrInvalidConfiguration)
+	}
+	d.visibility = current
+	return nil
 }
 
 // IsHistorical reports whether this descriptor is a generation of another type.

@@ -19,6 +19,8 @@ import (
 	projectioncontracts "github.com/cratis/chronicle.go/contracts/projections"
 	modelcontracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/contracts/sequences"
+	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/eventsequences"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -34,13 +36,17 @@ type substituteKernel struct {
 	namespaces.UnimplementedNamespacesServer
 	sequences.UnimplementedEventSequencesServer
 	constraintcontracts.UnimplementedConstraintsServer
-	mu     sync.Mutex
-	events map[sequenceKey][]*sequences.AppendedEventResponse
+	mu         sync.Mutex
+	events     map[sequenceKey][]*sequences.AppendedEventResponse
+	visibility map[[2]string]eventtypes.EventTypeVisibility // store and type ID
 }
 
 func substituteConnection() *substituteTransport {
 	transport := newSubstituteTransport()
-	kernel := &substituteKernel{events: map[sequenceKey][]*sequences.AppendedEventResponse{}}
+	kernel := &substituteKernel{
+		events:     make(map[sequenceKey][]*sequences.AppendedEventResponse),
+		visibility: make(map[[2]string]eventtypes.EventTypeVisibility),
+	}
 	clients.RegisterConnectionServiceServer(transport, kernel)
 	eventstores.RegisterEventStoresServer(transport, kernel)
 	eventtypes.RegisterEventTypesServer(transport, kernel)
@@ -73,8 +79,28 @@ func (*substituteKernel) EnsureEventStore(context.Context, *eventstores.EnsureEv
 func (*substituteKernel) EnsureNamespace(context.Context, *namespaces.EnsureNamespaceRequest) (*namespaces.CommandResult, error) {
 	return &namespaces.CommandResult{IsAuthorized: true}, nil
 }
-func (*substituteKernel) RegisterEventTypes(context.Context, *eventtypes.RegisterEventTypesRequest) (*eventtypes.CommandResult, error) {
+func (k *substituteKernel) RegisterEventTypes(_ context.Context, r *eventtypes.RegisterEventTypesRequest) (*eventtypes.CommandResult, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	for _, registration := range r.GetTypes() {
+		if visibility := registration.GetVisibility(); visibility != eventtypes.EventTypeVisibility_Unspecified {
+			k.visibility[[2]string{r.GetEventStore(), registration.GetType().GetId()}] = visibility
+		}
+	}
 	return &eventtypes.CommandResult{IsAuthorized: true}, nil
+}
+
+// refusal checks visibility with k.mu held.
+func (k *substituteKernel) refusal(store, sequence, typeID string) string {
+	visibility := k.visibility[[2]string{store, typeID}]
+	switch {
+	case sequence == string(events.EventLog) && visibility == eventtypes.EventTypeVisibility_Public:
+		return string(eventsequences.PublicEventTypeCannotBeAppendedToEventLog)
+	case sequence == string(events.Outbox) && visibility == eventtypes.EventTypeVisibility_Private:
+		return string(eventsequences.PrivateEventTypeCannotBeAppendedToOutbox)
+	default:
+		return ""
+	}
 }
 func (*substituteKernel) Register(_ context.Context, r *constraintcontracts.RegisterConstraintsRequest) (*emptypb.Empty, error) {
 	if len(r.Constraints) != 0 {
@@ -141,6 +167,9 @@ func (k *substituteKernel) Append(_ context.Context, r *sequences.AppendRequest)
 	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	if code := k.refusal(r.EventStore, r.EventSequenceId, r.GetEventType().GetId()); code != "" {
+		return &sequences.CommandResult_AppendResponse{IsAuthorized: true, Response: &sequences.AppendResponse{CorrelationId: r.CorrelationId, HasErrors: true, Errors: []string{code}}}, nil
+	}
 	position := k.append(r)
 	return &sequences.CommandResult_AppendResponse{IsAuthorized: true, Response: &sequences.AppendResponse{IsSuccess: true, CorrelationId: r.CorrelationId, SequenceNumber: position}}, nil
 }
@@ -150,6 +179,11 @@ func (k *substituteKernel) AppendMany(_ context.Context, r *sequences.AppendMany
 	}
 	k.mu.Lock()
 	defer k.mu.Unlock()
+	for _, event := range r.Events {
+		if code := k.refusal(r.EventStore, r.EventSequenceId, event.GetEventType().GetId()); code != "" {
+			return &sequences.CommandResult_AppendManyResponse{IsAuthorized: true, Response: &sequences.AppendManyResponse{CorrelationId: r.CorrelationId, HasErrors: true, Errors: []string{code}}}, nil
+		}
+	}
 	positions := make([]uint64, 0, len(r.Events))
 	for _, event := range r.Events {
 		positions = append(positions, k.append(&sequences.AppendRequest{EventStore: r.EventStore, Namespace: r.Namespace, EventSequenceId: r.EventSequenceId, EventSourceId: r.EventSourceId,
