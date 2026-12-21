@@ -15,12 +15,13 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/google/uuid"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestKernelProjectionStatusIgnoresForeignFailedRevision(t *testing.T) {
 	f := newKernelFixture(t)
 	registry := chronicle.NewRegistry()
-	event, err := chronicle.RegisterEvent[RuntimeItemCreated](registry)
+	_, err := chronicle.RegisterEvent[RuntimeItemCreated](registry)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -35,7 +36,7 @@ func TestKernelProjectionStatusIgnoresForeignFailedRevision(t *testing.T) {
 	if err := first.Ready(f.ctx); err != nil {
 		t.Fatal(err)
 	}
-	poisonAnonymousProjectionStatus(t, f, event.Ref())
+	poisonAnonymousProjectionStatus(t, f, string(model.Identifier()))
 
 	second := f.client(registry)
 	store, err := second.EventStore(f.ctx, f.storeName)
@@ -52,20 +53,29 @@ func TestKernelProjectionStatusIgnoresForeignFailedRevision(t *testing.T) {
 	})
 }
 
-func poisonAnonymousProjectionStatus(t *testing.T, f *kernelFixture, event events.TypeRef) {
+func poisonAnonymousProjectionStatus(t *testing.T, f *kernelFixture, readModel string) {
 	t.Helper()
 	client := contracts.NewProjectionsClient(f.conn)
 	store := string(f.storeName)
-	_, err := client.Register(f.ctx, &contracts.RegisterRequest{
+	// Start from a definition the kernel accepted, so the request is well formed
+	// and only the unknown read model makes the asynchronous apply fail.
+	existing, err := client.GetAllDefinitions(f.ctx, &contracts.GetAllDefinitionsRequest{EventStore: store})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var refused *contracts.ProjectionDefinition
+	for _, definition := range existing.GetItems() {
+		if definition.GetReadModel() == readModel {
+			refused = proto.Clone(definition).(*contracts.ProjectionDefinition)
+		}
+	}
+	if refused == nil {
+		t.Fatalf("projection for %s not registered: %v", readModel, existing)
+	}
+	refused.Identifier, refused.ReadModel = "refused-226", "missing-226"
+	_, err = client.Register(f.ctx, &contracts.RegisterRequest{
 		EventStore: store, Owner: contracts.ProjectionOwner_PROJECTION_OWNER_Client,
-		Projections: []*contracts.ProjectionDefinition{{
-			Identifier: "refused-226", EventSequenceId: "event-log", ReadModel: "missing-226",
-			IsActive: true, InitialModelState: "{}",
-			From: []*contracts.KeyValuePair_EventType_FromDefinition{{
-				Key:   &contracts.EventType{Id: string(event.ID), Generation: uint32(event.Generation)},
-				Value: &contracts.FromDefinition{Properties: map[string]string{"name": "name"}},
-			}},
-		}},
+		Projections: []*contracts.ProjectionDefinition{refused},
 	})
 	if err != nil {
 		t.Fatalf("expected accepted registration followed by an asynchronous refusal: %v", err)
