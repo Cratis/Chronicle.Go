@@ -56,8 +56,7 @@ func TestRuntimeConcurrentAddCannotDispatchObsoleteSubset(t *testing.T) {
 		t.Fatal(result, err)
 	}
 	close(release)
-	finished := receiveOpening(t, ctx, done)
-	close(allow)
+	finished := <-done
 	if finished.err != nil || !finished.result.Published || !finished.result.Outcome.IsSuccess() {
 		t.Fatal(finished)
 	}
@@ -120,7 +119,8 @@ func TestRuntimePublishedCancellationRetainsRootAndReportsActualStage(t *testing
 			go func() { result, err := store.RegisterProjection(callCtx, declaration); done <- completion{result, err} }()
 			awaitSignal(t, ctx, entered)
 			cancel()
-			finished := <-done
+			finished := receiveOpening(t, ctx, done)
+			close(allow)
 			if !finished.result.Published || !errors.Is(finished.err, context.Canceled) || errors.Is(finished.err, ErrDestructiveRegistrationUnknown) {
 				t.Fatal(finished)
 			}
