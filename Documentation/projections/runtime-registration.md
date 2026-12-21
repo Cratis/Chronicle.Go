@@ -59,9 +59,10 @@ for those additions.
   materialization, replay or evolution finished.
 
 The SDK publishes one coherent store snapshot before registering it. A
-confirmed refusal rolls back only pending additions covered by the refused
-submission. Later additions keep their own disposition, and acknowledged
-definitions are not removed. The call returns `Published=false` with a
+confirmed refusal can roll back only pending additions covered by the refused
+submission that are not already indeterminate from an earlier batch. Later
+additions keep their own disposition, and acknowledged definitions are not
+removed. The call returns `Published=false` with a
 `RegistrationError` when it observes the rollback before cancellation. Rollback publishes a new snapshot and invalidates
 prior guards. This changes local desired state, not previously accepted kernel
 definitions. For transient failures or an unknown outcome, the addition remains;
@@ -71,9 +72,10 @@ including a refusal that arrives after the caller has returned.
 Never blindly retry an application append whose outcome is unknown.
 
 Before a dependent write, call `registration.Wait(ctx)` if the registration was
-published. It returns `nil` when registered or a `RegistrationError` if the
-addition was rolled back. Do not rely on a rolled-back definition; correct the
-problem and submit it again if needed. A result with no publication returns
+published. It returns `nil` when registered, a `RegistrationError` if the
+addition was rolled back, or an error matching
+`ErrProjectionRegistrationOutcomeUnknown` if the batch may have partially
+applied. Do not treat an indeterminate addition as registered or rolled back. A result with no publication returns
 `ErrNotPublished`, including a zero-value result. `Wait` does not start work and
 can return a context error or `ErrClosed` while the disposition is pending.
 `WaitForRegistration` retries retained state at the store level: it can succeed
@@ -86,13 +88,30 @@ model stage or accumulated unacknowledged additions instead registers the comple
 current model set before the complete projection set. No subset is labeled full.
 
 The Go SDK uses a content-derived registrant to poll the status of each exact
-submission. An unchanged baseline can succeed after a runtime projection is
-refused. On Chronicle 19.261.2 the previous empty registrant did not retire
+submission. On Chronicle 19.261.2 the previous empty registrant did not retire
 projections. A content-derived registrant does not retire projections either:
 submitting under the same registrant always describes the same set. Avoid
 sharing projection IDs with clients that use a stable registrant. A Go
 submission can take ownership of a shared ID and prevent the other client from
 retiring it later.
+
+## Failed batch status
+
+At the Chronicle 19.261.2 pin, the
+[projection manager](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Core/Projections/ProjectionsManager.cs)
+can persist successful definitions before reporting a batch failure. The
+[registration status contract](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Protobuf/projections.proto)
+reports state, revision, applied revision and failure text, but no
+per-projection disposition. The SDK does not parse that text or infer rollback.
+
+Covered additions remain in the desired snapshot with `Published=true`.
+The registration error and each still-pending receipt covered by the failed
+batch match `ErrProjectionRegistrationOutcomeUnknown` via `errors.Is`; callers
+can still use `errors.As` with `*ProjectionRegistrationNotAppliedError`.
+Call `WaitForRegistration` to retry the desired set. After a pass acknowledges
+it, `Wait` returns `nil` for those additions. Do not resubmit the declarations;
+their IDs are still reserved. A failed status does not by itself trip the
+`ErrDestructiveRegistrationUnknown` latch.
 
 ## Unknown destructive requests
 

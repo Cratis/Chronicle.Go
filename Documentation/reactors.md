@@ -65,22 +65,26 @@ registration, err := store.RegisterReactor(ctx, declaration)
 `ReactorRegistration.Published` says the addition belongs to the retained
 store-wide state. A confirmed opening refusal rolls back an unacknowledged
 addition and returns `Published=false`. Use `WaitForRegistration` to retry a
-retained declaration. `Outcome` reports this namespace's
-registration pass: the observer `Open` was sent, not that the kernel accepted it
-or that the reactor caught up. The reactor is retained across reconnect without
-running its constructor again.
+retained declaration. `Outcome` reports this namespace's registration pass.
+When the reactor is eligible, success means the observer registration was sent,
+not that the kernel accepted it or that the reactor caught up. The reactor is
+retained across reconnect without running its constructor again.
 
 Before a dependent write, call `registration.Wait(ctx)` if the addition was
 published. It returns `nil` for a registered addition or a `RegistrationError`
 after rollback, even if the registering call was canceled. When a refused Open
 can trigger rollback, the disposition depends on the first eligible Open. A
-branch whose reactor did not opt in settles the disposition at publication;
-there is no Open to await. `Wait` does not prove observer attachment or catch-up.
-`WaitForRegistration` can succeed on the store's replacement snapshot after rollback.
+branch skips reactors without `RunsInBranch`: its pass can succeed while the
+receipt remains pending. Call `WaitForRegistration` on an eligible namespace
+such as main to attempt registration there. `Wait` does not prove observer
+attachment or catch-up. `WaitForRegistration` can succeed on the store's
+replacement snapshot after rollback, while the original receipt reports the
+refusal.
 
-- **Other namespaces:** the reactor is published to the whole store, but only the
-  handle's namespace is attached and awaited. Other cached namespaces attach on
-  their next registration pass (`WaitForRegistration`, `Ready` or reconnect).
+- **Other namespaces:** the reactor is published to the whole store. The handle
+  awaits the observer's registration only if its namespace admits the reactor.
+  Other eligible cached namespaces attach on their next registration pass
+  (`WaitForRegistration`, `Ready` or reconnect).
 - **Decision guards:** publication invalidates every previously issued decision
   guard in the store, as a runtime projection does.
 - **Refused:** an identity already used by any observer, a source store other
