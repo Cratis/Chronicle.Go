@@ -39,6 +39,9 @@ func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.D
 	if err := ctx.Err(); err != nil {
 		return ReducerRegistration{}, err
 	}
+	if s.client.config.skipKeepAlive {
+		return ReducerRegistration{}, skipKeepAliveObserverError()
+	}
 	if err := s.waitDefinitionFlight(ctx); err != nil {
 		return ReducerRegistration{}, err
 	}
