@@ -24,6 +24,7 @@ type observerPlan struct {
 	operation       string
 	open            func(context.Context, *generation, func()) (observerStream, error) // The callback records a delivery.
 	reportOpenError func(context.Context, error)                                       // Runs on the owned worker after readiness, without locks.
+	current         func() bool                                                        // Checked with Client.mu held before admitting a run.
 	oneShot         bool                                                               // Read-model changes have no durable cursor: never silently resume.
 }
 
@@ -39,11 +40,12 @@ func newObserverBackoff() *connection.ObservationBackoff {
 }
 
 type storeObservers struct {
-	mu       sync.Mutex
-	runs     map[string]*observerRun
-	retired  map[string]map[*observerRun]struct{}
-	removed  map[string]bool
-	backoffs map[string]*connection.ObservationBackoff // One per observer for the client's lifetime, as in .NET.
+	mu         sync.Mutex
+	generation uint64 // Highest admitted generation.
+	runs       map[string]*observerRun
+	retired    map[string]map[*observerRun]struct{}
+	removed    map[string]bool
+	backoffs   map[string]*connection.ObservationBackoff // One per observer for the client's lifetime, as in .NET.
 }
 type observerRun struct {
 	generation uint64
@@ -72,13 +74,26 @@ func (s *storeObservers) start(ctx context.Context, g *generation, waitReady boo
 }
 
 func (s *storeObservers) ensureRun(g *generation, plan observerPlan, retry observerRetry) *observerRun {
+	// Retirement cancels the generation under Client.mu before joining its
+	// observer group. An admission must add to the group before that cancellation.
+	if g.client != nil {
+		g.client.mu.Lock()
+		defer g.client.mu.Unlock()
+		if g.client.closed {
+			return nil
+		}
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.removed[plan.id] {
+	switch {
+	case g.ctx.Err() != nil, g.number < s.generation, s.removed[plan.id]:
+		return nil
+	case plan.current != nil && !plan.current():
 		return nil
 	}
+	s.generation = g.number
 	run := s.runs[plan.id]
-	if run == nil || run.generation != g.number {
+	if run == nil || run.generation < g.number {
 		s.retireRun(plan.id, run)
 		runCtx, cancel := context.WithCancel(g.ctx)
 		run = &observerRun{generation: g.number, cancel: cancel, ready: make(chan struct{}), done: make(chan struct{})}
@@ -148,7 +163,7 @@ func (s *storeObservers) backoff(id string, retry observerRetry) *connection.Obs
 // stream itself are classified: handler and replay-hook errors never are.
 func (s *storeObservers) run(ctx context.Context, g *generation, plan observerPlan, run *observerRun, wait func(context.Context, time.Duration) error, backoff *connection.ObservationBackoff) {
 	defer g.observers.Done()
-	defer s.finishRun(plan.id, run)
+	defer s.finishRun(plan, run)
 	defer run.cancel()
 	var ready sync.Once
 	markReady := func(err error) {
@@ -171,8 +186,13 @@ func (s *storeObservers) run(ctx context.Context, g *generation, plan observerPl
 		}
 	}
 }
-func (s *storeObservers) finishRun(id string, run *observerRun) {
+func (s *storeObservers) finishRun(plan observerPlan, run *observerRun) {
 	s.mu.Lock()
+	id := plan.id
+	// Preserve the terminal outcome of one-shot streams for this generation.
+	if !plan.oneShot && s.runs[id] == run {
+		delete(s.runs, id)
+	}
 	close(run.done)
 	delete(s.retired[id], run)
 	if len(s.retired[id]) == 0 {
@@ -244,4 +264,21 @@ func (s *storeObservers) unregister(ctx context.Context, id string) error {
 		}
 	}
 	return nil
+}
+
+// stopRemovedRuns cancels current and retired runs without tombstoning the ID:
+// a corrected runtime declaration may reuse it. The generation still joins them.
+func (s *storeObservers) stopRemovedRuns(ids map[string]bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for id := range ids {
+		if run := s.runs[id]; run != nil {
+			s.retireRun(id, run)
+			run.cancel()
+			delete(s.runs, id)
+		}
+		for run := range s.retired[id] {
+			run.cancel()
+		}
+	}
 }

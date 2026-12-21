@@ -166,7 +166,8 @@ registration, err := store.RegisterConstraint(ctx, definition)
   the store unchanged.
 - `registration.Outcome` describes the namespace's registration pass. If
   `Published` is true and `err` is non-nil, the definition is retained: call
-  `WaitForRegistration` rather than submitting it again. Reconnect replays the
+  `WaitForRegistration` rather than submitting it again. A confirmed refusal
+  rolls back an unacknowledged addition and returns `Published=false`. Reconnect replays the
   complete desired constraint set. Adding a constraint does not resend
   read-model or projection definitions.
 

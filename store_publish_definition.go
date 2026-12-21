@@ -6,6 +6,7 @@ package chronicle
 import (
 	"context"
 	"errors"
+	"slices"
 
 	"github.com/cratis/chronicle.go/readmodels"
 )
@@ -15,8 +16,8 @@ import (
 // callback-free and is repeated when the root or an in-flight registration
 // changed; an error it returns ends the attempt before publication. Publication
 // invalidates every previously issued decision guard in this store. Published
-// stays true after cancellation or remote failure, because the addition is retained.
-func (s *EventStore) publishDefinitionRoot(ctx context.Context, compose func(base *definitionRoot) (*definitionRoot, error)) (published bool, outcome RegistrationOutcome, err error) {
+// remains true on cancellation or an uncertain outcome; a known refusal can roll it back.
+func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtimeAddition, compose func(base *definitionRoot) (*definitionRoot, error)) (published bool, outcome RegistrationOutcome, err error) {
 	for {
 		if err = s.waitDefinitionFlight(ctx); err != nil {
 			return false, outcome, err
@@ -67,23 +68,38 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, compose func(bas
 				s.client.mu.Unlock()
 				continue
 			}
-			// Fixed expected epochs make even old readers unable to mint current
-			// evidence. Invalidation precedes visibility of every new reader/root.
-			s.definitions.clock.Store(root.revision)
-			s.definitions.root = root
-			for store, service := range readers {
-				store.latestReaders, store.readerRoot = service, root
-			}
-			s.definitions.notifyLocked()
+			addition.revision = root.revision
+			s.definitions.pending = append(s.definitions.pending, &addition)
+			s.publishReadersLocked(root, readers)
 			s.client.mu.Unlock()
-			outcome, err = s.waitForRegistration(ctx, true)
+			outcome, err = s.waitForRegistration(ctx, &addition)
 			s.client.mu.Lock()
-			unknown := s.definitions.destructiveUnknown
+			unknown, refusal := s.definitions.destructiveUnknown, addition.refusal
 			s.client.mu.Unlock()
+			if ctx.Err() == nil && refusal != nil {
+				outcome := *refusal
+				outcome.Artifacts = slices.Clone(outcome.Artifacts)
+				failure := outcome
+				failure.Artifacts = slices.Clone(outcome.Artifacts)
+				return false, outcome, &RegistrationError{Outcome: failure}
+			}
+			if canceled := ctx.Err(); canceled != nil {
+				err = canceled
+			}
 			if unknown {
 				err = errors.Join(err, ErrDestructiveRegistrationUnknown)
 			}
 			return true, outcome, err
 		}
 	}
+}
+
+// publishReadersLocked invalidates prior guards before exposing any new reader or root.
+func (s *EventStore) publishReadersLocked(root *definitionRoot, readers map[*storeOwner]*readmodels.Service) {
+	s.definitions.clock.Store(root.revision)
+	s.definitions.root = root
+	for store, service := range readers {
+		store.latestReaders, store.readerRoot = service, root
+	}
+	s.definitions.notifyLocked()
 }

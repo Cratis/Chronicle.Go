@@ -53,10 +53,15 @@ for those additions.
   failures and retries. It is not evidence that an observer attached or that
   materialization, replay or evolution finished.
 
-The SDK publishes one coherent store snapshot and then calls
-`WaitForRegistration`. If registration fails or the context expires after
-publication, the addition remains. Call `WaitForRegistration` again with an
-appropriate context; resubmitting the declaration is a collision, not a retry.
+The SDK publishes one coherent store snapshot before registering it. A
+confirmed refusal rolls back pending additions for the refused stage and
+returns `Published=false` with a `RegistrationError`; it does not remove
+acknowledged definitions. Rollback publishes a new snapshot and invalidates
+prior guards. This changes local desired state, not previously accepted kernel
+definitions. For transient failures or an unknown outcome, the addition remains;
+call `WaitForRegistration` rather than resubmitting it. Canceling the caller
+stops its wait. The generation still handles the result of admitted dispatch,
+including a refusal that arrives after the caller has returned.
 Never blindly retry an application append whose outcome is unknown.
 
 With an acknowledged predecessor, the new model is registered before an additive

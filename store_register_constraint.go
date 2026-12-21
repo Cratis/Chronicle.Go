@@ -22,8 +22,8 @@ type ConstraintRegistration struct {
 // for this store. The kernel holds definitions per event store, across namespaces.
 // Replacement and removal are unsupported. Publication invalidates this store's
 // decision guards. Cancellation before publication changes nothing; after
-// publication an addition is retained even on cancellation or remote failure.
-// Retry with WaitForRegistration, not by submitting the same definition again.
+// publication a confirmed refusal rolls back the unacknowledged addition and
+// returns Published=false. Retry a retained addition with WaitForRegistration.
 // A successful outcome acknowledges persistence, not completion of reindexing.
 func (s *EventStore) RegisterConstraint(ctx context.Context, definition constraints.Definition) (ConstraintRegistration, error) {
 	if !s.validConstraintRegistrationTarget(ctx, definition) {
@@ -39,7 +39,7 @@ func (s *EventStore) RegisterConstraint(ctx context.Context, definition constrai
 	if err != nil {
 		return ConstraintRegistration{}, err
 	}
-	published, outcome, err := s.publishDefinitionRoot(ctx, func(base *definitionRoot) (*definitionRoot, error) {
+	published, outcome, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeConstraintKind, id: prepared.Name()}, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeConstraintAddition(base, prepared)
 	})
 	return ConstraintRegistration{Published: published, Outcome: outcome}, err

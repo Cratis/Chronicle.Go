@@ -15,6 +15,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
+	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
 )
 
@@ -72,16 +73,21 @@ func (s *EventStore) definitionRegistrationStages(g *generation, root *definitio
 	stages := make([]registrationStage, 0, 4)
 	// C# EventStore.RegisterAllArtifacts registers event types and read models
 	// first, then constraints and observers.
+	var sent map[readmodels.Identifier]bool
 	if root.registersDefinitionReadModels() {
-		stages = append(stages, registrationStage{"read-models", func(ctx context.Context) error { return s.registerReadModels(ctx, g, root, full) }})
+		stages = append(stages, registrationStage{"read-models", func(ctx context.Context) error {
+			var err error
+			sent, err = s.registerReadModels(ctx, g, root, full)
+			return err
+		}})
 	}
 	if root.reducerRevision != 0 {
-		stages = append(stages, registrationStage{"reducer-models", func(ctx context.Context) error { return s.registerReducerModels(ctx, g, root) }})
+		stages = append(stages, registrationStage{"reducer-models", func(ctx context.Context) error { return s.registerReducerModels(ctx, g, root, sent) }})
 	}
 	stages = append(stages, registrationStage{"constraints", func(ctx context.Context) error {
 		// The kernel upserts by name; older roots only carry a subset of a newer set.
 		key := definitionStageKey(s.name, root.constraintRevision, "constraints", false)
-		return s.sharedStageWithKey(ctx, g, "constraints", key, func(ctx context.Context) error {
+		return s.definitionStageWithKey(ctx, g, root, runtimeStage{name: "constraints", kind: runtimeConstraintKind}, key, func(ctx context.Context) error {
 			return s.registerConstraints(ctx, g, root)
 		})
 	}})

@@ -32,7 +32,9 @@ func (s *EventStore) registerConstraints(ctx context.Context, g *generation, roo
 	}
 	// This RPC returns Empty, not a CommandResult envelope. Its gRPC status is
 	// the acknowledgement; absence of a response is not successful registration.
-	result, err := constraintcontracts.NewConstraintsClient(g.transport).Register(ctx, request)
+	transport := s.definitionTransport(g, root, false)
+	transport.constraint = true
+	result, err := constraintcontracts.NewConstraintsClient(transport).Register(ctx, request)
 	if err != nil {
 		return err
 	}

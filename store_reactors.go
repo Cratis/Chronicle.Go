@@ -11,6 +11,7 @@ import (
 	"github.com/cratis/chronicle.go/internal/observerruntime"
 	"github.com/cratis/chronicle.go/reactors"
 	"github.com/cratis/chronicle.go/readmodels"
+	"google.golang.org/grpc/metadata"
 )
 
 // reactorPlans returns the reactors admitted in this store's namespace; see
@@ -41,16 +42,43 @@ func (s *EventStore) registeredReactorPlans() []*reactors.Plan {
 func (s *EventStore) startReactors(ctx context.Context, g *generation, root *definitionRoot, waitReady bool) error {
 	var plans []observerPlan
 	for _, plan := range s.reactorPlansFor(root) {
-		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), operation: "reactor", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
-			runtime, err := observerruntime.Open(ctx, g.transport, g.id, s.name, s.namespace, plan, reactorStoreRuntime{s})
-			if err == nil {
-				runtime.EventTypes = s.catalog
-				runtime.OnDelivered = delivered
-			}
-			return runtime, err
-		}})
+		observer, err := s.prepareReactorOpen(ctx, g, root, plan)
+		if err != nil {
+			return err
+		}
+		plans = append(plans, observer)
 	}
 	return s.reactors.start(ctx, g, waitReady, plans, s.client.config.observerRetry())
+}
+
+// prepareReactorOpen authorizes a pending addition before the observer is owned
+// by the generation. Only the first attempt consumes the caller's authorization.
+func (s *EventStore) prepareReactorOpen(ctx context.Context, g *generation, root *definitionRoot, plan *reactors.Plan) (observerPlan, error) {
+	stage := runtimeStage{name: "reactors", kind: runtimeReactorKind, id: string(plan.Identifier())}
+	var initial metadata.MD
+	authorized := s.runtimeStagePending(root, stage)
+	if authorized {
+		var err error
+		initial, err = registrationMetadata(ctx, g)
+		if err != nil {
+			return observerPlan{}, err
+		}
+	}
+	return observerPlan{id: stage.id, logger: plan.Logger(), operation: "reactor", current: func() bool { return s.definitions.root == root }, open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
+		if authorized {
+			ctx = authorizedRegistrationContext(ctx, initial)
+			authorized, initial = false, nil
+		}
+		runtime, err := observerruntime.Open(ctx, g.transport, g.id, s.name, s.namespace, plan, reactorStoreRuntime{s})
+		if err != nil {
+			s.refuseRuntimeStage(g, root, stage, err)
+			return nil, err
+		}
+		runtime.EventTypes = s.catalog
+		runtime.OnDelivered = delivered
+		s.acknowledgeRuntimeStage(root, stage)
+		return runtime, nil
+	}}, nil
 }
 
 // UnregisterReactor disconnects and joins this store/namespace's reactor across

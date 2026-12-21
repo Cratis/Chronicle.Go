@@ -53,8 +53,13 @@ func (s *EventStore) initializeReadModelsFromSnapshot(snapshot registrySnapshot)
 	}
 	return nil
 }
-func (s *EventStore) registerReadModels(ctx context.Context, g *generation, root *definitionRoot, full bool) error {
-	return s.definitionStage(ctx, g, root, "read-models", full, func(ctx context.Context) error {
+func (s *EventStore) registerReadModels(ctx context.Context, g *generation, root *definitionRoot, full bool) (map[readmodels.Identifier]bool, error) {
+	key := definitionPassKey{s.name, root.definitionRevision}
+	stage := runtimeStage{name: "read-models", kind: runtimeProjectionKind}
+	if full {
+		stage.kind |= runtimeReducerKind
+	}
+	err := s.definitionStage(ctx, g, root, stage, full, func(ctx context.Context) error {
 		if !full {
 			return s.registerModelDefinitions(ctx, g, root, []readmodels.Descriptor{root.delta.Model()}, nil)
 		}
@@ -62,17 +67,50 @@ func (s *EventStore) registerReadModels(ctx context.Context, g *generation, root
 		for _, graph := range root.snapshot.graphs {
 			graphModels = append(graphModels, graph.ReadModel())
 		}
-		return s.registerModelDefinitions(ctx, g, root, root.snapshot.models.Descriptors(), graphModels)
+		models := root.snapshot.models.Descriptors()
+		if err := s.registerModelDefinitions(ctx, g, root, models, graphModels); err != nil {
+			return err
+		}
+		// Remember the actual full batch, not the current root's catalog: a
+		// reducer-only revision can reuse this stage's earlier acknowledgement.
+		sent := make(map[readmodels.Identifier]bool, len(models))
+		for _, model := range models {
+			sent[model.Identifier()] = true
+		}
+		passes := &g.definitionPasses
+		passes.mu.Lock()
+		if passes.modelBatches == nil {
+			passes.modelBatches = make(map[definitionPassKey]map[readmodels.Identifier]bool)
+		}
+		passes.modelBatches[key] = sent
+		passes.mu.Unlock()
+		return nil
 	})
+	if err != nil || !full {
+		return nil, err
+	}
+	passes := &g.definitionPasses
+	passes.mu.Lock()
+	defer passes.mu.Unlock()
+	return passes.modelBatches[key], nil
 }
 
 func reducerModelsKey(name StoreName, revision uint64) string {
 	return definitionStageKey(name, revision, "reducer-models", false)
 }
 
-func (s *EventStore) registerReducerModels(ctx context.Context, g *generation, root *definitionRoot) error {
-	return s.definitionStageWithKey(ctx, g, root, "reducer-models", reducerModelsKey(s.name, root.reducerRevision), func(ctx context.Context) error {
-		return s.registerModelDefinitions(ctx, g, root, root.reducerModels, nil)
+func (s *EventStore) registerReducerModels(ctx context.Context, g *generation, root *definitionRoot, sent map[readmodels.Identifier]bool) error {
+	return s.definitionStageWithKey(ctx, g, root, runtimeStage{name: "reducer-models", kind: runtimeReducerKind}, reducerModelsKey(s.name, root.reducerRevision), func(ctx context.Context) error {
+		var models []readmodels.Descriptor
+		for _, model := range root.reducerModels {
+			if !sent[model.Identifier()] {
+				models = append(models, model)
+			}
+		}
+		if len(models) == 0 {
+			return nil
+		}
+		return s.registerModelDefinitions(ctx, g, root, models, nil)
 	})
 }
 

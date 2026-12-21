@@ -400,3 +400,35 @@ func TestRuntimeConstraintViolationMessageResolves(t *testing.T) {
 		t.Fatalf("runtime violation message = %q", got)
 	}
 }
+
+func TestRuntimeConstraintPermanentRefusalRollsBackAndAppendsProceed(t *testing.T) {
+	kernel := runtimeKernel()
+	requests := recordConstraintRequests(kernel)
+	record := kernel.registerConstraints
+	var calls atomic.Int32
+	kernel.registerConstraints = func(ctx context.Context, req *constraintcontracts.RegisterConstraintsRequest) error {
+		if err := record(ctx, req); err != nil {
+			return err
+		}
+		if calls.Add(1) == 2 {
+			return status.Error(codes.InvalidArgument, "refused")
+		}
+		return nil
+	}
+	_, ctx, store, claimed := runtimeConstraintStore(t, kernel)
+	requireConstraintRequest(t, ctx, requests, "startup")
+	before := store.definitionRoot().revision
+	definition := runtimeEmailConstraint(t, "runtime", claimed)
+	result, err := store.RegisterConstraint(ctx, definition)
+	requirePermanentRuntimeRefusal(t, result.Published, result.Outcome, err, "constraints", codes.InvalidArgument)
+	root := store.definitionRoot()
+	if root.revision <= before+1 || !slices.Equal(runtimeConstraintNames(root.snapshot.constraints), []string{"startup"}) {
+		t.Errorf("refused constraint retained at revision %d", root.revision)
+	}
+	requireRuntimeAppend(t, ctx, store, EmailReserved{})
+	requireReducerWait(t, ctx, store)
+	requireConstraintRequest(t, ctx, requests, "startup", "runtime")
+	requireConstraintRequest(t, ctx, requests, "startup")
+	result, err = store.RegisterConstraint(ctx, definition)
+	requireRuntimeConstraintSuccess(t, result, err)
+}
