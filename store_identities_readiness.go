@@ -21,10 +21,10 @@ type identityReadiness struct {
 func (s *EventStore) identityReadiness(root *definitionRoot) identityReadiness {
 	p := identityReadiness{namespace: registrationKey(s.name, s.namespace, root.revision)}
 	if registersReadModels(root.snapshot) {
-		p.definitionKeys = append(p.definitionKeys, [2]string{definitionStageKey(s.name, root.revision, "read-models", false), definitionStageKey(s.name, root.revision, "read-models", true)})
+		p.definitionKeys = append(p.definitionKeys, [2]string{definitionStageKey(s.name, root.definitionRevision, "read-models", false), definitionStageKey(s.name, root.definitionRevision, "read-models", true)})
 	}
 	if registersProjections(root.snapshot) {
-		p.definitionKeys = append(p.definitionKeys, [2]string{definitionStageKey(s.name, root.revision, "projections", false), definitionStageKey(s.name, root.revision, "projections", true)})
+		p.definitionKeys = append(p.definitionKeys, [2]string{definitionStageKey(s.name, root.definitionRevision, "projections", false), definitionStageKey(s.name, root.definitionRevision, "projections", true)})
 	}
 	if len(s.externalSubscriptions()) > 0 {
 		p.external = fmt.Sprintf("external-subscriptions:%q", s.name)
@@ -32,7 +32,7 @@ func (s *EventStore) identityReadiness(root *definitionRoot) identityReadiness {
 	if !s.seedDefinition().IsEmpty() {
 		p.seed = s.seedingKey()
 	}
-	for _, plan := range s.reactorPlans() {
+	for _, plan := range s.reactorPlansFor(root) {
 		p.reactors = append(p.reactors, string(plan.Identifier()))
 	}
 	for _, plan := range s.reducerPlans() {

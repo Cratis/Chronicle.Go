@@ -36,7 +36,6 @@ func (s *EventStore) initializeReadModels() error {
 
 func (s *EventStore) initializeReadModelsFromSnapshot(snapshot registrySnapshot) error {
 	s.projectionSnapshot = snapshot.projections
-	s.reactorSnapshot = snapshot.reactors
 	s.reducerSnapshot = snapshot.reducers
 	s.readModelReactorSnapshot = snapshot.readModelReactors
 	s.initializeDecisions(snapshot)

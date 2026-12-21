@@ -80,7 +80,6 @@ type storeOwner struct {
 	sequences     map[events.SequenceID]*eventsequences.Sequence
 
 	projectionSnapshot       []projections.Definition
-	reactorSnapshot          []*reactors.Plan
 	reducerSnapshot          []*reducers.Plan
 	readModelReactorSnapshot []*reactors.ReadModelPlan
 	compliance               *compliance.Manager

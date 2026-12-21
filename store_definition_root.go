@@ -24,8 +24,14 @@ type definitionRoot struct {
 	revision  uint64
 	snapshot  registrySnapshot
 	decisions *decision.Catalog
-	previous  uint64
-	delta     projections.Definition
+	// definitionRevision is the revision that last changed read models or
+	// projections; read-model and projection stages are keyed by it. A reactor-only
+	// root inherits it so it reuses their acknowledged outcomes. previous is the
+	// preceding definition revision, and delta the definition added at
+	// definitionRevision.
+	definitionRevision uint64
+	previous           uint64
+	delta              projections.Definition
 }
 
 // definitionCoordinator exists before the first registration and survives failed
@@ -82,7 +88,7 @@ func newDefinitionRoot(snapshot registrySnapshot, clock *atomic.Uint64, revision
 	for _, definition := range snapshot.projections {
 		catalog.Projections = append(catalog.Projections, definition.KernelDefinition())
 	}
-	return &definitionRoot{revision: revision, snapshot: snapshot, decisions: catalog}
+	return &definitionRoot{revision: revision, definitionRevision: revision, snapshot: snapshot, decisions: catalog}
 }
 
 func (s *EventStore) definitionRoot() *definitionRoot {

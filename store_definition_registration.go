@@ -8,7 +8,7 @@ import "context"
 func (s *EventStore) definitionStage(ctx context.Context, g *generation, root *definitionRoot, stage string, full bool, run func(context.Context) error) error {
 	policy := s.client.config.registrationRetry
 	policy.MaxAttempts = 1
-	outcome := g.registrations.For(definitionStageKey(s.name, root.revision, stage, full)).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
+	outcome := g.registrations.For(definitionStageKey(s.name, root.definitionRevision, stage, full)).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
 		if !s.definitionCurrent(root) {
 			return nil, errDefinitionSuperseded
 		}
@@ -27,7 +27,7 @@ func (s *EventStore) cumulativeRegistration(g *generation, root *definitionRoot)
 		for _, full := range []bool{false, true} {
 			previous := g.registrations.For(definitionStageKey(s.name, root.previous, stage, full)).Snapshot()
 			acknowledged = acknowledged || previous.IsSuccess()
-			current := g.registrations.For(definitionStageKey(s.name, root.revision, stage, full)).Snapshot()
+			current := g.registrations.For(definitionStageKey(s.name, root.definitionRevision, stage, full)).Snapshot()
 			if current.HasRun && !current.IsSuccess() {
 				return true
 			}
