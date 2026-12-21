@@ -133,6 +133,7 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		ref := descriptor.Ref()
 		registration := &eventtypes.EventTypeRegistration{
 			Type: &eventtypes.EventType{Id: string(ref.ID), Generation: uint32(ref.Generation), Tombstone: false}, Schema: descriptor.Schema(), EventStore: descriptor.SourceStore(),
+			Visibility: registrationVisibility(descriptor.Visibility()),
 		}
 		registrations[ref.ID] = registration
 		request.Types = append(request.Types, registration)
@@ -158,6 +159,17 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		return err
 	}
 	return wire.CheckEnvelope(result)
+}
+
+func registrationVisibility(visibility events.Visibility) eventtypes.EventTypeVisibility {
+	switch visibility {
+	case events.VisibilityPrivate:
+		return eventtypes.EventTypeVisibility_Private
+	case events.VisibilityPublic:
+		return eventtypes.EventTypeVisibility_Public
+	default:
+		return eventtypes.EventTypeVisibility_Unspecified
+	}
 }
 
 // Kernels before 19.32.2 skip protection beneath unprotected maps and on
