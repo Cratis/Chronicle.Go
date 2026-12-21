@@ -6,6 +6,8 @@ package chronicle
 import (
 	"context"
 	"sync"
+
+	"github.com/cratis/chronicle.go/readmodels"
 )
 
 type definitionPassKey struct {
@@ -23,8 +25,9 @@ type definitionPass struct {
 // same RPCs, even if a late predecessor acknowledgement changes the fallback.
 // Only active selections are kept; subsequent retries still consult outcomes.
 type definitionPasses struct {
-	mu     sync.Mutex
-	active map[definitionPassKey]definitionPass
+	mu           sync.Mutex
+	active       map[definitionPassKey]definitionPass
+	modelBatches map[definitionPassKey]map[readmodels.Identifier]bool
 }
 
 func (s *EventStore) joinDefinitionPass(g *generation, root *definitionRoot) (bool, func()) {

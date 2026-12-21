@@ -170,7 +170,7 @@ func TestRuntimeReducerAddedAfterConnectRegistersModelThenOpensAndSurvivesReconn
 
 	kernel.endStream <- status.Error(codes.Unavailable, "restart")
 	requireReducerReopen(t, ctx, server, constructors)
-	requests := counts.assert(t, 4, true, true)
+	requests := counts.assert(t, 3, true, true)
 	if !slices.ContainsFunc(requests[2].ReadModels, func(m *modelcontracts.ReadModelDefinition) bool {
 		return m.Type.Identifier == string(model.Identifier())
 	}) {
