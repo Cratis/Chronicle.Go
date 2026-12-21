@@ -52,7 +52,9 @@ func TestStoreObserversStaleOpenCompletingAfterNewerCannotReplace(t *testing.T) 
 		<-ctx.Done()
 		return nil, ctx.Err()
 	}}
-	retry := observerRetry{backoff: newObserverBackoff}
+	retry := observerRetry{backoff: newObserverBackoff, wait: func(context.Context, time.Duration) error {
+		return context.Canceled
+	}}
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
 	defer cancel()
 	stale := s.ensureRun(older, plan, retry)

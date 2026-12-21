@@ -108,15 +108,27 @@ func (t *definitionTransport) Invoke(ctx context.Context, method string, args, r
 		}
 		return rawErr
 	}()
+	return t.dispatchOutcome(ctx, err)
+}
+
+func (t *definitionTransport) dispatchOutcome(ctx context.Context, err error) error {
 	if ctx.Value(runtimeAuthorizedKey{}) == nil {
-		invalidateRejectedToken(g.tokens, err)
-	} else if (!t.destructive || status.Code(err) == codes.InvalidArgument) && permanentRegistrationRefusal(err) {
+		invalidateRejectedToken(t.generation.tokens, err)
+	} else if t.knownRefusal(err) {
 		return &confirmedRuntimeRefusal{err}
 	}
 	if err != nil && ctx.Err() != nil {
 		return errors.Join(err, ctx.Err())
 	}
 	return err
+}
+
+func (t *definitionTransport) knownRefusal(err error) bool {
+	// The cumulative fence recognizes only InvalidArgument as a remote refusal.
+	if t.destructive && status.Code(err) != codes.InvalidArgument {
+		return false
+	}
+	return permanentRegistrationRefusal(err)
 }
 
 func (t *definitionTransport) superseded(current *definitionRoot) bool {
