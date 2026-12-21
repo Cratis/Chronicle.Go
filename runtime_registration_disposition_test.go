@@ -8,10 +8,13 @@ import (
 	"errors"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/cratis/chronicle.go/constraints"
 	contracts "github.com/cratis/chronicle.go/contracts/events/constraints"
+	reactorcontracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -158,21 +161,54 @@ func TestRuntimeRegistrationWaitWithoutPublication(t *testing.T) {
 	}
 }
 
-func TestRuntimeReactorWaitDoesNotRequireOpeningInBranchWithoutOptIn(t *testing.T) {
-	_, ctx, origin, _, _ := runtimeReactorClient(t)
+func TestRuntimeReactorRegisteredFromBranchWaitsForEligibleOpen(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	kernel := runtimeKernel()
+	server := &openingReactorServer{registered: make(chan *reactorcontracts.RegisterReactor, 1)}
+	kernel.reactors = server
+	var reject atomic.Bool
+	var refusals atomic.Int32
+	reject.Store(true)
+	kernel.streamInterceptor = func(ctx context.Context, desc *grpc.StreamDesc, conn *grpc.ClientConn, method string, streamer grpc.Streamer, options ...grpc.CallOption) (grpc.ClientStream, error) {
+		if method == reactorcontracts.Reactors_Observe_FullMethodName && reject.Load() {
+			refusals.Add(1)
+			return nil, status.Error(codes.InvalidArgument, "refused")
+		}
+		return streamer(ctx, desc, conn, method, options...)
+	}
+	_, ctx, origin := runtimeReducerStore(t, registry, kernel)
 	branch := &Branch{owner: origin.Branches(), name: "probe", namespace: "n~o~b"}
 	store, err := branch.EventStore(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	result, err := store.RegisterReactor(ctx, runtimeReactor(t, "not-admitted"))
+	declaration := runtimeReactor(t, "not-admitted")
+	result, err := store.RegisterReactor(ctx, declaration)
 	if err != nil || !result.Published || !result.Outcome.IsSuccess() {
-		t.Fatalf("result=%+v, error=%v; want successful publication", result, err)
+		t.Fatalf("branch registration = %+v, %v; want successful publication", result, err)
 	}
-	// Already settled: there is nothing to wait for, even with a canceled context.
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
-	if err := result.Wait(canceled); err != nil {
-		t.Fatalf("branch disposition = %v", err)
+	if err := result.Wait(canceled); !errors.Is(err, context.Canceled) {
+		t.Errorf("before main opens, receipt error = %v; want context.Canceled", err)
+	}
+	if got := refusals.Load(); got != 0 {
+		t.Fatalf("branch attempted %d reactor openings without opt-in", got)
+	}
+	// Main can finish on the replacement snapshot after the failed attempt.
+	if _, err := origin.WaitForRegistration(ctx); err != nil && status.Code(err) != codes.InvalidArgument {
+		t.Fatal(err)
+	}
+	if refusals.Load() == 0 {
+		t.Fatal("main did not attempt to open the reactor")
+	}
+	var rollback *RegistrationError
+	if err := result.Wait(ctx); !errors.As(err, &rollback) || status.Code(err) != codes.InvalidArgument {
+		t.Errorf("after main refuses, receipt error = %v; want RegistrationError with InvalidArgument", err)
+	}
+	reject.Store(false)
+	replacement, err := origin.RegisterReactor(ctx, declaration)
+	if err != nil || !replacement.Published {
+		t.Fatalf("registering the rolled-back reactor again = %+v, %v", replacement, err)
 	}
 }
