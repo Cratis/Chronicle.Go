@@ -23,7 +23,6 @@ import (
 
 func TestKernelRuntimeSeedBatchReachesExistingAndFutureNamespacesAdditively(t *testing.T) {
 	fixture := newKernelFixture(t)
-	ensureRuntimeSeedNamespace(t, fixture, "rtnow")
 	registry := integrationRegistry[CatalogSeeded](t, events.WithID("go-catalog-seeded"), events.WithTags("reference-data"))
 	if err := chronicle.RegisterSeederFunc(registry, func(b *seeding.Builder) error {
 		seeding.For(b, "startup", CatalogSeeded{Name: "Startup"})
@@ -39,6 +38,9 @@ func TestKernelRuntimeSeedBatchReachesExistingAndFutureNamespacesAdditively(t *t
 	if err = client.Ready(fixture.ctx); err != nil {
 		t.Fatal(err)
 	}
+	// The kernel creates the event store on first connect; a namespace can only be
+	// ensured once the store exists.
+	ensureRuntimeSeedNamespace(t, fixture, "rtnow")
 	observed := make(chan string, 64)
 	declaration, err := reactors.DefineHandler(reactors.ID("runtime-seed-"+uuid.NewString()), func(ctx context.Context, event CatalogSeeded) error {
 		select {
