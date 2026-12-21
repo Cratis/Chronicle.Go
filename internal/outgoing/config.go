@@ -18,11 +18,12 @@ import (
 
 // Config contains immutable configuration with borrowed callbacks.
 type Config struct {
-	Enrichers   []events.EventEnricher
-	Identity    metadata.IdentityProvider
-	Correlation metadata.CorrelationProvider
-	Causation   metadata.CausationProvider
-	Root        *metadata.Causation
+	TagEnrichers []events.EventTagEnricher
+	Enrichers    []events.EventEnricher
+	Identity     metadata.IdentityProvider
+	Correlation  metadata.CorrelationProvider
+	Causation    metadata.CausationProvider
+	Root         *metadata.Causation
 }
 
 // Binding is an internal transaction bridge capability.

@@ -118,6 +118,37 @@ Named tags retain exact name/value pairs. A name must be nonblank; an empty valu
 
 For more than one event, use [atomic batches](batches.md). Enrichment hooks and field-derived subjects are supported; field-derived routing is not yet implemented. Use explicit [units of work](unit-of-work.md), [constraint declarations](constraints.md) and the scoped append notifications below. Use only the supported options; unimplemented field tags fail explicitly. See [parity and limitations](../parity.md).
 
+## Add dynamic named tags
+
+Use `chronicle.WithEventTagEnrichers` when creating the client to register functions
+that return named tags for each event. Each `events.EventTagEnricher` receives the
+selected audit context, event store, sequence, source, registered type, read-only
+event value and a private copy of the event's deduplicated explicit tags.
+Enrichers do not see ambient tags or tags returned by earlier enrichers.
+
+Use `events.WithAmbientTags` to apply tags to appends made with a derived context:
+
+```go
+ctx = events.WithAmbientTags(ctx, events.NamedTag{Name: "region", Value: "north"})
+```
+
+Pass the derived context when calling append or preparing an event. Nested scopes
+add their tags after the parent's and leave the parent unchanged.
+
+Tags are sent in this order: per-entry tags, per-call tags, ambient tags (outer
+scopes first), then enricher tags in registration order. The first occurrence of
+an exact name/value pair wins. Different values for the same name are retained;
+this order does not make one value override another. Ambient and enricher tags
+use the same validation as explicit named tags. Ambient `audience` applies only
+to the outbox; Go does not implement .NET `[Audience]` type or property declarations.
+An explicit or enricher-supplied `audience` tag is not subject to that ambient rule.
+
+An invalid tag or enricher failure prevents an append RPC. Enricher errors are
+reported as preparation errors without exposing callback error details. Prepared
+batches and staged events capture tags at preparation time; committing does not
+read a new ambient scope or run the enrichers again. Streaming imports do not
+apply dynamic tags.
+
 ## Attribute an append to a registered source
 
 First [register the definition](../operations.md#register-event-sources) in the
