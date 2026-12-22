@@ -37,6 +37,7 @@ type Service struct {
 	passive          PassiveReader
 	passiveReleased  bool
 	collectionReader ReducerCollectionReader
+	snapshotReader   ReducerSnapshotReader
 	replayValidator  ProjectionReplayValidator
 	snapshotEvents   map[events.TypeRef]events.Descriptor
 	reductionChanges *ReductionChanges

@@ -43,7 +43,7 @@ func (s *EventStore) initializeReadModelsFromSnapshot(snapshot registrySnapshot)
 	if err != nil {
 		return err
 	}
-	service, err := readmodels.New(s.name, s.namespace, snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithProjectionReplayValidator(replayValidator), readmodels.WithSnapshotEventCatalog(snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
+	service, err := readmodels.New(s.name, s.namespace, snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithReducerSnapshotReader(s.readReducerSnapshots), readmodels.WithProjectionReplayValidator(replayValidator), readmodels.WithSnapshotEventCatalog(snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
 	if err != nil {
 		return err
 	}
