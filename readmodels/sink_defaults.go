@@ -21,5 +21,8 @@ func (d Descriptor) WithDefaultSinkType(kind SinkType) (Descriptor, error) {
 	if !copy.config.sinkExplicit && copy.config.sink.Type != NoSink {
 		copy.config.sink.Type = kind
 	}
+	if err := validateGuidDictionaryModel(copy.plan, copy.config); err != nil {
+		return Descriptor{}, err
+	}
 	return Descriptor{definition: &copy}, nil
 }

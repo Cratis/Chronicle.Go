@@ -19,10 +19,12 @@ type identityReadiness struct {
 }
 
 func (s *EventStore) identityReadiness(root *definitionRoot) identityReadiness {
-	p := identityReadiness{
-		namespace:      registrationKey(s.name, s.namespace, root.revision),
-		definitionKeys: s.identityDefinitionKeys(root),
+	p := identityReadiness{namespace: s.barrierKey(root.revision)}
+	// A restricted pass completes no definition, subscription, seed or observer barrier.
+	if s.restricted() {
+		return p
 	}
+	p.definitionKeys = s.identityDefinitionKeys(root)
 	if len(s.externalSubscriptions()) > 0 {
 		p.external = fmt.Sprintf("external-subscriptions:%q", s.name)
 	}

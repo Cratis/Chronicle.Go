@@ -38,6 +38,7 @@ type Client struct {
 	config           clientConfig
 	uri              ConnectionString
 	tls              *tls.Config
+	authorityOAuth   *connection.OAuth
 	balancer         *connection.Balancer
 	hooks            connectionHooks
 	catalog          *events.Catalog
@@ -46,6 +47,8 @@ type Client struct {
 	storeConstraints map[StoreName][]constraints.Definition
 	stores           map[storeKey]*EventStore // Lookup and automatic registration membership only.
 	storeOwners      map[storeKey]*storeOwner // Resource ownership, retained until client shutdown.
+	restrictedStores map[modeKey]*EventStore  // As stores, for restricted registration modes.
+	restrictedOwners map[modeKey]*storeOwner  // As storeOwners, for restricted registration modes.
 	definitions      map[StoreName]*definitionCoordinator
 	current          *generation
 	supervisor       *supervision

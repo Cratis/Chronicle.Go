@@ -25,6 +25,9 @@ type registrationStage struct {
 }
 
 func (s *EventStore) registerStages(ctx context.Context, g *generation, root *definitionRoot) ([]ArtifactRegistration, error) {
+	if s.restricted() {
+		return runStages(ctx, s.restrictedStages(g))
+	}
 	// Refuse the entire pass before sending any definitions to an older kernel.
 	if need := kernelcapability.NeedClosesStreamConstraints; !need.Satisfied(g.capabilities) && hasClosingConstraints(root.snapshot.constraints) {
 		err := need.Refusal()
@@ -32,7 +35,11 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 	}
 	full, release := s.joinDefinitionPass(g, root)
 	defer release()
-	var artifacts []ArtifactRegistration
+	return runStages(ctx, append(s.catalogStages(g), s.definitionRegistrationStages(g, root, full)...))
+}
+
+// catalogStages ensures the store and namespace and registers the event types.
+func (s *EventStore) catalogStages(g *generation) []registrationStage {
 	stages := []registrationStage{
 		{"store", func(ctx context.Context) error {
 			return s.sharedStage(ctx, g, "store", func(ctx context.Context) error {
@@ -60,18 +67,7 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 	stages = append(stages, registrationStage{"event-types", func(ctx context.Context) error {
 		return s.sharedStage(ctx, g, "event-types", func(ctx context.Context) error { return s.registerEventTypes(ctx, g) })
 	}})
-	stages = append(stages, s.definitionRegistrationStages(g, root, full)...)
-	for _, stage := range stages {
-		if err := ctx.Err(); err != nil {
-			return artifacts, err
-		}
-		err := stage.run(ctx)
-		artifacts = append(artifacts, ArtifactRegistration{Name: stage.name, Failure: err})
-		if err != nil {
-			return artifacts, err
-		}
-	}
-	return artifacts, nil
+	return stages
 }
 
 func (s *EventStore) definitionRegistrationStages(g *generation, root *definitionRoot, full bool) []registrationStage {

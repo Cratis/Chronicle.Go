@@ -180,17 +180,46 @@ func requireGuidRefusal(t *testing.T, plan *serialization.Plan, input string) {
 	}
 }
 
-// The packaged read-model schema generator accepts the type; Go keeps read
-// models closed because projections assume string-compatible map keys.
-func TestGuidDictionaryReadModelPlansStayClosedWhilePackagedSchemaSucceeds(t *testing.T) {
+func TestGuidDictionaryReadModelSchemaMatchesPackagedProfile(t *testing.T) {
 	find := guidCases(t)
 	for _, policy := range dictionaryPolicies {
-		find(policy, guidRef("type", "schema", "GenerateForReadModel"))
-		for _, typ := range []reflect.Type{reflect.TypeFor[guidKeyed](), reflect.TypeFor[struct{ N guidNested }]()} {
-			if _, err := serialization.CompileReadModel(typ, guidNaming(policy)); !errors.Is(err, faults.ErrUnsupported) {
-				t.Fatalf("%s %v: %v", policy.short, typ, err)
+		t.Run(policy.short, func(t *testing.T) {
+			plan, err := serialization.CompileReadModel(reflect.TypeFor[guidKeyed](), guidNaming(policy))
+			if err != nil {
+				t.Fatal(err)
 			}
-		}
+			checkGuidSchema(t, policy, plan, find(policy, guidRef("type", "schema", "GenerateForReadModel")))
+		})
+	}
+}
+
+func TestGuidDictionaryReadModelAdmissionBoundary(t *testing.T) {
+	for name, typ := range map[string]reflect.Type{
+		"nested":  reflect.TypeFor[struct{ N guidNested }](),
+		"child":   reflect.TypeFor[struct{ Items []guidKeyed }](),
+		"pointer": reflect.TypeFor[struct{ Values *guidDictAlias }](),
+		"defined": reflect.TypeFor[guidDefinedHolder](),
+		"protected": reflect.TypeFor[struct {
+			Values guidDictAlias `chronicle:"pii"`
+		}](),
+		"encrypted": reflect.TypeFor[struct {
+			Values guidDictAlias `chronicle:"encrypted"`
+		}](),
+		"key": reflect.TypeFor[struct {
+			Values guidDictAlias `chronicle:"key"`
+		}](),
+		"omit empty": reflect.TypeFor[struct {
+			Values guidDictAlias `json:",omitempty"`
+		}](),
+		"omit zero": reflect.TypeFor[struct {
+			Values guidDictAlias `json:",omitzero"`
+		}](),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := serialization.CompileReadModel(typ); !errors.Is(err, faults.ErrUnsupported) {
+				t.Fatalf("read model plan: %v", err)
+			}
+		})
 	}
 }
 
