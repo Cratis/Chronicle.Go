@@ -221,6 +221,45 @@ use a kernel page directly; non-aligned ranges fetch a covering page from the
 start and slice locally, capped at `math.MaxInt32`. Large covering/unlimited
 requests can be expensive. Passive models have no sink window and fail explicitly.
 
+To observe only matching instances, filter each window after receiving it. Like
+`IReadModels.Observe<T>(filter)` in the .NET client, this runs the filter in your
+process and does not reduce what the kernel reads or sends.
+
+Given a [typed reader](#one-shot-reads) for `Account`, this example reports the
+open accounts. It uses `context`, `slices`, and `github.com/cratis/chronicle.go/readmodels`.
+
+```go
+// Account is a read model for an account's open status.
+type Account struct {
+    ID   string `json:"id"`
+    Open bool   `json:"open"`
+}
+
+// observeOpenAccounts reports the open accounts in each received window.
+func observeOpenAccounts(ctx context.Context, accounts *readmodels.Reader[Account], report func([]Account)) error {
+    windows, err := accounts.Materialized().ObserveInstances(ctx, &readmodels.Window{Take: readmodels.UnlimitedInstances})
+    if err != nil {
+        return err
+    }
+    for window, err := range windows.Values() {
+        if err != nil {
+            return err
+        }
+        report(slices.DeleteFunc(window, func(account Account) bool { return !account.Open }))
+    }
+    return nil
+}
+```
+
+Use `readmodels.UnlimitedInstances` to filter the whole collection. With a smaller
+`Take`, matches outside the window are missed. The caller owns each received
+window, so `slices.DeleteFunc` can edit it in place. The example reports every
+window, even when the filtered result is empty or unchanged. An instance missing
+from the result may have been removed or may no longer match.
+
+The full window counts against `WithWatchBuffer` and the client's gRPC receive
+limit before filtering. For large collections, query the backing store instead.
+
 The raw APIs are `store.ReadModels().Materialized().GetInstances` and
 `ObserveInstances`, with the model identifier before the window argument.
 Subscriptions have the same cancellation, buffering and terminal-error contract
