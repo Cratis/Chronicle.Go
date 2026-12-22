@@ -136,3 +136,30 @@ func TestInvalidTokenResponsesFailClosed(t *testing.T) {
 		})
 	}
 }
+
+func TestRefusedRedirectReturnsFixedError(t *testing.T) {
+	for name, location := range map[string]string{
+		"absolute":  "https://elsewhere.example/login?ticket=private-value",
+		"relative":  "/login?ticket=private-value",
+		"malformed": "https://elsewhere.example/%zz?ticket=private-value",
+	} {
+		t.Run(name, func(t *testing.T) {
+			var calls atomic.Int32
+			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				calls.Add(1)
+				w.Header().Set("Location", location)
+				w.WriteHeader(http.StatusTemporaryRedirect)
+			}))
+			defer server.Close()
+			source := NewOAuth(strings.TrimPrefix(server.URL, "https://"), "client", "secret", &tls.Config{InsecureSkipVerify: true})
+			defer source.Close()
+			_, err := source.Token(t.Context())
+			if err == nil || err.Error() != "chronicle: token endpoint redirect refused" {
+				t.Fatalf("error = %v", err)
+			}
+			if calls.Load() != 1 {
+				t.Fatalf("token requests = %d", calls.Load())
+			}
+		})
+	}
+}
