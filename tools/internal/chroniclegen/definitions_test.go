@@ -20,7 +20,7 @@ import (
 )
 
 func TestGeneratedDefinitionFactoriesMatchManualRegistration(t *testing.T) {
-	offlineGo(t)
+	t.Parallel()
 	generate(t, chroniclegen.Config{Dir: toolsDir, Patterns: []string{registrationFixture + "/definitions"}, Check: true})
 
 	generated, manual := chronicle.NewRegistry(), chronicle.NewRegistry()

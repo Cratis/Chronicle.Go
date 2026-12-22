@@ -70,10 +70,6 @@ func (c *releaseRouteTransport) record(message any) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	switch v := message.(type) {
-	case *contracts.ReadModelChangeset:
-		if !v.Subscribed {
-			c.documents = append(c.documents, releaseRouteDocument{"watch", v.ReadModel})
-		}
 	case *contracts.GetInstancesResponse:
 		for _, data := range v.Instances {
 			c.documents = append(c.documents, releaseRouteDocument{"get-window", data})
@@ -163,19 +159,12 @@ func releaseRouteProfile[T any](t *testing.T) {
 	if sub, err := readmodels.For(store.ReadModels(), reduced).Watch(f.ctx); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
 		t.Fatal("typed classified local watch admitted", err)
 	}
-	// Chronicle#4566 is fixed (19.182.0): the public projection Watch now
-	// returns the same released values as every other route, with no second
-	// Release, before and after erasure.
-	rawWatch, err := service.Watch(f.ctx, model.Identifier())
-	if err != nil {
-		t.Fatal("raw protected watch", err)
+	if sub, err := service.Watch(f.ctx, model.Identifier()); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+		t.Fatal("raw classified projection watch admitted", err)
 	}
-	defer closeReleaseRoute(t, rawWatch)
-	typedWatch, err := reader.Watch(f.ctx)
-	if err != nil {
-		t.Fatal("typed protected watch", err)
+	if sub, err := reader.Watch(f.ctx); sub != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+		t.Fatal("typed classified projection watch admitted", err)
 	}
-	defer closeReleaseRoute(t, typedWatch)
 	plaintext := base64.StdEncoding.EncodeToString(make([]byte, 256))
 	for _, erased := range []bool{false, true} {
 		want := plaintext
@@ -202,16 +191,6 @@ func releaseRouteProfile[T any](t *testing.T) {
 			}
 			return !erased || fields.Tick == 1
 		})
-		rawChange, err := rawWatch.Recv()
-		if err != nil || !rawChange.HasValue {
-			t.Fatal("raw watch", err)
-		}
-		checkReleaseRouteValue(t, "raw watch", rawChange.Value, nil, want, plaintext)
-		typedChange, err := typedWatch.Recv()
-		if err != nil || !typedChange.HasValue {
-			t.Fatal("typed watch", err)
-		}
-		checkReleaseRouteTyped(t, "typed watch", model.Descriptor(), typedChange.Value, nil, want, plaintext)
 		select {
 		case value := <-folds:
 			checkReleaseRouteTyped(t, "actual successful fold", reduced.Descriptor(), value, nil, want, plaintext)
@@ -258,8 +237,8 @@ func releaseRouteProfile[T any](t *testing.T) {
 		documents := append([]releaseRouteDocument(nil), transport.documents...)
 		transport.documents = nil
 		transport.mu.Unlock()
-		if len(documents) != 6 {
-			t.Errorf("captured public response documents=%d, want 6", len(documents))
+		if len(documents) != 4 {
+			t.Errorf("captured public response documents=%d, want 4", len(documents))
 		}
 		for _, document := range documents {
 			var fields map[string]json.RawMessage
@@ -270,7 +249,6 @@ func releaseRouteProfile[T any](t *testing.T) {
 			if fields["__subject"] != nil || fields["__subjects"] != nil || fields["name"] == nil || fields["secret"] == nil {
 				t.Fatal("release response shape witness changed")
 			}
-			// Every route, including both watches, carries server-released values.
 			checkReleaseRouteValue(t, "pre-decode server "+document.route, json.RawMessage(document.data), nil, want, plaintext)
 		}
 		if calls := transport.releases.Swap(0); calls != 0 {
