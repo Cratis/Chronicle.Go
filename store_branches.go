@@ -113,8 +113,10 @@ func (b *Branches) ListOpen(ctx context.Context, name branches.Name) ([]*Branch,
 
 // ForRehearsal opens the event store as seen from within a rehearsal of this
 // namespace. Appends go to the rehearsal; read models read the rehearsal over
-// production. Reactors run in a rehearsal like they run in production. The
-// returned handle is cached by the client like any other event store.
+// production. The returned handle inherits this handle's registration mode:
+// reactors run in a rehearsal like they run in production, except that a
+// restricted mode runs no observers. The handle is cached by the client like any
+// other event store.
 func (b *Branches) ForRehearsal(ctx context.Context, rehearsal branches.RehearsalName) (*EventStore, error) {
 	if err := rehearsal.Validate(); err != nil {
 		return nil, err
@@ -313,9 +315,11 @@ func (b *Branch) Merge(ctx context.Context, sequenceNumbers ...events.SequenceNu
 }
 
 // EventStore opens the event store as seen from within the branch. Appends go to
-// the branch; read models read the branch over its origin. Only reactors that
-// opted in with reactors.RunsInBranch for the branch's name run in it. The
-// returned handle is cached by the client like any other event store.
+// the branch; read models read the branch over its origin. The returned handle
+// inherits the registration mode of the handle the branch came from. Only
+// reactors that opted in with reactors.RunsInBranch for the branch's name run in
+// it, and a restricted mode runs no observers. The handle is cached by the
+// client like any other event store.
 func (b *Branch) EventStore(ctx context.Context) (*EventStore, error) {
 	store := b.owner.store
 	client := store.client

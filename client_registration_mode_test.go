@@ -8,6 +8,7 @@ import (
 	"errors"
 	"maps"
 	"net"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -55,11 +56,90 @@ var restrictedModes = []struct {
 	{"at deployment", RegistrationAtDeployment, map[string]int{}},
 }
 
-// sentRegistrations records every RPC the fake kernel receives, apart from the
-// connection service and appends, so "nothing else is sent" is exhaustive.
+// sentRegistrations records every RPC the client starts, apart from the
+// connection service and appends, so "nothing else is sent" is exhaustive. It
+// records on the client side, before dispatch, so a negative assertion cannot
+// outrun a server goroutine. It also records which observers the server started.
 type sentRegistrations struct {
-	mu     sync.Mutex
-	counts map[string]int
+	mu      sync.Mutex
+	counts  map[string]int
+	started map[string]bool
+	changed chan struct{}
+}
+
+func (r *sentRegistrations) observerStarted(name string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.started[name] = true
+	close(r.changed)
+	r.changed = make(chan struct{})
+}
+
+func (r *sentRegistrations) awaitObservers(t *testing.T, ctx context.Context, names ...string) {
+	t.Helper()
+	for {
+		r.mu.Lock()
+		missing := slices.DeleteFunc(slices.Clone(names), func(name string) bool { return r.started[name] })
+		changed := r.changed
+		r.mu.Unlock()
+		if len(missing) == 0 {
+			return
+		}
+		select {
+		case <-changed:
+		case <-ctx.Done():
+			t.Fatal("observers never started on the server", missing)
+		}
+	}
+}
+
+type modeReactors struct {
+	reactorcontracts.UnimplementedReactorsServer
+	sent *sentRegistrations
+}
+
+func (s *modeReactors) Observe(stream grpc.BidiStreamingServer[reactorcontracts.ReactorMessage, reactorcontracts.EventsToObserve]) error {
+	message, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	s.sent.observerStarted(message.GetContent().GetValue0().GetReactor().GetReactorId())
+	for err == nil {
+		_, err = stream.Recv()
+	}
+	return err
+}
+
+type modeReducers struct {
+	reducercontracts.UnimplementedReducersServer
+	sent *sentRegistrations
+}
+
+func (s *modeReducers) Observe(stream grpc.BidiStreamingServer[reducercontracts.ReducerMessage, reducercontracts.ReduceOperationMessage]) error {
+	message, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	s.sent.observerStarted(message.GetContent().GetValue0().GetReducer().GetReducerId())
+	for err == nil {
+		_, err = stream.Recv()
+	}
+	return err
+}
+
+// modeModels serves the projection watch of the read-model reactor.
+type modeModels struct {
+	seedModels
+	sent *sentRegistrations
+}
+
+func (s *modeModels) Watch(request *modelcontracts.WatchRequest, stream grpc.ServerStreamingServer[modelcontracts.ReadModelChangeset]) error {
+	if err := stream.Send(&modelcontracts.ReadModelChangeset{Subscribed: true}); err != nil {
+		return err
+	}
+	s.sent.observerStarted("watch")
+	<-stream.Context().Done()
+	return stream.Context().Err()
 }
 
 func (r *sentRegistrations) record(method string) {
@@ -103,25 +183,20 @@ func everyArtifactRegistry(t *testing.T) *Registry {
 		return &seededFold{Name: e.Name}, nil
 	})}))
 	must(RegisterReactorHandler(r, "mode-reactor", func(context.Context, lifecycleEvent) error { return nil }))
+	// The consumer of the external event, so Inline subscribes to "origin".
+	must(RegisterReactorHandler(r, "mode-external", func(context.Context, OriginFirst) error { return nil }))
+	must(RegisterReadModelReactorHandlers(r, "mode-model-reactor", projected, []reactors.ReadModelHandler{reactors.ReadModelOn(readmodels.Added, func(*seededProjection) {})}))
 	return r
 }
 
 func modeClient(t *testing.T, k *supervisedKernel, options ...ClientOption) (*Client, context.Context, *sentRegistrations) {
 	t.Helper()
-	sent := &sentRegistrations{counts: map[string]int{}}
+	sent := &sentRegistrations{counts: map[string]int{}, started: map[string]bool{}, changed: make(chan struct{})}
 	k.endStream = make(chan error, 1)
 	k.registered = make(chan struct{}, 100)
 	k.namespaceCounts = map[string]int{}
 	listener := bufconn.Listen(1024 * 1024)
-	server := grpc.NewServer(grpc.WaitForHandlers(true),
-		grpc.UnaryInterceptor(func(ctx context.Context, request any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-			sent.record(info.FullMethod)
-			return handler(ctx, request)
-		}),
-		grpc.StreamInterceptor(func(service any, stream grpc.ServerStream, info *grpc.StreamServerInfo, handler grpc.StreamHandler) error {
-			sent.record(info.FullMethod)
-			return handler(service, stream)
-		}))
+	server := grpc.NewServer(grpc.WaitForHandlers(true))
 	var called atomic.Bool
 	clients.RegisterConnectionServiceServer(server, k)
 	eventstores.RegisterEventStoresServer(server, k)
@@ -129,10 +204,13 @@ func modeClient(t *testing.T, k *supervisedKernel, options ...ClientOption) (*Cl
 	namespaces.RegisterNamespacesServer(server, k)
 	constraintcontracts.RegisterConstraintsServer(server, k)
 	sequences.RegisterEventSequencesServer(server, k)
-	modelcontracts.RegisterReadModelsServer(server, &seedModels{called: &called})
-	projectioncontracts.RegisterProjectionsServer(server, &seedProjections{called: &called})
-	reactorcontracts.RegisterReactorsServer(server, &seedReactors{})
-	reducercontracts.RegisterReducersServer(server, &seedReducers{})
+	modelcontracts.RegisterReadModelsServer(server, &modeModels{seedModels: seedModels{called: &called}, sent: sent})
+	if k.projections == nil {
+		k.projections = &seedProjections{called: &called}
+	}
+	projectioncontracts.RegisterProjectionsServer(server, k.projections)
+	reactorcontracts.RegisterReactorsServer(server, &modeReactors{sent: sent})
+	reducercontracts.RegisterReducersServer(server, &modeReducers{sent: sent})
 	seedcontracts.RegisterEventSeedingServer(server, &seedKernel{})
 	subscriptioncontracts.RegisterEventStoreSubscriptionsServer(server, &automaticSubscriptionKernel{})
 	served := make(chan struct{})
@@ -142,7 +220,15 @@ func modeClient(t *testing.T, k *supervisedKernel, options ...ClientOption) (*Cl
 		<-served
 	})
 	go serveSupervisionFixture(server, listener, served, t.Error)
-	conn, err := grpc.NewClient("passthrough:///registration-mode", grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithDisableRetry(), grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }))
+	conn, err := grpc.NewClient("passthrough:///registration-mode", grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithDisableRetry(),
+		grpc.WithUnaryInterceptor(func(ctx context.Context, method string, request, reply any, cc *grpc.ClientConn, invoke grpc.UnaryInvoker, options ...grpc.CallOption) error {
+			sent.record(method)
+			return invoke(ctx, method, request, reply, cc, options...)
+		}),
+		grpc.WithStreamInterceptor(func(ctx context.Context, description *grpc.StreamDesc, cc *grpc.ClientConn, method string, open grpc.Streamer, options ...grpc.CallOption) (grpc.ClientStream, error) {
+			sent.record(method)
+			return open(ctx, description, cc, method, options...)
+		}), grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) { return listener.DialContext(ctx) }))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,17 +275,20 @@ func assertSent(t *testing.T, sent *sentRegistrations, want map[string]int) {
 	}
 }
 
-func assertInlineRegistration(t *testing.T, sent *sentRegistrations) {
+func assertInlineRegistration(t *testing.T, ctx context.Context, sent *sentRegistrations) {
 	t.Helper()
+	sent.awaitObservers(t, ctx, "mode-reactor", "mode-external", "mode-reducer", "watch")
 	got := sent.snapshot()
-	for _, method := range []string{
-		projectioncontracts.Projections_Register_FullMethodName,
-		reactorcontracts.Reactors_Observe_FullMethodName,
-		reducercontracts.Reducers_Observe_FullMethodName,
-		seedcontracts.EventSeeding_SeedEvents_FullMethodName,
+	for method, want := range map[string]int{
+		projectioncontracts.Projections_Register_FullMethodName:          1,
+		reactorcontracts.Reactors_Observe_FullMethodName:                 2,
+		reducercontracts.Reducers_Observe_FullMethodName:                 1,
+		modelcontracts.ReadModels_Watch_FullMethodName:                   1,
+		subscriptioncontracts.EventStoreSubscriptions_Add_FullMethodName: 1,
+		seedcontracts.EventSeeding_SeedEvents_FullMethodName:             1,
 	} {
-		if got[method] != 1 {
-			t.Fatalf("%s sent %d times: %v", method, got[method], got)
+		if got[method] != want {
+			t.Fatalf("%s sent %d times, want %d: %v", method, got[method], want, got)
 		}
 	}
 }
@@ -242,16 +331,41 @@ func TestRegistrationModeSurvivesReconnect(t *testing.T) {
 			client.mu.Unlock()
 			kernel.endStream <- status.Error(codes.Unavailable, "restart")
 			awaitSignal(t, ctx, old.ctx.Done())
-			if err := client.Ready(ctx); err != nil {
-				t.Fatal(err)
-			}
-			appendMode(t, ctx, store)
+			// Neither Ready nor an operation may run first: both register on demand.
+			awaitReplay(t, ctx, store, old)
 			twice := maps.Clone(tc.catalog)
 			for method := range twice {
 				twice[method] = 2
 			}
 			assertSent(t, sent, twice)
+			if err := client.Ready(ctx); err != nil {
+				t.Fatal(err)
+			}
+			appendMode(t, ctx, store)
+			assertSent(t, sent, twice)
 		})
+	}
+}
+
+// awaitReplay waits for the background replay to complete this handle's barrier
+// on a replacement generation. The barrier has no notification, so it is polled.
+func awaitReplay(t *testing.T, ctx context.Context, store *EventStore, old *generation) {
+	t.Helper()
+	poll := time.NewTicker(time.Millisecond)
+	defer poll.Stop()
+	key := store.barrierKey(store.definitionRoot().revision)
+	for {
+		store.client.mu.Lock()
+		current := store.client.current
+		store.client.mu.Unlock()
+		if current != nil && current != old && current.registrations.For(key).Snapshot().IsSuccess() {
+			return
+		}
+		select {
+		case <-poll.C:
+		case <-ctx.Done():
+			t.Fatal("the replacement generation never replayed the handle")
+		}
 	}
 }
 
@@ -286,7 +400,7 @@ func TestRegistrationModeStoreOptionOverridesClientDefault(t *testing.T) {
 	t.Run("inline store on a restricted client", func(t *testing.T) {
 		client, ctx, sent := modeClient(t, &supervisedKernel{}, WithRegistrationMode(RegistrationAtDeployment))
 		store := openMode(t, ctx, client, "store", WithStoreRegistrationMode(RegistrationInline))
-		assertInlineRegistration(t, sent)
+		assertInlineRegistration(t, ctx, sent)
 		if store.RegistrationMode() != RegistrationInline {
 			t.Fatal(store.RegistrationMode())
 		}
@@ -317,7 +431,7 @@ func TestRegistrationModeHandlesAreSeparateInEitherOrder(t *testing.T) {
 			if openMode(t, ctx, client, "store", tc.first) != first || openMode(t, ctx, client, "store", tc.second) != second {
 				t.Fatal("same mode returned another handle")
 			}
-			assertInlineRegistration(t, sent)
+			assertInlineRegistration(t, ctx, sent)
 			if err := client.EvictEventStores(); err != nil {
 				t.Fatal(err)
 			}
@@ -402,6 +516,45 @@ func TestRegistrationModeRefusesRuntimeAdditions(t *testing.T) {
 				t.Fatal(err)
 			}
 			appendMode(t, ctx, store)
+		})
+	}
+}
+
+type lateProjection struct{ Name string }
+
+func TestRegistrationModeRollbackReachesRestrictedHandles(t *testing.T) {
+	for _, tc := range restrictedModes {
+		t.Run(tc.name, func(t *testing.T) {
+			model, err := readmodels.Define[lateProjection]()
+			if err != nil {
+				t.Fatal(err)
+			}
+			event, err := events.Define[lifecycleEvent]()
+			if err != nil {
+				t.Fatal(err)
+			}
+			declaration := projections.ModelBound(model, projections.FromEvent(event))
+			var restricted atomic.Pointer[EventStore]
+			var publishedToRestricted atomic.Bool
+			kernel := &supervisedKernel{projections: &projectionKernel{register: func(_ context.Context, r *projectioncontracts.RegisterRequest) error {
+				if r.FullSet {
+					return nil
+				}
+				_, found := restricted.Load().ReadModels().Catalog().LookupIdentifier(model.Identifier())
+				publishedToRestricted.Store(found)
+				return status.Error(codes.InvalidArgument, "refused")
+			}}}
+			client, ctx, _ := modeClient(t, kernel, singleRegistrationAttempt())
+			restricted.Store(openMode(t, ctx, client, "store", WithStoreRegistrationMode(tc.mode)))
+			inline := openMode(t, ctx, client, "store")
+			result, err := inline.RegisterProjection(ctx, declaration)
+			requirePermanentRuntimeRefusal(t, result.Published, result.Outcome, err, "projections", codes.InvalidArgument)
+			if !publishedToRestricted.Load() {
+				t.Fatal("the addition never reached the restricted readers")
+			}
+			if _, found := restricted.Load().ReadModels().Catalog().LookupIdentifier(model.Identifier()); found {
+				t.Fatal("the restricted handle kept a rolled-back model")
+			}
 		})
 	}
 }

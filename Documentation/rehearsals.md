@@ -155,6 +155,10 @@ things out without effects, so no reactor runs in a branch unless it opts in for
 the branch's name with `reactors.RunsInBranch`. Repeat the option for more names.
 Names are compared exactly.
 
+A rehearsal or branch handle inherits the
+[registration mode](connection-strings/lifecycle.md#choose-what-a-handle-registers)
+of the handle it came from. A restricted mode runs no reactors in either.
+
 ```go
 // QuoteRequested asks for a quote.
 type QuoteRequested struct {
