@@ -136,7 +136,7 @@ These options select kernel-owned providers, not client database drivers or
 connection configuration. A successful registration does not prove that the
 server has a usable SQL or InMemory backend. The pinned kernel witness covers
 MongoDB materialization, including a MongoDB model overriding a SQL client
-default. The separate `backend-sinks` CI jobs check materialized projection and
+default. The separate `sqlite-sink` and `inmemory-sink` CI jobs check materialized projection and
 reducer reads and projection `Watch` on SQLite (SQL) and InMemory; they do not
 cover PostgreSQL or SQL Server.
 
