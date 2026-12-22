@@ -33,7 +33,8 @@ type ServerAddress struct {
 func (a ServerAddress) String() string { return net.JoinHostPort(a.Host, strconv.Itoa(int(a.Port))) }
 
 // ConnectionString is an immutable parsed URI. Its zero value is not a usable endpoint.
-// Only StringWithCredentials exposes credentials; String and GoString never do.
+// StringWithCredentials returns credentials; String and GoString never do. Format the
+// value with %s, %v or %#v: a mismatched verb such as %d bypasses String.
 // Parsing does not resolve DNS or connect.
 type ConnectionString struct {
 	addresses                                []ServerAddress
@@ -85,6 +86,7 @@ func (s ConnectionString) WithCredentials(clientID, secret string) (ConnectionSt
 
 // WithAPIKey returns a copy with the raw API key attached or replaced.
 // It rejects an empty key and conflicts with explicit credentials or no authentication.
+// Trim a trailing newline from a key read from a file: such a key fails when connecting.
 func (s ConnectionString) WithAPIKey(key string) (ConnectionString, error) {
 	if key == "" {
 		return ConnectionString{}, invalidURI("empty API key")

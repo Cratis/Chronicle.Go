@@ -185,6 +185,7 @@ func TestTLSValidationPrecedence(t *testing.T) {
 func FuzzParseConnectionString(f *testing.F) {
 	for _, seed := range []string{
 		"", "chronicle://localhost", "chronicle://u:p%40ss@[::1]:35000?auth=none",
+		"chronicle://host?certificatePath=%C3%A9", "chronicle://host?certificatePath=%FF",
 		"chronicle+srv://host", "chronicle://one,two", "chronicle://[bad]", "chronicle://host?x=%zz",
 		"chronicle://host?apiKey=sample%20%26+value", "chronicle://host?certificatePassword=sample%20value",
 		"chronicle+srv://host?srvNameServer=[::1]:53", "chronicle://id%40example:p%3Ass%2Bword@[::1]",
