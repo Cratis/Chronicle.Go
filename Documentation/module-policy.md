@@ -228,6 +228,12 @@ no options when the selected receiver has no exported methods but declares a
 method or register an explicit handler. The check does not infer handler intent
 from other signatures or declarations with options.
 
+The [invariant table](analyzer-invariants.md) also describes the preview's
+`CHR0022` (append results on replay), `CHR0032` (direct MongoDB dependencies),
+`CHR0043` (PII writes with redirected keys) and `CHR0062` (shared concurrency
+boundaries) checks, including when they abstain. Supported generator markers
+can enable diagnostics without running generation.
+
 The [parity map](parity.md#declaration-diagnostics-preview) links the pinned C#
 rules, tests, and exact detection boundaries. The analyzer uses SDK `v0.21.0`'s
 declaration rules, which may differ from the consumer's SDK. A clean run does

@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"strings"
 	"sync/atomic"
@@ -55,10 +56,34 @@ type OAuth struct {
 	invalidated          atomic.Bool
 }
 
+var (
+	errTokenRedirect       = errors.New("chronicle: token endpoint redirect refused")
+	errTokenResponseHeader = errors.New("malformed response header")
+)
+
+// refuseRedirects fails a redirect response in the transport. http.Client would
+// otherwise include the redirect target in its error, even with CheckRedirect set.
+type refuseRedirects struct{ *http.Transport }
+
+func (t refuseRedirects) RoundTrip(request *http.Request) (*http.Response, error) {
+	response, err := t.Transport.RoundTrip(request)
+	// The parser quotes the header line it rejects.
+	if _, ok := errors.AsType[textproto.ProtocolError](err); ok {
+		return nil, errTokenResponseHeader
+	}
+	if err != nil {
+		return nil, err
+	}
+	if response.StatusCode >= 300 && response.StatusCode < 400 {
+		_ = response.Body.Close()
+		return nil, errTokenRedirect
+	}
+	return response, nil
+}
+
 func NewOAuth(address, id, secret string, config *tls.Config) *OAuth {
 	transport := &http.Transport{TLSClientConfig: config.Clone(), Proxy: http.ProxyFromEnvironment}
-	return &OAuth{client: &http.Client{Transport: transport, Timeout: 5 * time.Second,
-		CheckRedirect: func(*http.Request, []*http.Request) error { return errors.New("token endpoint redirect refused") }},
+	return &OAuth{client: &http.Client{Transport: refuseRedirects{transport}, Timeout: 5 * time.Second},
 		endpoint: "https://" + address + "/connect/token", id: id, secret: secret, gate: make(chan struct{}, 1)}
 }
 
@@ -122,6 +147,9 @@ func (s *OAuth) fetch(ctx context.Context) (Token, error) {
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	response, err := s.client.Do(request)
+	if errors.Is(err, errTokenRedirect) {
+		return Token{}, errTokenRedirect
+	}
 	if err != nil {
 		return Token{}, fmt.Errorf("chronicle: token exchange: %w", err)
 	}

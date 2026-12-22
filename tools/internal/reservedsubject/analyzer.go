@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/cratis/chronicle.go/tools/internal/chroniclegen"
 	"golang.org/x/tools/go/analysis"
 )
 
@@ -29,7 +30,12 @@ var Analyzer = &analysis.Analyzer{
 func run(pass *analysis.Pass) (any, error) {
 	models := localModels(pass)
 	for _, file := range pass.Files {
-		inspectRegistrations(pass, file, models)
+		if !chroniclegen.IsRegistrationOutput(pass.Fset, file) {
+			inspectRegistrations(pass, file, models)
+		}
+	}
+	for _, typ := range chroniclegen.ReadVetMetadata(pass.Pkg, pass.TypesInfo, pass.Fset, pass.Files).ReadModels {
+		inspectModel(pass, models, typ)
 	}
 	return nil, nil
 }
@@ -74,15 +80,18 @@ func inspectRegistrations(pass *analysis.Pass, file *ast.File, models map[*types
 		if !ok {
 			continue
 		}
-		typ := registeredModel(pass.TypesInfo, call)
-		shape, exists := models[typ]
-		if !exists {
-			continue
-		}
-		delete(models, typ) // Only report each field once per package.
-		for _, tag := range reservedTags(pass.TypesInfo, shape) {
-			pass.Report(analysis.Diagnostic{Pos: tag.Pos(), End: tag.End(), Category: code, Message: message})
-		}
+		inspectModel(pass, models, registeredModel(pass.TypesInfo, call))
+	}
+}
+
+func inspectModel(pass *analysis.Pass, models map[*types.Named]*ast.StructType, typ *types.Named) {
+	shape := models[typ]
+	if shape == nil {
+		return
+	}
+	delete(models, typ) // Only report each field once per package.
+	for _, tag := range reservedTags(pass.TypesInfo, shape) {
+		pass.Report(analysis.Diagnostic{Pos: tag.Pos(), End: tag.End(), Category: code, Message: message})
 	}
 }
 
