@@ -94,6 +94,58 @@ For kernel constraint tests, register `constraints` definitions exactly as in
 production, append competing values and assert `result.Err()` and persisted
 history. The fixture does not implement a uniqueness validator in Go.
 
+## Use an in-memory event store
+
+Use `InMemoryEventStore` when application code takes a `*chronicle.EventStore`
+and you want to exercise it against private event storage without a kernel.
+Unlike the substitute `EventScenario`, it accepts a registry with projections,
+reactors, reducers, constraints, and seeds. It uses the production client in
+[event-types-only registration mode](connection-strings/lifecycle.md#choose-what-a-handle-registers).
+Only the store, namespace, and event types are registered. Reactors,
+read-model reactors, reducers, and projections do not run as observers.
+The client may invoke seeder callbacks during preparation to compile seed
+entries, but those entries are not registered or stored.
+
+In a test with `AccountOpened` registered:
+
+```go
+memory := chronicletest.NewInMemoryEventStore(t, chronicletest.Config{Registry: registry})
+// Pass memory.Store to the application code under test.
+log := memory.Store.EventLog()
+result, err := log.Append(t.Context(), "account-1", AccountOpened{Name: "Ada"})
+if err != nil {
+    t.Fatal(err)
+}
+if err := result.Err(); err != nil {
+    t.Fatal(err)
+}
+```
+
+Single and same-source batch appends and finite event reads work as in the
+scenario substitute. `Get` and counted `GetAll` on a passive reducer read model
+fold stored events with the real reducer. Projection and materialized reducer
+reads return `chronicle.ErrUnsupported`; reducer watches return
+`readmodels.ErrInterrupted` instead of waiting for changes that cannot arrive.
+
+Appends of any event type named by a registry constraint, including removal or
+reopening events, return `chronicle.ErrUnsupported` without storing anything.
+The default concurrency strategy is unchecked; appends that request a check
+instead return `chronicle.ErrUnsupported`. Both rules apply to `AppendMany`.
+Multi-source batch and transaction writes are not supported. Observer waits,
+explicit seed registration, external subscriptions, and other operations that
+need kernel services also return `chronicle.ErrUnsupported`. The store refuses
+protected event registrations
+rather than storing unprotected payloads. Use the
+[read-model](#assert-a-read-model) or [reactor](#assert-reactor-results) scenario
+to test those behaviors in isolation, or use a kernel scenario to test actual
+observer delivery, constraints, concurrency or data protection.
+
+`NewInMemoryEventStore` registers test cleanup. With `OpenInMemoryEventStore`,
+call `Close` to stop the client and discard its events. `Close` can be called
+more than once. Other handles opened through `Client` share the same private
+storage, with history isolated by store, namespace, and sequence. Do not pass a
+kernel engine or connection string to either constructor.
+
 ## Assert a read model
 
 Register your model and reducer type with `RegisterReadModel` and
