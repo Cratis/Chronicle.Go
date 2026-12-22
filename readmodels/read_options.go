@@ -31,6 +31,22 @@ func WithReducerCollectionReader(reader ReducerCollectionReader) ServiceOption {
 	}
 }
 
+// ReducerSnapshotReader folds released source history locally. It returns owned
+// plaintext snapshots and contributions. It must honor cancellation, support
+// concurrent calls, and neither publish changes nor acknowledge an observer.
+type ReducerSnapshotReader func(context.Context, Descriptor, Key) ([]Snapshot[json.RawMessage], error)
+
+// WithReducerSnapshotReader installs the store's local snapshot fold. Repeats fail.
+func WithReducerSnapshotReader(reader ReducerSnapshotReader) ServiceOption {
+	return func(s *Service) error {
+		if reader == nil || s.snapshotReader != nil {
+			return invalid("one non-nil reducer snapshot reader required")
+		}
+		s.snapshotReader = reader
+		return nil
+	}
+}
+
 // WithReleasedPassiveReader installs a passive reader that folds already released
 // events into plaintext. It preserves the legacy PassiveReader signature without
 // decrypting its result again. Do not combine with WithPassiveReader.

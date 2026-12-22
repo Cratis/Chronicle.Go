@@ -74,7 +74,7 @@ metadata filters do not narrow the query. Generation-aware decoding, caller
 identity, scoped activation and cleanup use the production reducer plan. Query
 folds emit no local change notifications or observer acknowledgments.
 
-## Projection snapshots
+## Snapshots
 
 `reader.GetSnapshots(ctx, key)` returns `[]readmodels.Snapshot[T]`.
 The raw equivalent is
@@ -90,26 +90,32 @@ Each snapshot contains:
   Store, namespace and sequence are the actual request coordinates.
 - `Occurred`: the first contribution's occurrence, not transaction completion.
 - `CorrelationID`: the group's correlation, not the response envelope correlation.
+- `Removed`: true when a local reducer leaves no model after the group. `Instance`
+  is then `{}` for raw reads or the zero value for typed reads. A later group can
+  recreate the model. `Removed` is always false for projection snapshots because
+  the kernel does not report removal: `{}` could also be a present empty model.
 
-The kernel groups correlations **globally**. A/B/A becomes an A group containing
-the first and third events, followed by B. It is not three contiguous snapshots
-or a transaction timeline. Returned group order is preserved.
+Correlations are grouped **globally**. A/B/A becomes an A group containing the
+first and third events, followed by B. It is not three contiguous snapshots or
+a transaction timeline. Within each group, events are in sequence order.
+
+Projection snapshots use kernel replay. Reducer snapshots fold matching source
+history **locally**, carrying model state from one correlation group to the next.
+This works for passive and materialized reducers with a local plan. The C# client
+asks the kernel and receives an empty list for reducers
+([Chronicle#6229](https://github.com/Cratis/Chronicle/issues/6229)); Go does not call
+that RPC for reducers. Empty history returns a non-nil empty slice. Snapshots do
+not carry `LastHandled`.
 
 Use `events.Decode[E](store.EventTypes(), snapshot.Events[i])` to decode a known
-contribution. Unknown Go event types remain raw. This RPC carries no event ID,
-original content, revisions or alternate-generation payloads; those fields stay
-absent. Do not assume it offers the representations available from sequence reads.
-
-`Snapshot.Instance` deliberately has no `Exists` or `LastHandled`. Kernel 19.29.4
-serializes a removed root as `{}`, which is indistinguishable from present empty
-state. Empty history is a non-nil empty slice, not fabricated presence evidence.
+contribution. Reducer contributions are the events returned by the source read.
+Unknown projection event types remain raw. The projection snapshot RPC carries
+no event ID, original content, revisions or alternate-generation payloads.
+Any read, decode or fold error, including cancellation, discards all snapshots.
 
 ## Supported replay shapes
 
-Collections and snapshots are partial kernel replay capabilities:
-
-- Reducer snapshots return `ErrUnsupported` before I/O. Kernel 19.29.4 returns an
-  empty list for every non-projection; Go refuses to present that as absence.
+- Reducer snapshots without a local reader or reducer plan return `ErrUnsupported`.
 - Projection collection replay/history requires a locally known producer with
   empty initial state and source-ID root keys. Nonempty defaults, custom keys,
   joins, joined removal, children and nested projections are refused. The SDK
@@ -154,9 +160,16 @@ connected kernel's verified version is 19.32.2 or later; a connection made with
 `WithSkipCompatibilityCheck` is refused too. See the
 [minimum kernel versions](../parity.md#minimum-kernel-versions).
 
-Snapshot contributions have a separate release owner: the kernel releases each
-event with its generation's schema and event subject **before** projecting.
-Unclassified model history can therefore return protected event contributions.
+Reducer snapshots validate locally folded state like passive reducer reads,
+without a second release. They refuse protected event identities and unknown
+contribution generations with `ErrUnsupported`: a source read can include
+original content, revisions or alternate generations whose release is not
+guaranteed ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)).
+This refusal also applies to unclassified models.
+
+For projection contributions, the kernel releases each event with its generation's
+schema and event subject **before** projecting. Unclassified projection model
+history can therefore return protected event contributions.
 Store services validate known protected contribution generations through their
 event codecs; low-level adapters supply `WithSnapshotEventCatalog` for that check.
 Ordinary unknown event fields remain raw.
