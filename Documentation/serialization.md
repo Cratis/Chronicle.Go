@@ -30,8 +30,8 @@ construction before network I/O. Repeated policy options are last-wins.
 | `LegacyGoCamelCase` (Go compatibility only) | `person` | `urlValue` | `id` |
 
 Explicit `json` tags always win, including inside nested structs and collections.
-For a shared C# `Id` / Go `ID` property, use `json:"Id"`; preserving spelling does
-not translate different source-language names. Read-model plans have one
+For a shared C# `Id` / Go `ID` property, use `json:"Id"` with the default
+policy or `json:"id"` with camelCase. A tag fixes the spelling regardless of policy. Read-model plans have one
 intentional exception: an untagged **root** Go `ID` becomes `Id` before the policy
 is applied (`Id` by default, `id` with camelCase), matching a conventional C# `Id`
 property. A C# property actually declared `ID` stays `ID` under both policies;
@@ -66,6 +66,16 @@ root, run `dotnet run --file serialization/testdata/naming/capture.cs -- .ai-wor
 with the SDK recorded in its provenance, review the output, then replace the
 checked-in fixture. Go tests read the fixture without running .NET. This naming
 comparison does not establish full schema compatibility or kernel interoperability.
+
+The [positional record capture](../serialization/testdata/naming-records/README.md)
+compares Go structs with records from the packaged C# client 19.268.1. The
+payloads and event and read-model schemas agree for the tested shapes, including
+required properties. Only Go's root `$schema` marker and C#'s nested `title`
+differ. With generation validation on, Chronicle 19.268.1 accepts the captured
+C# schema and the matching Go schema in either order. Go reads the captured C#
+event, writes an event with the same property names, and reads the projection of
+both events into one read model. The kernel rejects a same-generation property
+rename without changing the stored schema.
 
 ## Upgrade an existing Go store safely
 
