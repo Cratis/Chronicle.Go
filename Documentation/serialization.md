@@ -140,12 +140,19 @@ including nested collections and pointers. These checks inspect the codec's actu
 scalar JSON, so a struct wrapper cannot bypass kernel limits. Concept map keys and
 arbitrary custom schema codecs are not supported by this slice.
 
-Events and documents (not read models) also accept `map[uuid.UUID]string`, using
+Events and documents also accept `map[uuid.UUID]string`, using
 `github.com/google/uuid`. Keys are written as lowercase hyphenated property names
 and read in either hex case; any other spelling is a protocol error. The packaged
 C# client keeps the last of two names that parse to the same Guid, but Go refuses
 the whole document because it cannot preserve wire order, so no value is silently
-dropped. Other key types, other value types and read-model use stay unsupported.
+dropped.
+
+The SDK admits that exact type as a direct, non-omitting property of a
+materialized MongoDB projection read model. Its schema specifies an object with
+string-valued `additionalProperties`, as in the packaged C# profile and the event
+schema. Kernel round-trip verification is pending. Other UUID-map value types
+remain unsupported. See [Dictionaries and Ordering](projections/dictionaries-and-ordering.md)
+for the projection limits.
 
 ## Binary values
 

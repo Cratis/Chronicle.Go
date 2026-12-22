@@ -12,6 +12,7 @@ import (
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
 	"github.com/google/uuid"
 )
@@ -77,9 +78,19 @@ func checkOldGenerationKeepsStringKeys(t *testing.T, registry *chronicle.Registr
 	}
 }
 
-func TestGuidDictionaryReadModelStaysRefused(t *testing.T) {
-	if _, err := chronicle.RegisterReadModel[guidLabels](chronicle.NewRegistry()); err == nil || !errors.Is(err, chronicle.ErrUnsupported) && !errors.Is(err, chronicle.ErrInvalidConfiguration) {
-		t.Fatalf("read model registration: %v", err)
+func TestGuidDictionaryReadModelRefusesUnqualifiedOptions(t *testing.T) {
+	for name, option := range map[string]readmodels.ModelOption{
+		"index":   readmodels.WithIndexes("Labels"),
+		"PII":     readmodels.WithPII("Labels"),
+		"subject": readmodels.WithSubjectProperty("Labels"),
+		"SQL":     readmodels.WithSink(readmodels.Sink{Type: readmodels.SQL}),
+		"reducer": readmodels.WithObserver(readmodels.Reducer, "labels"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := chronicle.RegisterReadModel[guidLabels](chronicle.NewRegistry(), option); !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Fatalf("read model registration: %v", err)
+			}
+		})
 	}
 }
 

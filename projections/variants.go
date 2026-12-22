@@ -180,6 +180,9 @@ func (group compiledGroup) finalize(d *definition, catalog *events.Catalog, curr
 	// Infer from the variant's own handlers before adding generated sibling
 	// removals: those must not reroute local creation to a sibling's inbox.
 	group.addSiblingRemovals(d)
+	if err := validateGuidDictionaryGraph(d, catalog); err != nil {
+		return declarationFailure(d.id, Provenance{Offset: -1}, err)
+	}
 	if err := validateEnumGraph(d, catalog); err != nil {
 		return err
 	}

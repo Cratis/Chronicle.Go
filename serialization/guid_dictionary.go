@@ -5,7 +5,10 @@ package serialization
 
 import (
 	"reflect"
+	"slices"
+	"strings"
 
+	"github.com/cratis/chronicle.go/declarations"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/google/uuid"
 )
@@ -24,15 +27,73 @@ func isGuidDictionary(typ reflect.Type) bool {
 	return typ.Kind() == reflect.Map && typ.Key() == guidKeyType
 }
 
-// checkGuidDictionary admits only event/document maps of exactly
-// map[uuid.UUID]string (true aliases included); a defined map type, whose
-// methods could intercept decoding, is refused.
-func checkGuidDictionary(typ reflect.Type, state *compileState) error {
-	if state.readModel {
-		return unsupported(typ, "UUID map keys are not supported in read models")
-	}
+// A defined map type could intercept decoding; only the exact map (or a true alias) qualifies.
+func checkGuidDictionary(typ reflect.Type) error {
 	if typ != guidDictionaryType {
 		return unsupported(typ, "UUID maps must be exactly map[uuid.UUID]string")
+	}
+	return nil
+}
+
+func validateReadModelGuidDictionaries(root *node, families []*node) error {
+	seen := map[*node]bool{}
+	refuseNested := func(n *node) error {
+		if isGuidDictionary(n.typ) {
+			return unsupported(n.typ, "UUID maps are only supported as direct read-model properties")
+		}
+		return nil
+	}
+	// Do not mark admitted fields visited: a recursive or family occurrence is still nested.
+	for _, f := range root.fields {
+		if f.value.typ == guidDictionaryType {
+			if err := validateReadModelGuidField(f); err != nil {
+				return err
+			}
+		} else if err := visitNodes(f.value, seen, refuseNested); err != nil {
+			return err
+		}
+	}
+	for _, family := range families {
+		if err := visitNodes(family, seen, refuseNested); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateReadModelGuidField(f field) error {
+	if len(f.index) != 1 || f.omitEmpty || f.omitZero || !declarations.Path(f.name) || strings.Contains(f.name, ".") {
+		return unsupported(f.value.typ, "UUID maps require a direct, non-omitting read-model property")
+	}
+	if strings.EqualFold(f.name, "id") || f.name == "_id" || strings.EqualFold(f.goName, "id") {
+		return unsupported(f.value.typ, "UUID maps cannot be read-model identities")
+	}
+	directives, err := declarations.Parse(declarations.V1, f.tag)
+	if err != nil {
+		return err
+	}
+	for _, directive := range directives {
+		if protectionDirective(directive.Name) || directive.Name == "key" || directive.Name == "subject" || directive.Name == "index" {
+			return unsupported(f.value.typ, "UUID map protection, identities and indexes are not supported")
+		}
+	}
+	return nil
+}
+
+func validateReadModelGuidProtection(root *node, schema string) error {
+	if !slices.ContainsFunc(root.fields, func(f field) bool { return f.value.typ == guidDictionaryType }) {
+		return nil
+	}
+	protected, err := ProtectionRoots(schema)
+	if err != nil {
+		return err
+	}
+	for _, f := range root.fields {
+		if f.value.typ == guidDictionaryType {
+			if _, ok := protected[f.name]; ok {
+				return unsupported(f.value.typ, "UUID map protection is not supported in read models")
+			}
+		}
 	}
 	return nil
 }
