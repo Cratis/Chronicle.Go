@@ -33,7 +33,11 @@ func (p *Plan) ProtectedSchema(options ...compliance.Declaration) (string, error
 		}
 	}
 	c := protectionCompiler{types: map[reflect.Type]compliance.Classification{}, paths: map[string]compliance.Classification{}, active: map[protectionKey]map[string]any{}, definitions: map[string]any{}, usedTypes: map[reflect.Type]bool{}}
-	return c.compile(p, options)
+	schema, err := c.compile(p, options)
+	if err == nil && p.root.readModelRoot {
+		err = validateReadModelGuidProtection(p.root, schema)
+	}
+	return schema, err
 }
 
 func (c *protectionCompiler) compile(plan *Plan, options []compliance.Declaration) (string, error) {

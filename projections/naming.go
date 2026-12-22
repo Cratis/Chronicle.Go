@@ -44,6 +44,9 @@ func (d Definition) Rebind(model readmodels.Descriptor, before, after *events.Ca
 	if r.err != nil {
 		return Definition{}, r.err
 	}
+	if err := validateGuidDictionaryGraph(&copy, after); err != nil {
+		return Definition{}, err
+	}
 	if err := validateEnumGraph(&copy, after); err != nil {
 		return Definition{}, err
 	}

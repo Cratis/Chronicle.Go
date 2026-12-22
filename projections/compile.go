@@ -120,6 +120,9 @@ func validateOrdinaryInputs(d *declaration, catalog *events.Catalog) error {
 	if !validOrdinaryIdentity(d, catalog) {
 		return invalid("model, catalog, projection identity and sequence required")
 	}
+	if (d.variant != nil || d.globalFor != nil || len(d.joins) != 0) && slices.ContainsFunc(d.model.Fields(), exactGuidDictionaryField) {
+		return guidDictionaryUnsupported("models do not support joins or variants")
+	}
 	return nil
 }
 
@@ -248,6 +251,9 @@ func addWrite(d *definition, from *fromDefinition, w write, modelFields, eventFi
 		return declarationFailure(d.id, w.provenance, err)
 	}
 	w.provenance.GoField = target.GoField
+	if exactGuidDictionaryField(target) && (w.expression.kind != pathExpression || w.expression.once || w.entry.set()) {
+		return declarationFailure(d.id, w.provenance, guidDictionaryUnsupported("writes require a whole-property assignment"))
+	}
 	if err := validateTarget(target, w.targetType); err != nil {
 		return declarationFailure(d.id, w.provenance, err)
 	}

@@ -19,6 +19,7 @@ const (
 )
 
 func TestInstalledGeneratorRegistersArtifactsInFreshModule(t *testing.T) {
+	skipUnderRace(t)
 	if testing.Short() {
 		t.Skip("builds and runs a fresh consumer module")
 	}

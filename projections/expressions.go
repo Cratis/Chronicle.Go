@@ -664,6 +664,9 @@ func validStringKey(e expression) bool {
 
 func validatePathKey(path string, expected reflect.Type, fields []serialization.Field) error {
 	field, ok := binaryMappingField(fields, path)
+	if ok && exactGuidDictionaryField(field) {
+		return guidDictionaryUnsupported("correlation keys are not supported")
+	}
 	if ok && binaryField(field) {
 		return binaryUnsupported("binary correlation keys are not supported")
 	}

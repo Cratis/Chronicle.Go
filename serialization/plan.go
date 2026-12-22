@@ -130,7 +130,7 @@ func buildConfigured(typ reflect.Type, readModel bool, config Config) (*Plan, er
 	}
 	state := &compileState{
 		active: map[compileKey]*node{}, definitions: map[string]any{}, codecs: config.Codecs,
-		deferDuplicates: binaryTypeCandidate(typ, policy, readModel, config.Codecs), readModel: readModel,
+		deferDuplicates: binaryTypeCandidate(typ, policy, readModel, config.Codecs),
 	}
 	root, families, err := compileGraph(typ, readModel, config, state)
 	if err != nil {
@@ -161,6 +161,11 @@ func compileGraph(typ reflect.Type, readModel bool, config Config, state *compil
 	families, err := compileFamilies(config, state, policy)
 	if err != nil {
 		return nil, nil, err
+	}
+	if readModel {
+		if err = validateReadModelGuidDictionaries(root, families); err != nil {
+			return nil, nil, err
+		}
 	}
 	if err = validateCandidates(typ, readModel, state, append([]*node{root}, families...)); err != nil {
 		return nil, nil, err

@@ -91,11 +91,23 @@ shows a strategy choosing the last candidate without network I/O.
 
 Certificate validation is **enabled by default**, unlike the C# development default. `WithDevelopmentDefaults()` explicitly permits a self-signed local kernel certificate. `skipTlsValidation=true` is an explicit URI alternative. Neither overrides an explicit `WithTLS` policy; `skipTlsValidation=false` also wins over development defaults.
 
-`WithTLS(*tls.Config)` clones the configuration and its root pool for both OAuth HTTPS and gRPC. Set `RootCAs` with `x509.NewCertPool`/`AppendCertsFromPEM`; load client certificates with `tls.LoadX509KeyPair`. TLS 1.2 is the minimum. Treat supplied certificates, private keys and TLS callbacks as immutable after configuration. Password-protected certificate files are unsupported; URI certificate options never silently succeed (see above for which error each returns). A URI `caCertificatePath` or `certificatePath` is the shorthand for the same material.
+`WithTLS(*tls.Config)` clones the configuration and its root pool for kernel OAuth HTTPS and gRPC. Set `RootCAs` with `x509.NewCertPool`/`AppendCertsFromPEM`; load client certificates with `tls.LoadX509KeyPair`. TLS 1.2 is the minimum. Treat supplied certificates, private keys and TLS callbacks as immutable after configuration. Password-protected certificate files are unsupported; URI certificate options never silently succeed (see above for which error each returns). A URI `caCertificatePath` or `certificatePath` is the shorthand for the same material.
 
 `WithTokenSource(source)` accepts a concurrent, context-aware `Token(ctx) (chronicle.Token, error)` implementation. You own that source; the client never closes it. Nonzero expiration must be in the future. Tokens format as redacted, but their `AccessToken` field is sensitive.
 
 Built-in OAuth sends a form POST to the selected kernel's `/connect/token`, caches tokens, refreshes within one minute of expiry and serializes refreshes. A failed refresh can serve a still-valid token; failed exchanges are throttled for five seconds. The default lifetime without `expires_in` is 3600 seconds. Expired credentials, redirects and malformed responses fail closed. Token requests have a five-second budget. An `Unauthenticated` unary or stream failure invalidates the cached token, including its failed-refresh fallback. The next credential acquisition obtains a fresh token; no application operation is automatically retried. Every replacement generation acquires OAuth credentials from its newly selected endpoint. External sources can implement the concurrency-safe, nonblocking `TokenInvalidator.Invalidate()` contract for the same notification.
+
+### Use an external authority
+
+Pass `WithAuthority(authority, scopes...)` to discover the token endpoint from `{authority}/.well-known/openid-configuration`, or pass `WithTokenEndpoint(endpoint, scopes...)` to skip discovery. The connection string supplies the authority's registered client ID and secret in its user info. Supply those credentials from secure configuration; the built-in development pair is not accepted. The client sends them in the `client_credentials` form body and joins optional scopes with spaces.
+
+[Configure the kernel for the same authority](/chronicle/hosting/configuration/authentication/). Tokens must include the kernel's configured audience (`chronicle` by default) and a nonblank subject. Neither option can be combined with the other, a custom token source, no authentication, an API key, or `disableTls=true`.
+
+Both options require HTTPS without user info or fragments. Only a token endpoint may have a query. Discovery sends no credentials and accepts a valid HTTPS endpoint on another host. It does not check the document's `issuer`. The client refuses redirects, caches successful discovery for its lifetime, and reuses valid tokens across kernel reconnects. Create a new client to pick up a changed discovery document.
+
+External requests require TLS 1.2 or later and use the client's system trust store. Install a private CA there if needed. Kernel TLS settings (`WithTLS`, URI certificate options, `skipTlsValidation` and `WithDevelopmentDefaults`) do not apply, including kernel client certificates. Discovery and exchange each have a five-second request limit and share the connection's budget. For slow authorities, increase `WithConnectTimeout` and leave enough time in the caller's context for both requests and kernel startup.
+
+Use `WithTokenSource` if your provider requires HTTP Basic or assertion-based client authentication, an `audience` request parameter, a different grant, or a custom trust store. That source must cache its own tokens.
 
 ## Lifecycle and cancellation
 

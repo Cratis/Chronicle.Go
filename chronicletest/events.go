@@ -13,6 +13,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/internal/clientoptions"
+	"google.golang.org/grpc"
 )
 
 // EventScenario owns a production client and optionally a private substitute
@@ -44,7 +45,7 @@ func OpenEventScenario(ctx context.Context, config Config) (*EventScenario, erro
 		conn := substituteConnection()
 		result.closeTransport = conn.Close
 		result.fidelity = localFidelity()
-		options = append(options, clientoptions.Connection[chronicle.ClientOption](conn), chronicle.WithNoAuthentication(), chronicle.WithDefaultConcurrencyStrategy(uncheckedScenario{}))
+		options = append(options, substituteOptions(conn)...)
 	}
 	result.Client, err = chronicle.NewClient(options...)
 	if err == nil && config.Engine == Substitute {
@@ -98,6 +99,10 @@ func (s *EventScenario) Given(ctx context.Context, source events.SourceID, value
 		}
 	}
 	return ctx.Err()
+}
+
+func substituteOptions(conn grpc.ClientConnInterface) []chronicle.ClientOption {
+	return []chronicle.ClientOption{clientoptions.Connection[chronicle.ClientOption](conn), chronicle.WithNoAuthentication(), chronicle.WithDefaultConcurrencyStrategy(uncheckedScenario{})}
 }
 
 type uncheckedScenario struct{}

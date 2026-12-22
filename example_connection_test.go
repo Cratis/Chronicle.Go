@@ -38,6 +38,23 @@ func ExampleWithOnDisconnected() {
 	// Output: disconnected hook configured
 }
 
+func ExampleWithAuthority() {
+	// Use the connection string from secure configuration in a real worker.
+	client, err := chronicle.NewClient(
+		chronicle.WithConnectionString("chronicle://example-id:example-value@kernel.example:35000"),
+		chronicle.WithAuthority("https://identity.example/tenant", "chronicle.write"),
+	)
+	if err != nil {
+		panic(err)
+	}
+	// Discovery and authentication start at Connect, not NewClient.
+	if err = client.Close(); err != nil {
+		panic(err)
+	}
+	fmt.Println("external authority configured")
+	// Output: external authority configured
+}
+
 type preferLastServer struct{}
 
 func (preferLastServer) Next(ctx context.Context, candidates []chronicle.ServerAddress) (chronicle.ServerAddress, error) {

@@ -34,6 +34,9 @@ func BindProjection(d Descriptor, id string, sequence events.SequenceID, passive
 		return Descriptor{}, err
 	}
 	config.observerID, config.sequence = id, sequence
+	if err := validateGuidDictionaryModel(d.definition.plan, config); err != nil {
+		return Descriptor{}, err
+	}
 	copy := *d.definition
 	copy.config = config
 	return Descriptor{definition: &copy}, nil

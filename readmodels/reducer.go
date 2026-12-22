@@ -44,6 +44,9 @@ func BindReducer(d Descriptor, id string, sequence events.SequenceID, passive bo
 		config.sink.Type = NoSink
 	}
 	config.observer, config.observerID, config.sequence = Reducer, id, sequence
+	if err := validateGuidDictionaryModel(d.definition.plan, config); err != nil {
+		return Descriptor{}, err
+	}
 	copy := *d.definition
 	copy.config = config
 	return Descriptor{definition: &copy}, nil

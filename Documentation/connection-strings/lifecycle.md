@@ -78,9 +78,51 @@ The option rejects configured reactors, reducers **including passive reducers**,
 
 Reuse a client and its store handles for the lifetime of a process where practical, rather than constructing a client for every request. Bound each operation with its own context. The process that owns the client must close it when finished; see [shutdown and ownership](#shutdown-and-ownership) for cancellation, draining and borrowed-resource limits. A short-lived job can own and close its client, but must still inspect transport errors and append outcomes before reporting success. Do not retry an ambiguous append automatically.
 
-For .NET callers, `ForShortLivedProcess` or `UseShortLivedProcess` with the default `Inline` registration mode maps to `WithSkipKeepAlive()` in Go. Compatibility checking and registration of supported artifacts remain enabled unless otherwise configured. Unlike .NET, which leaves client-hosted observers unregistered, Go rejects configured observers at construction. Go has no `EventTypesOnly` or `AtDeployment` registration mode and no serverless preset.
+For .NET callers, `ForShortLivedProcess` or `UseShortLivedProcess` with the default `Inline` registration mode maps to `WithSkipKeepAlive()` in Go. Compatibility checking and registration of supported artifacts remain enabled unless otherwise configured. Unlike .NET, which leaves client-hosted observers unregistered, Go rejects configured observers at construction. For the other .NET registration modes, see [choosing what a handle registers](#choose-what-a-handle-registers). Go has no serverless preset.
 
 The [getting-started example](../clients/go/getting-started.md) demonstrates bounded append and cleanup with a **normal client**, including its keep-alive worker. It is not a runnable skipped-session function/job example. Do not infer cloud-host suitability, cold-start cost or a latency improvement from this option.
+
+## Choose what a handle registers
+
+A store handle registers everything in its registry by default. `WithRegistrationMode` changes the client's default, `WithStoreRegistrationMode` overrides it for one handle, and `EventStore.RegistrationMode()` reports the result. An unknown value returns `ErrInvalidConfiguration`.
+
+| Mode | Sent to the kernel when the handle is opened and after a reconnect |
+| --- | --- |
+| `RegistrationInline` (default) | Store, namespace, event types, read models, constraints, projections, observers, external subscriptions and seeds |
+| `RegistrationEventTypesOnly` | Store, namespace and the event types |
+| `RegistrationAtDeployment` | No registration |
+
+A common use of a second mode is a store that another application owns. Register your own store in full and only the event types in theirs:
+
+```go
+client, err := chronicle.NewClient(chronicle.WithRegistry(registry))
+// ...
+orders, err := client.EventStore(ctx, "orders")
+// ...
+shipping, err := client.EventStore(ctx, "shipping",
+    chronicle.WithStoreRegistrationMode(chronicle.RegistrationEventTypesOnly))
+```
+
+`RegistrationEventTypesOnly` sends the **whole local event type catalog** of that handle's registry to the store, not just the types you append there. The store's owner must agree to that.
+
+A handle in either restricted mode:
+
+- runs **no reactors, reducers, read-model reactors or other observers** from the registry. It registers no external subscriptions and sends no seeds;
+- refuses `RegisterConstraint`, `RegisterProjection`, `RegisterReactor` and `RegisterReducer` with `ErrUnsupported`. Use an Inline handle for them;
+- runs no reducer streams, so `Watch` on a reducer read model returns `readmodels.ErrInterrupted`.
+
+Handles are cached per store, namespace and mode, so the same coordinates can have an Inline and a restricted handle. Branch and rehearsal handles keep the mode of the handle they came from. Other explicit calls are not blocked. A mode decides what is registered; it is **not an authorization boundary**.
+
+`WithSkipKeepAlive` is independent of the mode and still rejects a registry with observers.
+
+### Register at deployment
+
+1. A deployment job opens an Inline handle with a registry that has the event types, read models, constraints and projections, but no observers or seeds.
+2. The application then uses `RegistrationAtDeployment`.
+
+The application relies on the job for everything it uses, including the store and namespace. The SDK does not check that the registration happened or matches the local types. Reactors and reducers do not run in the application: host them on an Inline handle in a long-running process.
+
+Against the pinned kernel, `TestKernelRestrictedRegistrationModesUseDeployedDefinitions` appends an event in each restricted mode and reads the result of a projection that only the deployment registered. It also does so with `RegistrationAtDeployment` in a namespace the deployment never opened. Constraints registered by the deployment, and a reconnect in a restricted mode, have not been tested against a real kernel.
 
 ## Evict cached event stores
 
