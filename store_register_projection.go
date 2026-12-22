@@ -60,6 +60,9 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 	if declaration.Model().GoType() == nil || declaration.Identifier() == "" {
 		return result, ErrInvalidConfiguration
 	}
+	if err = s.runtimeAdditionRefusal(); err != nil {
+		return result, err
+	}
 	if err = s.waitDefinitionFlight(ctx); err != nil {
 		return result, err
 	}

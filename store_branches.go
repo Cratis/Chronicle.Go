@@ -120,7 +120,7 @@ func (b *Branches) ForRehearsal(ctx context.Context, rehearsal branches.Rehearsa
 		return nil, err
 	}
 	scoped := b.store.namespace + Namespace(branchSeparator+strings.ToLower(string(rehearsal)))
-	return b.store.client.EventStore(ctx, b.store.name, WithNamespace(scoped))
+	return b.store.client.EventStore(ctx, b.store.name, WithNamespace(scoped), WithStoreRegistrationMode(b.store.mode))
 }
 
 // MergeRehearsal appends the rehearsal's events to production, or only those at
@@ -328,7 +328,7 @@ func (b *Branch) EventStore(ctx context.Context) (*EventStore, error) {
 		client.branchNames[key] = b.name
 	}
 	client.mu.Unlock()
-	return client.EventStore(ctx, store.name, WithNamespace(b.namespace))
+	return client.EventStore(ctx, store.name, WithNamespace(b.namespace), WithStoreRegistrationMode(store.mode))
 }
 
 // isScopedNamespace reports whether the kernel addresses the namespace as a

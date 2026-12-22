@@ -24,6 +24,7 @@ var optionRules = []optionRule{
 	checkStatsHandlerPresent,
 	checkStatsHandlerBorrowed,
 	checkBorrowedAuthentication,
+	func(config clientConfig) error { return config.registrationMode.validate() },
 }
 
 var uriRules = []uriRule{

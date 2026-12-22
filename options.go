@@ -56,6 +56,7 @@ type clientConfig struct {
 	maxSendMessageSize, maxReceiveMessageSize       int
 	maxSendMessageSizeSet, maxReceiveMessageSizeSet bool
 	registrationRetry                               RegistrationRetry
+	registrationMode                                RegistrationMode
 	connectedHooks, disconnectedHooks               []ConnectionHook
 	loadBalancer                                    LoadBalancer
 	loadBalancerSet                                 bool
