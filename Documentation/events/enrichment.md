@@ -136,6 +136,33 @@ facts must also remain free of secrets and personal data.
 These defaults deliberately differ from C#: existing Go clients still default to
 NotSet, a fresh missing correlation, and **no** implicit process root.
 
+## Record the HTTP request
+
+With `net/http`, wrap the registered handler once with `httpcausation.Middleware`,
+not the whole `http.ServeMux`. The mux sets the matched pattern before calling
+its registered handler. Wrapping the whole mux records only the method.
+
+This excerpt from the [runnable example](https://github.com/Cratis/Chronicle.Go/blob/main/httpcausation/example_test.go)
+shows where to wrap the handler:
+
+```go
+mux.Handle("POST /customers/{email}", httpcausation.Middleware(handler))
+```
+
+Append with `r.Context()` so the event carries the `ASP.NET Request` cause.
+The example records `method: POST` and `routeTemplate: /customers/{email}`.
+When no matched path template is available, `routeTemplate` is omitted. Requests
+under `/.cratis`, including `/.cratis` itself, are skipped regardless of case.
+
+Stored causation is permanent. The middleware does not copy the actual request
+path, route values, query, host, scheme, protocol, headers, client address or
+user. Keep personal data and secrets out of registered templates. If you need
+another audit fact, add it in the handler with `metadata.WithCausation` and append
+with the returned context. Do not include personal data or secrets.
+
+A `WithCausationProvider` that handles the call replaces the request's entire
+causation chain, including this entry.
+
 ## Identity-name operations
 
 [Identity rename](../identities.md) resolves these audit providers once before its
