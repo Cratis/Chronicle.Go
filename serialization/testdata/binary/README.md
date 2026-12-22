@@ -31,8 +31,8 @@ reserialization and Expando-to-JSON results are independent observations.
   null. Nested properties and arrays of binary retain their representation.
 - Unpadded, short-padding, URL-safe, nonzero-padding-bit and invalid base64 fail.
   Leading space and trailing newline are accepted and reserialize canonically.
-- C# accepts null array elements. Go deliberately refuses these and whitespace
-  inside base64 strings: this slice admits only canonical, non-null elements.
+- C# preserves null array elements. Go narrows them to non-nil empty byte
+  slices and still refuses whitespace inside base64 strings.
 - Packaged Expando conversion materializes binary as `System.Byte[]` and writes
   canonical base64, including array items. Map schemas are capture controls,
   not evidence of safe kernel dictionary traversal.
@@ -49,8 +49,7 @@ dotnet run --project BinaryCapture.csproj --no-restore -- ../recaptured.json
 The output path must not exist. Compare the new output with the committed
 profile; never overwrite goldens by hand. Build outputs are locally ignored.
 Live-kernel admission is separately exercised by the Go integration witness.
-Binary arrays remain capture controls, not admitted Go declarations: the pinned
-kernel preserves their events but projects them into arrays of empty documents.
-Go tests compare an explicitly leaf-only view of these unchanged package goldens
-and separately require binary-array registration to fail. See the
+Go tests compare root `[][]byte` schemas and payloads against these unchanged
+package goldens, with the documented null-element narrowing. Qualified against
+kernel 19.261.2 in the Go integration suite; older kernels are not qualified. See the
 [binary parity boundary](../../../Documentation/parity.md#baselines-and-evidence).

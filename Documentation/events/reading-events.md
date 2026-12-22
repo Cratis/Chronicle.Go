@@ -11,16 +11,35 @@ Use `ReadHistory` when a subsequent write depends on source state. It returns th
 | --- | --- |
 | `ReadSource(ctx, source, SourceFilter)` | Complete matching `[]events.Appended`, ordered by sequence position |
 | `ReadFrom(ctx, from, FromFilter)` | Matching events **at or after** `from`, ordered by position |
+| `ReadPage(ctx, PageRequest)` | One bounded `Page`, ordered oldest or newest first, with an optional continuation |
+| `ReadLatest(ctx, count, filters...)` | One newest-first `Page` starting at the tail; accepts at most one `PageFilter` |
 | `ReadHistory(ctx, source, SourceFilter)` | `History` containing ordered events, normalized filter and expectation |
 | `Tail(ctx, TailFilter)` | `(position, exists, error)`; empty history is `(0, false, nil)`, not a fabricated first event |
 | `Next(ctx)` | Tail plus one, or zero for an empty sequence; not a reserved position |
 | `HasEvents(ctx, source)` | Whether the source has any events in this sequence and namespace |
 
-All methods accept caller cancellation and inspect kernel response envelopes. Invalid coordinates, filters and reserved positions fail rather than sending a misleading query. An invalid event or envelope fails the entire read; no partially trusted history is returned. Reads are finite unpaged RPCs, not live subscriptions or streaming iterators.
+All methods accept caller cancellation and inspect kernel response envelopes. Invalid coordinates, filters and reserved positions fail rather than sending a misleading query. An invalid event or envelope fails the entire read; no partially trusted history is returned. These are finite reads, not live subscriptions or streaming iterators.
 
 `SourceFilter` supports source type, stream type, stream ID and event types. `FromFilter` supports only source ID and event types because the from-position RPC has no route fields. `TailFilter` has the same dimensions as `ScopeFilter`.
 
 Empty dimensions and the kernel's `Default` source type, `All` stream type and `Default` stream ID do **not** narrow. Read normalization trims route dimensions, removes these wildcards, sorts/deduplicates type IDs and canonicalizes their generation to one: these queries and their concurrency checks match IDs across generations, not exact generation numbers. A source read still requires a nonblank source. Nonblank source IDs pass through unchanged, like C#, so `History.Scope()` remains bound to the exact ID supplied to an append. The kernel trims source IDs for read/tail queries. An empty type set means all types.
+
+## Read bounded pages
+
+Use `ForwardPage(from, count, filter)` to read oldest first, or `BackwardPage(from, count, filter)` to read newest first. Bounds are inclusive: nil `From` starts at the beginning for a forward read and at the tail for a backward read. Set `PageRequest.Until` to stop at an inclusive position in that direction. The count must be between 1 and 1,000. `PageFilter` adds ordinary tags to the `ScopeFilter` dimensions: an event can match any of the supplied tags. Empty sets do not narrow. Individual tags containing commas, blank tags and tags with leading or trailing whitespace fail with `chronicle.ErrInvalidConfiguration` before dispatch.
+
+`ReadLatest` is shorthand for a backward page with no starting bound. For either direction, `Page.Next == nil` means the kernel found no more matching events. Otherwise, set `PageRequest.From` to `Page.Next` and keep the direction, stop and filter the same. Position zero is a valid backward continuation, and a continuation may point to a gap rather than a stored event. A continuation requires a nonempty page, must strictly follow its last event in the read direction, and must be within the requested bounds. An invalid continuation returns `chronicle.ErrProtocol` without page data. Each page is a separate read, not part of a snapshot or a `History` expectation.
+
+Paging and latest reads require Chronicle kernel 19.115 or newer. An `Unimplemented` response matches `chronicle.ErrUnsupported` via `errors.Is`.
+
+The [Chronicle 19.261.2 protobuf-net contract](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Contracts/Sequences/IEventSequences.cs#L3575-L3640)
+declares nullable `PageRequest.From` (field 4), `PageRequest.Until` (field 7)
+and `EventSequencePageResponse.Next` (field 2). The corresponding
+[proto3 descriptor](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Protobuf/sequences.proto)
+does not preserve scalar presence. The Go SDK preserves the difference between
+an omitted field and an explicit zero at the RPC boundary. No upstream paging
+wire vectors were found at this pin. `TestReadPageDistinguishesOmittedFromExplicitZeroOnWire`
+uses local byte fixtures derived from the pinned contract.
 
 ## Save against the history you loaded
 

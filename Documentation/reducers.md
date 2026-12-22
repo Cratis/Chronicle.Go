@@ -52,14 +52,57 @@ snapshot or concurrency token. Like C#, passive source/type reads do not apply
 the active observer's metadata filters. `WithActive(false)` alone only stops
 materialization; it does not turn reads into passive folds.
 
+## Add a reducer to a connected store
+
+For an event already registered on the store, define the model and declare the fold
+without adding either to the startup registry. This snippet uses the `Balance` and
+`fold` from the preceding example:
+
+```go
+model, err := readmodels.Define[Balance]()
+if err != nil {
+    return err
+}
+declaration, err := reducers.DefineHandlers(model, "runtime-balance",
+    []reducers.Handler{reducers.On(fold)})
+if err != nil {
+    return err
+}
+registration, err := store.RegisterReducer(ctx, declaration)
+```
+
+`RegisterReducer` accepts one new model with a materialized sink, scalar fields
+and no protection. It supports this store's event log or a non-inbox sequence.
+It refuses passive reducers, replacement, an existing model or observer identity,
+and cross-store or inbox sources. `WithSkipKeepAlive` refuses runtime reducer
+additions before publication.
+
+Inspect `registration.Published` as well as `err`. Publication changes the
+store's desired definitions and invalidates existing decision guards. A
+successful `Outcome` means the additive `reducer-models` stage acknowledged the
+model and the observer Open was sent in this namespace, not that the observer
+has caught up or materialized state. A confirmed model refusal rolls back the
+unacknowledged addition and returns `Published=false`. Use `WaitForRegistration`
+to retry a retained addition, not `RegisterReducer`. See [publication and acknowledgement](projections/runtime-registration.md#publication-and-acknowledgement)
+for the shared destructive-registration rule.
+
+Before a dependent write, call `registration.Wait(ctx)` if the addition was
+published. It returns `nil` for an acknowledged model registration or a
+`RegistrationError` after rollback. A refusal rolls back pending additions in
+that model submission, not later additions. `Wait` is not evidence that an
+observer attached. `WaitForRegistration` can succeed on a replacement snapshot
+after rollback.
+
+The compiled reducer is retained across reconnects. Other cached namespaces
+attach on their next registration pass. `UnregisterReducer` stops the local
+observer for that namespace across reconnects; it does not delete kernel
+definitions or release the ID for re-registration.
+
 ## Failure and shutdown
 
-An open kernel defect,
-[Chronicle#4583](https://github.com/Cratis/Chronicle/issues/4583), can skip an
-event while a reducer catches up several partitions at once, leaving that
-partition's read model stale. Waiting for `Active` does not prevent it. Reconcile
-against the event history or replay the reducer; see the
-[catch-up limitation](reactors.md#known-limitation-catch-up-across-partitions).
+Chronicle 19.254.0 fixes a defect that could leave a reducer's read model stale
+when catching up several partitions at once; see
+[catch-up across partitions](reactors.md#catch-up-across-partitions).
 The earlier same-key catch-up drop
 ([Chronicle#4558](https://github.com/Cratis/Chronicle/issues/4558)) is fixed from
 kernel 19.32.3; see

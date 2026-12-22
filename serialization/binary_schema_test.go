@@ -49,6 +49,7 @@ func TestBinarySchemaMatchesPackagedGenerators(t *testing.T) {
 				typ = reflect.TypeFor[struct {
 					Payload  []byte
 					Optional *[]byte
+					Chunks   [][]byte
 				}]()
 			}
 			p, err := compile(typ, binaryPolicy(profile.NamingPolicy))
@@ -66,15 +67,10 @@ func TestBinarySchemaMatchesPackagedGenerators(t *testing.T) {
 			if strings.Contains(profile.NamingPolicy, "CamelCase") {
 				key = "nested"
 			}
-			chunks := "Chunks"
-			if strings.Contains(profile.NamingPolicy, "CamelCase") {
-				chunks = "chunks"
-			}
-			delete(want.Properties, chunks) // Kernel-unqualified array control stays in the immutable C# fixture.
 			var required []string
 			if s.Operation == "GenerateForReadModel" {
 				// Nested object control remains in the C# golden, but the Go
-				// read-model boundary only qualifies emitted root binary leaves.
+				// read-model boundary only qualifies emitted root binary fields.
 				delete(want.Properties, key)
 			} else {
 				delete(want.Properties[key].(map[string]any), "title")

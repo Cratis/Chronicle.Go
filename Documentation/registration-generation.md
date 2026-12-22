@@ -95,3 +95,4 @@ Marker errors use `file:line:column: code: message` on standard error. Codes are
 | `CHG008` | A marked reducer, reactor, or definition factory has no usable constructor. Errors from the Fundamentals planner include its `BT` diagnostic code. |
 | `CHG009` | A marked declaration is in a selected file with a `//go:build` or `// +build` constraint. |
 | `CHG010` | A package-level name conflicts with a reserved generated import alias. |
+| `CHG011` | Definition factories in the same package share a projection model, a constraint name, or a migration source (event ID and generation). The diagnostic identifies both callbacks and their marker locations. |

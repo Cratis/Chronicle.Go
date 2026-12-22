@@ -849,6 +849,7 @@ type FromDefinition struct {
 	Properties    map[string]string      `protobuf:"bytes,1,rep,name=Properties,proto3" json:"Properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Key           string                 `protobuf:"bytes,2,opt,name=Key,proto3" json:"Key,omitempty"`
 	ParentKey     string                 `protobuf:"bytes,3,opt,name=ParentKey,proto3" json:"ParentKey,omitempty"`
+	UpdateOnly    bool                   `protobuf:"varint,4,opt,name=UpdateOnly,proto3" json:"UpdateOnly,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -902,6 +903,13 @@ func (x *FromDefinition) GetParentKey() string {
 		return x.ParentKey
 	}
 	return ""
+}
+
+func (x *FromDefinition) GetUpdateOnly() bool {
+	if x != nil {
+		return x.UpdateOnly
+	}
+	return false
 }
 
 type FromDerivativesDefinition struct {
@@ -3379,13 +3387,16 @@ const file_projections_proto_rawDesc = "" +
 	"\n" +
 	"Generation\x18\x02 \x01(\rR\n" +
 	"Generation\x12\x1c\n" +
-	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\xe7\x01\n" +
+	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\x87\x02\n" +
 	"\x0eFromDefinition\x12f\n" +
 	"\n" +
 	"Properties\x18\x01 \x03(\v2F.Cratis.Chronicle.Contracts.Projections.FromDefinition.PropertiesEntryR\n" +
 	"Properties\x12\x10\n" +
 	"\x03Key\x18\x02 \x01(\tR\x03Key\x12\x1c\n" +
-	"\tParentKey\x18\x03 \x01(\tR\tParentKey\x1a=\n" +
+	"\tParentKey\x18\x03 \x01(\tR\tParentKey\x12\x1e\n" +
+	"\n" +
+	"UpdateOnly\x18\x04 \x01(\bR\n" +
+	"UpdateOnly\x1a=\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xba\x01\n" +

@@ -13,6 +13,16 @@ With normal logical sessions, keep your client and store handles across transien
 
 `Ready(ctx)` waits for connection health and required registration of the cached handles captured when called. A concurrently created store has its own barrier. `store.WaitForRegistration(ctx)` returns a `RegistrationOutcome` and an error, joining a pass or starting a new one after failure. Registration means sent, not that observers are subscribed and caught up. Projections are sent and applied: Chronicle 19.240.0 answers a projection registration once it has taken it in and applies it in the background, so the projections stage waits until the kernel reports it applied and fails with `ProjectionRegistrationNotAppliedError` if the kernel could not apply it. Applied still does not mean caught up; see [Wait for observers before the first append](../reactors.md#wait-for-observers-before-the-first-append) for a known upstream hazard. Registration success refers to that generation, not a promise that the connection cannot subsequently fail.
 
+The projection stage polls by a content-derived registrant. A refused runtime
+projection no longer blocks an unchanged baseline from registering. For a
+runtime addition's own disposition, use the result's `Wait(ctx)`, not
+`WaitForRegistration`, which may report success on a replacement snapshot. See
+[runtime registration](../projections/runtime-registration.md#publication-and-acknowledgement).
+
+For an `Unauthenticated` registration reply, the registration worker invalidates
+the token once per rejected RPC, even if all callers stopped waiting. Custom
+`TokenInvalidator` implementations must remain concurrency-safe and nonblocking.
+
 An outcome contains:
 
 - `Generation` and `Pass` (the pass number is local to that namespace barrier).
@@ -64,7 +74,7 @@ See the executable `ExampleWithOnConnected` and `ExampleWithOnDisconnected` in
 
 `WithSkipKeepAlive` is an option for a short-lived producer or on-demand operation that needs no configured observer runtime. It omits the application Connect session, heartbeat acknowledgments and watchdog. HTTP/2 keepalive remains enabled. Startup still checks compatibility unless explicitly skipped and always calls the protected read-only `GetConnectedClients` probe; probe failures fail startup. Skipping compatibility does not enable decision reads.
 
-The option rejects configured reactors, reducers **including passive reducers**, read-model reactors and an explicit `WithKeepAliveTimeout`. Keep observer ownership in a long-running process with normal logical sessions; registration sent is not observer subscription or catch-up. A transport reconnect by itself does not guarantee registration replay after a kernel restart. There is no logical ConnectionID or session-driven loss detection in this mode.
+The option rejects configured reactors, reducers **including passive reducers**, read-model reactors and an explicit `WithKeepAliveTimeout`. Runtime `RegisterReactor` and `RegisterReducer` also refuse additions before publication when the session is skipped. Keep observer ownership in a long-running process with normal logical sessions; registration sent is not observer subscription or catch-up. A transport reconnect by itself does not guarantee registration replay after a kernel restart. There is no logical ConnectionID or session-driven loss detection in this mode.
 
 Reuse a client and its store handles for the lifetime of a process where practical, rather than constructing a client for every request. Bound each operation with its own context. The process that owns the client must close it when finished; see [shutdown and ownership](#shutdown-and-ownership) for cancellation, draining and borrowed-resource limits. A short-lived job can own and close its client, but must still inspect transport errors and append outcomes before reporting success. Do not retry an ambiguous append automatically.
 

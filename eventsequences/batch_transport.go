@@ -77,7 +77,12 @@ func sendBatch(ctx context.Context, batch preparedBatch, service sequences.Event
 	if !batch.hasNamedTags() {
 		response, err = service.AppendManyForEventSources(ctx, request)
 	} else {
-		named := &sequences.AppendManyForEventSourcesWithNamedTagsRequest{EventStore: request.EventStore, Namespace: request.Namespace, EventSequenceId: request.EventSequenceId, CorrelationId: request.CorrelationId, Tags: request.Tags, Causation: request.Causation, CausedBy: request.CausedBy, ConcurrencyScopes: request.ConcurrencyScopes}
+		named := &sequences.AppendManyForEventSourcesWithNamedTagsRequest{
+			EventStore: request.EventStore, Namespace: request.Namespace, EventSequenceId: request.EventSequenceId,
+			CorrelationId: request.CorrelationId, Tags: request.Tags, Causation: request.Causation, CausedBy: request.CausedBy,
+			ConcurrencyScopes: request.ConcurrencyScopes, EffectReceipt: request.EffectReceipt,
+			ExpectedIncarnation: request.ExpectedIncarnation, Schedules: request.Schedules,
+		}
 		for i, event := range request.Events {
 			named.Events = append(named.Events, &sequences.EventForEventSourceIdWithNamedTags{EventSourceId: event.EventSourceId, EventSourceType: event.EventSourceType, EventSource: event.EventSource, EventStreamType: event.EventStreamType, EventStreamId: event.EventStreamId, EventType: event.EventType, Content: event.Content, Tags: event.Tags, NamedTags: batch.named[i], Occurred: event.Occurred, Subject: event.Subject, Causation: event.Causation})
 		}

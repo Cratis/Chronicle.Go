@@ -53,18 +53,41 @@ const SchedulesDelivering AppendError = "SchedulesDelivering"
 // events. Nothing was appended or scheduled.
 const SchedulesNotSupported AppendError = "SchedulesNotSupported"
 
-// refusedWithoutStoring reports whether every error code is one the kernel
-// documents as a refusal that stored nothing. Any other code, including a future
-// one, leaves the outcome unknown.
+// PrivateEventTypeCannotBeAppendedToOutbox means the kernel refused a private
+// event on the outbox before storage. Nothing in the append or batch was stored;
+// do not retry it unchanged.
+const PrivateEventTypeCannotBeAppendedToOutbox AppendError = "PrivateEventTypeCannotBeAppendedToOutbox"
+
+// PublicEventTypeCannotBeAppendedToEventLog means the kernel refused a public
+// event on the event log before storage. Nothing in the append or batch was stored;
+// do not retry it unchanged.
+const PublicEventTypeCannotBeAppendedToEventLog AppendError = "PublicEventTypeCannotBeAppendedToEventLog"
+
+// refusedWithoutStoring reports whether the kernel returned a documented
+// pre-storage refusal and no unknown codes. Scheduled append details are not codes.
 func refusedWithoutStoring(errs []AppendError) bool {
-	return len(errs) > 0 && slices.ContainsFunc(errs, func(err AppendError) bool {
-		return err == ConstraintIndexUnavailable || err == SchedulesRefused || err == SchedulesDelivering || err == SchedulesNotSupported
-	}) && !slices.ContainsFunc(errs, func(err AppendError) bool {
-		return err != ConstraintIndexUnavailable && err != SchedulesRefused && err != SchedulesDelivering && err != SchedulesNotSupported && !strings.HasPrefix(string(err), "Scheduled append")
+	return slices.ContainsFunc(errs, knownAppendRefusal) && !slices.ContainsFunc(errs, func(err AppendError) bool {
+		return !knownAppendRefusal(err) && !strings.HasPrefix(string(err), "Scheduled append")
 	})
 }
 
+func knownAppendRefusal(err AppendError) bool {
+	switch err {
+	case ConstraintIndexUnavailable, SchedulesRefused, SchedulesDelivering, SchedulesNotSupported,
+		PrivateEventTypeCannotBeAppendedToOutbox, PublicEventTypeCannotBeAppendedToEventLog:
+		return true
+	default:
+		return false
+	}
+}
+
 func (e AppendError) Error() string { return string(e) }
+
+// Is matches a recognized idempotency refusal without discarding its diagnostic.
+func (e AppendError) Is(target error) bool {
+	sentinel, _ := idempotencyRefusal(e)
+	return sentinel != nil && sentinel == target
+}
 
 // ConcurrencyViolation preserves expected and actual tails, including sentinels.
 type ConcurrencyViolation struct {

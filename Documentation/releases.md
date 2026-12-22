@@ -10,6 +10,20 @@ Every PR has exactly one of `major`, `minor`, `patch`, or `no-release`. While v0
 
 The merged PR body becomes the GitHub Release notes verbatim. Use the [contribution guide](https://github.com/Cratis/Chronicle.Go/blob/main/CONTRIBUTING.md) and PR template, and keep verification and review notes in a PR comment.
 
+## Migration: registration result literals
+
+Use keyed literals for `chronicle.ProjectionRegistration`,
+`chronicle.ReactorRegistration`, `chronicle.ReducerRegistration` and
+`chronicle.ConstraintRegistration`. Their private receipt fields make unkeyed
+literals from another package invalid. For example, use
+`chronicle.ProjectionRegistration{Published: published, Outcome: outcome}` for
+a test double that only needs those exported fields.
+
+A literal cannot create a receipt: its `Wait(ctx)` returns `ErrNotPublished`,
+even if `Published` was set to `true`. To wait for real registration, retain the
+result returned by `RegisterProjection`, `RegisterReactor`, `RegisterReducer`
+or `RegisterConstraint` rather than reconstructing it from exported fields.
+
 ## Publication
 
 A push to main runs the Go and Markdown gates before preparing a release. The release action creates the immutable `vX.Y.Z` tag and GitHub Release only after its job succeeds. Dependent jobs read back the release and tag target, fetch the exact version through `proxy.golang.org`, verify the module archive, and request its pkg.go.dev page. Documentation rendering is asynchronous.

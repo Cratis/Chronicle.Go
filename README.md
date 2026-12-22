@@ -9,7 +9,7 @@ The Go client for [Cratis Chronicle](https://github.com/Cratis/Chronicle), the e
 
 ## Status and installation
 
-**v0.x.** The source includes appends, reads, observers, projections and normal-session recovery, with feature-specific restrictions. Start with the single [capability and limits summary](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/parity.md#v0-capabilities-and-limits), then the detailed [parity and limitations](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/parity.md). Source API presence is not production readiness or a compatibility guarantee for a selected release. An open kernel defect, [Chronicle#4583](https://github.com/Cratis/Chronicle/issues/4583), can make reactors miss an event and reducers keep stale state during an observer-wide catch-up; see the [catch-up limitation](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/reactors.md#known-limitation-catch-up-across-partitions).
+**v0.x.** The source includes appends, reads, observers, projections and normal-session recovery, with feature-specific restrictions. Start with the single [capability and limits summary](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/parity.md#v0-capabilities-and-limits), then the detailed [parity and limitations](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/parity.md). Source API presence is not production readiness or a compatibility guarantee for a selected release.
 
 Requires Go **1.26 or later**. v0.x tags exist, including [v0.11.1](https://github.com/Cratis/Chronicle.Go/releases/tag/v0.11.1). Consult the [release policy](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/releases.md) before selecting a version; current main source and a tagged module can differ. The install command asks Go to resolve the latest module version:
 
@@ -17,14 +17,14 @@ Requires Go **1.26 or later**. v0.x tags exist, including [v0.11.1](https://gith
 go get github.com/cratis/chronicle.go@latest
 ```
 
-Contracts are pinned to Chronicle **19.245.0**; real-kernel tests use **19.245.0-development**. The pin is not a supported kernel range: decision reads require a 19.245 release, 19.245.0 or a later patch (see the capability summary). Generated contracts are public packages in this same module, with no .NET or sibling checkout needed.
+Contracts are pinned to Chronicle **19.261.2**; real-kernel tests use **19.261.2-development**. The pin is not a supported kernel range: decision reads require Chronicle 19.254.0 or later on major 19 (see the capability summary). Generated contracts are public packages in this same module, with no .NET or sibling checkout needed.
 
 ## Quick start
 
 Start the development kernel and wait for `https://localhost:35000/health` to report `Healthy`. Health establishes process health, not feature compatibility; read the [getting-started environment notes](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/clients/go/getting-started.md) before relying on a feature:
 
 ```sh
-docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.245.0-development
+docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.261.2-development
 ```
 
 ### Normal-client append example

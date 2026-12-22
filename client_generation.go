@@ -48,6 +48,7 @@ type generation struct {
 	observers     sync.WaitGroup
 
 	registrationWork sync.WaitGroup
+	definitionPasses definitionPasses
 }
 
 func (c *Client) newGeneration(ctx context.Context, droppedAddress string) (*generation, error) {
@@ -211,6 +212,8 @@ func (g *generation) checkCompatibility(ctx context.Context, service clients.Con
 	g.decisions = decision.Supported(response.ServerVersion, response.ServerProtocolVersion)
 	// Skipped verification leaves the zero value: no fix is assumed present.
 	g.capabilities = kernelcapability.FromVersion(response.ServerVersion)
+	g.capabilities.IdempotentAppends = slices.Contains(response.Capabilities, kernelcapability.IdempotentAppends)
+	g.capabilities.ClosesStreamConstraints = slices.Contains(response.Capabilities, kernelcapability.ClosesStreamConstraints)
 	return nil
 }
 

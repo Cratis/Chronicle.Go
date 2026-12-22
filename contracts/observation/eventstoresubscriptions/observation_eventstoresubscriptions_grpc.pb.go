@@ -23,6 +23,7 @@ const (
 	EventStoreSubscriptions_Add_FullMethodName              = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/Add"
 	EventStoreSubscriptions_GetSubscriptions_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/GetSubscriptions"
 	EventStoreSubscriptions_Remove_FullMethodName           = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/Remove"
+	EventStoreSubscriptions_WaitUntilReady_FullMethodName   = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/WaitUntilReady"
 )
 
 // EventStoreSubscriptionsClient is the client API for EventStoreSubscriptions service.
@@ -32,6 +33,7 @@ type EventStoreSubscriptionsClient interface {
 	Add(ctx context.Context, in *AddEventStoreSubscriptions, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	GetSubscriptions(ctx context.Context, in *GetEventStoreSubscriptionsRequest, opts ...grpc.CallOption) (*IEnumerable_EventStoreSubscriptionDefinition, error)
 	Remove(ctx context.Context, in *RemoveEventStoreSubscriptions, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	WaitUntilReady(ctx context.Context, in *WaitForEventStoreSubscriptions, opts ...grpc.CallOption) (*EventStoreSubscriptionsReadiness, error)
 }
 
 type eventStoreSubscriptionsClient struct {
@@ -72,6 +74,16 @@ func (c *eventStoreSubscriptionsClient) Remove(ctx context.Context, in *RemoveEv
 	return out, nil
 }
 
+func (c *eventStoreSubscriptionsClient) WaitUntilReady(ctx context.Context, in *WaitForEventStoreSubscriptions, opts ...grpc.CallOption) (*EventStoreSubscriptionsReadiness, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EventStoreSubscriptionsReadiness)
+	err := c.cc.Invoke(ctx, EventStoreSubscriptions_WaitUntilReady_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EventStoreSubscriptionsServer is the server API for EventStoreSubscriptions service.
 // All implementations must embed UnimplementedEventStoreSubscriptionsServer
 // for forward compatibility.
@@ -79,6 +91,7 @@ type EventStoreSubscriptionsServer interface {
 	Add(context.Context, *AddEventStoreSubscriptions) (*emptypb.Empty, error)
 	GetSubscriptions(context.Context, *GetEventStoreSubscriptionsRequest) (*IEnumerable_EventStoreSubscriptionDefinition, error)
 	Remove(context.Context, *RemoveEventStoreSubscriptions) (*emptypb.Empty, error)
+	WaitUntilReady(context.Context, *WaitForEventStoreSubscriptions) (*EventStoreSubscriptionsReadiness, error)
 	mustEmbedUnimplementedEventStoreSubscriptionsServer()
 }
 
@@ -97,6 +110,9 @@ func (UnimplementedEventStoreSubscriptionsServer) GetSubscriptions(context.Conte
 }
 func (UnimplementedEventStoreSubscriptionsServer) Remove(context.Context, *RemoveEventStoreSubscriptions) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Remove not implemented")
+}
+func (UnimplementedEventStoreSubscriptionsServer) WaitUntilReady(context.Context, *WaitForEventStoreSubscriptions) (*EventStoreSubscriptionsReadiness, error) {
+	return nil, status.Error(codes.Unimplemented, "method WaitUntilReady not implemented")
 }
 func (UnimplementedEventStoreSubscriptionsServer) mustEmbedUnimplementedEventStoreSubscriptionsServer() {
 }
@@ -174,6 +190,24 @@ func _EventStoreSubscriptions_Remove_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventStoreSubscriptions_WaitUntilReady_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WaitForEventStoreSubscriptions)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventStoreSubscriptionsServer).WaitUntilReady(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventStoreSubscriptions_WaitUntilReady_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventStoreSubscriptionsServer).WaitUntilReady(ctx, req.(*WaitForEventStoreSubscriptions))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EventStoreSubscriptions_ServiceDesc is the grpc.ServiceDesc for EventStoreSubscriptions service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -192,6 +226,10 @@ var EventStoreSubscriptions_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Remove",
 			Handler:    _EventStoreSubscriptions_Remove_Handler,
+		},
+		{
+			MethodName: "WaitUntilReady",
+			Handler:    _EventStoreSubscriptions_WaitUntilReady_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

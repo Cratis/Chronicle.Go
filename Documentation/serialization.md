@@ -161,7 +161,9 @@ have no custom JSON/text marshaler. Fixed `[N]byte` arrays remain integer arrays
 | Empty non-nil `[]byte{}` | `""`, not `[]` |
 | Nil byte-slice property | Omitted |
 | `*[]byte` | String/null schema with `byte-array?` format; nil pointer omitted |
-| `[][]byte` and other collections containing binary | Refused before registration: no kernel witness qualifies binary elements in collections |
+| Root `[][]byte{{1}, {}, nil}` | `["AQ==","",""]`; array with string items in `byte-array` format |
+| Empty non-nil `[][]byte{}`; nil `[][]byte` property | `[]`; omitted, respectively |
+| Other collections containing binary | Refused before registration |
 
 ### Admitted binary shapes
 
@@ -175,6 +177,7 @@ neither introduces a new kernel shape.
 | Event binary leaf (`[]byte`, including named slices without custom codecs) and one nullable pointer to a leaf | Packaged `BinaryEvent.Payload` / `Optional` writes, reads and both schema APIs in `serialization/testdata/binary/profile.json`; kernel `BinaryChanged.Payload` / `Optional` in `TestKernelBinaryEventsProjectionAndReadModel` |
 | Binary event leaves inside acyclic objects, including pointers to objects | Packaged `BinaryEvent.Nested.Inner`; kernel event-history readback of `BinaryChanged.Nested.Inner` in the same witness |
 | Read-model binary leaf or one nullable pointer emitted at the root, including promoted embedded leaves | Packaged `BinaryModel.Payload` / `Optional` schemas and Expando conversion pairs; kernel `BinaryWitnessModel.Payload` / `Optional` Get readbacks |
+| Exact `[][]byte` emitted at the event or read-model root, including identical **From** AutoMap copies | Packaged `BinaryEvent.Chunks` / `BinaryModel.Chunks` schemas and `chunks` payload in `serialization/testdata/binary/profile.json`. Qualified against kernel 19.261.2 (older kernels are not qualified): `TestKernelBinaryArraysProjectionReadback` and the Go/C# `chunks` case in `TestKernelBinaryEventsProjectionAndReadModel`. |
 | Ordinary projection **From** AutoMap leaf-to-leaf copy with identical compiled binary representations and ASCII names | `TestKernelBinaryEventsProjectionAndReadModel` uses only `projections.From` for root `Payload` / `Optional`, under Preserve and CamelCase |
 
 ### Refused binary shapes
@@ -190,8 +193,8 @@ neither introduces a new kernel shape.
   binary copies. These are not generalized from the former `Nested.Inner` model
   control. Neither AutoMap endpoint may be an object containing binary.
 
-The remaining capability refusals are listed below; captured collection/map
-controls do not expand admission.
+The remaining capability refusals are listed below; captured map controls do
+not expand admission.
 
 ### Binary reads and capability limits
 
@@ -200,17 +203,24 @@ on event reads. Nullable pointers remain nil; present strings decode to fresh
 storage. Absent embedded pointers stay absent: an empty binary default never
 creates an optional object. Field metadata classifies binary as
 `serialization.Binary`, not `String` or a byte collection. `IsPrimitive` excludes
-binary, and `ContainsBinary` also identifies objects owning binary descendants.
+binary, and `ContainsBinary` also identifies collections and objects containing
+binary descendants.
 
 Reads require padded standard base64 with zero padding bits. URL-safe and
 unpadded encodings, invalid tokens and whitespace inside the string return
 `chronicle.ErrProtocol` without exposing the payload. The packaged C# client
 accepts the captured leading-space/trailing-newline forms and null binary array
-elements; Go deliberately narrows these reads. Both clients write canonical
-base64, including System.Text.Json's `\u002B` escape for `+`.
+elements. Go rejects the noncanonical base64 and narrows null items to non-nil
+empty byte slices. A nil `[]byte` element in `[][]byte` writes as `""`, just like
+an empty element; Go does not preserve the distinction. A missing or null outer
+slice reads as a non-nil empty slice. Both clients write canonical base64,
+including System.Text.Json's `\u002B` escape for `+`.
 
-Binary under collections, maps, derived variants, concepts, protection, indexes,
-unique constraints or subject declarations is refused before registration. This
+Outside exact root `[][]byte`, binary under collections remains refused, including
+named outer slices, slices of named byte slices, pointer elements (`[]*[]byte`),
+pointers to the collection, fixed outer arrays, and deeper nesting. Binary under
+maps, derived variants, concepts, protection, indexes, unique constraints or
+subject declarations is still refused before registration. This
 includes `chronicle:"unique"`, `UniqueValues(...).On(...)`, `chronicle:"subject"`,
 `WithSubjectProperty`, `chronicle:"index"` and `WithIndexes`. Unique constraints
 and indexes also refuse objects containing binary. The pinned kernel hashes a
@@ -221,10 +231,9 @@ Older kernels preserved binary arrays in event history but their projection
 converter treated each byte array as another collection, so read models lost
 their byte values. That kernel defect is fixed upstream
 ([Chronicle#4595](https://github.com/Cratis/Chronicle/issues/4595)), and the fix
-is part of the contract release this client pins. The Go restriction is separate:
-Go admits only the shapes listed above, because no kernel witness yet qualifies
-binary under collections, maps or the other refused declarations. See the
-[binary kernel limitation](parity.md#baselines-and-evidence) for the history.
+shipped in kernel 19.116.0. Go pins 19.261.2, and the qualification suite passes against that kernel. Older
+kernels are not qualified for `[][]byte` interoperability.
+See [parity and evidence](parity.md#baselines-and-evidence) for the history.
 Go does not repair read models written by older kernels or weaken its base64 decoder. Whole-object
 binary copies are also refused: the pinned projection converter unwraps any
 single-`value` ExpandoObject even against an object schema, then enumerates its

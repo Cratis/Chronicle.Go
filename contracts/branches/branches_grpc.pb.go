@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	Branches_AllBranches_FullMethodName       = "/Cratis.Chronicle.Contracts.Branches.Branches/AllBranches"
 	Branches_DiscardBranch_FullMethodName     = "/Cratis.Chronicle.Contracts.Branches.Branches/DiscardBranch"
+	Branches_DiscardRehearsal_FullMethodName  = "/Cratis.Chronicle.Contracts.Branches.Branches/DiscardRehearsal"
 	Branches_GetBranch_FullMethodName         = "/Cratis.Chronicle.Contracts.Branches.Branches/GetBranch"
 	Branches_GetBranchHistory_FullMethodName  = "/Cratis.Chronicle.Contracts.Branches.Branches/GetBranchHistory"
 	Branches_GetOpenBranches_FullMethodName   = "/Cratis.Chronicle.Contracts.Branches.Branches/GetOpenBranches"
@@ -37,6 +38,7 @@ const (
 type BranchesClient interface {
 	AllBranches(ctx context.Context, in *AllBranchesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchInformationResponse, error)
 	DiscardBranch(ctx context.Context, in *DiscardBranchRequest, opts ...grpc.CallOption) (*CommandResult, error)
+	DiscardRehearsal(ctx context.Context, in *DiscardRehearsalRequest, opts ...grpc.CallOption) (*CommandResult_DiscardRehearsalResponse, error)
 	GetBranch(ctx context.Context, in *GetBranchRequest, opts ...grpc.CallOption) (*QueryResult_BranchInformationResponse, error)
 	GetBranchHistory(ctx context.Context, in *GetBranchHistoryRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchHistoryEntryResponse, error)
 	GetOpenBranches(ctx context.Context, in *GetOpenBranchesRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_BranchInformationResponse, error)
@@ -69,6 +71,16 @@ func (c *branchesClient) DiscardBranch(ctx context.Context, in *DiscardBranchReq
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CommandResult)
 	err := c.cc.Invoke(ctx, Branches_DiscardBranch_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *branchesClient) DiscardRehearsal(ctx context.Context, in *DiscardRehearsalRequest, opts ...grpc.CallOption) (*CommandResult_DiscardRehearsalResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_DiscardRehearsalResponse)
+	err := c.cc.Invoke(ctx, Branches_DiscardRehearsal_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -161,6 +173,7 @@ func (c *branchesClient) StartBranch(ctx context.Context, in *StartBranchRequest
 type BranchesServer interface {
 	AllBranches(context.Context, *AllBranchesRequest) (*QueryResult_IEnumerable_BranchInformationResponse, error)
 	DiscardBranch(context.Context, *DiscardBranchRequest) (*CommandResult, error)
+	DiscardRehearsal(context.Context, *DiscardRehearsalRequest) (*CommandResult_DiscardRehearsalResponse, error)
 	GetBranch(context.Context, *GetBranchRequest) (*QueryResult_BranchInformationResponse, error)
 	GetBranchHistory(context.Context, *GetBranchHistoryRequest) (*QueryResult_IEnumerable_BranchHistoryEntryResponse, error)
 	GetOpenBranches(context.Context, *GetOpenBranchesRequest) (*QueryResult_IEnumerable_BranchInformationResponse, error)
@@ -184,6 +197,9 @@ func (UnimplementedBranchesServer) AllBranches(context.Context, *AllBranchesRequ
 }
 func (UnimplementedBranchesServer) DiscardBranch(context.Context, *DiscardBranchRequest) (*CommandResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method DiscardBranch not implemented")
+}
+func (UnimplementedBranchesServer) DiscardRehearsal(context.Context, *DiscardRehearsalRequest) (*CommandResult_DiscardRehearsalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DiscardRehearsal not implemented")
 }
 func (UnimplementedBranchesServer) GetBranch(context.Context, *GetBranchRequest) (*QueryResult_BranchInformationResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetBranch not implemented")
@@ -262,6 +278,24 @@ func _Branches_DiscardBranch_Handler(srv interface{}, ctx context.Context, dec f
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(BranchesServer).DiscardBranch(ctx, req.(*DiscardBranchRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Branches_DiscardRehearsal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DiscardRehearsalRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(BranchesServer).DiscardRehearsal(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Branches_DiscardRehearsal_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(BranchesServer).DiscardRehearsal(ctx, req.(*DiscardRehearsalRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -424,6 +458,10 @@ var Branches_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DiscardBranch",
 			Handler:    _Branches_DiscardBranch_Handler,
+		},
+		{
+			MethodName: "DiscardRehearsal",
+			Handler:    _Branches_DiscardRehearsal_Handler,
 		},
 		{
 			MethodName: "GetBranch",

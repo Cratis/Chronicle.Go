@@ -15,17 +15,25 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
+	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
 )
 
+type registrationStage struct {
+	name string
+	run  func(context.Context) error
+}
+
 func (s *EventStore) registerStages(ctx context.Context, g *generation, root *definitionRoot) ([]ArtifactRegistration, error) {
-	full := s.cumulativeRegistration(g, root)
-	var artifacts []ArtifactRegistration
-	type stage struct {
-		name string
-		run  func(context.Context) error
+	// Refuse the entire pass before sending any definitions to an older kernel.
+	if need := kernelcapability.NeedClosesStreamConstraints; !need.Satisfied(g.capabilities) && hasClosingConstraints(root.snapshot.constraints) {
+		err := need.Refusal()
+		return []ArtifactRegistration{{Name: "constraints", Failure: err}}, err
 	}
-	stages := []stage{
+	full, release := s.joinDefinitionPass(g, root)
+	defer release()
+	var artifacts []ArtifactRegistration
+	stages := []registrationStage{
 		{"store", func(ctx context.Context) error {
 			return s.sharedStage(ctx, g, "store", func(ctx context.Context) error {
 				result, err := eventstores.NewEventStoresClient(g.transport).EnsureEventStore(ctx, &eventstores.EnsureEventStoreRequest{Name: string(s.name)})
@@ -41,7 +49,7 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 	// ensure a namespace containing '~'. Like .NET's OpenScope, a scoped store
 	// runs every other stage without ensuring its namespace.
 	if !isScopedNamespace(s.namespace) {
-		stages = append(stages, stage{"namespace", func(ctx context.Context) error {
+		stages = append(stages, registrationStage{"namespace", func(ctx context.Context) error {
 			result, err := namespaces.NewNamespacesClient(g.transport).EnsureNamespace(ctx, &namespaces.EnsureNamespaceRequest{EventStore: string(s.name), Namespace: string(s.namespace)})
 			if err != nil {
 				return err
@@ -49,20 +57,10 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 			return wire.CheckEnvelope(result)
 		}})
 	}
-	stages = append(stages, stage{"event-types", func(ctx context.Context) error {
+	stages = append(stages, registrationStage{"event-types", func(ctx context.Context) error {
 		return s.sharedStage(ctx, g, "event-types", func(ctx context.Context) error { return s.registerEventTypes(ctx, g) })
 	}})
-	// C# EventStore.RegisterAllArtifacts registers event types and read models
-	// first, then constraints and observers.
-	if registersReadModels(root.snapshot) {
-		stages = append(stages, stage{"read-models", func(ctx context.Context) error { return s.registerReadModels(ctx, g, root, full) }})
-	}
-	stages = append(stages, stage{"constraints", func(ctx context.Context) error {
-		return s.sharedStage(ctx, g, "constraints", func(ctx context.Context) error { return s.registerConstraints(ctx, g) })
-	}})
-	if registersProjections(root.snapshot) {
-		stages = append(stages, stage{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
-	}
+	stages = append(stages, s.definitionRegistrationStages(g, root, full)...)
 	for _, stage := range stages {
 		if err := ctx.Err(); err != nil {
 			return artifacts, err
@@ -76,10 +74,42 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 	return artifacts, nil
 }
 
+func (s *EventStore) definitionRegistrationStages(g *generation, root *definitionRoot, full bool) []registrationStage {
+	stages := make([]registrationStage, 0, 4)
+	// C# EventStore.RegisterAllArtifacts registers event types and read models
+	// first, then constraints and observers.
+	var sent map[readmodels.Identifier]bool
+	if root.registersDefinitionReadModels() {
+		stages = append(stages, registrationStage{"read-models", func(ctx context.Context) error {
+			var err error
+			sent, err = s.registerReadModels(ctx, g, root, full)
+			return err
+		}})
+	}
+	if root.reducerRevision != 0 {
+		stages = append(stages, registrationStage{"reducer-models", func(ctx context.Context) error { return s.registerReducerModels(ctx, g, root, sent) }})
+	}
+	stages = append(stages, registrationStage{"constraints", func(ctx context.Context) error {
+		// The kernel upserts by name; older roots only carry a subset of a newer set.
+		key := definitionStageKey(s.name, root.constraintRevision, "constraints", false)
+		return s.definitionStageWithKey(ctx, g, root, runtimeStage{name: "constraints", kind: runtimeConstraintKind}, key, func(ctx context.Context) error {
+			return s.registerConstraints(ctx, g, root)
+		})
+	}})
+	if registersProjections(root.snapshot) {
+		stages = append(stages, registrationStage{"projections", func(ctx context.Context) error { return s.registerProjections(ctx, g, root, full) }})
+	}
+	return stages
+}
+
 func (s *EventStore) sharedStage(ctx context.Context, g *generation, name string, run func(context.Context) error) error {
+	return s.sharedStageWithKey(ctx, g, name, fmt.Sprintf("%s:%q", name, s.name), run)
+}
+
+func (s *EventStore) sharedStageWithKey(ctx context.Context, g *generation, name, key string, run func(context.Context) error) error {
 	policy := s.client.config.registrationRetry
 	policy.MaxAttempts = 1 // The outer namespace pass owns backoff; no multiplied retry loop.
-	outcome := g.registrations.For(fmt.Sprintf("%s:%q", name, s.name)).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
+	outcome := g.registrations.For(key).Run(ctx, g.number, policy, retryRegistration, func(ctx context.Context) ([]ArtifactRegistration, error) {
 		err := run(ctx)
 		return []ArtifactRegistration{{Name: name, Failure: err}}, err
 	})
@@ -103,6 +133,7 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		ref := descriptor.Ref()
 		registration := &eventtypes.EventTypeRegistration{
 			Type: &eventtypes.EventType{Id: string(ref.ID), Generation: uint32(ref.Generation), Tombstone: false}, Schema: descriptor.Schema(), EventStore: descriptor.SourceStore(),
+			Visibility: registrationVisibility(descriptor.Visibility()),
 		}
 		registrations[ref.ID] = registration
 		request.Types = append(request.Types, registration)
@@ -128,6 +159,17 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		return err
 	}
 	return wire.CheckEnvelope(result)
+}
+
+func registrationVisibility(visibility events.Visibility) eventtypes.EventTypeVisibility {
+	switch visibility {
+	case events.VisibilityPrivate:
+		return eventtypes.EventTypeVisibility_Private
+	case events.VisibilityPublic:
+		return eventtypes.EventTypeVisibility_Public
+	default:
+		return eventtypes.EventTypeVisibility_Unspecified
+	}
 }
 
 // Kernels before 19.32.2 skip protection beneath unprotected maps and on

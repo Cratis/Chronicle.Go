@@ -157,3 +157,28 @@ func TestRuntimeProjectionRefusesVariantsProtectionAndCollisionsWithoutPublicati
 		t.Fatal("rejected declaration affected local or remote state")
 	}
 }
+
+func TestRuntimeProjectionPermanentRefusalRollsBack(t *testing.T) {
+	registry, _ := projectionRegistry(t)
+	kernel := runtimeKernel()
+	kernel.projections.(*projectionKernel).register = func(_ context.Context, r *contracts.RegisterRequest) error {
+		if !r.FullSet {
+			return status.Error(codes.InvalidArgument, "refused")
+		}
+		return nil
+	}
+	client, ctx := supervisionClient(t, kernel, WithRegistry(registry), singleRegistrationAttempt())
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := store.definitionRoot().revision
+	model, declaration := runtimeModel(t)
+	result, err := store.RegisterProjection(ctx, declaration)
+	requirePermanentRuntimeRefusal(t, result.Published, result.Outcome, err, "projections", codes.InvalidArgument)
+	if _, found := store.ReadModels().Catalog().LookupIdentifier(model.Identifier()); found || store.definitionRoot().revision <= before+1 {
+		t.Error("refused projection model retained")
+	}
+	requireRuntimeAppend(t, ctx, store, ProjectionOpened{})
+	requireReducerWait(t, ctx, store)
+}
