@@ -15,6 +15,7 @@ import (
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
+	"github.com/cratis/chronicle.go/projections"
 	"github.com/cratis/chronicle.go/reactors"
 	"github.com/cratis/chronicle.go/readmodels"
 	"google.golang.org/grpc"
@@ -440,6 +441,25 @@ func TestReadModelReactorValidationAtNewClientAndFrozenRegistries(t *testing.T) 
 		t.Fatal("client registry mutated")
 	}
 }
+func TestReadModelChangeReactorRefusesNoSinkAtPreparation(t *testing.T) {
+	registry, model := projectionRegistry(t)
+	if err := registry.AddProjection(projections.ModelBound(model)); err != nil {
+		t.Fatal(err)
+	}
+	if err := RegisterReadModelReactorHandlers(registry, "changes", model, []reactors.ReadModelHandler{reactors.ReadModelOn(readmodels.Added, func(*ProjectionModel) {})}); err != nil {
+		t.Fatal(err)
+	}
+	client, err := NewClient(WithRegistry(registry), WithDefaultSinkType(readmodels.NoSink))
+	if client != nil {
+		if closeErr := client.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}
+	if client != nil || !errors.Is(err, ErrInvalidConfiguration) {
+		t.Fatalf("prepared client = %t, error = %v; want ErrInvalidConfiguration", client != nil, err)
+	}
+}
+
 func TestReadModelReactorGenerationRetiresAndNamespacesStayIsolated(t *testing.T) {
 	registry, model := projectionRegistry(t)
 	calls := make(chan string, 8)

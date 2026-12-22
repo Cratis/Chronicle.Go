@@ -51,6 +51,8 @@ type Change[T any] struct {
 // barrier is NOT a current model snapshot. Changes are ordered as received; an
 // interruption is terminal, never resumed. The context owns the full lifetime.
 // Watches cannot join hydration sessions: the wire has no session selector.
+// None-sink models have no change feed and fail with ErrUnsupported before I/O.
+// Use Get or GetAll for on-demand reads instead.
 // Classified projections fail with ErrUnsupported before opening a stream:
 // Watch cannot verify that the kernel serving it releases protected values.
 // Classified reducers fail with ErrUnsupported before attaching a local queue:
@@ -79,6 +81,9 @@ func (r *Reader[T]) Watch(ctx context.Context, options ...WatchOption) (*Subscri
 // watchRoute admits a model before any stream or local queue is attached and
 // reports whether it uses local reducer notifications.
 func watchRoute(d Descriptor) (local bool, err error) {
+	if d.Sink().Type == NoSink {
+		return false, fmt.Errorf("%w: None-sink model has no change feed; use Get or GetAll for on-demand reads", faults.ErrUnsupported)
+	}
 	kind, id := d.Observer()
 	// Local reducer folds have no delivery-time erasure fence.
 	if kind == Reducer && len(d.definition.protected) != 0 {
@@ -90,8 +95,8 @@ func watchRoute(d Descriptor) (local bool, err error) {
 	if kind != Projection || id == "" {
 		return false, fmt.Errorf("%w: Watch requires a projection; reducer notifications are local", faults.ErrUnsupported)
 	}
-	// Chronicle#4566 fixed release in 19.182.0, but Watch advertises no
-	// capability. Compatibility and keep-alive may reach a different kernel.
+	// Watch advertises no release capability. Compatibility and keep-alive
+	// may reach a different kernel.
 	if len(d.definition.protected) != 0 {
 		return false, fmt.Errorf("%w: cannot verify protected value release on the projection Watch stream", faults.ErrUnsupported)
 	}
