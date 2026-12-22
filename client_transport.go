@@ -132,6 +132,11 @@ func (t *clientTransport) Invoke(ctx context.Context, method string, args, reply
 	}
 	defer done()
 	err = g.transport.Invoke(ctx, method, args, reply, options...)
+	// acquire waited for the inline registration barrier of this exact generation.
+	// Restricted handles are not eligible for release evidence, whatever they register.
+	if err == nil && g.ctx.Err() == nil && t.store != nil && !t.store.restricted() {
+		kernelcapability.Record(ctx, method, g.capabilities)
+	}
 	// Message providers are caller code: release the RPC lease before invoking
 	// them, so they cannot deadlock shutdown by retaining their own generation.
 	done()

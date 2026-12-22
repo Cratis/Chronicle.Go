@@ -208,6 +208,10 @@ func (g *generation) checkCompatibility(ctx context.Context, service clients.Con
 	g.decisions = decision.Supported(response.ServerVersion, response.ServerProtocolVersion)
 	// Skipped verification leaves the zero value: no fix is assumed present.
 	g.capabilities = kernelcapability.FromVersion(response.ServerVersion)
+	if g.client.config.skipKeepAlive {
+		// Without the session stream, gRPC can reconnect without retiring this generation.
+		g.capabilities.ProtectedGenerations = false
+	}
 	g.capabilities.IdempotentAppends = slices.Contains(response.Capabilities, kernelcapability.IdempotentAppends)
 	g.capabilities.ClosesStreamConstraints = slices.Contains(response.Capabilities, kernelcapability.ClosesStreamConstraints)
 	return nil

@@ -15,7 +15,8 @@ import (
 
 // DecodeContent applies C#'s generation selection, falling back to Content when
 // no requested representation is supplied. A generation mismatch for an identity
-// with any protected generation is refused with ErrUnsupported. The complete
+// with any protected generation requires verified alternate content and must not
+// be used for pinned delivery. Otherwise it is refused with ErrUnsupported. The complete
 // registered catalog is required for mismatches. JSON null is never an event.
 func DecodeContent(catalog *events.Catalog, descriptor events.Descriptor, appended events.Appended) (events.Context, any, error) {
 	return decodeContent(catalog, descriptor, appended, events.Compatibility)
@@ -52,15 +53,14 @@ func observerGenerationContent(catalog *events.Catalog, descriptor events.Descri
 	if err != nil {
 		return ec, nil, err
 	}
-	// Only current content is released: Cratis/Chronicle#4623;
-	// remove this guard with Cratis/Chronicle.Go#96.
-	if protected {
+	generational, ok := appended.GenerationalContent[target]
+	if protected && (!appended.GenerationRelease(descriptor.Ref()).Verified() || delivery == events.Pinned || !ok) {
 		return ec, nil, fmt.Errorf("%w: protected non-current observer generation", faults.ErrUnsupported)
 	}
 	if delivery == events.Pinned {
 		return ec, content, nil
 	}
-	if generational, ok := appended.GenerationalContent[target]; ok {
+	if ok {
 		content = generational
 		ec.EventType.Generation = target
 	}

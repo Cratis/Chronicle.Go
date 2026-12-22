@@ -173,16 +173,20 @@ generations in `GenerationalContent` reached the client as ciphertext. Chronicle
 19.181.3 fixes this
 ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)): reads release
 every generation, and erasing the subject empties its personal data in each.
-The SDK keeps its guard because it can connect to older kernels, and a read or
-delivery does not yet carry proof of which kernel released it. It still refuses
-protected alternate-generation decoding and historical-generation reactor or
-reducer registration with `ErrUnsupported`, the guard that keeps ciphertext from
-older kernels out of typed fields and handlers. Dispatch also refuses a protected
-generation mismatch.
-Current-generation content and alternate generations of identities with **no
-protected registered generation** are unaffected. A protected sibling generation
-makes alternate decoding unsupported even when the requested generation's schema
-is unprotected.
+Typed alternate-generation reads require a verified Chronicle 19.181.3 or later
+and successful inline event-type registration by this client on the connection
+that answered. An unregistered generation may come back as stored bytes. All
+restricted registration modes are ineligible, including `RegistrationEventTypesOnly`.
+Hand-built or deserialized `events.Appended` values, and reads with compatibility
+checks or keep-alive disabled, carry no release evidence and return `ErrUnsupported`
+when decoding a protected alternate. An unchanged value read before a reconnect
+keeps its evidence. An empty released PII value cannot distinguish erasure from
+an unreleasable value. Current-generation content and alternate generations of
+identities with **no protected registered generation** are unaffected. A protected
+sibling generation makes the requirement apply even when the requested schema is
+unprotected.
+
+Historical-generation reactor or reducer registration still returns `ErrUnsupported`.
 
 A current-generation reactor or reducer for a protected identity still compiles,
 but **fails at dispatch** if an event appended at an older generation arrives.

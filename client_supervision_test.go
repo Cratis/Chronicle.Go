@@ -47,6 +47,7 @@ type supervisedKernel struct {
 	register            func(context.Context) error
 	registerEventTypes  func(context.Context, *eventtypes.RegisterEventTypesRequest) error
 	appendCall          func(context.Context) error
+	readFrom            func() *sequences.QueryResult_IEnumerable_AppendedEventResponse
 	appendMany          func(*sequences.AppendManyRequest) *sequences.CommandResult_AppendManyResponse
 	mu                  sync.Mutex
 	namespaceCounts     map[string]int
@@ -64,6 +65,10 @@ func (k *supervisedKernel) CheckCompatibility(ctx context.Context, request *clie
 		return k.compatibility, nil
 	}
 	return k.lifecycleKernel.CheckCompatibility(ctx, request)
+}
+
+func (*supervisedKernel) GetConnectedClients(context.Context, *emptypb.Empty) (*clients.IEnumerable_ConnectedClient, error) {
+	return &clients.IEnumerable_ConnectedClient{}, nil
 }
 
 func (*supervisedKernel) EnsureEventStore(context.Context, *eventstores.EnsureEventStoreRequest) (*eventstores.CommandResult, error) {
@@ -98,6 +103,13 @@ func (k *supervisedKernel) Register(ctx context.Context, request *constraintcont
 	}
 	return &emptypb.Empty{}, nil
 }
+func (k *supervisedKernel) FromSequenceNumber(ctx context.Context, request *sequences.FromSequenceNumberRequest) (*sequences.QueryResult_IEnumerable_AppendedEventResponse, error) {
+	if k.readFrom == nil {
+		return k.lifecycleKernel.FromSequenceNumber(ctx, request)
+	}
+	return k.readFrom(), nil
+}
+
 func (k *supervisedKernel) Append(ctx context.Context, r *sequences.AppendRequest) (*sequences.CommandResult_AppendResponse, error) {
 	k.appends.Add(1)
 	if k.appendCall != nil {

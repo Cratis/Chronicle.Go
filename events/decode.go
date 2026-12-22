@@ -17,7 +17,7 @@ import (
 // execute migrations locally or relabel the persisted context. T must be a
 // registered non-pointer event struct (except the built-in EventRedacted). Use a Client.Catalogs/EventStore catalog
 // to retain the selected naming policy. An unrelated ID is ErrProtocol.
-// Alternate content for any identity with a protected generation is refused with ErrUnsupported.
+// A protected alternate requires release evidence from the SDK read; otherwise Decode returns ErrUnsupported.
 func Decode[T any](catalog *Catalog, appended Appended) (T, error) {
 	var result T
 	if catalog == nil {
@@ -34,32 +34,34 @@ func Decode[T any](catalog *Catalog, appended Appended) (T, error) {
 	if descriptor.ref.ID != appended.Context.EventType.ID {
 		return result, fmt.Errorf("%w: event identity mismatch", faults.ErrProtocol)
 	}
-	content, err := generationContent(catalog, descriptor, appended)
+	content, protectedAlternate, err := generationContent(catalog, descriptor, appended)
 	if err != nil {
 		return result, err
 	}
 	err = descriptor.Unmarshal(content, &result)
+	if err != nil && protectedAlternate {
+		return result, fmt.Errorf("%w: invalid event content", faults.ErrProtocol)
+	}
 	return result, err
 }
 
-func generationContent(catalog *Catalog, descriptor Descriptor, appended Appended) (json.RawMessage, error) {
+func generationContent(catalog *Catalog, descriptor Descriptor, appended Appended) (json.RawMessage, bool, error) {
 	if descriptor.ref.Generation == appended.Context.EventType.Generation {
-		return appended.Content, nil
+		return appended.Content, false, nil
 	}
 	alternate, ok := appended.GenerationalContent[descriptor.ref.Generation]
 	if !ok {
-		return appended.Content, nil
+		return appended.Content, false, nil
 	}
 	protected, err := eventprotection.IdentityProtected(catalog.Descriptors(), func(d Descriptor) bool { return d.Ref().ID == descriptor.ref.ID })
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	// Only current content is released: Cratis/Chronicle#4623;
-	// remove this guard with Cratis/Chronicle.Go#96.
-	if protected {
-		return nil, fmt.Errorf("%w: protected alternate-generation event content", faults.ErrUnsupported)
+	// Alternate bytes are not safe to decode without evidence of kernel release.
+	if protected && !appended.GenerationRelease(descriptor.ref).Verified() {
+		return nil, false, fmt.Errorf("%w: protected alternate-generation event content", faults.ErrUnsupported)
 	}
-	return alternate, nil
+	return alternate, protected, nil
 }
 
 // Decode selects the exact delivered generation's codec and returns a pointer to
