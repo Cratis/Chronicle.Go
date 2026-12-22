@@ -26,7 +26,7 @@ Chronicle.Go is a v0.x client for Chronicle, a component of Cratis Platform. You
 | Protected data and event evolution | **Conditional/restricted** to the documented route and generation profiles | Classified Watch, protected child shapes and other-generation protected reads must not inherit support from an unrelated successful route. The SDK refuses protected alternate-generation decoding and historical protected observers with `ErrUnsupported`: Chronicle#4623 is fixed in 19.181.3, but reads and deliveries carry no kernel-verified release provenance yet, and older kernels still send ciphertext. See [compliance](#compliance-and-confidentiality) and [event evolution](#event-evolution). |
 | Sequence numbers | **Available in source**: unsigned values, reserved sentinels and checked pure arithmetic | Sentinels are not actual positions; retain range checks instead of narrowing values to signed integers. See the sequence-number row in [baselines and evidence](#baselines-and-evidence). |
 
-Generated contracts come from Chronicle **19.261.2**, and real-kernel tests run against **19.261.2-development**. That pin is not a supported kernel range. To start a kernel, see [getting started](clients/go/getting-started.md). The normal-client example there is not a runnable `WithSkipKeepAlive` example.
+Generated contracts come from Chronicle **19.268.1**, and real-kernel tests run against **19.268.1-development**. That pin is not a supported kernel range. To start a kernel, see [getting started](clients/go/getting-started.md). The normal-client example there is not a runnable `WithSkipKeepAlive` example.
 
 ## Identity display-name observation
 
@@ -53,8 +53,8 @@ errors, listing cost and acknowledgment limitations.
 
 Go correlates projection status to each submission using a content-derived
 registrant. .NET uses the entry assembly as its registrant, so a failed latest
-submission for that registrant can still affect a deduplicated replay. On the
-pinned Chronicle 19.261.2, full sets without a registrant do not retire
+submission for that registrant can still affect a deduplicated replay. On
+Chronicle 19.261.2, full sets without a registrant do not retire
 projections. Go's content-derived registrants do not retire them either. If a
 projection ID is shared, Go can replace its previous ownership and prevent a
 client using a stable registrant from retiring it. A failed batch may have
@@ -160,7 +160,7 @@ interceptors, retries or stronger write-outcome guarantees are added. The pinned
 
 ## Baselines and evidence
 
-C# reference: `Cratis/Chronicle` revision `2e31b0dfba489159b3db323238f16d0f277056b4`, paths below relative to `Source/Clients/`. Generated contracts independently pin Chronicle **19.261.2**, commit `3bbb50e01b3a02574316b97bb47823b37ef2b8e7`. They include generated `contracts/alerts` and `contracts/eventsources` packages and `EventSource` fields on append requests and event contexts; the SDK exposes unary alert queries, explicit event-source registration, and named append/import attribution as described below. Real-kernel tests run against **19.261.2-development**, including test-owned TLS/TCP connection interruption and recovery against a running kernel. The same-container restart witness, `TestKernelRestartAutomaticallyReattachesReactor`, is pending isolated CI. A real multi-node deployment remains unverified. SDK release numbers are independent of protocol versions.
+C# reference: `Cratis/Chronicle` revision `2e31b0dfba489159b3db323238f16d0f277056b4`, paths below relative to `Source/Clients/`. Generated contracts independently pin Chronicle **19.268.1**, commit `876858e31031188cd90c86857b2e3c179db85f9c`. They include generated `contracts/alerts` and `contracts/eventsources` packages and `EventSource` fields on append requests and event contexts; the SDK exposes unary alert queries, explicit event-source registration, and named append/import attribution as described below. Real-kernel tests run against **19.261.2-development**, including test-owned TLS/TCP connection interruption and recovery against a running kernel. The same-container restart witness, `TestKernelRestartAutomaticallyReattachesReactor`, is pending isolated CI. A real multi-node deployment remains unverified. SDK release numbers are independent of protocol versions.
 
 Registration, namespace, serialization and concurrency corrections follow **v19.29.4** (`ae5e00a8`): `Source/Clients/DotNET/Events/EventTypes.cs`, `Source/Clients/DotNET/EventStoreNamespaceName.cs`, `Source/Infrastructure/Schemas/{TypeFormats,JsonSchemaExtensions}.cs`, `Source/Infrastructure/Json/ExpandoObjectConverter.cs`, `Source/Kernel/Storage.MongoDB/ExpandoObjectConverter.cs`, and `Source/Kernel/Core/{EventTypes/EventTypeRegistrar,EventSequences/Concurrency/ConcurrencyValidator}.cs` (repository-root paths).
 
@@ -1512,8 +1512,8 @@ The [operations guide](operations.md#remove-a-namespace) describes safe use.
 
 References are pinned to Chronicle 19.240.0
 [`20c8921a0a271b7925f2112ee8c3150b5abd81b4`](https://github.com/Cratis/Chronicle/tree/20c8921a0a271b7925f2112ee8c3150b5abd81b4).
-The generated contracts have since moved to 19.261.2 and the CI kernel image to
-19.261.2-development, without changing the messages these rows use. Paths below are relative to
+The generated contracts have since moved to 19.268.1 and the CI kernel image to
+19.268.1-development, without changing the messages these rows use. Paths below are relative to
 `Source/Clients/DotNET/`.
 The [rehearsals guide](rehearsals.md) describes use. Part of
 [Chronicle#6756](https://github.com/Cratis/Chronicle/issues/6756).
@@ -1529,7 +1529,7 @@ The [rehearsals guide](rehearsals.md) describes use. Part of
 | `Branches/RunsInBranchAttribute.cs`, `Reactors/Reactors.cs` (`Admits`), `EventStore.Preparation.cs` (`RunInBranch`) | **Implemented** as `reactors.RunsInBranch(name)` and `Plan.RunsInBranch`. A branch namespace admits only reactors that opted in for the branch name recorded by `Branch.EventStore`; rehearsals and production admit all. `TestReactorsRunInBranchesOnlyWhenTheyOptInForTheBranchName` | **Go-specific**: an option instead of an attribute. A branch namespace handle cached before `Branch.EventStore` keeps running no reactors, as in .NET |
 
 CI's integration job runs `TestKernelWorkInARehearsalAndABranch` and the rest
-of the suite against `19.261.2-development`.
+of the suite against `19.268.1-development`.
 
 ## Page delivery and batch methods
 
@@ -1558,7 +1558,7 @@ drives the production observer runtime with protocol messages, not a kernel.
 
 References below are `Source/Clients/Testing/` and `Testing.Specs/` at Chronicle
 `2e31b0dfba489159b3db323238f16d0f277056b4`. Kernel sibling cases use
-`cratis/chronicle:19.261.2-development`. The Go fixture package is
+`cratis/chronicle:19.268.1-development`. The Go fixture package is
 [`chronicletest`](testing-with-scenarios.md); these rows do not claim that a Go
 substitute executes C# kernel code. Root admission remains explicit; all registered
 conventions use the production compilation pipeline.

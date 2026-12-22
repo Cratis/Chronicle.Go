@@ -20,10 +20,153 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	EventStoreSubscriptionContributions_ContributeToEventStoreSubscription_FullMethodName         = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions/ContributeToEventStoreSubscription"
+	EventStoreSubscriptionContributions_WithdrawEventStoreSubscriptionContribution_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions/WithdrawEventStoreSubscriptionContribution"
+)
+
+// EventStoreSubscriptionContributionsClient is the client API for EventStoreSubscriptionContributions service.
+//
+// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
+type EventStoreSubscriptionContributionsClient interface {
+	ContributeToEventStoreSubscription(ctx context.Context, in *ContributeToEventStoreSubscriptionRequest, opts ...grpc.CallOption) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error)
+	WithdrawEventStoreSubscriptionContribution(ctx context.Context, in *WithdrawEventStoreSubscriptionContributionRequest, opts ...grpc.CallOption) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error)
+}
+
+type eventStoreSubscriptionContributionsClient struct {
+	cc grpc.ClientConnInterface
+}
+
+func NewEventStoreSubscriptionContributionsClient(cc grpc.ClientConnInterface) EventStoreSubscriptionContributionsClient {
+	return &eventStoreSubscriptionContributionsClient{cc}
+}
+
+func (c *eventStoreSubscriptionContributionsClient) ContributeToEventStoreSubscription(ctx context.Context, in *ContributeToEventStoreSubscriptionRequest, opts ...grpc.CallOption) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_ContributeToEventStoreSubscriptionResponse)
+	err := c.cc.Invoke(ctx, EventStoreSubscriptionContributions_ContributeToEventStoreSubscription_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventStoreSubscriptionContributionsClient) WithdrawEventStoreSubscriptionContribution(ctx context.Context, in *WithdrawEventStoreSubscriptionContributionRequest, opts ...grpc.CallOption) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_ContributeToEventStoreSubscriptionResponse)
+	err := c.cc.Invoke(ctx, EventStoreSubscriptionContributions_WithdrawEventStoreSubscriptionContribution_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// EventStoreSubscriptionContributionsServer is the server API for EventStoreSubscriptionContributions service.
+// All implementations must embed UnimplementedEventStoreSubscriptionContributionsServer
+// for forward compatibility.
+type EventStoreSubscriptionContributionsServer interface {
+	ContributeToEventStoreSubscription(context.Context, *ContributeToEventStoreSubscriptionRequest) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error)
+	WithdrawEventStoreSubscriptionContribution(context.Context, *WithdrawEventStoreSubscriptionContributionRequest) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error)
+	mustEmbedUnimplementedEventStoreSubscriptionContributionsServer()
+}
+
+// UnimplementedEventStoreSubscriptionContributionsServer must be embedded to have
+// forward compatible implementations.
+//
+// NOTE: this should be embedded by value instead of pointer to avoid a nil
+// pointer dereference when methods are called.
+type UnimplementedEventStoreSubscriptionContributionsServer struct{}
+
+func (UnimplementedEventStoreSubscriptionContributionsServer) ContributeToEventStoreSubscription(context.Context, *ContributeToEventStoreSubscriptionRequest) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ContributeToEventStoreSubscription not implemented")
+}
+func (UnimplementedEventStoreSubscriptionContributionsServer) WithdrawEventStoreSubscriptionContribution(context.Context, *WithdrawEventStoreSubscriptionContributionRequest) (*CommandResult_ContributeToEventStoreSubscriptionResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WithdrawEventStoreSubscriptionContribution not implemented")
+}
+func (UnimplementedEventStoreSubscriptionContributionsServer) mustEmbedUnimplementedEventStoreSubscriptionContributionsServer() {
+}
+func (UnimplementedEventStoreSubscriptionContributionsServer) testEmbeddedByValue() {}
+
+// UnsafeEventStoreSubscriptionContributionsServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to EventStoreSubscriptionContributionsServer will
+// result in compilation errors.
+type UnsafeEventStoreSubscriptionContributionsServer interface {
+	mustEmbedUnimplementedEventStoreSubscriptionContributionsServer()
+}
+
+func RegisterEventStoreSubscriptionContributionsServer(s grpc.ServiceRegistrar, srv EventStoreSubscriptionContributionsServer) {
+	// If the following call panics, it indicates UnimplementedEventStoreSubscriptionContributionsServer was
+	// embedded by pointer and is nil.  This will cause panics if an
+	// unimplemented method is ever invoked, so we test this at initialization
+	// time to prevent it from happening at runtime later due to I/O.
+	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
+		t.testEmbeddedByValue()
+	}
+	s.RegisterService(&EventStoreSubscriptionContributions_ServiceDesc, srv)
+}
+
+func _EventStoreSubscriptionContributions_ContributeToEventStoreSubscription_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ContributeToEventStoreSubscriptionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventStoreSubscriptionContributionsServer).ContributeToEventStoreSubscription(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventStoreSubscriptionContributions_ContributeToEventStoreSubscription_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventStoreSubscriptionContributionsServer).ContributeToEventStoreSubscription(ctx, req.(*ContributeToEventStoreSubscriptionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventStoreSubscriptionContributions_WithdrawEventStoreSubscriptionContribution_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WithdrawEventStoreSubscriptionContributionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventStoreSubscriptionContributionsServer).WithdrawEventStoreSubscriptionContribution(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventStoreSubscriptionContributions_WithdrawEventStoreSubscriptionContribution_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventStoreSubscriptionContributionsServer).WithdrawEventStoreSubscriptionContribution(ctx, req.(*WithdrawEventStoreSubscriptionContributionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+// EventStoreSubscriptionContributions_ServiceDesc is the grpc.ServiceDesc for EventStoreSubscriptionContributions service.
+// It's only intended for direct use with grpc.RegisterService,
+// and not to be introspected or modified (even as a copy)
+var EventStoreSubscriptionContributions_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions",
+	HandlerType: (*EventStoreSubscriptionContributionsServer)(nil),
+	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "ContributeToEventStoreSubscription",
+			Handler:    _EventStoreSubscriptionContributions_ContributeToEventStoreSubscription_Handler,
+		},
+		{
+			MethodName: "WithdrawEventStoreSubscriptionContribution",
+			Handler:    _EventStoreSubscriptionContributions_WithdrawEventStoreSubscriptionContribution_Handler,
+		},
+	},
+	Streams:  []grpc.StreamDesc{},
+	Metadata: "observation_eventstoresubscriptions.proto",
+}
+
+const (
 	EventStoreSubscriptions_Add_FullMethodName              = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/Add"
+	EventStoreSubscriptions_AddWithRevisions_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/AddWithRevisions"
 	EventStoreSubscriptions_GetSubscriptions_FullMethodName = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/GetSubscriptions"
 	EventStoreSubscriptions_Remove_FullMethodName           = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/Remove"
 	EventStoreSubscriptions_WaitUntilReady_FullMethodName   = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/WaitUntilReady"
+	EventStoreSubscriptions_Withdraw_FullMethodName         = "/Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions/Withdraw"
 )
 
 // EventStoreSubscriptionsClient is the client API for EventStoreSubscriptions service.
@@ -31,9 +174,11 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type EventStoreSubscriptionsClient interface {
 	Add(ctx context.Context, in *AddEventStoreSubscriptions, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	AddWithRevisions(ctx context.Context, in *AddEventStoreSubscriptions, opts ...grpc.CallOption) (*AddedEventStoreSubscriptions, error)
 	GetSubscriptions(ctx context.Context, in *GetEventStoreSubscriptionsRequest, opts ...grpc.CallOption) (*IEnumerable_EventStoreSubscriptionDefinition, error)
 	Remove(ctx context.Context, in *RemoveEventStoreSubscriptions, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	WaitUntilReady(ctx context.Context, in *WaitForEventStoreSubscriptions, opts ...grpc.CallOption) (*EventStoreSubscriptionsReadiness, error)
+	Withdraw(ctx context.Context, in *WithdrawEventStoreSubscription, opts ...grpc.CallOption) (*EventStoreSubscriptionWithdrawal, error)
 }
 
 type eventStoreSubscriptionsClient struct {
@@ -48,6 +193,16 @@ func (c *eventStoreSubscriptionsClient) Add(ctx context.Context, in *AddEventSto
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, EventStoreSubscriptions_Add_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventStoreSubscriptionsClient) AddWithRevisions(ctx context.Context, in *AddEventStoreSubscriptions, opts ...grpc.CallOption) (*AddedEventStoreSubscriptions, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AddedEventStoreSubscriptions)
+	err := c.cc.Invoke(ctx, EventStoreSubscriptions_AddWithRevisions_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -84,14 +239,26 @@ func (c *eventStoreSubscriptionsClient) WaitUntilReady(ctx context.Context, in *
 	return out, nil
 }
 
+func (c *eventStoreSubscriptionsClient) Withdraw(ctx context.Context, in *WithdrawEventStoreSubscription, opts ...grpc.CallOption) (*EventStoreSubscriptionWithdrawal, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EventStoreSubscriptionWithdrawal)
+	err := c.cc.Invoke(ctx, EventStoreSubscriptions_Withdraw_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EventStoreSubscriptionsServer is the server API for EventStoreSubscriptions service.
 // All implementations must embed UnimplementedEventStoreSubscriptionsServer
 // for forward compatibility.
 type EventStoreSubscriptionsServer interface {
 	Add(context.Context, *AddEventStoreSubscriptions) (*emptypb.Empty, error)
+	AddWithRevisions(context.Context, *AddEventStoreSubscriptions) (*AddedEventStoreSubscriptions, error)
 	GetSubscriptions(context.Context, *GetEventStoreSubscriptionsRequest) (*IEnumerable_EventStoreSubscriptionDefinition, error)
 	Remove(context.Context, *RemoveEventStoreSubscriptions) (*emptypb.Empty, error)
 	WaitUntilReady(context.Context, *WaitForEventStoreSubscriptions) (*EventStoreSubscriptionsReadiness, error)
+	Withdraw(context.Context, *WithdrawEventStoreSubscription) (*EventStoreSubscriptionWithdrawal, error)
 	mustEmbedUnimplementedEventStoreSubscriptionsServer()
 }
 
@@ -105,6 +272,9 @@ type UnimplementedEventStoreSubscriptionsServer struct{}
 func (UnimplementedEventStoreSubscriptionsServer) Add(context.Context, *AddEventStoreSubscriptions) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method Add not implemented")
 }
+func (UnimplementedEventStoreSubscriptionsServer) AddWithRevisions(context.Context, *AddEventStoreSubscriptions) (*AddedEventStoreSubscriptions, error) {
+	return nil, status.Error(codes.Unimplemented, "method AddWithRevisions not implemented")
+}
 func (UnimplementedEventStoreSubscriptionsServer) GetSubscriptions(context.Context, *GetEventStoreSubscriptionsRequest) (*IEnumerable_EventStoreSubscriptionDefinition, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetSubscriptions not implemented")
 }
@@ -113,6 +283,9 @@ func (UnimplementedEventStoreSubscriptionsServer) Remove(context.Context, *Remov
 }
 func (UnimplementedEventStoreSubscriptionsServer) WaitUntilReady(context.Context, *WaitForEventStoreSubscriptions) (*EventStoreSubscriptionsReadiness, error) {
 	return nil, status.Error(codes.Unimplemented, "method WaitUntilReady not implemented")
+}
+func (UnimplementedEventStoreSubscriptionsServer) Withdraw(context.Context, *WithdrawEventStoreSubscription) (*EventStoreSubscriptionWithdrawal, error) {
+	return nil, status.Error(codes.Unimplemented, "method Withdraw not implemented")
 }
 func (UnimplementedEventStoreSubscriptionsServer) mustEmbedUnimplementedEventStoreSubscriptionsServer() {
 }
@@ -150,6 +323,24 @@ func _EventStoreSubscriptions_Add_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(EventStoreSubscriptionsServer).Add(ctx, req.(*AddEventStoreSubscriptions))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventStoreSubscriptions_AddWithRevisions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AddEventStoreSubscriptions)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventStoreSubscriptionsServer).AddWithRevisions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventStoreSubscriptions_AddWithRevisions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventStoreSubscriptionsServer).AddWithRevisions(ctx, req.(*AddEventStoreSubscriptions))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -208,6 +399,24 @@ func _EventStoreSubscriptions_WaitUntilReady_Handler(srv interface{}, ctx contex
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventStoreSubscriptions_Withdraw_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WithdrawEventStoreSubscription)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventStoreSubscriptionsServer).Withdraw(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventStoreSubscriptions_Withdraw_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventStoreSubscriptionsServer).Withdraw(ctx, req.(*WithdrawEventStoreSubscription))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EventStoreSubscriptions_ServiceDesc is the grpc.ServiceDesc for EventStoreSubscriptions service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -220,6 +429,10 @@ var EventStoreSubscriptions_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _EventStoreSubscriptions_Add_Handler,
 		},
 		{
+			MethodName: "AddWithRevisions",
+			Handler:    _EventStoreSubscriptions_AddWithRevisions_Handler,
+		},
+		{
 			MethodName: "GetSubscriptions",
 			Handler:    _EventStoreSubscriptions_GetSubscriptions_Handler,
 		},
@@ -230,6 +443,10 @@ var EventStoreSubscriptions_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "WaitUntilReady",
 			Handler:    _EventStoreSubscriptions_WaitUntilReady_Handler,
+		},
+		{
+			MethodName: "Withdraw",
+			Handler:    _EventStoreSubscriptions_Withdraw_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

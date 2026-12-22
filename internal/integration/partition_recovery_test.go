@@ -240,7 +240,7 @@ func newPartitionRecoveryKernel(t *testing.T, backoff, maxRetries int) *kernelFi
 		"--env", options+"BackoffDelay="+strconv.Itoa(backoff),
 		"--env", options+"ExponentialBackoffDelayFactor=1",
 		"--env", options+"MaxRetryAttempts="+strconv.Itoa(maxRetries),
-		"cratis/chronicle:19.261.2-development").Run(); err != nil {
+		"cratis/chronicle:19.268.1-development").Run(); err != nil {
 		t.Fatalf("start disposable partition recovery kernel: %v", err)
 	}
 	t.Cleanup(func() {

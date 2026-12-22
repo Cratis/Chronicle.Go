@@ -98,7 +98,7 @@ retiring it later.
 
 ## Failed batch status
 
-At the Chronicle 19.261.2 pin, the
+On Chronicle 19.261.2, the
 [projection manager](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Core/Projections/ProjectionsManager.cs)
 can persist successful definitions before reporting a batch failure. The
 [registration status contract](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Protobuf/projections.proto)
@@ -114,7 +114,7 @@ other additions do not depend on retrying them. Previously acknowledged
 projections are not removed. `WaitForRegistration` can succeed on this reduced
 snapshot, but the original receipts stay outcome-unknown.
 
-In the pinned kernel, a full set can retire an omitted definition only when
+On Chronicle 19.261.2, a full set can retire an omitted definition only when
 its owner and recorded registrant match the submission
 ([retirement implementation](https://github.com/Cratis/Chronicle/blob/3bbb50e01b3a02574316b97bb47823b37ef2b8e7/Source/Kernel/Core/Projections/ProjectionsManager.Retirement.cs));
 a delta does not retire omissions. Omitting an addition changes Go's full-set

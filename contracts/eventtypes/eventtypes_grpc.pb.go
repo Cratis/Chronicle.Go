@@ -19,15 +19,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	EventTypes_AllEventTypeGenerations_FullMethodName      = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/AllEventTypeGenerations"
-	EventTypes_AllEventTypes_FullMethodName                = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/AllEventTypes"
-	EventTypes_CheckEventTypeRegistrations_FullMethodName  = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/CheckEventTypeRegistrations"
-	EventTypes_CreateEventType_FullMethodName              = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/CreateEventType"
-	EventTypes_GetEventTypesWithAnnotations_FullMethodName = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/GetEventTypesWithAnnotations"
-	EventTypes_NormalizeEventTypeSchemas_FullMethodName    = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/NormalizeEventTypeSchemas"
-	EventTypes_ObserveEventTypes_FullMethodName            = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/ObserveEventTypes"
-	EventTypes_RegisterEventTypes_FullMethodName           = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/RegisterEventTypes"
-	EventTypes_RegisterSingleEventType_FullMethodName      = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/RegisterSingleEventType"
+	EventTypes_AllEventTypeGenerations_FullMethodName          = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/AllEventTypeGenerations"
+	EventTypes_AllEventTypes_FullMethodName                    = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/AllEventTypes"
+	EventTypes_CheckEventTypeRegistrations_FullMethodName      = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/CheckEventTypeRegistrations"
+	EventTypes_CreateEventType_FullMethodName                  = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/CreateEventType"
+	EventTypes_GetEventTypesWithAnnotations_FullMethodName     = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/GetEventTypesWithAnnotations"
+	EventTypes_NormalizeEventTypeSchemas_FullMethodName        = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/NormalizeEventTypeSchemas"
+	EventTypes_ObserveEventTypes_FullMethodName                = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/ObserveEventTypes"
+	EventTypes_RegisterEventTypes_FullMethodName               = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/RegisterEventTypes"
+	EventTypes_RegisterSingleEventType_FullMethodName          = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/RegisterSingleEventType"
+	EventTypes_RerunEventTypeGenerationBackfill_FullMethodName = "/Cratis.Chronicle.Contracts.EventTypes.EventTypes/RerunEventTypeGenerationBackfill"
 )
 
 // EventTypesClient is the client API for EventTypes service.
@@ -43,6 +44,7 @@ type EventTypesClient interface {
 	ObserveEventTypes(ctx context.Context, in *ObserveEventTypesRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[QueryResult_IEnumerable_EventTypeDetailsResponse], error)
 	RegisterEventTypes(ctx context.Context, in *RegisterEventTypesRequest, opts ...grpc.CallOption) (*CommandResult, error)
 	RegisterSingleEventType(ctx context.Context, in *RegisterSingleEventTypeRequest, opts ...grpc.CallOption) (*CommandResult, error)
+	RerunEventTypeGenerationBackfill(ctx context.Context, in *RerunEventTypeGenerationBackfillRequest, opts ...grpc.CallOption) (*CommandResult_Guid, error)
 }
 
 type eventTypesClient struct {
@@ -152,6 +154,16 @@ func (c *eventTypesClient) RegisterSingleEventType(ctx context.Context, in *Regi
 	return out, nil
 }
 
+func (c *eventTypesClient) RerunEventTypeGenerationBackfill(ctx context.Context, in *RerunEventTypeGenerationBackfillRequest, opts ...grpc.CallOption) (*CommandResult_Guid, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CommandResult_Guid)
+	err := c.cc.Invoke(ctx, EventTypes_RerunEventTypeGenerationBackfill_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EventTypesServer is the server API for EventTypes service.
 // All implementations must embed UnimplementedEventTypesServer
 // for forward compatibility.
@@ -165,6 +177,7 @@ type EventTypesServer interface {
 	ObserveEventTypes(*ObserveEventTypesRequest, grpc.ServerStreamingServer[QueryResult_IEnumerable_EventTypeDetailsResponse]) error
 	RegisterEventTypes(context.Context, *RegisterEventTypesRequest) (*CommandResult, error)
 	RegisterSingleEventType(context.Context, *RegisterSingleEventTypeRequest) (*CommandResult, error)
+	RerunEventTypeGenerationBackfill(context.Context, *RerunEventTypeGenerationBackfillRequest) (*CommandResult_Guid, error)
 	mustEmbedUnimplementedEventTypesServer()
 }
 
@@ -201,6 +214,9 @@ func (UnimplementedEventTypesServer) RegisterEventTypes(context.Context, *Regist
 }
 func (UnimplementedEventTypesServer) RegisterSingleEventType(context.Context, *RegisterSingleEventTypeRequest) (*CommandResult, error) {
 	return nil, status.Error(codes.Unimplemented, "method RegisterSingleEventType not implemented")
+}
+func (UnimplementedEventTypesServer) RerunEventTypeGenerationBackfill(context.Context, *RerunEventTypeGenerationBackfillRequest) (*CommandResult_Guid, error) {
+	return nil, status.Error(codes.Unimplemented, "method RerunEventTypeGenerationBackfill not implemented")
 }
 func (UnimplementedEventTypesServer) mustEmbedUnimplementedEventTypesServer() {}
 func (UnimplementedEventTypesServer) testEmbeddedByValue()                    {}
@@ -378,6 +394,24 @@ func _EventTypes_RegisterSingleEventType_Handler(srv interface{}, ctx context.Co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventTypes_RerunEventTypeGenerationBackfill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RerunEventTypeGenerationBackfillRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventTypesServer).RerunEventTypeGenerationBackfill(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventTypes_RerunEventTypeGenerationBackfill_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventTypesServer).RerunEventTypeGenerationBackfill(ctx, req.(*RerunEventTypeGenerationBackfillRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EventTypes_ServiceDesc is the grpc.ServiceDesc for EventTypes service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -416,6 +450,10 @@ var EventTypes_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RegisterSingleEventType",
 			Handler:    _EventTypes_RegisterSingleEventType_Handler,
+		},
+		{
+			MethodName: "RerunEventTypeGenerationBackfill",
+			Handler:    _EventTypes_RerunEventTypeGenerationBackfill_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{

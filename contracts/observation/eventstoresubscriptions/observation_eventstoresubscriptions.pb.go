@@ -7,6 +7,7 @@
 package eventstoresubscriptions
 
 import (
+	bcl "github.com/cratis/chronicle.go/contracts/bcl"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -68,6 +69,220 @@ func (EventGenerationDelivery) EnumDescriptor() ([]byte, []int) {
 	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{0}
 }
 
+type EventStoreSubscriptionConstraint int32
+
+const (
+	EventStoreSubscriptionConstraint_NamedTags          EventStoreSubscriptionConstraint = 0
+	EventStoreSubscriptionConstraint_GenerationDelivery EventStoreSubscriptionConstraint = 1
+)
+
+// Enum value maps for EventStoreSubscriptionConstraint.
+var (
+	EventStoreSubscriptionConstraint_name = map[int32]string{
+		0: "NamedTags",
+		1: "GenerationDelivery",
+	}
+	EventStoreSubscriptionConstraint_value = map[string]int32{
+		"NamedTags":          0,
+		"GenerationDelivery": 1,
+	}
+)
+
+func (x EventStoreSubscriptionConstraint) Enum() *EventStoreSubscriptionConstraint {
+	p := new(EventStoreSubscriptionConstraint)
+	*p = x
+	return p
+}
+
+func (x EventStoreSubscriptionConstraint) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EventStoreSubscriptionConstraint) Descriptor() protoreflect.EnumDescriptor {
+	return file_observation_eventstoresubscriptions_proto_enumTypes[1].Descriptor()
+}
+
+func (EventStoreSubscriptionConstraint) Type() protoreflect.EnumType {
+	return &file_observation_eventstoresubscriptions_proto_enumTypes[1]
+}
+
+func (x EventStoreSubscriptionConstraint) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EventStoreSubscriptionConstraint.Descriptor instead.
+func (EventStoreSubscriptionConstraint) EnumDescriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{1}
+}
+
+type EventStoreSubscriptionContributionRefusal int32
+
+const (
+	EventStoreSubscriptionContributionRefusal_None                  EventStoreSubscriptionContributionRefusal = 0
+	EventStoreSubscriptionContributionRefusal_NotYetAvailable       EventStoreSubscriptionContributionRefusal = 1
+	EventStoreSubscriptionContributionRefusal_KernelOwnedEventStore EventStoreSubscriptionContributionRefusal = 2
+	EventStoreSubscriptionContributionRefusal_InvalidOwner          EventStoreSubscriptionContributionRefusal = 3
+	EventStoreSubscriptionContributionRefusal_IdentifierInUse       EventStoreSubscriptionContributionRefusal = 4
+	EventStoreSubscriptionContributionRefusal_Constrained           EventStoreSubscriptionContributionRefusal = 5
+	EventStoreSubscriptionContributionRefusal_ConflictingPin        EventStoreSubscriptionContributionRefusal = 6
+	EventStoreSubscriptionContributionRefusal_Contended             EventStoreSubscriptionContributionRefusal = 7
+	EventStoreSubscriptionContributionRefusal_NoEventTypes          EventStoreSubscriptionContributionRefusal = 8
+)
+
+// Enum value maps for EventStoreSubscriptionContributionRefusal.
+var (
+	EventStoreSubscriptionContributionRefusal_name = map[int32]string{
+		0: "None",
+		1: "NotYetAvailable",
+		2: "KernelOwnedEventStore",
+		3: "InvalidOwner",
+		4: "IdentifierInUse",
+		5: "Constrained",
+		6: "ConflictingPin",
+		7: "Contended",
+		8: "NoEventTypes",
+	}
+	EventStoreSubscriptionContributionRefusal_value = map[string]int32{
+		"None":                  0,
+		"NotYetAvailable":       1,
+		"KernelOwnedEventStore": 2,
+		"InvalidOwner":          3,
+		"IdentifierInUse":       4,
+		"Constrained":           5,
+		"ConflictingPin":        6,
+		"Contended":             7,
+		"NoEventTypes":          8,
+	}
+)
+
+func (x EventStoreSubscriptionContributionRefusal) Enum() *EventStoreSubscriptionContributionRefusal {
+	p := new(EventStoreSubscriptionContributionRefusal)
+	*p = x
+	return p
+}
+
+func (x EventStoreSubscriptionContributionRefusal) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EventStoreSubscriptionContributionRefusal) Descriptor() protoreflect.EnumDescriptor {
+	return file_observation_eventstoresubscriptions_proto_enumTypes[2].Descriptor()
+}
+
+func (EventStoreSubscriptionContributionRefusal) Type() protoreflect.EnumType {
+	return &file_observation_eventstoresubscriptions_proto_enumTypes[2]
+}
+
+func (x EventStoreSubscriptionContributionRefusal) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EventStoreSubscriptionContributionRefusal.Descriptor instead.
+func (EventStoreSubscriptionContributionRefusal) EnumDescriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{2}
+}
+
+type EventStoreSubscriptionWithdrawalOutcome int32
+
+const (
+	EventStoreSubscriptionWithdrawalOutcome_Changed   EventStoreSubscriptionWithdrawalOutcome = 0
+	EventStoreSubscriptionWithdrawalOutcome_Withdrawn EventStoreSubscriptionWithdrawalOutcome = 1
+	EventStoreSubscriptionWithdrawalOutcome_NotActive EventStoreSubscriptionWithdrawalOutcome = 2
+)
+
+// Enum value maps for EventStoreSubscriptionWithdrawalOutcome.
+var (
+	EventStoreSubscriptionWithdrawalOutcome_name = map[int32]string{
+		0: "Changed",
+		1: "Withdrawn",
+		2: "NotActive",
+	}
+	EventStoreSubscriptionWithdrawalOutcome_value = map[string]int32{
+		"Changed":   0,
+		"Withdrawn": 1,
+		"NotActive": 2,
+	}
+)
+
+func (x EventStoreSubscriptionWithdrawalOutcome) Enum() *EventStoreSubscriptionWithdrawalOutcome {
+	p := new(EventStoreSubscriptionWithdrawalOutcome)
+	*p = x
+	return p
+}
+
+func (x EventStoreSubscriptionWithdrawalOutcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (EventStoreSubscriptionWithdrawalOutcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_observation_eventstoresubscriptions_proto_enumTypes[3].Descriptor()
+}
+
+func (EventStoreSubscriptionWithdrawalOutcome) Type() protoreflect.EnumType {
+	return &file_observation_eventstoresubscriptions_proto_enumTypes[3]
+}
+
+func (x EventStoreSubscriptionWithdrawalOutcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use EventStoreSubscriptionWithdrawalOutcome.Descriptor instead.
+func (EventStoreSubscriptionWithdrawalOutcome) EnumDescriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{3}
+}
+
+type ValidationResultSeverity int32
+
+const (
+	ValidationResultSeverity_Unknown     ValidationResultSeverity = 0
+	ValidationResultSeverity_Information ValidationResultSeverity = 1
+	ValidationResultSeverity_Warning     ValidationResultSeverity = 2
+	ValidationResultSeverity_Error       ValidationResultSeverity = 3
+)
+
+// Enum value maps for ValidationResultSeverity.
+var (
+	ValidationResultSeverity_name = map[int32]string{
+		0: "Unknown",
+		1: "Information",
+		2: "Warning",
+		3: "Error",
+	}
+	ValidationResultSeverity_value = map[string]int32{
+		"Unknown":     0,
+		"Information": 1,
+		"Warning":     2,
+		"Error":       3,
+	}
+)
+
+func (x ValidationResultSeverity) Enum() *ValidationResultSeverity {
+	p := new(ValidationResultSeverity)
+	*p = x
+	return p
+}
+
+func (x ValidationResultSeverity) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ValidationResultSeverity) Descriptor() protoreflect.EnumDescriptor {
+	return file_observation_eventstoresubscriptions_proto_enumTypes[4].Descriptor()
+}
+
+func (ValidationResultSeverity) Type() protoreflect.EnumType {
+	return &file_observation_eventstoresubscriptions_proto_enumTypes[4]
+}
+
+func (x ValidationResultSeverity) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ValidationResultSeverity.Descriptor instead.
+func (ValidationResultSeverity) EnumDescriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{4}
+}
+
 type AddEventStoreSubscriptions struct {
 	state            protoimpl.MessageState              `protogen:"open.v1"`
 	TargetEventStore string                              `protobuf:"bytes,1,opt,name=TargetEventStore,proto3" json:"TargetEventStore,omitempty"`
@@ -120,6 +335,362 @@ func (x *AddEventStoreSubscriptions) GetSubscriptions() []*EventStoreSubscriptio
 	return nil
 }
 
+type AddedEventStoreSubscription struct {
+	state         protoimpl.MessageState          `protogen:"open.v1"`
+	Identifier    string                          `protobuf:"bytes,1,opt,name=Identifier,proto3" json:"Identifier,omitempty"`
+	Revision      *EventStoreSubscriptionRevision `protobuf:"bytes,2,opt,name=Revision,proto3" json:"Revision,omitempty"`
+	Ready         bool                            `protobuf:"varint,3,opt,name=Ready,proto3" json:"Ready,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddedEventStoreSubscription) Reset() {
+	*x = AddedEventStoreSubscription{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddedEventStoreSubscription) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddedEventStoreSubscription) ProtoMessage() {}
+
+func (x *AddedEventStoreSubscription) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddedEventStoreSubscription.ProtoReflect.Descriptor instead.
+func (*AddedEventStoreSubscription) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AddedEventStoreSubscription) GetIdentifier() string {
+	if x != nil {
+		return x.Identifier
+	}
+	return ""
+}
+
+func (x *AddedEventStoreSubscription) GetRevision() *EventStoreSubscriptionRevision {
+	if x != nil {
+		return x.Revision
+	}
+	return nil
+}
+
+func (x *AddedEventStoreSubscription) GetReady() bool {
+	if x != nil {
+		return x.Ready
+	}
+	return false
+}
+
+type AddedEventStoreSubscriptions struct {
+	state         protoimpl.MessageState         `protogen:"open.v1"`
+	Subscriptions []*AddedEventStoreSubscription `protobuf:"bytes,1,rep,name=Subscriptions,proto3" json:"Subscriptions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddedEventStoreSubscriptions) Reset() {
+	*x = AddedEventStoreSubscriptions{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddedEventStoreSubscriptions) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddedEventStoreSubscriptions) ProtoMessage() {}
+
+func (x *AddedEventStoreSubscriptions) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddedEventStoreSubscriptions.ProtoReflect.Descriptor instead.
+func (*AddedEventStoreSubscriptions) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *AddedEventStoreSubscriptions) GetSubscriptions() []*AddedEventStoreSubscription {
+	if x != nil {
+		return x.Subscriptions
+	}
+	return nil
+}
+
+type CommandResult_ContributeToEventStoreSubscriptionResponse struct {
+	state                      protoimpl.MessageState                      `protogen:"open.v1"`
+	CorrelationId              *bcl.Guid                                   `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized               bool                                        `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults          []*ValidationResult                         `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages          []string                                    `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace        string                                      `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	AuthorizationFailureReason string                                      `protobuf:"bytes,6,opt,name=AuthorizationFailureReason,proto3" json:"AuthorizationFailureReason,omitempty"`
+	Response                   *ContributeToEventStoreSubscriptionResponse `protobuf:"bytes,7,opt,name=Response,proto3" json:"Response,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) Reset() {
+	*x = CommandResult_ContributeToEventStoreSubscriptionResponse{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommandResult_ContributeToEventStoreSubscriptionResponse) ProtoMessage() {}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommandResult_ContributeToEventStoreSubscriptionResponse.ProtoReflect.Descriptor instead.
+func (*CommandResult_ContributeToEventStoreSubscriptionResponse) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetAuthorizationFailureReason() string {
+	if x != nil {
+		return x.AuthorizationFailureReason
+	}
+	return ""
+}
+
+func (x *CommandResult_ContributeToEventStoreSubscriptionResponse) GetResponse() *ContributeToEventStoreSubscriptionResponse {
+	if x != nil {
+		return x.Response
+	}
+	return nil
+}
+
+type ContributeToEventStoreSubscriptionRequest struct {
+	state              protoimpl.MessageState  `protogen:"open.v1"`
+	EventStore         string                  `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	TargetEventStore   string                  `protobuf:"bytes,2,opt,name=TargetEventStore,proto3" json:"TargetEventStore,omitempty"`
+	SubscriptionId     string                  `protobuf:"bytes,3,opt,name=SubscriptionId,proto3" json:"SubscriptionId,omitempty"`
+	Owner              string                  `protobuf:"bytes,4,opt,name=Owner,proto3" json:"Owner,omitempty"`
+	EventTypes         []*EventType            `protobuf:"bytes,5,rep,name=EventTypes,proto3" json:"EventTypes,omitempty"`
+	GenerationDelivery EventGenerationDelivery `protobuf:"varint,6,opt,name=GenerationDelivery,proto3,enum=Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDelivery" json:"GenerationDelivery,omitempty"`
+	NamedTags          []*NamedTag             `protobuf:"bytes,7,rep,name=NamedTags,proto3" json:"NamedTags,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) Reset() {
+	*x = ContributeToEventStoreSubscriptionRequest{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContributeToEventStoreSubscriptionRequest) ProtoMessage() {}
+
+func (x *ContributeToEventStoreSubscriptionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContributeToEventStoreSubscriptionRequest.ProtoReflect.Descriptor instead.
+func (*ContributeToEventStoreSubscriptionRequest) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetTargetEventStore() string {
+	if x != nil {
+		return x.TargetEventStore
+	}
+	return ""
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetSubscriptionId() string {
+	if x != nil {
+		return x.SubscriptionId
+	}
+	return ""
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetOwner() string {
+	if x != nil {
+		return x.Owner
+	}
+	return ""
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetEventTypes() []*EventType {
+	if x != nil {
+		return x.EventTypes
+	}
+	return nil
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetGenerationDelivery() EventGenerationDelivery {
+	if x != nil {
+		return x.GenerationDelivery
+	}
+	return EventGenerationDelivery_Compatibility
+}
+
+func (x *ContributeToEventStoreSubscriptionRequest) GetNamedTags() []*NamedTag {
+	if x != nil {
+		return x.NamedTags
+	}
+	return nil
+}
+
+type ContributeToEventStoreSubscriptionResponse struct {
+	state         protoimpl.MessageState                    `protogen:"open.v1"`
+	Accepted      bool                                      `protobuf:"varint,1,opt,name=Accepted,proto3" json:"Accepted,omitempty"`
+	Refusal       EventStoreSubscriptionContributionRefusal `protobuf:"varint,2,opt,name=Refusal,proto3,enum=Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributionRefusal" json:"Refusal,omitempty"`
+	Constraints   []EventStoreSubscriptionConstraint        `protobuf:"varint,3,rep,name=Constraints,proto3,enum=Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionConstraint" json:"Constraints,omitempty"`
+	Ready         bool                                      `protobuf:"varint,4,opt,name=Ready,proto3" json:"Ready,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ContributeToEventStoreSubscriptionResponse) Reset() {
+	*x = ContributeToEventStoreSubscriptionResponse{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ContributeToEventStoreSubscriptionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ContributeToEventStoreSubscriptionResponse) ProtoMessage() {}
+
+func (x *ContributeToEventStoreSubscriptionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ContributeToEventStoreSubscriptionResponse.ProtoReflect.Descriptor instead.
+func (*ContributeToEventStoreSubscriptionResponse) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ContributeToEventStoreSubscriptionResponse) GetAccepted() bool {
+	if x != nil {
+		return x.Accepted
+	}
+	return false
+}
+
+func (x *ContributeToEventStoreSubscriptionResponse) GetRefusal() EventStoreSubscriptionContributionRefusal {
+	if x != nil {
+		return x.Refusal
+	}
+	return EventStoreSubscriptionContributionRefusal_None
+}
+
+func (x *ContributeToEventStoreSubscriptionResponse) GetConstraints() []EventStoreSubscriptionConstraint {
+	if x != nil {
+		return x.Constraints
+	}
+	return nil
+}
+
+func (x *ContributeToEventStoreSubscriptionResponse) GetReady() bool {
+	if x != nil {
+		return x.Ready
+	}
+	return false
+}
+
 type EventStoreSubscriptionDefinition struct {
 	state              protoimpl.MessageState  `protogen:"open.v1"`
 	Identifier         string                  `protobuf:"bytes,1,opt,name=Identifier,proto3" json:"Identifier,omitempty"`
@@ -134,7 +705,7 @@ type EventStoreSubscriptionDefinition struct {
 
 func (x *EventStoreSubscriptionDefinition) Reset() {
 	*x = EventStoreSubscriptionDefinition{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[1]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -146,7 +717,7 @@ func (x *EventStoreSubscriptionDefinition) String() string {
 func (*EventStoreSubscriptionDefinition) ProtoMessage() {}
 
 func (x *EventStoreSubscriptionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[1]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -159,7 +730,7 @@ func (x *EventStoreSubscriptionDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventStoreSubscriptionDefinition.ProtoReflect.Descriptor instead.
 func (*EventStoreSubscriptionDefinition) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{1}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EventStoreSubscriptionDefinition) GetIdentifier() string {
@@ -204,6 +775,126 @@ func (x *EventStoreSubscriptionDefinition) GetSourceNamespaces() []string {
 	return nil
 }
 
+type EventStoreSubscriptionRevision struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	SequenceNumber      uint64                 `protobuf:"varint,1,opt,name=SequenceNumber,proto3" json:"SequenceNumber,omitempty"`
+	LifetimeStart       uint64                 `protobuf:"varint,2,opt,name=LifetimeStart,proto3" json:"LifetimeStart,omitempty"`
+	ManagerActivationId string                 `protobuf:"bytes,3,opt,name=ManagerActivationId,proto3" json:"ManagerActivationId,omitempty"`
+	TouchCounter        uint64                 `protobuf:"varint,4,opt,name=TouchCounter,proto3" json:"TouchCounter,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *EventStoreSubscriptionRevision) Reset() {
+	*x = EventStoreSubscriptionRevision{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventStoreSubscriptionRevision) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventStoreSubscriptionRevision) ProtoMessage() {}
+
+func (x *EventStoreSubscriptionRevision) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventStoreSubscriptionRevision.ProtoReflect.Descriptor instead.
+func (*EventStoreSubscriptionRevision) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *EventStoreSubscriptionRevision) GetSequenceNumber() uint64 {
+	if x != nil {
+		return x.SequenceNumber
+	}
+	return 0
+}
+
+func (x *EventStoreSubscriptionRevision) GetLifetimeStart() uint64 {
+	if x != nil {
+		return x.LifetimeStart
+	}
+	return 0
+}
+
+func (x *EventStoreSubscriptionRevision) GetManagerActivationId() string {
+	if x != nil {
+		return x.ManagerActivationId
+	}
+	return ""
+}
+
+func (x *EventStoreSubscriptionRevision) GetTouchCounter() uint64 {
+	if x != nil {
+		return x.TouchCounter
+	}
+	return 0
+}
+
+type EventStoreSubscriptionWithdrawal struct {
+	state         protoimpl.MessageState                  `protogen:"open.v1"`
+	Outcome       EventStoreSubscriptionWithdrawalOutcome `protobuf:"varint,1,opt,name=Outcome,proto3,enum=Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawalOutcome" json:"Outcome,omitempty"`
+	Current       *EventStoreSubscriptionRevision         `protobuf:"bytes,2,opt,name=Current,proto3" json:"Current,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EventStoreSubscriptionWithdrawal) Reset() {
+	*x = EventStoreSubscriptionWithdrawal{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EventStoreSubscriptionWithdrawal) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EventStoreSubscriptionWithdrawal) ProtoMessage() {}
+
+func (x *EventStoreSubscriptionWithdrawal) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EventStoreSubscriptionWithdrawal.ProtoReflect.Descriptor instead.
+func (*EventStoreSubscriptionWithdrawal) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *EventStoreSubscriptionWithdrawal) GetOutcome() EventStoreSubscriptionWithdrawalOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return EventStoreSubscriptionWithdrawalOutcome_Changed
+}
+
+func (x *EventStoreSubscriptionWithdrawal) GetCurrent() *EventStoreSubscriptionRevision {
+	if x != nil {
+		return x.Current
+	}
+	return nil
+}
+
 type EventStoreSubscriptionsReadiness struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	NotReady      []string               `protobuf:"bytes,1,rep,name=NotReady,proto3" json:"NotReady,omitempty"`
@@ -213,7 +904,7 @@ type EventStoreSubscriptionsReadiness struct {
 
 func (x *EventStoreSubscriptionsReadiness) Reset() {
 	*x = EventStoreSubscriptionsReadiness{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[2]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -225,7 +916,7 @@ func (x *EventStoreSubscriptionsReadiness) String() string {
 func (*EventStoreSubscriptionsReadiness) ProtoMessage() {}
 
 func (x *EventStoreSubscriptionsReadiness) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[2]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -238,7 +929,7 @@ func (x *EventStoreSubscriptionsReadiness) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventStoreSubscriptionsReadiness.ProtoReflect.Descriptor instead.
 func (*EventStoreSubscriptionsReadiness) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{2}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *EventStoreSubscriptionsReadiness) GetNotReady() []string {
@@ -259,7 +950,7 @@ type EventType struct {
 
 func (x *EventType) Reset() {
 	*x = EventType{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[3]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -271,7 +962,7 @@ func (x *EventType) String() string {
 func (*EventType) ProtoMessage() {}
 
 func (x *EventType) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[3]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -284,7 +975,7 @@ func (x *EventType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventType.ProtoReflect.Descriptor instead.
 func (*EventType) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{3}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *EventType) GetId() string {
@@ -317,7 +1008,7 @@ type GetEventStoreSubscriptionsRequest struct {
 
 func (x *GetEventStoreSubscriptionsRequest) Reset() {
 	*x = GetEventStoreSubscriptionsRequest{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[4]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -329,7 +1020,7 @@ func (x *GetEventStoreSubscriptionsRequest) String() string {
 func (*GetEventStoreSubscriptionsRequest) ProtoMessage() {}
 
 func (x *GetEventStoreSubscriptionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[4]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -342,7 +1033,7 @@ func (x *GetEventStoreSubscriptionsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetEventStoreSubscriptionsRequest.ProtoReflect.Descriptor instead.
 func (*GetEventStoreSubscriptionsRequest) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{4}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetEventStoreSubscriptionsRequest) GetTargetEventStore() string {
@@ -361,7 +1052,7 @@ type IEnumerable_EventStoreSubscriptionDefinition struct {
 
 func (x *IEnumerable_EventStoreSubscriptionDefinition) Reset() {
 	*x = IEnumerable_EventStoreSubscriptionDefinition{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[5]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -373,7 +1064,7 @@ func (x *IEnumerable_EventStoreSubscriptionDefinition) String() string {
 func (*IEnumerable_EventStoreSubscriptionDefinition) ProtoMessage() {}
 
 func (x *IEnumerable_EventStoreSubscriptionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[5]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -386,7 +1077,7 @@ func (x *IEnumerable_EventStoreSubscriptionDefinition) ProtoReflect() protorefle
 
 // Deprecated: Use IEnumerable_EventStoreSubscriptionDefinition.ProtoReflect.Descriptor instead.
 func (*IEnumerable_EventStoreSubscriptionDefinition) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{5}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *IEnumerable_EventStoreSubscriptionDefinition) GetItems() []*EventStoreSubscriptionDefinition {
@@ -406,7 +1097,7 @@ type NamedTag struct {
 
 func (x *NamedTag) Reset() {
 	*x = NamedTag{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[6]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +1109,7 @@ func (x *NamedTag) String() string {
 func (*NamedTag) ProtoMessage() {}
 
 func (x *NamedTag) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[6]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +1122,7 @@ func (x *NamedTag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NamedTag.ProtoReflect.Descriptor instead.
 func (*NamedTag) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{6}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *NamedTag) GetName() string {
@@ -458,7 +1149,7 @@ type RemoveEventStoreSubscriptions struct {
 
 func (x *RemoveEventStoreSubscriptions) Reset() {
 	*x = RemoveEventStoreSubscriptions{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[7]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +1161,7 @@ func (x *RemoveEventStoreSubscriptions) String() string {
 func (*RemoveEventStoreSubscriptions) ProtoMessage() {}
 
 func (x *RemoveEventStoreSubscriptions) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[7]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +1174,7 @@ func (x *RemoveEventStoreSubscriptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveEventStoreSubscriptions.ProtoReflect.Descriptor instead.
 func (*RemoveEventStoreSubscriptions) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{7}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RemoveEventStoreSubscriptions) GetTargetEventStore() string {
@@ -500,6 +1191,66 @@ func (x *RemoveEventStoreSubscriptions) GetSubscriptionIds() []string {
 	return nil
 }
 
+type ValidationResult struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Severity      ValidationResultSeverity `protobuf:"varint,1,opt,name=Severity,proto3,enum=Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResultSeverity" json:"Severity,omitempty"` // default value could not be applied: Error
+	Message       string                   `protobuf:"bytes,2,opt,name=Message,proto3" json:"Message,omitempty"`
+	Members       []string                 `protobuf:"bytes,3,rep,name=Members,proto3" json:"Members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidationResult) Reset() {
+	*x = ValidationResult{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidationResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidationResult) ProtoMessage() {}
+
+func (x *ValidationResult) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
+func (*ValidationResult) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
+	if x != nil {
+		return x.Severity
+	}
+	return ValidationResultSeverity_Unknown
+}
+
+func (x *ValidationResult) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
+func (x *ValidationResult) GetMembers() []string {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
 type WaitForEventStoreSubscriptions struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	TargetEventStore    string                 `protobuf:"bytes,1,opt,name=TargetEventStore,proto3" json:"TargetEventStore,omitempty"`
@@ -511,7 +1262,7 @@ type WaitForEventStoreSubscriptions struct {
 
 func (x *WaitForEventStoreSubscriptions) Reset() {
 	*x = WaitForEventStoreSubscriptions{}
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[8]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -523,7 +1274,7 @@ func (x *WaitForEventStoreSubscriptions) String() string {
 func (*WaitForEventStoreSubscriptions) ProtoMessage() {}
 
 func (x *WaitForEventStoreSubscriptions) ProtoReflect() protoreflect.Message {
-	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[8]
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -536,7 +1287,7 @@ func (x *WaitForEventStoreSubscriptions) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WaitForEventStoreSubscriptions.ProtoReflect.Descriptor instead.
 func (*WaitForEventStoreSubscriptions) Descriptor() ([]byte, []int) {
-	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{8}
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *WaitForEventStoreSubscriptions) GetTargetEventStore() string {
@@ -560,14 +1311,175 @@ func (x *WaitForEventStoreSubscriptions) GetTimeoutMilliseconds() int32 {
 	return 0
 }
 
+type WithdrawEventStoreSubscription struct {
+	state            protoimpl.MessageState          `protogen:"open.v1"`
+	TargetEventStore string                          `protobuf:"bytes,1,opt,name=TargetEventStore,proto3" json:"TargetEventStore,omitempty"`
+	Identifier       string                          `protobuf:"bytes,2,opt,name=Identifier,proto3" json:"Identifier,omitempty"`
+	Revision         *EventStoreSubscriptionRevision `protobuf:"bytes,3,opt,name=Revision,proto3" json:"Revision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *WithdrawEventStoreSubscription) Reset() {
+	*x = WithdrawEventStoreSubscription{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WithdrawEventStoreSubscription) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WithdrawEventStoreSubscription) ProtoMessage() {}
+
+func (x *WithdrawEventStoreSubscription) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WithdrawEventStoreSubscription.ProtoReflect.Descriptor instead.
+func (*WithdrawEventStoreSubscription) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *WithdrawEventStoreSubscription) GetTargetEventStore() string {
+	if x != nil {
+		return x.TargetEventStore
+	}
+	return ""
+}
+
+func (x *WithdrawEventStoreSubscription) GetIdentifier() string {
+	if x != nil {
+		return x.Identifier
+	}
+	return ""
+}
+
+func (x *WithdrawEventStoreSubscription) GetRevision() *EventStoreSubscriptionRevision {
+	if x != nil {
+		return x.Revision
+	}
+	return nil
+}
+
+type WithdrawEventStoreSubscriptionContributionRequest struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	EventStore       string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	TargetEventStore string                 `protobuf:"bytes,2,opt,name=TargetEventStore,proto3" json:"TargetEventStore,omitempty"`
+	SubscriptionId   string                 `protobuf:"bytes,3,opt,name=SubscriptionId,proto3" json:"SubscriptionId,omitempty"`
+	Owner            string                 `protobuf:"bytes,4,opt,name=Owner,proto3" json:"Owner,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) Reset() {
+	*x = WithdrawEventStoreSubscriptionContributionRequest{}
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WithdrawEventStoreSubscriptionContributionRequest) ProtoMessage() {}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_observation_eventstoresubscriptions_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WithdrawEventStoreSubscriptionContributionRequest.ProtoReflect.Descriptor instead.
+func (*WithdrawEventStoreSubscriptionContributionRequest) Descriptor() ([]byte, []int) {
+	return file_observation_eventstoresubscriptions_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) GetTargetEventStore() string {
+	if x != nil {
+		return x.TargetEventStore
+	}
+	return ""
+}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) GetSubscriptionId() string {
+	if x != nil {
+		return x.SubscriptionId
+	}
+	return ""
+}
+
+func (x *WithdrawEventStoreSubscriptionContributionRequest) GetOwner() string {
+	if x != nil {
+		return x.Owner
+	}
+	return ""
+}
+
 var File_observation_eventstoresubscriptions_proto protoreflect.FileDescriptor
 
 const file_observation_eventstoresubscriptions_proto_rawDesc = "" +
 	"\n" +
-	")observation_eventstoresubscriptions.proto\x12>Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions\x1a\x1bgoogle/protobuf/empty.proto\"\xd1\x01\n" +
+	")observation_eventstoresubscriptions.proto\x12>Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions\x1a\x1bgoogle/protobuf/empty.proto\x1a\x16protobuf-net/bcl.proto\"\xd1\x01\n" +
 	"\x1aAddEventStoreSubscriptions\x12*\n" +
 	"\x10TargetEventStore\x18\x01 \x01(\tR\x10TargetEventStore\x12\x86\x01\n" +
-	"\rSubscriptions\x18\x02 \x03(\v2`.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinitionR\rSubscriptions\"\xf7\x03\n" +
+	"\rSubscriptions\x18\x02 \x03(\v2`.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinitionR\rSubscriptions\"\xcf\x01\n" +
+	"\x1bAddedEventStoreSubscription\x12\x1e\n" +
+	"\n" +
+	"Identifier\x18\x01 \x01(\tR\n" +
+	"Identifier\x12z\n" +
+	"\bRevision\x18\x02 \x01(\v2^.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevisionR\bRevision\x12\x14\n" +
+	"\x05Ready\x18\x03 \x01(\bR\x05Ready\"\xa2\x01\n" +
+	"\x1cAddedEventStoreSubscriptions\x12\x81\x01\n" +
+	"\rSubscriptions\x18\x01 \x03(\v2[.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscriptionR\rSubscriptions\"\xb8\x04\n" +
+	"8CommandResult_ContributeToEventStoreSubscriptionResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12~\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v2P.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12>\n" +
+	"\x1aAuthorizationFailureReason\x18\x06 \x01(\tR\x1aAuthorizationFailureReason\x12\x86\x01\n" +
+	"\bResponse\x18\a \x01(\v2j.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionResponseR\bResponse\"\x92\x04\n" +
+	")ContributeToEventStoreSubscriptionRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12*\n" +
+	"\x10TargetEventStore\x18\x02 \x01(\tR\x10TargetEventStore\x12&\n" +
+	"\x0eSubscriptionId\x18\x03 \x01(\tR\x0eSubscriptionId\x12\x14\n" +
+	"\x05Owner\x18\x04 \x01(\tR\x05Owner\x12i\n" +
+	"\n" +
+	"EventTypes\x18\x05 \x03(\v2I.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventTypeR\n" +
+	"EventTypes\x12\x87\x01\n" +
+	"\x12GenerationDelivery\x18\x06 \x01(\x0e2W.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDeliveryR\x12GenerationDelivery\x12f\n" +
+	"\tNamedTags\x18\a \x03(\v2H.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTagR\tNamedTags\"\xed\x02\n" +
+	"*ContributeToEventStoreSubscriptionResponse\x12\x1a\n" +
+	"\bAccepted\x18\x01 \x01(\bR\bAccepted\x12\x83\x01\n" +
+	"\aRefusal\x18\x02 \x01(\x0e2i.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributionRefusalR\aRefusal\x12\x86\x01\n" +
+	"\vConstraints\x18\x03 \x03(\x0e2`.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionConstraintB\x02\x10\x00R\vConstraints\x12\x14\n" +
+	"\x05Ready\x18\x04 \x01(\bR\x05Ready\"\xf7\x03\n" +
 	" EventStoreSubscriptionDefinition\x12\x1e\n" +
 	"\n" +
 	"Identifier\x18\x01 \x01(\tR\n" +
@@ -578,7 +1490,15 @@ const file_observation_eventstoresubscriptions_proto_rawDesc = "" +
 	"EventTypes\x12\x87\x01\n" +
 	"\x12GenerationDelivery\x18\x04 \x01(\x0e2W.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDeliveryR\x12GenerationDelivery\x12f\n" +
 	"\tNamedTags\x18\x05 \x03(\v2H.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTagR\tNamedTags\x12*\n" +
-	"\x10SourceNamespaces\x18\x06 \x03(\tR\x10SourceNamespaces\">\n" +
+	"\x10SourceNamespaces\x18\x06 \x03(\tR\x10SourceNamespaces\"\xc4\x01\n" +
+	"\x1eEventStoreSubscriptionRevision\x12&\n" +
+	"\x0eSequenceNumber\x18\x01 \x01(\x04R\x0eSequenceNumber\x12$\n" +
+	"\rLifetimeStart\x18\x02 \x01(\x04R\rLifetimeStart\x120\n" +
+	"\x13ManagerActivationId\x18\x03 \x01(\tR\x13ManagerActivationId\x12\"\n" +
+	"\fTouchCounter\x18\x04 \x01(\x04R\fTouchCounter\"\xa0\x02\n" +
+	" EventStoreSubscriptionWithdrawal\x12\x81\x01\n" +
+	"\aOutcome\x18\x01 \x01(\x0e2g.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawalOutcomeR\aOutcome\x12x\n" +
+	"\aCurrent\x18\x02 \x01(\v2^.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevisionR\aCurrent\">\n" +
 	" EventStoreSubscriptionsReadiness\x12\x1a\n" +
 	"\bNotReady\x18\x01 \x03(\tR\bNotReady\"Y\n" +
 	"\tEventType\x12\x0e\n" +
@@ -596,20 +1516,64 @@ const file_observation_eventstoresubscriptions_proto_rawDesc = "" +
 	"\x05Value\x18\x02 \x01(\tR\x05Value\"u\n" +
 	"\x1dRemoveEventStoreSubscriptions\x12*\n" +
 	"\x10TargetEventStore\x18\x01 \x01(\tR\x10TargetEventStore\x12(\n" +
-	"\x0fSubscriptionIds\x18\x02 \x03(\tR\x0fSubscriptionIds\"\xa8\x01\n" +
+	"\x0fSubscriptionIds\x18\x02 \x03(\tR\x0fSubscriptionIds\"\xbc\x01\n" +
+	"\x10ValidationResult\x12t\n" +
+	"\bSeverity\x18\x01 \x01(\x0e2X.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResultSeverityR\bSeverity\x12\x18\n" +
+	"\aMessage\x18\x02 \x01(\tR\aMessage\x12\x18\n" +
+	"\aMembers\x18\x03 \x03(\tR\aMembers\"\xa8\x01\n" +
 	"\x1eWaitForEventStoreSubscriptions\x12*\n" +
 	"\x10TargetEventStore\x18\x01 \x01(\tR\x10TargetEventStore\x12(\n" +
 	"\x0fSubscriptionIds\x18\x02 \x03(\tR\x0fSubscriptionIds\x120\n" +
-	"\x13TimeoutMilliseconds\x18\x03 \x01(\x05R\x13TimeoutMilliseconds*8\n" +
+	"\x13TimeoutMilliseconds\x18\x03 \x01(\x05R\x13TimeoutMilliseconds\"\xe8\x01\n" +
+	"\x1eWithdrawEventStoreSubscription\x12*\n" +
+	"\x10TargetEventStore\x18\x01 \x01(\tR\x10TargetEventStore\x12\x1e\n" +
+	"\n" +
+	"Identifier\x18\x02 \x01(\tR\n" +
+	"Identifier\x12z\n" +
+	"\bRevision\x18\x03 \x01(\v2^.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevisionR\bRevision\"\xbd\x01\n" +
+	"1WithdrawEventStoreSubscriptionContributionRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12*\n" +
+	"\x10TargetEventStore\x18\x02 \x01(\tR\x10TargetEventStore\x12&\n" +
+	"\x0eSubscriptionId\x18\x03 \x01(\tR\x0eSubscriptionId\x12\x14\n" +
+	"\x05Owner\x18\x04 \x01(\tR\x05Owner*8\n" +
 	"\x17EventGenerationDelivery\x12\x11\n" +
 	"\rCompatibility\x10\x00\x12\n" +
 	"\n" +
-	"\x06Pinned\x10\x012\xd0\x05\n" +
+	"\x06Pinned\x10\x01*I\n" +
+	" EventStoreSubscriptionConstraint\x12\r\n" +
+	"\tNamedTags\x10\x00\x12\x16\n" +
+	"\x12GenerationDelivery\x10\x01*\xd2\x01\n" +
+	")EventStoreSubscriptionContributionRefusal\x12\b\n" +
+	"\x04None\x10\x00\x12\x13\n" +
+	"\x0fNotYetAvailable\x10\x01\x12\x19\n" +
+	"\x15KernelOwnedEventStore\x10\x02\x12\x10\n" +
+	"\fInvalidOwner\x10\x03\x12\x13\n" +
+	"\x0fIdentifierInUse\x10\x04\x12\x0f\n" +
+	"\vConstrained\x10\x05\x12\x12\n" +
+	"\x0eConflictingPin\x10\x06\x12\r\n" +
+	"\tContended\x10\a\x12\x10\n" +
+	"\fNoEventTypes\x10\b*T\n" +
+	"'EventStoreSubscriptionWithdrawalOutcome\x12\v\n" +
+	"\aChanged\x10\x00\x12\r\n" +
+	"\tWithdrawn\x10\x01\x12\r\n" +
+	"\tNotActive\x10\x02*P\n" +
+	"\x18ValidationResultSeverity\x12\v\n" +
+	"\aUnknown\x10\x00\x12\x0f\n" +
+	"\vInformation\x10\x01\x12\v\n" +
+	"\aWarning\x10\x02\x12\t\n" +
+	"\x05Error\x10\x032\xcd\x04\n" +
+	"#EventStoreSubscriptionContributions\x12\x89\x02\n" +
+	"\"ContributeToEventStoreSubscription\x12i.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionRequest\x1ax.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse\x12\x99\x02\n" +
+	"*WithdrawEventStoreSubscriptionContribution\x12q.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscriptionContributionRequest\x1ax.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse2\xee\b\n" +
 	"\x17EventStoreSubscriptions\x12y\n" +
-	"\x03Add\x12Z.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions\x1a\x16.google.protobuf.Empty\x12\xe3\x01\n" +
+	"\x03Add\x12Z.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions\x1a\x16.google.protobuf.Empty\x12\xcc\x01\n" +
+	"\x10AddWithRevisions\x12Z.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions\x1a\\.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscriptions\x12\xe3\x01\n" +
 	"\x10GetSubscriptions\x12a.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.GetEventStoreSubscriptionsRequest\x1al.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition\x12\x7f\n" +
 	"\x06Remove\x12].Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.RemoveEventStoreSubscriptions\x1a\x16.google.protobuf.Empty\x12\xd2\x01\n" +
-	"\x0eWaitUntilReady\x12^.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WaitForEventStoreSubscriptions\x1a`.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionsReadinessB\xd9\x03\n" +
+	"\x0eWaitUntilReady\x12^.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WaitForEventStoreSubscriptions\x1a`.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionsReadiness\x12\xcc\x01\n" +
+	"\bWithdraw\x12^.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscription\x1a`.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawalB\xd9\x03\n" +
 	"Bcom.Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptionsB'ObservationEventstoresubscriptionsProtoP\x01ZLgithub.com/cratis/chronicle.go/contracts/observation/eventstoresubscriptions\xa2\x02\x05CCCOE\xaa\x02>Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions\xca\x02>Cratis\\Chronicle\\Contracts\\Observation\\EventStoreSubscriptions\xe2\x02JCratis\\Chronicle\\Contracts\\Observation\\EventStoreSubscriptions\\GPBMetadata\xea\x02BCratis::Chronicle::Contracts::Observation::EventStoreSubscriptionsb\x06proto3"
 
 var (
@@ -624,40 +1588,77 @@ func file_observation_eventstoresubscriptions_proto_rawDescGZIP() []byte {
 	return file_observation_eventstoresubscriptions_proto_rawDescData
 }
 
-var file_observation_eventstoresubscriptions_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_observation_eventstoresubscriptions_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_observation_eventstoresubscriptions_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_observation_eventstoresubscriptions_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
 var file_observation_eventstoresubscriptions_proto_goTypes = []any{
-	(EventGenerationDelivery)(0),                         // 0: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDelivery
-	(*AddEventStoreSubscriptions)(nil),                   // 1: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions
-	(*EventStoreSubscriptionDefinition)(nil),             // 2: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition
-	(*EventStoreSubscriptionsReadiness)(nil),             // 3: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionsReadiness
-	(*EventType)(nil),                                    // 4: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventType
-	(*GetEventStoreSubscriptionsRequest)(nil),            // 5: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.GetEventStoreSubscriptionsRequest
-	(*IEnumerable_EventStoreSubscriptionDefinition)(nil), // 6: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition
-	(*NamedTag)(nil),                                     // 7: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTag
-	(*RemoveEventStoreSubscriptions)(nil),                // 8: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.RemoveEventStoreSubscriptions
-	(*WaitForEventStoreSubscriptions)(nil),               // 9: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WaitForEventStoreSubscriptions
-	(*emptypb.Empty)(nil),                                // 10: google.protobuf.Empty
+	(EventGenerationDelivery)(0),                                     // 0: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDelivery
+	(EventStoreSubscriptionConstraint)(0),                            // 1: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionConstraint
+	(EventStoreSubscriptionContributionRefusal)(0),                   // 2: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributionRefusal
+	(EventStoreSubscriptionWithdrawalOutcome)(0),                     // 3: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawalOutcome
+	(ValidationResultSeverity)(0),                                    // 4: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResultSeverity
+	(*AddEventStoreSubscriptions)(nil),                               // 5: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions
+	(*AddedEventStoreSubscription)(nil),                              // 6: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscription
+	(*AddedEventStoreSubscriptions)(nil),                             // 7: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscriptions
+	(*CommandResult_ContributeToEventStoreSubscriptionResponse)(nil), // 8: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse
+	(*ContributeToEventStoreSubscriptionRequest)(nil),                // 9: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionRequest
+	(*ContributeToEventStoreSubscriptionResponse)(nil),               // 10: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionResponse
+	(*EventStoreSubscriptionDefinition)(nil),                         // 11: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition
+	(*EventStoreSubscriptionRevision)(nil),                           // 12: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevision
+	(*EventStoreSubscriptionWithdrawal)(nil),                         // 13: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawal
+	(*EventStoreSubscriptionsReadiness)(nil),                         // 14: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionsReadiness
+	(*EventType)(nil),                                                // 15: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventType
+	(*GetEventStoreSubscriptionsRequest)(nil),                        // 16: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.GetEventStoreSubscriptionsRequest
+	(*IEnumerable_EventStoreSubscriptionDefinition)(nil),             // 17: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition
+	(*NamedTag)(nil),                                                 // 18: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTag
+	(*RemoveEventStoreSubscriptions)(nil),                            // 19: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.RemoveEventStoreSubscriptions
+	(*ValidationResult)(nil),                                         // 20: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResult
+	(*WaitForEventStoreSubscriptions)(nil),                           // 21: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WaitForEventStoreSubscriptions
+	(*WithdrawEventStoreSubscription)(nil),                           // 22: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscription
+	(*WithdrawEventStoreSubscriptionContributionRequest)(nil),        // 23: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscriptionContributionRequest
+	(*bcl.Guid)(nil),                                                 // 24: bcl.Guid
+	(*emptypb.Empty)(nil),                                            // 25: google.protobuf.Empty
 }
 var file_observation_eventstoresubscriptions_proto_depIdxs = []int32{
-	2,  // 0: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions.Subscriptions:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition
-	4,  // 1: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventType
-	0,  // 2: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDelivery
-	7,  // 3: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTag
-	2,  // 4: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition.items:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition
-	1,  // 5: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Add:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions
-	5,  // 6: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.GetSubscriptions:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.GetEventStoreSubscriptionsRequest
-	8,  // 7: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Remove:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.RemoveEventStoreSubscriptions
-	9,  // 8: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.WaitUntilReady:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WaitForEventStoreSubscriptions
-	10, // 9: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Add:output_type -> google.protobuf.Empty
-	6,  // 10: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.GetSubscriptions:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition
-	10, // 11: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Remove:output_type -> google.protobuf.Empty
-	3,  // 12: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.WaitUntilReady:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionsReadiness
-	9,  // [9:13] is the sub-list for method output_type
-	5,  // [5:9] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	11, // 0: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions.Subscriptions:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition
+	12, // 1: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscription.Revision:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevision
+	6,  // 2: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscriptions.Subscriptions:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscription
+	24, // 3: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse.CorrelationId:type_name -> bcl.Guid
+	20, // 4: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResult
+	10, // 5: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse.Response:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionResponse
+	15, // 6: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionRequest.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventType
+	0,  // 7: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionRequest.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDelivery
+	18, // 8: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTag
+	2,  // 9: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionResponse.Refusal:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributionRefusal
+	1,  // 10: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionResponse.Constraints:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionConstraint
+	15, // 11: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventType
+	0,  // 12: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventGenerationDelivery
+	18, // 13: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition.NamedTags:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.NamedTag
+	3,  // 14: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawal.Outcome:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawalOutcome
+	12, // 15: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawal.Current:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevision
+	11, // 16: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition.items:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionDefinition
+	4,  // 17: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ValidationResultSeverity
+	12, // 18: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscription.Revision:type_name -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionRevision
+	9,  // 19: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions.ContributeToEventStoreSubscription:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.ContributeToEventStoreSubscriptionRequest
+	23, // 20: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions.WithdrawEventStoreSubscriptionContribution:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscriptionContributionRequest
+	5,  // 21: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Add:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions
+	5,  // 22: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.AddWithRevisions:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddEventStoreSubscriptions
+	16, // 23: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.GetSubscriptions:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.GetEventStoreSubscriptionsRequest
+	19, // 24: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Remove:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.RemoveEventStoreSubscriptions
+	21, // 25: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.WaitUntilReady:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WaitForEventStoreSubscriptions
+	22, // 26: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Withdraw:input_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.WithdrawEventStoreSubscription
+	8,  // 27: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions.ContributeToEventStoreSubscription:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse
+	8,  // 28: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionContributions.WithdrawEventStoreSubscriptionContribution:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.CommandResult_ContributeToEventStoreSubscriptionResponse
+	25, // 29: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Add:output_type -> google.protobuf.Empty
+	7,  // 30: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.AddWithRevisions:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.AddedEventStoreSubscriptions
+	17, // 31: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.GetSubscriptions:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.IEnumerable_EventStoreSubscriptionDefinition
+	25, // 32: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Remove:output_type -> google.protobuf.Empty
+	14, // 33: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.WaitUntilReady:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionsReadiness
+	13, // 34: Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptions.Withdraw:output_type -> Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions.EventStoreSubscriptionWithdrawal
+	27, // [27:35] is the sub-list for method output_type
+	19, // [19:27] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_observation_eventstoresubscriptions_proto_init() }
@@ -670,10 +1671,10 @@ func file_observation_eventstoresubscriptions_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_observation_eventstoresubscriptions_proto_rawDesc), len(file_observation_eventstoresubscriptions_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   9,
+			NumEnums:      5,
+			NumMessages:   19,
 			NumExtensions: 0,
-			NumServices:   1,
+			NumServices:   2,
 		},
 		GoTypes:           file_observation_eventstoresubscriptions_proto_goTypes,
 		DependencyIndexes: file_observation_eventstoresubscriptions_proto_depIdxs,
