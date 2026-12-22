@@ -11,6 +11,7 @@ import (
 
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
 	"github.com/google/uuid"
 )
@@ -50,6 +51,8 @@ func validateGuidDictionaryRoot(d *definition) error {
 	switch {
 	case d.variant != nil, len(d.joins) != 0, len(d.children) != 0, len(d.nested) != 0:
 		return guidDictionaryUnsupported("models do not support variants, joins or child mappings")
+	case d.model.Sink().Type != readmodels.MongoDB:
+		return guidDictionaryUnsupported("models require the MongoDB sink")
 	case d.passive, d.subscribesAll, len(d.all) != 0, d.initialState != "{}":
 		return guidDictionaryUnsupported("models require an ordinary materialized root projection")
 	default:
@@ -100,7 +103,7 @@ func validateGuidDictionaryAutoMap(event events.Descriptor, sources []serializat
 }
 
 func validateGuidDictionarySource(event events.Descriptor, source serialization.Field) error {
-	if !exactGuidDictionaryField(source) || len(source.Index) != 1 || source.Name != source.Path {
+	if !exactGuidDictionaryField(source) || len(source.Index) != 1 || source.Name != source.Path || strings.Contains(source.Name, ".") {
 		return guidDictionaryUnsupported("source must be a direct map[uuid.UUID]string property")
 	}
 	if guidDictionaryOmitted(event.GoType(), source.Index) {
