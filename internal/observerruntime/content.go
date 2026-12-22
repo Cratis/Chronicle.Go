@@ -54,7 +54,7 @@ func observerGenerationContent(catalog *events.Catalog, descriptor events.Descri
 		return ec, nil, err
 	}
 	generational, ok := appended.GenerationalContent[target]
-	if protected && (!appended.GenerationRelease(descriptor.Ref()).Verified() || delivery == events.Pinned || !ok) {
+	if protected && (!appended.HasGenerationRelease(descriptor.Ref()) || delivery == events.Pinned || !ok) {
 		return ec, nil, fmt.Errorf("%w: protected non-current observer generation", faults.ErrUnsupported)
 	}
 	if delivery == events.Pinned {

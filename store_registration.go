@@ -33,9 +33,29 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 		err := need.Refusal()
 		return []ArtifactRegistration{{Name: "constraints", Failure: err}}, err
 	}
+	if need := kernelcapability.NeedProtectedGenerations; !need.Satisfied(g.capabilities) {
+		if artifact := s.generationReleaseArtifact(root); artifact != "" {
+			err := need.Refusal()
+			return []ArtifactRegistration{{Name: artifact, Failure: err}}, err
+		}
+	}
 	full, release := s.joinDefinitionPass(g, root)
 	defer release()
 	return runStages(ctx, append(s.catalogStages(g), s.definitionRegistrationStages(g, root, full)...))
+}
+
+func (s *EventStore) generationReleaseArtifact(root *definitionRoot) string {
+	for _, plan := range s.reactorPlansFor(root) {
+		if plan.RequiresGenerationRelease() {
+			return "reactors"
+		}
+	}
+	for _, plan := range s.reducerPlansFor(root) {
+		if plan.RequiresGenerationRelease() && !plan.IsPassive() {
+			return "reducers"
+		}
+	}
+	return ""
 }
 
 // catalogStages ensures the store and namespace and registers the event types.

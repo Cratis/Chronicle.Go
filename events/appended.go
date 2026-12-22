@@ -58,15 +58,15 @@ func (a Appended) WithGenerationRelease(proof kernelcapability.GenerationRelease
 	return a
 }
 
-// GenerationRelease returns SDK-internal evidence for an unchanged alternate
-// representation whose event type and generation were registered by the client.
-func (a Appended) GenerationRelease(ref TypeRef) kernelcapability.GenerationRelease {
+// HasGenerationRelease reports whether this unchanged alternate representation
+// was released for an event type and generation registered by the client.
+func (a Appended) HasGenerationRelease(ref TypeRef) bool {
 	if a.release != nil && a.release.delivered == a.Context.EventType && ref.ID == a.Context.EventType.ID {
 		if digest, ok := a.release.content[ref.Generation]; ok && digest == sha256.Sum256(a.GenerationalContent[ref.Generation]) {
-			return a.release.proof
+			return a.release.proof.Verified()
 		}
 	}
-	return kernelcapability.GenerationRelease{}
+	return false
 }
 
 // UnmarshalJSON decodes the public fields without trusting any release evidence,

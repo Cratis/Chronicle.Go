@@ -17,6 +17,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/diagnostics"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/metadata"
 	"github.com/cratis/chronicle.go/observation"
 	"github.com/cratis/chronicle.go/reducers"
@@ -33,6 +34,8 @@ type Reducer struct {
 	// EventTypes is the complete frozen catalog for identity-wide protection
 	// checks. Install before Run; generation mismatches fail closed without it.
 	EventTypes *events.Catalog
+	// GenerationRelease is the release evidence for this stream only. Install before Run.
+	GenerationRelease kernelcapability.GenerationRelease
 	// OnChange receives successful local folds before kernel acknowledgement.
 	// Install before Run. It must not block or call user code.
 	OnChange func(string, json.RawMessage)
@@ -45,6 +48,9 @@ type Reducer struct {
 // duplex protocol has no registration acknowledgement beyond a successful send.
 // Failures to open or register are StreamErrors.
 func OpenReducer(ctx context.Context, conn grpc.ClientConnInterface, connectionID string, store metadata.StoreName, namespace metadata.Namespace, plan *reducers.Plan) (*Reducer, error) {
+	if plan.RequiresGenerationRelease() {
+		ctx = kernelcapability.With(ctx, kernelcapability.NeedProtectedGenerations)
+	}
 	stream, err := contracts.NewReducersClient(conn).Observe(ctx)
 	if err != nil {
 		return nil, streamError(err)
@@ -62,6 +68,9 @@ func OpenReducer(ctx context.Context, conn grpc.ClientConnInterface, connectionI
 // Run processes one complete fold and cleanup before acknowledging it. Replay
 // notifications run serially in fresh scopes and have no result handshake.
 func (r *Reducer) Run(ctx context.Context) error {
+	if r.plan.RequiresGenerationRelease() && !r.GenerationRelease.Verified() {
+		return kernelcapability.NeedProtectedGenerations.Refusal()
+	}
 	return runStream(ctx, r.stream.Recv, r.OnDelivered, func(ctx context.Context, operation *contracts.ReduceOperationMessage) (*contracts.ReducerResult, error) {
 		if operation.ReplayState != contracts.ReplayState_REPLAY_STATE_None {
 			var state reducers.ReplayState
@@ -272,6 +281,7 @@ func (r *Reducer) decode(appended *contracts.AppendedEvent) (reducers.Event, err
 	for generation, content := range appended.GenerationalContent {
 		generations[events.Generation(generation)] = json.RawMessage(content)
 	}
-	ec, value, err := decodeContent(r.EventTypes, descriptor, events.Appended{Context: ec, Content: json.RawMessage(appended.Content), GenerationalContent: generations}, r.plan.GenerationDelivery())
+	content := (events.Appended{Context: ec, Content: json.RawMessage(appended.Content), GenerationalContent: generations}).WithGenerationRelease(r.GenerationRelease, r.EventTypes)
+	ec, value, err := decodeContent(r.EventTypes, descriptor, content, r.plan.GenerationDelivery())
 	return reducers.Event{Content: value, Context: ec}, err
 }

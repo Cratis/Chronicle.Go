@@ -148,8 +148,9 @@ For reactor and reducer delivery, `Context.EventType.Generation` identifies the
 delivered representation, while `Context.AppendedGeneration` preserves the
 original append generation. Zero means unknown for older persisted events; it is
 not inferred from the delivered generation. Revision can change the delivered
-representation without changing the original append generation. Existing
-protected-generation refusals remain in force in both modes.
+representation without changing the original append generation. For a protected
+identity, Compatibility decodes a mismatched delivery only when it contains the
+verified alternate. Pinned refuses a protected mismatch even on a fixed kernel.
 
 Historical backfill runs asynchronously in the kernel: registration readiness
 is not a backfill barrier. When upgrading an existing store, wait for historical
@@ -186,7 +187,12 @@ identities with **no protected registered generation** are unaffected. A protect
 sibling generation makes the requirement apply even when the requested schema is
 unprotected.
 
-Historical-generation reactor or reducer registration still returns `ErrUnsupported`.
+A reactor or streaming reducer that subscribes to a historical generation of a
+protected identity requires the same kernel support and inline registration.
+The SDK refuses registration on an old or unknown kernel before opening the
+stream, and checks every reconnect. A current-generation observer can still
+open on an older kernel; an unverified protected mismatch will not invoke its
+handler. Passive reducers use the read rules above.
 
 A current-generation reactor or reducer for a protected identity still compiles,
 but **fails at dispatch** if an event appended at an older generation arrives.

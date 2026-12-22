@@ -37,18 +37,19 @@ type fold struct {
 // Plan is immutable and safe to share across stores. Compile once per catalog;
 // registration/reconnect never executes constructors or repeats discovery.
 type Plan struct {
-	declaration Declaration
-	sourceStore string
-	model       readmodels.Descriptor
-	factory     artifacts.Constructor
-	services    ScopeFactory
-	folds       map[events.TypeID]fold
-	descriptors map[events.TypeID]events.Descriptor
-	ordered     []events.TypeRef
-	shadows     []Shadow
-	hash        string
-	replay      map[ReplayState]bool
-	batch       *batchFold
+	requiresGenerationRelease bool
+	declaration               Declaration
+	sourceStore               string
+	model                     readmodels.Descriptor
+	factory                   artifacts.Constructor
+	services                  ScopeFactory
+	folds                     map[events.TypeID]fold
+	descriptors               map[events.TypeID]events.Descriptor
+	ordered                   []events.TypeRef
+	shadows                   []Shadow
+	hash                      string
+	replay                    map[ReplayState]bool
+	batch                     *batchFold
 }
 
 // Logger returns the frozen borrowed diagnostic logger. Chronicle never closes it.

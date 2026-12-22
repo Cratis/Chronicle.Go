@@ -58,7 +58,7 @@ func generationContent(catalog *Catalog, descriptor Descriptor, appended Appende
 		return nil, false, err
 	}
 	// Alternate bytes are not safe to decode without evidence of kernel release.
-	if protected && !appended.GenerationRelease(descriptor.ref).Verified() {
+	if protected && !appended.HasGenerationRelease(descriptor.ref) {
 		return nil, false, fmt.Errorf("%w: protected alternate-generation event content", faults.ErrUnsupported)
 	}
 	return alternate, protected, nil

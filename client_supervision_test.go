@@ -110,6 +110,13 @@ func (k *supervisedKernel) FromSequenceNumber(ctx context.Context, request *sequ
 	return k.readFrom(), nil
 }
 
+func (k *supervisedKernel) ForEventSourceIdAndEventTypes(ctx context.Context, request *sequences.ForEventSourceIdAndEventTypesRequest) (*sequences.QueryResult_IEnumerable_AppendedEventResponse, error) {
+	if k.readFrom == nil {
+		return k.lifecycleKernel.ForEventSourceIdAndEventTypes(ctx, request)
+	}
+	return k.readFrom(), nil
+}
+
 func (k *supervisedKernel) Append(ctx context.Context, r *sequences.AppendRequest) (*sequences.CommandResult_AppendResponse, error) {
 	k.appends.Add(1)
 	if k.appendCall != nil {

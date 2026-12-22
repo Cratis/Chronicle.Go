@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"sync/atomic"
 	"testing"
 
 	"github.com/cratis/chronicle.go/compliance"
@@ -234,5 +235,42 @@ func TestReducerSnapshotsRefuseProtectedContributions(t *testing.T) {
 	}
 	if result, err := service.GetSnapshots(t.Context(), model.Identifier(), snapshotSource); result != nil || !errors.Is(err, ErrUnsupported) {
 		t.Fatalf("expected no contributions and ErrUnsupported, got %d snapshots, %v", len(result), err)
+	}
+}
+
+func TestFixedKernelReleasesPassiveFoldButNotProtectedSnapshots(t *testing.T) {
+	r := generationReleaseRegistry(t)
+	model, err := RegisterReadModel[FoldTotal](r)
+	if err != nil {
+		t.Fatal("could not declare model")
+	}
+	var calls int
+	if err := RegisterReducerHandlers(r, model, "protected-fold", []reducers.Handler{
+		reducers.On(func(_ context.Context, e generationReleasePrevious, _ *FoldTotal, _ events.Context) (*FoldTotal, error) {
+			calls++
+			if e.Value != "alternate" {
+				return nil, errors.New("unexpected historical representation")
+			}
+			return &FoldTotal{Amount: 1}, nil
+		}),
+	}, reducers.Passive()); err != nil {
+		t.Fatal("could not declare passive fold")
+	}
+	f := newReconnectFixture(t, &supervisedKernel{readModels: countingReadModels{registrations: new(atomic.Int32)}, readFrom: func() *sequences.QueryResult_IEnumerable_AppendedEventResponse {
+		response := generationReleaseRead()
+		response.Data[0].Context.EventSourceId = string(snapshotSource)
+		return response
+	}}, "19.181.3", WithRegistry(r))
+	store, err := f.client.EventStore(f.ctx, "store")
+	if err != nil {
+		t.Fatal("could not register store")
+	}
+	reader := readmodels.For(store.ReadModels(), model)
+	result, err := reader.Get(f.ctx, snapshotSource)
+	if err != nil || !result.Exists || calls != 1 {
+		t.Fatal("passive fold did not receive the released alternate")
+	}
+	if snapshots, err := reader.GetSnapshots(f.ctx, snapshotSource); !errors.Is(err, ErrUnsupported) || len(snapshots) != 0 || calls != 1 {
+		t.Fatal("protected contributions must still be refused before folding")
 	}
 }
