@@ -13,6 +13,7 @@ import (
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/wire"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )
 
@@ -146,7 +147,10 @@ func (m *MaterializedService) GetInstances(ctx context.Context, model Identifier
 		return nil, err
 	}
 	p := calculatePaging(window)
-	response, err := m.service.materialized.GetInstances(ctx, &contracts.GetInstancesRequest{EventStore: string(m.service.store), Namespace: string(m.service.namespace), ReadModel: string(model), Page: p.page, PageSize: p.size})
+	request := &contracts.GetInstancesRequest{EventStore: string(m.service.store), Namespace: string(m.service.namespace), ReadModel: string(model), Page: p.page, PageSize: p.size}
+	response, err := retryRead(ctx, true, func(options ...grpc.CallOption) (*contracts.GetInstancesResponse, error) {
+		return m.service.materialized.GetInstances(ctx, request, options...)
+	})
 	if err != nil {
 		return nil, wire.RPCError(err)
 	}

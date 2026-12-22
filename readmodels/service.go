@@ -196,7 +196,11 @@ func (s *Service) releasePassiveValue(ctx context.Context, d Descriptor, value j
 // getInstance reads and checks raw protocol shape only. Its caller must admit
 // the release route and validate the final representation before publication.
 func (s *Service) getInstance(ctx context.Context, d Descriptor, key Key, session string) (Instance[json.RawMessage], error) {
-	response, err := s.client.GetInstanceByKey(ctx, &contracts.GetInstanceByKeyRequest{EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()), EventSequenceId: string(d.EventSequence()), ReadModelKey: string(key), SessionId: session})
+	request := &contracts.GetInstanceByKeyRequest{EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()), EventSequenceId: string(d.EventSequence()), ReadModelKey: string(key), SessionId: session}
+	// A session read can hydrate state, unlike a session-free read.
+	response, err := retryRead(ctx, session == "", func(options ...grpc.CallOption) (*contracts.GetInstanceByKeyResponse, error) {
+		return s.client.GetInstanceByKey(ctx, request, options...)
+	})
 	if err != nil {
 		return Instance[json.RawMessage]{}, wire.RPCError(err)
 	}

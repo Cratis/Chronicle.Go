@@ -49,6 +49,8 @@ For raw reads, call `store.ReadModels().Get(ctx, model.Identifier(), key)`. It r
 
 Reads require a declaration in the service catalog. A typed reader also requires the exact declaration retained from registration, not a separately constructed equivalent. Unknown/foreign declarations return `ErrNotRegistered`. Materialized reads are eventually consistent; neither `LastHandled` nor a session is a concurrency-protection token.
 
+The Go client retries gRPC `Unavailable` for session-free reads by key, `GetAll` collection reads, and one-shot materialized windows. It makes at most five attempts, honoring a valid `retry-after` trailer or using jittered backoff. The waits total at most ten seconds, and the client returns the last `Unavailable` without waiting if the next delay would reach the caller's deadline or exceed the wait budget. Cancellation interrupts the wait. Session reads, streams, and writes are not retried by this policy.
+
 ## Registration reference
 
 `RegisterReadModel[T](registry, options...)` returns `(readmodels.Model[T], error)`. `T` must be a named, non-pointer struct supported by the shared [serialization contract](../events/event-types.md). Unsupported shapes and conflicting protection tags fail before network I/O.
