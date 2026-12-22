@@ -35,6 +35,7 @@ func TestMain(m *testing.M) {
 }
 
 func TestGeneratedRegistrationsMatchGoldenAndAreRemovedWhenUnmarked(t *testing.T) {
+	skipUnderRace(t)
 	t.Parallel()
 	golden := read(t, filepath.Join(toolsDir, registrationFixture, generatedFile))
 	generate(t, chroniclegen.Config{Dir: toolsDir, Patterns: []string{registrationFixture}, Check: true})
@@ -66,6 +67,7 @@ func TestGeneratedRegistrationsMatchGoldenAndAreRemovedWhenUnmarked(t *testing.T
 }
 
 func TestCheckLeavesStaleOutputForGenerationToRepair(t *testing.T) {
+	skipUnderRace(t)
 	t.Parallel()
 	dir := copyRegistrations(t)
 	path := filepath.Join(dir, generatedFile)
@@ -83,6 +85,16 @@ func TestCheckLeavesStaleOutputForGenerationToRepair(t *testing.T) {
 	generate(t, chroniclegen.Config{Dir: dir})
 	if got, want := read(t, path), read(t, filepath.Join(toolsDir, registrationFixture, generatedFile)); !bytes.Equal(got, want) {
 		t.Fatalf("generation did not repair stale output:\n%s", got)
+	}
+}
+
+// skipUnderRace leaves out tests that spend their time in the go command or in
+// type-checking every dependency from source. The generator starts no goroutines,
+// so the race detector only makes them slow. Ordinary test runs still include them.
+func skipUnderRace(t *testing.T) {
+	t.Helper()
+	if raceEnabled {
+		t.Skip("covered by test runs without the race detector")
 	}
 }
 
