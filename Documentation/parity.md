@@ -713,7 +713,7 @@ Wire definitions use the pinned 19.32.3 protobuf contracts. See the
 | Protected generations / kernel `Core/EventSequences/Migrations`, `Core/Events/EventCompliance.cs` at `v19.240.0` | **Partial**: migrations of PII/encrypted events register and transform plaintext (Chronicle#4456, fixed in 19.32.2); since 19.181.3 every generation is released on reads ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)) | `TestKernelProtectedEventGenerationMigrationProfile`: historical upcast, current append, projection replay and erasure are correct, and the raw `GenerationalContent` of other generations is released before erasure and has its personal data emptied after it. The SDK accepts protected alternates from reads with verified release evidence only; historical protected observers also require a verified kernel and inline registration; documented in the [evolution guide](events/evolution.md#protected-events-across-generations) |
 
 Go does not send defaults for fields added in place to a registered generation
-(TODO-ISSUE). Where the kernel supports in-place additions, a new string, list,
+([#246](https://github.com/Cratis/Chronicle.Go/issues/246)). Where the kernel supports in-place additions, a new string, list,
 or object field must have a nullable schema; otherwise, use a new generation.
 See the [evolution guide](events/evolution.md).
 
