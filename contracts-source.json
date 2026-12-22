@@ -1,7 +1,7 @@
 {
   "repository": "Cratis/Chronicle",
-  "version": "19.268.0",
-  "commit": "2b2ab8e915bc4cbc79ffcc4cd71bd76b5dab154b",
+  "version": "19.268.1",
+  "commit": "876858e31031188cd90c86857b2e3c179db85f9c",
   "sourcePath": "Source/Kernel/Protobuf",
   "tools": {
     "buf": "1.73.0",
