@@ -5,12 +5,10 @@ package reducers_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"github.com/cratis/chronicle.go/compliance"
 	"github.com/cratis/chronicle.go/events"
-	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/observation"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/reducers"
@@ -29,13 +27,13 @@ func TestReducerGenerationAdmission(t *testing.T) {
 	for _, tc := range []struct {
 		name                                            string
 		currentProtected, previousProtected, historical bool
-		wantErr                                         error
+		requiresRelease                                 bool
 	}{
-		{"protected historical", true, true, true, faults.ErrUnsupported},
-		{"current protection alone", true, false, true, faults.ErrUnsupported},
-		{"historical protection alone", false, true, true, faults.ErrUnsupported},
-		{"plain historical", false, false, true, nil},
-		{"protected current", true, true, false, nil},
+		{"protected historical", true, true, true, true},
+		{"current protection alone", true, false, true, true},
+		{"historical protection alone", false, true, true, true},
+		{"plain historical", false, false, true, false},
+		{"protected current", true, true, false, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			catalog := reducerGenerationCatalog(t, tc.currentProtected, tc.previousProtected)
@@ -53,12 +51,12 @@ func TestReducerGenerationAdmission(t *testing.T) {
 				t.Fatal(err)
 			}
 			plan, err := reducers.Compile(declaration, catalog, models, nil)
-			assertReducerGenerationAdmission(t, plan, err, tc.wantErr)
+			assertReducerGenerationAdmission(t, plan, err, tc.requiresRelease)
 		})
 	}
 }
 
-func TestReducerHistoricalDiscoveryAndBatchRefuseBeforeActivation(t *testing.T) {
+func TestReducerHistoricalDiscoveryAndBatchRequireReleaseWithoutActivation(t *testing.T) {
 	catalog := reducerGenerationCatalog(t, true, false)
 	model, models := generationModels(t)
 	factory := func() HistoricalFold { t.Fatal("constructor called"); return HistoricalFold{} }
@@ -76,30 +74,18 @@ func TestReducerHistoricalDiscoveryAndBatchRefuseBeforeActivation(t *testing.T) 
 	for _, declaration := range []reducers.Declaration{discovered, batch} {
 		t.Run(string(declaration.Identifier()), func(t *testing.T) {
 			plan, err := reducers.Compile(declaration, catalog, models, nil)
-			if !errors.Is(err, faults.ErrUnsupported) || plan != nil {
-				t.Fatalf("compile = %v, %v", plan, err)
-			}
+			assertReducerGenerationAdmission(t, plan, err, true)
 		})
 	}
 }
 
-func assertReducerGenerationAdmission(t *testing.T, plan *reducers.Plan, err, wantErr error) {
+func assertReducerGenerationAdmission(t *testing.T, plan *reducers.Plan, err error, requiresRelease bool) {
 	t.Helper()
-	if !errors.Is(err, wantErr) {
-		t.Fatalf("compile = %v", err)
+	if err != nil || plan == nil {
+		t.Fatal("expected a compiled plan", err)
 	}
-	if wantErr == nil {
-		return
-	}
-	if plan != nil {
-		t.Fatalf("refused plan = %v", plan)
-	}
-	var detail *reducers.DeclarationError
-	if !errors.As(err, &detail) {
-		t.Fatalf("declaration error = %v", err)
-	}
-	if detail.Reducer != "generation" {
-		t.Fatalf("reducer = %v", detail.Reducer)
+	if plan.RequiresGenerationRelease() != requiresRelease {
+		t.Fatal("unexpected protected generation requirement")
 	}
 }
 

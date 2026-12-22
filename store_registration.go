@@ -33,9 +33,36 @@ func (s *EventStore) registerStages(ctx context.Context, g *generation, root *de
 		err := need.Refusal()
 		return []ArtifactRegistration{{Name: "constraints", Failure: err}}, err
 	}
+	if need := kernelcapability.NeedProtectedGenerations; !need.Satisfied(g.capabilities) {
+		err := need.Refusal()
+		if artifact := s.refuseProtectedGenerationPlans(g, root, err); artifact != "" {
+			return []ArtifactRegistration{{Name: artifact, Failure: err}}, err
+		}
+	}
 	full, release := s.joinDefinitionPass(g, root)
 	defer release()
 	return runStages(ctx, append(s.catalogStages(g), s.definitionRegistrationStages(g, root, full)...))
+}
+
+// Capability refusal precedes dispatch, so it is definitive for pending
+// additions. Established plans still fail closed and are not rolled back.
+func (s *EventStore) refuseProtectedGenerationPlans(g *generation, root *definitionRoot, err error) string {
+	var artifact string
+	for _, plan := range s.reducerPlansFor(root) {
+		if !plan.RequiresGenerationRelease() || plan.IsPassive() {
+			continue
+		}
+		artifact = "reducers"
+		s.discardRuntimeStage(g, root, runtimeStage{name: artifact, kind: runtimeReducerKind, id: string(plan.Identifier())}, err)
+	}
+	for _, plan := range s.reactorPlansFor(root) {
+		if !plan.RequiresGenerationRelease() {
+			continue
+		}
+		artifact = "reactors"
+		s.discardRuntimeStage(g, root, runtimeStage{name: artifact, kind: runtimeReactorKind, id: string(plan.Identifier())}, err)
+	}
+	return artifact
 }
 
 // catalogStages ensures the store and namespace and registers the event types.

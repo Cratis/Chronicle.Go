@@ -7,7 +7,9 @@ package observerruntime
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"strconv"
 	"time"
 
@@ -15,7 +17,9 @@ import (
 	contracts "github.com/cratis/chronicle.go/contracts/observation/reactors"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/identities"
+	"github.com/cratis/chronicle.go/internal/diagnostics"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/metadata"
 	"github.com/cratis/chronicle.go/observation"
@@ -35,6 +39,8 @@ type Reactor struct {
 	// EventTypes is the complete frozen catalog for identity-wide protection
 	// checks. Install before Run; generation mismatches fail closed without it.
 	EventTypes *events.Catalog
+	// GenerationRelease is the release evidence for this stream only. Install before Run.
+	GenerationRelease kernelcapability.GenerationRelease
 	// OnDelivered runs on the Run goroutine for every message the kernel
 	// delivers. Install before Run. It must not block or call user code.
 	OnDelivered func()
@@ -44,6 +50,9 @@ type Reactor struct {
 // has no registration acknowledgement: success means sent, not kernel acceptance.
 // Failures to open or register are StreamErrors.
 func Open(ctx context.Context, conn grpc.ClientConnInterface, connectionID string, store metadata.StoreName, namespace metadata.Namespace, plan *reactors.Plan, runtime reactors.Runtime) (*Reactor, error) {
+	if plan.RequiresGenerationRelease() {
+		ctx = kernelcapability.With(ctx, kernelcapability.NeedProtectedGenerations)
+	}
 	stream, err := contracts.NewReactorsClient(conn).Observe(ctx)
 	if err != nil {
 		return nil, streamError(err)
@@ -77,6 +86,9 @@ func reactorDefinition(plan *reactors.Plan) *contracts.ReactorDefinition {
 // Run processes batches sequentially until cancellation or stream failure. Effects
 // are never retried here. The kernel controls failure recovery and resume position.
 func (r *Reactor) Run(ctx context.Context) error {
+	if r.plan.RequiresGenerationRelease() && !r.GenerationRelease.Verified() {
+		return kernelcapability.NeedProtectedGenerations.Refusal()
+	}
 	return runStream(ctx, r.stream.Recv, r.OnDelivered, func(ctx context.Context, batch *contracts.EventsToObserve) (*contracts.ReactorResult, error) {
 		if batch.ReplayState != contracts.ReplayState_REPLAY_STATE_None {
 			ctx = reactors.WithBatch(ctx, reactors.Batch{Reactor: r.plan.Identifier(), Store: r.store, Namespace: r.namespace, Sequence: r.plan.EventSequence()})
@@ -101,9 +113,12 @@ func (r *Reactor) handle(ctx context.Context, batch *contracts.EventsToObserve) 
 		}
 		partitions = append(partitions, r.decodePartition(partition.Partition, partition.Events))
 	}
-	ctx = reactors.WithBatch(ctx, reactors.Batch{Reactor: r.plan.Identifier(), Store: r.store, Namespace: r.namespace, Sequence: r.plan.EventSequence()})
-	batchContext := NewBatchContext(string(r.plan.Identifier()), r.store, r.namespace, r.plan.EventSequence(), origin(batch.Origin), partitions, time.Duration(batch.DeliverWithinMilliseconds)*time.Millisecond, paged)
-	outcomes := DispatchReactorPage(ctx, r.plan, partitions, batchContext, r.runtime)
+	outcomes := r.refusedPage(ctx, partitions)
+	if outcomes == nil {
+		ctx = reactors.WithBatch(ctx, reactors.Batch{Reactor: r.plan.Identifier(), Store: r.store, Namespace: r.namespace, Sequence: r.plan.EventSequence()})
+		batchContext := NewBatchContext(string(r.plan.Identifier()), r.store, r.namespace, r.plan.EventSequence(), origin(batch.Origin), partitions, time.Duration(batch.DeliverWithinMilliseconds)*time.Millisecond, paged)
+		outcomes = DispatchReactorPage(ctx, r.plan, partitions, batchContext, r.runtime)
+	}
 	if paged {
 		result = &contracts.ReactorResult{DeliveryId: batch.DeliveryId}
 		for _, outcome := range outcomes {
@@ -118,6 +133,31 @@ func (r *Reactor) handle(ctx context.Context, batch *contracts.EventsToObserve) 
 		result.State = contracts.ObservationState_Failed
 	}
 	return result
+}
+
+// refusedPage settles a page with a release refusal and nothing eligible for
+// handling. Dispatch would otherwise construct the page's shared reactor.
+func (r *Reactor) refusedPage(ctx context.Context, partitions []PagePartition) []PartitionOutcome {
+	var refused bool
+	for _, partition := range partitions {
+		if len(partition.Events) != 0 {
+			return nil
+		}
+		refused = refused || errors.Is(partition.Failed, faults.ErrUnsupported)
+	}
+	if !refused {
+		return nil
+	}
+	outcomes := make([]PartitionOutcome, len(partitions))
+	for i, partition := range partitions {
+		var problems []problem
+		if partition.Failed != nil {
+			problems = []problem{{partition.Partition, partition.FailedAt, contracts.ObservationState_Failed, partition.Failed, 0}}
+			diagnostics.Log(ctx, r.plan.Logger(), slog.LevelError, "reactor partition failed", "reactor", "observe", partition.Failed)
+		}
+		outcomes[i] = settle(partition, problems)
+	}
+	return outcomes
 }
 
 // decodePartition validates and decodes one partition's events, stopping at the
@@ -186,7 +226,8 @@ func (r *Reactor) decode(appended *contracts.AppendedEvent) (events.Context, any
 	for generation, content := range appended.GenerationalContent {
 		generations[events.Generation(generation)] = json.RawMessage(content)
 	}
-	return decodeContent(r.EventTypes, descriptor, events.Appended{Context: ec, Content: json.RawMessage(appended.Content), GenerationalContent: generations}, r.plan.GenerationDelivery())
+	content := (events.Appended{Context: ec, Content: json.RawMessage(appended.Content), GenerationalContent: generations}).WithGenerationRelease(r.GenerationRelease, r.EventTypes)
+	return decodeContent(r.EventTypes, descriptor, content, r.plan.GenerationDelivery())
 }
 
 // ReactorInvocationContext applies the production identity and causation scope.

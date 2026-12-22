@@ -11,6 +11,7 @@ import (
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -31,11 +32,12 @@ func (s *Sequence) ReadSource(ctx context.Context, source events.SourceID, filte
 }
 
 func (s *Sequence) readSource(ctx context.Context, filter ScopeFilter) ([]events.Appended, error) {
+	ctx, receipt := kernelcapability.WithReceipt(ctx, sequences.EventSequences_ForEventSourceIdAndEventTypes_FullMethodName)
 	response, err := s.service.ForEventSourceIdAndEventTypes(ctx, &sequences.ForEventSourceIdAndEventTypesRequest{EventStore: string(s.store), Namespace: string(s.namespace), EventSequenceId: string(s.id), EventSourceId: stringValue(filter.SourceID), EventSourceType: stringValue(filter.SourceType), EventStreamType: stringValue(filter.StreamType), EventStreamId: stringValue(filter.StreamID), EventTypeIds: typeIDs(filter.EventTypes)})
 	if err != nil {
 		return nil, err
 	}
-	return s.readResult(response, 0, filter)
+	return s.readResult(response, 0, filter, receipt.GenerationRelease())
 }
 
 // ReadHistory returns ordered events and a normalized filter/expectation suitable
@@ -73,11 +75,12 @@ func (s *Sequence) ReadFrom(ctx context.Context, from events.SequenceNumber, fil
 	if err != nil {
 		return nil, err
 	}
+	ctx, receipt := kernelcapability.WithReceipt(ctx, sequences.EventSequences_FromSequenceNumber_FullMethodName)
 	response, err := s.service.FromSequenceNumber(ctx, &sequences.FromSequenceNumberRequest{EventStore: string(s.store), Namespace: string(s.namespace), EventSequenceId: string(s.id), FromEventSequenceNumber: uint64(from), EventSourceId: stringValue(normalized.SourceID), EventTypeIds: typeIDs(normalized.EventTypes)})
 	if err != nil {
 		return nil, err
 	}
-	return s.readResult(response, from, normalized)
+	return s.readResult(response, from, normalized, receipt.GenerationRelease())
 }
 
 // Tail returns the greatest matching position and whether one exists. An empty

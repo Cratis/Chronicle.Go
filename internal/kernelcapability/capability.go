@@ -30,6 +30,8 @@ type Capabilities struct {
 	// subject (Chronicle#4561), and metadata beneath maps and on collection-valued
 	// array elements is applied (Chronicle#4551, #4552); all fixed in 19.32.2.
 	ProtectedRelease bool
+	// ProtectedGenerations means the kernel releases each registered generation (Chronicle#4623).
+	ProtectedGenerations bool
 	// ScheduledAppends means the kernel stores events to append at a due time and
 	// delivers them (Chronicle 19.244.0).
 	ScheduledAppends bool
@@ -46,8 +48,9 @@ const ClosesStreamConstraints = "closes-stream-constraints"
 
 // Minimum kernel releases for each capability.
 const (
-	MixedAllReplayVersion   = "19.32.1"
-	ProtectedReleaseVersion = "19.32.2"
+	MixedAllReplayVersion       = "19.32.1"
+	ProtectedReleaseVersion     = "19.32.2"
+	ProtectedGenerationsVersion = "19.181.3"
 	// ScheduledAppendsVersion is the first release with scheduled appends.
 	ScheduledAppendsVersion = "19.244.0"
 	// AppendWithSchedulesVersion is the first release that commits scheduled appends with an append.
@@ -59,9 +62,10 @@ const (
 // any other pre-release only counts when it is newer than the minimum release.
 func FromVersion(version string) Capabilities {
 	return Capabilities{
-		MixedAllReplay:   atLeast(version, MixedAllReplayVersion),
-		ProtectedRelease: atLeast(version, ProtectedReleaseVersion),
-		ScheduledAppends: atLeast(version, ScheduledAppendsVersion),
+		MixedAllReplay:       atLeast(version, MixedAllReplayVersion),
+		ProtectedRelease:     atLeast(version, ProtectedReleaseVersion),
+		ProtectedGenerations: atLeast(version, ProtectedGenerationsVersion),
+		ScheduledAppends:     atLeast(version, ScheduledAppendsVersion),
 
 		AppendWithSchedules: atLeast(version, AppendWithSchedulesVersion),
 	}
@@ -175,6 +179,7 @@ var (
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
 	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
+	NeedProtectedGenerations       = Need{"protected event generation release", ProtectedGenerationsVersion, func(c Capabilities) bool { return c.ProtectedGenerations }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
