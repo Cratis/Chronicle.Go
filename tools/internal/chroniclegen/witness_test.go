@@ -1,5 +1,10 @@
+//go:build !race
+
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+// This file is left out of race builds: its test spends its time in child go
+// processes, which the race detector cannot observe. The ordinary test jobs run it.
 
 package chroniclegen_test
 
