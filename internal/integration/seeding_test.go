@@ -14,7 +14,6 @@ import (
 	"time"
 
 	chronicle "github.com/cratis/chronicle.go"
-	"github.com/cratis/chronicle.go/contracts/observation"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/seeding"
@@ -30,7 +29,8 @@ func TestKernelSeedingRestartReconnectNamespaceIsolationAndObserverVisibility(t 
 	observed := make(chan string, 32)
 	registry := seedRegistry(t, &preparations, observed)
 	client := fixture.client(registry)
-	if _, err := client.EventStore(fixture.ctx, fixture.storeName); err != nil {
+	defaultStore, err := client.EventStore(fixture.ctx, fixture.storeName)
+	if err != nil {
 		t.Fatal(err)
 	}
 	// Prove persistence before considering the known kernel delivery failure.
@@ -39,7 +39,7 @@ func TestKernelSeedingRestartReconnectNamespaceIsolationAndObserverVisibility(t 
 	}
 	// A skipped delivery assertion must not skip restart/reconnect/idempotence.
 	if !t.Run("observer_visibility", func(t *testing.T) {
-		awaitSeedObserver(t, fixture, observed)
+		awaitSeedObserver(t, fixture, defaultStore, observed)
 	}) {
 		return
 	}
@@ -205,7 +205,7 @@ func awaitSeedReconnect(t *testing.T, fixture *kernelFixture, store *chronicle.E
 	}
 }
 
-func awaitSeedObserver(t *testing.T, fixture *kernelFixture, observed <-chan string) {
+func awaitSeedObserver(t *testing.T, fixture *kernelFixture, store *chronicle.EventStore, observed <-chan string) {
 	t.Helper()
 	deadline := time.NewTimer(15 * time.Second)
 	defer deadline.Stop()
@@ -220,19 +220,8 @@ func awaitSeedObserver(t *testing.T, fixture *kernelFixture, observed <-chan str
 		case <-fixture.ctx.Done():
 			t.Fatal("seed not visible to observer", fixture.ctx.Err())
 		case <-deadline.C:
-			info, err := observation.NewObserversClient(fixture.conn).GetObserverInformation(fixture.ctx, &observation.GetObserverInformationRequest{
-				EventStore: string(fixture.storeName), Namespace: string(chronicle.DefaultNamespace), EventSequenceId: "event-log", ObserverId: "seed-observer",
-			})
-			if err != nil {
-				t.Fatal(err)
-			}
-			failures, err := observation.NewFailedPartitionsClient(fixture.conn).GetFailedPartitions(fixture.ctx, &observation.GetFailedPartitionsRequest{
-				EventStore: string(fixture.storeName), Namespace: string(chronicle.DefaultNamespace), ObserverId: "seed-observer",
-			})
-			if err != nil {
-				t.Fatal(err)
-			}
-			t.Fatalf("seed delivery timed out: observed %v, observer %v, failures %v", names, info, failures)
+			logObserverPending(t, fixture, store, "seed-observer")
+			t.Fatalf("seed delivery timed out: observed %v, want Default and two Global events", names)
 		}
 	}
 	slices.Sort(names)

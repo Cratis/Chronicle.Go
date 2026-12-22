@@ -170,6 +170,12 @@ func testKernelDefinitionFactories(t *testing.T, mode string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Name what was still pending if a wait below times out (Chronicle.Go#235).
+	defer func() {
+		if t.Failed() {
+			logObserverPending(t, f, store, "factory-customers")
+		}
+	}()
 	catalog, _, err := client.Catalogs(f.storeName)
 	if err != nil {
 		t.Fatal(err)

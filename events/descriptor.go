@@ -25,6 +25,7 @@ type Descriptor struct {
 	taggedSubject bool
 	subjectFields map[string]bool
 	sourceStore   string
+	visibility    Visibility
 	unique        []Unique
 	removes       []string
 	tombstone     bool
@@ -81,22 +82,25 @@ func (t Type[T]) Descriptor() Descriptor { return t.descriptor }
 // Ref returns the persisted type identity and generation.
 func (t Type[T]) Ref() TypeRef { return t.descriptor.Ref() }
 
-// TypeOption configures an event declaration. Scalar options are last-wins;
-// nil options and invalid final values fail declaration. Tag inputs are copied.
+// TypeOption configures an event declaration. Scalar options are last-wins,
+// except that conflicting visibility options fail. Nil options and invalid final
+// values fail declaration. Tag inputs are copied.
 type TypeOption func(*typeConfig)
 type typeConfig struct {
-	codecs       *serialization.Codecs
-	id           TypeID
-	generation   Generation
-	tags         []Tag
-	sourceStore  string
-	subjectType  reflect.Type
-	subject      func(any) (Subject, bool)
-	unique       []Unique
-	removes      []string
-	tombstone    bool
-	compensation *Descriptor
-	protection   []compliance.Declaration
+	codecs             *serialization.Codecs
+	id                 TypeID
+	generation         Generation
+	tags               []Tag
+	sourceStore        string
+	visibility         Visibility
+	visibilityConflict bool
+	subjectType        reflect.Type
+	subject            func(any) (Subject, bool)
+	unique             []Unique
+	removes            []string
+	tombstone          bool
+	compensation       *Descriptor
+	protection         []compliance.Declaration
 }
 
 // WithCodecs selects an immutable, explicit derived codec set. The last option
@@ -148,7 +152,7 @@ func Define[T any](options ...TypeOption) (Type[T], error) {
 		return Type[T]{}, err
 	}
 	descriptor := Descriptor{typ: typ, ref: TypeRef{ID: config.id, Generation: config.generation}, plan: plan, tags: append([]Tag(nil), config.tags...), subject: config.subject, sourceStore: config.sourceStore,
-		unique: config.unique, removes: config.removes, tombstone: config.tombstone, compensation: config.compensation}
+		unique: config.unique, removes: config.removes, tombstone: config.tombstone, compensation: config.compensation, visibility: config.visibility}
 	descriptor.protection, err = plan.FreezeProtection(config.protection...)
 	if err != nil {
 		return Type[T]{}, err
@@ -185,6 +189,9 @@ func (config typeConfig) validateIdentity() error {
 	}
 	if !config.validTypeRef() {
 		return fmt.Errorf("%w: nonblank comma-free type ID and positive generation required", faults.ErrInvalidConfiguration)
+	}
+	if config.visibilityConflict {
+		return fmt.Errorf("%w: event visibility declared as both public and private", faults.ErrInvalidConfiguration)
 	}
 	return nil
 }
