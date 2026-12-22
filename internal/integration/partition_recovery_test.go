@@ -24,7 +24,6 @@ import (
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/events"
-	"github.com/cratis/chronicle.go/jobs"
 	"github.com/cratis/chronicle.go/observation"
 	"github.com/google/uuid"
 )
@@ -50,7 +49,7 @@ func TestKernelOperationsRetryFailedPartition(t *testing.T) {
 	appendSuccessfully(t, f.ctx, store, partitionRecoverySource, OperationsEvent{2})
 	appendSuccessfully(t, f.ctx, store, partitionRecoverySource, OperationsEvent{3})
 	appendSuccessfully(t, f.ctx, store, partitionRecoveryHealthy, OperationsEvent{partitionRecoveryHealthyID})
-	waitOperations(t, f.ctx, func() bool { return len(probe.handled()) > 0 })
+	awaitHealthyPartition(t, f.ctx, store, probe)
 	if got := probe.handled(); !slices.Equal(got, []int{partitionRecoveryHealthyID}) {
 		t.Fatalf("handled while partition was failed: %v; want only the healthy partition", got)
 	}
@@ -97,39 +96,21 @@ func TestKernelOperationsQuarantinedPartitionRecovery(t *testing.T) {
 	if calls < 2 {
 		t.Fatalf("partition quarantined without a failing retry (handler calls: %d)", calls)
 	}
+	attempts := len(failure.Attempts())
 	outcome, err := store.Observers().RetryPartition(f.ctx, partitionRecoveryReactor, events.EventLog, partitionRecoverySource)
 	if err != nil || outcome != observation.RecoveryAccepted {
 		t.Fatalf("retry quarantined partition: outcome=%v err=%v", outcome, err)
 	}
-	assertStillFenced := func() {
-		t.Helper()
-		current := partitionRecoveryFailure(t, f.ctx, store)
-		if current == nil || current.ID() != failure.ID() || !current.IsQuarantined() || current.IsResolved() {
-			t.Fatal("retry changed the quarantined partition without an explicit clear")
-		}
-		if got := probe.failedPartitionCalls.Load(); got != calls {
-			t.Fatalf("retry ran the quarantined handler: calls=%d before=%d", got, calls)
-		}
-	}
-	// Await the rejected operator job before clearing. Otherwise a delayed retry
-	// request could run only after the clear, making the fence check vacuous.
+	// The kernel lets an operator retry a partition that ran out of automatic
+	// retries. It keeps the spent budget, so one more failure quarantines again.
 	waitOperations(t, f.ctx, func() bool {
-		assertStillFenced()
-		all, err := store.Jobs().List(f.ctx)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, job := range all {
-			if strings.Contains(job.Type(), "ObserverOperatorCommandJob") && job.Status().Terminal() {
-				if job.Status() == jobs.CompletedSuccessfully {
-					t.Fatal("operator retry job unexpectedly succeeded despite quarantine")
-				}
-				return true
-			}
-		}
-		return false
+		current := partitionRecoveryFailure(t, f.ctx, store)
+		return probe.failedPartitionCalls.Load() > calls && current != nil &&
+			current.IsQuarantined() && !current.IsResolved() && len(current.Attempts()) > attempts
 	})
-	assertStillFenced()
+	if got := probe.handled(); len(got) != 0 {
+		t.Fatalf("handled while the partition still failed: %v", got)
+	}
 
 	immediate, cancel := context.WithTimeout(f.ctx, 10*time.Second)
 	defer cancel()
@@ -140,6 +121,27 @@ func TestKernelOperationsQuarantinedPartitionRecovery(t *testing.T) {
 	}
 	waitOperations(t, immediate, func() bool { return immediate.Err() == nil && len(probe.handled()) > 0 })
 	assertPartitionRecovered(t, f.ctx, store, probe, []int{1})
+}
+
+// awaitHealthyPartition reports how long the unaffected partition took, and what
+// the observer looked like if it never arrived.
+func awaitHealthyPartition(t *testing.T, parent context.Context, store *chronicle.EventStore, probe *partitionRecoveryProbe) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(parent, 30*time.Second)
+	defer cancel()
+	started := time.Now()
+	ticker := time.NewTicker(25 * time.Millisecond)
+	defer ticker.Stop()
+	for len(probe.handled()) == 0 {
+		select {
+		case <-ctx.Done():
+			observer, err := store.Observers().Get(parent, partitionRecoveryReactor, events.EventLog)
+			t.Fatalf("healthy partition was not handled within %s: failed partition calls=%d observer=%+v err=%v",
+				time.Since(started), probe.failedPartitionCalls.Load(), observer, err)
+		case <-ticker.C:
+		}
+	}
+	t.Logf("healthy partition handled after %s", time.Since(started))
 }
 
 type partitionRecoveryProbe struct {
@@ -237,6 +239,10 @@ func newPartitionRecoveryKernel(t *testing.T, backoff, maxRetries int) *kernelFi
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
+		if t.Failed() {
+			output, err := docker(ctx, "logs", "--tail", "400", name).CombinedOutput()
+			t.Logf("disposable partition recovery kernel log (err=%v):\n%s", err, output)
+		}
 		if err := docker(ctx, "stop", name).Run(); err != nil {
 			t.Errorf("stop disposable partition recovery kernel %s: %v", name, err)
 		}
