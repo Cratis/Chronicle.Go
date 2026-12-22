@@ -272,6 +272,9 @@ func CompileReadModel(d ReadModelDeclaration, catalog *events.Catalog, models *r
 		}
 		return nil, invalid("None-sink model has no change feed; use Get or GetAll for on-demand reads")
 	}
+	if !d.config.materialized && !model.IsObserverActive() {
+		return nil, invalid("model of an inactive reducer has no change feed")
+	}
 	return p, nil
 }
 

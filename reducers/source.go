@@ -47,6 +47,7 @@ func (p *Plan) ForStore(store string) (*Plan, error) {
 	if err != nil {
 		return nil, err
 	}
+	copy.model = copy.model.WithObserverActive(p.declaration.config.active)
 	copy.hash = copy.fingerprint()
 	return &copy, nil
 }

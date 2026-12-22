@@ -149,6 +149,7 @@ type modelConfig struct {
 	observerExplicit   bool
 	passive            bool
 	observerID         string
+	observerInactive   bool
 	sequence           events.SequenceID
 	sequenceExplicit   bool
 	indexes            []string
