@@ -95,7 +95,7 @@ func TestInMemoryEventStoreAcceptsRegistryWithoutObserverDeliveryOrSeeds(t *test
 
 type memoryProjection struct{ Name string }
 
-func TestInMemoryEventStoreFoldsPassiveReducerAndInterruptsWatch(t *testing.T) {
+func TestInMemoryEventStoreFoldsPassiveReducerAndRefusesWatch(t *testing.T) {
 	registry := eventRegistry(t)
 	model, err := chronicle.RegisterReadModel[Account](registry)
 	requireMemorySuccess(t, err)
@@ -126,8 +126,8 @@ func TestInMemoryEventStoreFoldsPassiveReducerAndInterruptsWatch(t *testing.T) {
 		t.Fatalf("passive collection: %+v", collection)
 	}
 	watch, err := reader.Watch(ctx)
-	if watch != nil || !errors.Is(err, readmodels.ErrInterrupted) || ctx.Err() != nil {
-		t.Fatalf("reducer watch: %v (context: %v)", err, ctx.Err())
+	if watch != nil || !errors.Is(err, chronicle.ErrUnsupported) || ctx.Err() != nil {
+		t.Fatalf("passive reducer watch: %v (context: %v)", err, ctx.Err())
 	}
 }
 
@@ -152,6 +152,10 @@ func TestInMemoryEventStoreFoldsMaterializedReducerOnlyForCountedCollections(t *
 	requireMemorySuccess(t, err)
 	if len(collection.Instances) != 1 || collection.Instances[0].Value.Name != "Ada" {
 		t.Fatalf("counted collection: %+v", collection)
+	}
+	watch, err := reader.Watch(t.Context())
+	if watch != nil || !errors.Is(err, readmodels.ErrInterrupted) {
+		t.Fatalf("materialized reducer watch: %v", err)
 	}
 }
 
