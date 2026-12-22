@@ -384,18 +384,29 @@ func TestExternalOAuthReleasesStalledHandshakes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = listener.Close() })
+	accepted := make(chan net.Conn, 1)
 	released := make(chan struct{})
+	done := make(chan struct{})
 	go func() {
+		defer close(done)
+		defer close(accepted)
 		peer, err := listener.Accept()
 		if err != nil {
 			return
 		}
 		defer func() { _ = peer.Close() }()
+		accepted <- peer
 		// Never answer the handshake; reading ends only when the client lets go.
 		_, _ = io.Copy(io.Discard, peer)
 		close(released)
 	}()
+	t.Cleanup(func() {
+		_ = listener.Close()
+		if peer, ok := <-accepted; ok {
+			_ = peer.Close()
+		}
+		<-done
+	})
 	source := NewExternalOAuth("https://"+listener.Addr().String(), "", "", "fixture-id", testAuthoritySecret, nil)
 	t.Cleanup(source.Close)
 	transport := source.client.Transport.(*http.Transport)

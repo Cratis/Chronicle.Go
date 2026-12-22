@@ -181,11 +181,12 @@ func (s *OAuth) readToken(ctx context.Context, reader io.Reader) (Token, error) 
 	if len(body) > oauthBodyLimit {
 		return Token{}, s.exchangeError("chronicle: token response too large", nil)
 	}
+	// Its error is an AuthenticationError, which carries no response content.
+	token, err := decodeToken(body)
 	if s.external && ctx.Err() != nil {
 		return Token{}, ctx.Err()
 	}
-	// Its error is an AuthenticationError, which carries no response content.
-	return decodeToken(body)
+	return token, err
 }
 
 func decodeToken(body []byte) (Token, error) {
