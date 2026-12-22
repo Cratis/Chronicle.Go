@@ -1,0 +1,65 @@
+{
+  "runtime": "10.0.12",
+  "chronicle": "19.268.1\u002B876858e31031188cd90c86857b2e3c179db85f9c.876858e31031188cd90c86857b2e3c179db85f9c",
+  "fundamentals": "1.0.0\u002B00a01adb26655ae914cc753816efef4e083d5590",
+  "policy": "CamelCaseNamingPolicy",
+  "registration": {
+    "EventStore": "evolution-witness",
+    "Types": [
+      {
+        "Type": {
+          "Id": "cross-client-units-recorded",
+          "Generation": 2,
+          "Tombstone": false
+        },
+        "Schema": "{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022units\u0022:{\u0022type\u0022:\u0022integer\u0022,\u0022format\u0022:\u0022int32\u0022},\u0022kind\u0022:{\u0022type\u0022:\u0022string\u0022}},\u0022required\u0022:[\u0022name\u0022,\u0022units\u0022,\u0022kind\u0022],\u0022title\u0022:\u0022UnitsRecorded\u0022}",
+        "Generations": [
+          {
+            "Generation": 1,
+            "Schema": "{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022label\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022units\u0022:{\u0022type\u0022:\u0022integer\u0022,\u0022format\u0022:\u0022int32\u0022}},\u0022required\u0022:[\u0022label\u0022,\u0022units\u0022],\u0022title\u0022:\u0022UnitsRecordedV1\u0022}",
+            "PropertyDefaults": {
+              "/properties/units": "0"
+            },
+            "PropertiesRequiringDefaults": [
+              "/properties/label"
+            ]
+          },
+          {
+            "Generation": 2,
+            "Schema": "{\u0022type\u0022:\u0022object\u0022,\u0022properties\u0022:{\u0022name\u0022:{\u0022type\u0022:\u0022string\u0022},\u0022units\u0022:{\u0022type\u0022:\u0022integer\u0022,\u0022format\u0022:\u0022int32\u0022},\u0022kind\u0022:{\u0022type\u0022:\u0022string\u0022}},\u0022required\u0022:[\u0022name\u0022,\u0022units\u0022,\u0022kind\u0022],\u0022title\u0022:\u0022UnitsRecorded\u0022}",
+            "PropertyDefaults": {
+              "/properties/units": "0"
+            },
+            "PropertiesRequiringDefaults": [
+              "/properties/name",
+              "/properties/kind"
+            ]
+          }
+        ],
+        "Migrations": [
+          {
+            "FromGeneration": 1,
+            "ToGeneration": 2,
+            "Operations": [],
+            "UpcastJmesPath": "{\u0022name\u0022:{\u0022$rename\u0022:\u0022label\u0022},\u0022kind\u0022:{\u0022$defaultValue\u0022:\u0022legacy\u0022}}",
+            "DowncastJmesPath": "{\u0022label\u0022:{\u0022$rename\u0022:\u0022name\u0022}}"
+          }
+        ],
+        "EventStore": "",
+        "Visibility": 1
+      }
+    ],
+    "DisableValidation": false
+  },
+  "payloads": {
+    "generation1": {
+      "label": "csharp-legacy",
+      "units": 3
+    },
+    "generation2": {
+      "name": "csharp-current",
+      "units": 5,
+      "kind": "imported"
+    }
+  }
+}

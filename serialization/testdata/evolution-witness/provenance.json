@@ -1,0 +1,35 @@
+{
+  "fixture": "profile.json",
+  "generator": "capture/Program.cs",
+  "project": "capture/EvolutionWitnessCapture.csproj",
+  "declarations": "capture/Declarations.cs",
+  "isolation": "../naming-records/capture/Isolation.cs",
+  "sdk": "10.0.401",
+  "sdkRollForward": "disable",
+  "runtime": "10.0.12",
+  "runtimeRollForward": "Disable",
+  "packages": {
+    "Cratis.Chronicle": "19.268.1",
+    "Cratis.Fundamentals": "7.39.2"
+  },
+  "chroniclePackageSource": "876858e31031188cd90c86857b2e3c179db85f9c",
+  "fundamentalsPackageSource": "00a01adb26655ae914cc753816efef4e083d5590",
+  "dependencyResolution": "capture/packages.lock.json; restore --locked-mode from nuget.org",
+  "owningSources": [
+    "Cratis/Chronicle:Source/Clients/DotNET/Events/EventTypes.cs",
+    "Cratis/Chronicle:Source/Clients/DotNET/Events/EventTypes.Registration.cs",
+    "Cratis/Chronicle:Source/Clients/DotNET/Events/EventSerializer.cs",
+    "Cratis/Chronicle:Source/Clients/DotNET/Events/Migrations/EventTypeMigration.cs"
+  ],
+  "limits": "Packaged event registration at a local service boundary and serialized payloads only; no network connection, kernel, or database.",
+  "sha256": {
+    "profile.json": "a145c0882296cb12e83aec356178e9ce6ca935c8216152505fff5cb35015ef47",
+    "capture/.gitignore": "6c5082c7e6de3e350189c67a1aacf757485ecc26e0a3cf96683528565f3e5f12",
+    "capture/EvolutionWitnessCapture.csproj": "c144768ea355a825e1eb8780077aa06fca41387c9e5f453d0883dda736f37ebb",
+    "capture/Declarations.cs": "051fe055d793f417efe7815570dcd70415791a5a9a95fc1d27e1a9f1602a14a4",
+    "../naming-records/capture/Isolation.cs": "81fd46e3d8ebafa84f78898d030155e3c9067911d8a810c6ba6b061687dfaebc",
+    "capture/Program.cs": "da76985f0ab463b7c540fa79111b5fa2b8ca4c3744c00e3889288ca37590c7a7",
+    "capture/global.json": "4e7d5022b2a5a8d02bb951bb264a4c8613eabc332572a0af5f9743d23f23d84e",
+    "capture/packages.lock.json": "77a967f633d68bbf53c30f8358fb8fd7c413d48c227c48331da857a4cd5dfcc4"
+  }
+}

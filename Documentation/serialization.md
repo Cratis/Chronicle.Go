@@ -77,6 +77,12 @@ event, writes an event with the same property names, and reads the projection of
 both events into one read model. The kernel rejects a same-generation property
 rename without changing the stored schema.
 
+The [two-generation capture](../serialization/testdata/evolution-witness/README.md)
+also records the packaged C# client's schemas and migration operations for one
+unprotected event type. The Go unit test pins the schema marker and in-place
+default metadata differences. The kernel test replays the captured request and
+historical payload without running a C# consumer.
+
 ## Upgrade an existing Go store safely
 
 For already-persisted Go schemas, retain the previous algorithm explicitly:
