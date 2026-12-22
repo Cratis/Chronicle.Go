@@ -712,6 +712,11 @@ Wire definitions use the pinned 19.32.3 protobuf contracts. See the
 | Observer generation delivery / `ReactorDefinition` field 8, `ReducerDefinition` field 10, `EventGenerationDelivery`; kernel PR #4747 | **Implemented** client mapping: additive `WithGenerationDelivery(events.Pinned)`; default `events.Compatibility` retains local alternate selection | `TestGenerationDeliveryRegistrationDefaultsAndLastWins`, `TestGenerationDeliveryDecodesAndPreservesAppendMetadata`: frozen plans, both serialized registrations, direct Pinned content, unchanged delivered generation and lossless original `AppendedGeneration` (zero remains unknown). `TestKernelPinnedAndCompatibilityGenerationDelivery` covers unprotected migrated events with historical/current reactors and a current reducer; targets 19.153.0-development. Kernel execution remains required to establish server behavior. Protected-generation refusals remain unchanged |
 | Protected generations / kernel `Core/EventSequences/Migrations`, `Core/Events/EventCompliance.cs` at `v19.240.0` | **Partial**: migrations of PII/encrypted events register and transform plaintext (Chronicle#4456, fixed in 19.32.2); since 19.181.3 every generation is released on reads ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)) | `TestKernelProtectedEventGenerationMigrationProfile`: historical upcast, current append, projection replay and erasure are correct, and the raw `GenerationalContent` of other generations is released before erasure and has its personal data emptied after it. The SDK accepts protected alternates from reads with verified release evidence only; historical protected observers also require a verified kernel and inline registration; documented in the [evolution guide](events/evolution.md#protected-events-across-generations) |
 
+Go does not send defaults for fields added in place to a registered generation
+([#246](https://github.com/Cratis/Chronicle.Go/issues/246)). Where the kernel supports in-place additions, a new string, list,
+or object field must have a nullable schema; otherwise, use a new generation.
+See the [evolution guide](events/evolution.md).
+
 Migrations are immutable declaration output, not local payload callbacks. No
 assembly scanning or separate client-side migration engine is introduced. The
 broader enum schema/name-read conventions remain tracked by #19; this slice maps
@@ -1442,7 +1447,7 @@ second execution engine. Kernel fixtures target `19.32.3-development`.
 | Artifact labels / `TagAttribute`, `TagsAttribute` | **Implemented**: `WithTags` sent only as definition tags | Same registration fixture distinguishes labels from filters; no event-property extraction |
 | Source/stream filters / `EventSourceTypeAttribute`, `EventStreamTypeAttribute` | **Implemented**: source/stream options sent as filters and used for bare-effect defaults | Same wire fixture; categories combine with AND in kernel. `WithEventStreamID` never filters |
 | Explicit sequence and external inbox / `ReactorTypeExtensions.GetEventSequenceId` | **Implemented**: explicit sequence/log, event-origin inference, observer source overrides and automatic provisioning | `TestObserverOriginsBindSequencesModelsAndSubscriptionUnion`, `TestObserverExplicitSequencesOverrideInferenceAndMixedSourcesFail`, `TestKernelExternalSubscriptionForwardsOutboxToObserverInbox`; per-behavior boundaries under [External integrations](#external-integrations) |
-| Historical-generation-only concrete handlers / `Events/EventTypeExtensions.cs:61–76` | **Implemented**: historical/current catalog entries coexist; a concrete historical handler retains its exact codec and subscription generation | `TestConcreteHistoricalGenerationHandlerIsNotLost`, `TestHistoricalConcreteHandlersKeepTheirOwnExpansion`, `TestKernelHistoricalEvolutionAndSubscribedGenerations`. Go corrects the C# historical-only discovery omission, but rejects multiple generations of one ID in a single observer (`TestObserverRejectsMixedGenerationBindings`). Use separate observers; [event evolution](#event-evolution) describes exact/current lookup and fallback, without claiming an executed two-generation cross-language consumer witness |
+| Historical-generation-only concrete handlers / `Events/EventTypeExtensions.cs:61–76` | **Implemented**: historical/current catalog entries coexist; a concrete historical handler retains its exact codec and subscription generation | `TestConcreteHistoricalGenerationHandlerIsNotLost`, `TestHistoricalConcreteHandlersKeepTheirOwnExpansion`, `TestKernelHistoricalEvolutionAndSubscribedGenerations`. Go corrects the C# historical-only discovery omission, but rejects multiple generations of one ID in a single observer (`TestObserverRejectsMixedGenerationBindings`). Use separate observers; [event evolution](#event-evolution) describes exact/current lookup and fallback. `TestKernelTwoGenerationCrossClientEvolution` tests historical delivery from both a captured C# payload and a Go write; it does not run a C# consumer |
 | Read-model reactors / `ReadModels/{ReadModelReactors,ReadModelReactorMethods}` | **Implemented**: explicit admission with Added/Modified/Removed discovery, callbacks and materialized differs | See [Read-model watches and reactions](#read-model-watches-and-reactions); distinct from durable event observers |
 | Observer admin, tails, completion waits / `Reactors.Replay`, `ReactorWaitExtensions`, `Observation/AppendResultWaitForCompletionExtensions` | **Implemented**: `EventStore.Observers()`, `Jobs()`, `Sequence.TailForObserver`, completion and job waits | `TestOperationsMatchHandDerivedCSharpGolden`, `TestCompletionUsesActualBatchTailsAndOriginalCoordinates`, `TestJobWaitRequiresEvidenceAndPreservesDisappearance`, `TestKernelOperationsCompletionReplayAndJobEvidence`; see [operations](operations.md). Accepted requests, registration sends, observed catch-up and durable checkpoints are distinct. Missing/disappearing jobs stay absent/unknown; no actual-attachment, multi-node or durable-checkpoint guarantee is inferred |
 
@@ -1601,9 +1606,15 @@ facade helpers are not future slices. The remaining porting work is:
 - **Outgoing conventions:** [#65](https://github.com/Cratis/Chronicle.Go/issues/65) remaining provider-discovery parity. Ordered enrichment and actor/correlation/root-causation behavior retain their documented profiles; the bounded [identity display-name operation](#identity-display-name-observation) is delivered. Explicit metadata is not provider-discovery parity.
 - **Scenarios and declaration tooling:** [#38](https://github.com/Cratis/Chronicle.Go/issues/38) initial state, richer strict-subscription profiles and lifecycle conformance; [#23](https://github.com/Cratis/Chronicle.Go/issues/23) generation and [#39](https://github.com/Cratis/Chronicle.Go/issues/39) declaration analysis. The [module policy](module-policy.md) is delivered; generators/analyzers are not. Manual/runtime/generated equivalence and body-sensitive reducer versions still need executable witnesses.
 
-Cross-client naming and two-generation evolution evidence, independent Arc.Go
-consumer adoption, and multi-node behavior remain distinct from the implemented
-SDK contracts. The single-reactor whole-kernel restart witness remains pending
-isolated CI. Keep upstream restrictions until the exact failing profile has a
-passing witness; no optional adapter experiment substitutes for this remaining
-parity work.
+The two-generation capture records the packaged C# 19.268.1 registration and
+payloads. `TestTwoGenerationRegistrationMatchesPackagedCSharpCapture` compares
+the outgoing Go registration and pins the known differences: Go's root
+`$schema` marker and C#'s in-place default metadata.
+`TestKernelTwoGenerationCrossClientEvolution` replays the captured request in
+both registration orders and checks Go reads, historical reactor delivery, and
+projection replay. A running C# consumer reading Go-written generations remains
+unverified, as do independent Arc.Go consumer adoption and multi-node behavior.
+The single-reactor whole-kernel restart witness remains pending isolated CI.
+Keep upstream restrictions until the exact failing profile has a passing
+witness; no optional adapter experiment substitutes for this remaining parity
+work.
