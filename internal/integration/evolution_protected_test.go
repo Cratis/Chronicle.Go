@@ -8,15 +8,17 @@ package integration_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 	"time"
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
+	"github.com/cratis/chronicle.go/jobs"
+	"github.com/cratis/chronicle.go/observation"
 	"github.com/cratis/chronicle.go/reactors"
 	"github.com/cratis/chronicle.go/readmodels"
+	"github.com/cratis/chronicle.go/reducers"
 	"github.com/google/uuid"
 )
 
@@ -38,29 +40,39 @@ type ProtectedPersonModel struct {
 	LastName  string `chronicle:"pii;set(ProtectedPerson)"`
 }
 
-type HistoricalProtectedPersonReactor struct{}
-
-func (*HistoricalProtectedPersonReactor) Observe(ProtectedPersonV1) {
-	panic("historical protected handler must not run")
+type HistoricalProtectedPersonState struct {
+	Seen bool `json:"seen"`
 }
 
-// Characterizes kernel 19.240.0. Chronicle#4456 (fixed in 19.32.2) makes
-// migrations transform plaintext and protect every generation for the original
-// subject: the event's current representation and projections built from it
-// release correctly, before and after erasure. Up to 19.32.3 the kernel released
-// only the current representation; Chronicle#4623
-// (https://github.com/Cratis/Chronicle/issues/4623) is fixed by 19.240.0, so
-// every generation in GenerationalContent is now released, and erased with the
-// subject. The SDK still refuses protected alternate-generation decoding and
-// historical protected observers (Chronicle.Go#90) until that guard is lifted
-// deliberately per Chronicle.Go#96; this test checks the raw kernel content
-// independently of the SDK refusal.
+type historicalProtectedPersonReactor struct {
+	deliveries chan<- protectedPersonDelivery
+}
+
+func (r historicalProtectedPersonReactor) Observe(ctx context.Context, person ProtectedPersonV1, ec events.Context) error {
+	return recordProtectedPersonDelivery(ctx, r.deliveries, person, ec)
+}
+
+type protectedPersonDelivery struct {
+	source events.SourceID
+	valid  bool
+	erased bool
+}
+
+// Chronicle#4456 (19.32.2) makes migrations transform plaintext and protect
+// each generation for the original subject. Chronicle#4623 (19.181.3) releases
+// every registered generation. Check the raw kernel representation separately
+// from typed reads and historical delivery before and after erasure.
 func TestKernelProtectedEventGenerationMigrationProfile(t *testing.T) {
+	t.Run("compatibility", func(t *testing.T) { protectedEventGenerationMigrationProfile(t, events.Compatibility) })
+	t.Run("pinned", func(t *testing.T) { protectedEventGenerationMigrationProfile(t, events.Pinned) })
+}
+
+func protectedEventGenerationMigrationProfile(t *testing.T, delivery events.GenerationDelivery) {
 	f := newKernelFixture(t)
 	subject := uuid.NewString()
 	appendHistoricalProtectedPerson(t, f, subject)
-	assertHistoricalProtectedPersonReactorRefused(t)
 	registry, model := protectedPersonRegistry(t)
+	reactorEvents, reducerEvents := registerHistoricalProtectedPersonObservers(t, registry, delivery)
 	client := f.client(registry, chronicle.WithEventTypeGenerationValidation(true))
 	store, err := client.EventStore(f.ctx, f.storeName)
 	if err != nil {
@@ -76,12 +88,33 @@ func TestKernelProtectedEventGenerationMigrationProfile(t *testing.T) {
 	reader := readmodels.For(store.ReadModels(), model)
 	assertProtectedPersonReplay(t, f.ctx, reader, subject)
 	assertProtectedPersonOtherGenerations(t, catalog, readSource, false)
+	assertProtectedPersonDeliveries(t, f.ctx, reactorEvents, false)
+	assertProtectedPersonDeliveries(t, f.ctx, reducerEvents, false)
 	if err := store.Compliance().ErasePII(f.ctx, subject); err != nil {
 		t.Fatal(err)
 	}
 	assertErasedProtectedPeople(t, catalog, readSource)
 	assertProtectedPersonOtherGenerations(t, catalog, readSource, true)
 	assertErasedProtectedPersonReplay(t, f.ctx, reader)
+	for _, observer := range []struct {
+		id         string
+		deliveries <-chan protectedPersonDelivery
+	}{{"protected-person-v1-reactor", reactorEvents}, {"protected-person-v1-reducer", reducerEvents}} {
+		handle, err := store.Observers().Replay(f.ctx, observation.ID(observer.id), events.EventLog)
+		if err != nil {
+			t.Fatal("could not start historical replay")
+		}
+		assertProtectedPersonDeliveries(t, f.ctx, observer.deliveries, true)
+		// The kernel removes a successful job, so absence is expected here. The
+		// deliveries above are the evidence that the replay ran.
+		job, err := store.Jobs().WaitForTerminalOrAbsent(f.ctx, handle.ID(), 20*time.Second)
+		if err != nil {
+			t.Fatalf("historical replay of %s did not finish: %v", observer.id, err)
+		}
+		if job != nil && job.Status() != jobs.CompletedSuccessfully {
+			t.Fatalf("historical replay of %s ended with status %d", observer.id, job.Status())
+		}
+	}
 }
 
 func appendHistoricalProtectedPerson(t *testing.T, f *kernelFixture, subject string) {
@@ -125,22 +158,52 @@ func protectedPersonRegistry(t *testing.T) (*chronicle.Registry, readmodels.Mode
 	return registry, model
 }
 
-func assertHistoricalProtectedPersonReactorRefused(t *testing.T) {
+func registerHistoricalProtectedPersonObservers(t *testing.T, registry *chronicle.Registry, delivery events.GenerationDelivery) (<-chan protectedPersonDelivery, <-chan protectedPersonDelivery) {
 	t.Helper()
-	// Use a separate registry: the real kernel client must have no historical reactor.
-	registry, _ := protectedPersonRegistry(t)
-	err := chronicle.RegisterReactor[*HistoricalProtectedPersonReactor](registry, func() *HistoricalProtectedPersonReactor { return &HistoricalProtectedPersonReactor{} }, reactors.WithID("protected-person-v1"))
-	if err == nil {
-		client, clientErr := chronicle.NewClient(chronicle.WithDevelopmentDefaults(), chronicle.WithRegistry(registry), chronicle.WithEventTypeGenerationValidation(true))
-		if client != nil {
-			if closeErr := client.Close(); closeErr != nil {
-				t.Error(closeErr)
-			}
-		}
-		err = clientErr
+	reactorEvents, reducerEvents := make(chan protectedPersonDelivery, 8), make(chan protectedPersonDelivery, 8)
+	if err := chronicle.RegisterReactor[historicalProtectedPersonReactor](registry, func() historicalProtectedPersonReactor {
+		return historicalProtectedPersonReactor{deliveries: reactorEvents}
+	}, reactors.WithID("protected-person-v1-reactor"), reactors.WithGenerationDelivery(delivery)); err != nil {
+		t.Fatal("could not register historical protected reactor")
 	}
-	if !errors.Is(err, chronicle.ErrUnsupported) {
-		t.Fatalf("historical protected reactor: %v, want ErrUnsupported", err)
+	model, err := chronicle.RegisterReadModel[HistoricalProtectedPersonState](registry)
+	if err != nil {
+		t.Fatal("could not register historical reducer model")
+	}
+	if err := chronicle.RegisterReducerHandlers(registry, model, "protected-person-v1-reducer", []reducers.Handler{
+		reducers.On(func(ctx context.Context, person ProtectedPersonV1, _ *HistoricalProtectedPersonState, ec events.Context) (*HistoricalProtectedPersonState, error) {
+			return &HistoricalProtectedPersonState{Seen: true}, recordProtectedPersonDelivery(ctx, reducerEvents, person, ec)
+		}),
+	}, reducers.WithGenerationDelivery(delivery)); err != nil {
+		t.Fatal("could not register historical protected reducer")
+	}
+	return reactorEvents, reducerEvents
+}
+
+func recordProtectedPersonDelivery(ctx context.Context, output chan<- protectedPersonDelivery, person ProtectedPersonV1, ec events.Context) error {
+	erased := person.Name == ""
+	valid := ec.EventType.Generation == 1 && releasedProtectedPersonV1(ec.SourceID, person, erased)
+	select {
+	case output <- protectedPersonDelivery{source: ec.SourceID, valid: valid, erased: erased}:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func assertProtectedPersonDeliveries(t *testing.T, ctx context.Context, input <-chan protectedPersonDelivery, erased bool) {
+	t.Helper()
+	seen := make(map[events.SourceID]bool)
+	for !seen["old"] || !seen["new"] {
+		select {
+		case delivery := <-input:
+			if !delivery.valid || delivery.erased != erased {
+				t.Fatal("historical observer: unexpected Name, Secret or generation")
+			}
+			seen[delivery.source] = true
+		case <-ctx.Done():
+			t.Fatal("historical observer did not receive both event sources")
+		}
 	}
 }
 
@@ -168,7 +231,7 @@ func awaitProtectedPersonMigration(t *testing.T, parent context.Context, catalog
 		select {
 		case <-ticker.C:
 		case <-ctx.Done():
-			t.Fatalf("protected historical upcast: %+v %v", upcast, err)
+			t.Fatal("protected historical upcast did not release Owner, FirstName, LastName and Secret")
 		}
 	}
 }
@@ -177,10 +240,10 @@ func assertProtectedPersonCurrent(t *testing.T, catalog *events.Catalog, appende
 	t.Helper()
 	latest, err := events.Decode[ProtectedPerson](catalog, appended)
 	if err != nil {
-		t.Fatalf("protected current read: %+v %v", latest, err)
+		t.Fatal("protected current read: unexpected FirstName or Secret")
 	}
 	if latest.FirstName != "Grace" || latest.Secret != "current-secret" {
-		t.Fatalf("protected current read: %+v %v", latest, err)
+		t.Fatal("protected current read: unexpected FirstName or Secret")
 	}
 }
 
@@ -188,12 +251,12 @@ func assertProtectedPersonReplay(t *testing.T, ctx context.Context, reader *read
 	t.Helper()
 	replayed, err := reader.GetAll(ctx, new(events.Count(2)))
 	if err != nil || len(replayed.Instances) != 2 {
-		t.Fatalf("protected migrated replay: %+v %v", replayed, err)
+		t.Fatal("expected two protected migrated replay instances")
 	}
 	for _, instance := range replayed.Instances {
 		nameReleased := instance.Value.FirstName == "Ada" || instance.Value.FirstName == "Grace"
 		if instance.Value.Owner != subject || !nameReleased {
-			t.Fatalf("protected migrated replay value: %+v", instance.Value)
+			t.Fatal("protected migrated replay: unexpected Owner or FirstName")
 		}
 	}
 }
@@ -203,10 +266,21 @@ func assertProtectedPersonOtherGenerations(t *testing.T, catalog *events.Catalog
 	for _, source := range []events.SourceID{"old", "new"} {
 		appended := readSource(source)
 		assertProtectedPersonAlternateContent(t, source, appended, erased)
-		if _, err := events.Decode[ProtectedPersonV1](catalog, appended); !errors.Is(err, chronicle.ErrUnsupported) {
-			t.Fatalf("protected alternate-generation decode for %s: %v, want ErrUnsupported", source, err)
+		if person, err := events.Decode[ProtectedPersonV1](catalog, appended); err != nil || !releasedProtectedPersonV1(source, person, erased) {
+			t.Fatal("protected alternate-generation decode: unexpected Name or Secret")
 		}
 	}
+}
+
+func releasedProtectedPersonV1(source events.SourceID, person ProtectedPersonV1, erased bool) bool {
+	name, secret := "Ada Lovelace", "migrated-secret"
+	if source == "new" {
+		name, secret = "Grace Hopper", "current-secret"
+	}
+	if erased {
+		name = ""
+	}
+	return person.Name == name && person.Secret == secret
 }
 
 func assertProtectedPersonAlternateContent(t *testing.T, source events.SourceID, appended events.Appended, erased bool) {
@@ -267,12 +341,12 @@ func assertErasedProtectedPeople(t *testing.T, catalog *events.Catalog, readSour
 	for _, source := range []events.SourceID{"old", "new"} {
 		erased, err := events.Decode[ProtectedPerson](catalog, readSource(source))
 		if err != nil {
-			t.Fatalf("erasure of migrated %s: %+v %v", source, erased, err)
+			t.Fatal("erasure of migrated event: unexpected FirstName, LastName or Secret")
 		}
 		piiErased := erased.FirstName == "" && erased.LastName == ""
 		secretReleased := erased.Secret == "migrated-secret" || erased.Secret == "current-secret"
 		if !piiErased || !secretReleased {
-			t.Fatalf("erasure of migrated %s: %+v %v", source, erased, err)
+			t.Fatal("erasure of migrated event: unexpected FirstName, LastName or Secret")
 		}
 	}
 }
@@ -281,9 +355,9 @@ func assertErasedProtectedPersonReplay(t *testing.T, ctx context.Context, reader
 	t.Helper()
 	replayed, err := reader.GetAll(ctx, new(events.Count(2)))
 	if err != nil || len(replayed.Instances) != 2 {
-		t.Fatalf("erased migrated replay: %+v %v", replayed, err)
+		t.Fatal("erased migrated replay: unexpected FirstName or instance count")
 	}
 	if replayed.Instances[0].Value.FirstName != "" || replayed.Instances[1].Value.FirstName != "" {
-		t.Fatalf("erased migrated replay: %+v %v", replayed, err)
+		t.Fatal("erased migrated replay: unexpected FirstName or instance count")
 	}
 }

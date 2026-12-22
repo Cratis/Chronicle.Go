@@ -29,10 +29,16 @@ func (s *EventStore) startReducers(ctx context.Context, g *generation, root *def
 	s.readModelChanges.BindGeneration(g.ctx)
 	var plans []observerPlan
 	for _, plan := range s.reducerPlansFor(root) {
+		// Historical protected passive folds use proven reads, not an observer stream.
+		if plan.RequiresGenerationRelease() && plan.IsPassive() {
+			continue
+		}
 		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), current: func() bool { return s.definitions.root == root }, operation: "reducer", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
 			runtime, err := observerruntime.OpenReducer(ctx, g.transport, g.id, s.name, s.namespace, plan)
 			if err == nil {
 				runtime.EventTypes = s.catalog
+				// Observer startup follows this generation's successful inline definition stages.
+				runtime.GenerationRelease = g.capabilities.GenerationRelease()
 				runtime.OnDelivered = delivered
 				runtime.OnChange = func(key string, value json.RawMessage) {
 					s.readModelChanges.Publish(g.ctx, plan.Model().Identifier(), readmodels.Key(key), value)

@@ -4,11 +4,13 @@
 package events
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"time"
 
 	"github.com/cratis/chronicle.go/branches"
 	"github.com/cratis/chronicle.go/identities"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/metadata"
 )
 
@@ -28,6 +30,43 @@ type Appended struct {
 	Revisions []Revision
 	// GenerationalContent holds the available representations keyed by generation.
 	GenerationalContent map[Generation]json.RawMessage
+
+	release *releasedGenerations
+}
+
+type releasedGenerations struct {
+	proof     kernelcapability.GenerationRelease
+	delivered TypeRef
+	content   map[Generation][sha256.Size]byte
+}
+
+// WithGenerationRelease stamps only alternate representations registered by the
+// SDK on the connection that supplied them. The stamp does not trust subsequent
+// changes to caller-owned event data. A zero proof removes the stamp.
+func (a Appended) WithGenerationRelease(proof kernelcapability.GenerationRelease, catalog *Catalog) Appended {
+	a.release = nil
+	if !proof.Verified() || catalog == nil || len(a.GenerationalContent) == 0 {
+		return a
+	}
+	a.release = &releasedGenerations{proof: proof, delivered: a.Context.EventType, content: make(map[Generation][sha256.Size]byte)}
+	for generation, content := range a.GenerationalContent {
+		ref := TypeRef{ID: a.Context.EventType.ID, Generation: generation}
+		if _, ok := catalog.LookupRef(ref); ok {
+			a.release.content[generation] = sha256.Sum256(content)
+		}
+	}
+	return a
+}
+
+// HasGenerationRelease reports whether this unchanged alternate representation
+// was released for an event type and generation registered by the client.
+func (a Appended) HasGenerationRelease(ref TypeRef) bool {
+	if a.release != nil && a.release.delivered == a.Context.EventType && ref.ID == a.Context.EventType.ID {
+		if digest, ok := a.release.content[ref.Generation]; ok && digest == sha256.Sum256(a.GenerationalContent[ref.Generation]) {
+			return a.release.proof.Verified()
+		}
+	}
+	return false
 }
 
 // Context contains persisted event metadata. Its slices and maps belong to the

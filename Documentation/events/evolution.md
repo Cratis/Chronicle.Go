@@ -148,8 +148,9 @@ For reactor and reducer delivery, `Context.EventType.Generation` identifies the
 delivered representation, while `Context.AppendedGeneration` preserves the
 original append generation. Zero means unknown for older persisted events; it is
 not inferred from the delivered generation. Revision can change the delivered
-representation without changing the original append generation. Existing
-protected-generation refusals remain in force in both modes.
+representation without changing the original append generation. For a protected
+identity, Compatibility decodes a mismatched delivery only when it contains the
+verified alternate. Pinned refuses a protected mismatch even on a fixed kernel.
 
 Historical backfill runs asynchronously in the kernel: registration readiness
 is not a backfill barrier. When upgrading an existing store, wait for historical
@@ -173,25 +174,32 @@ generations in `GenerationalContent` reached the client as ciphertext. Chronicle
 19.181.3 fixes this
 ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)): reads release
 every generation, and erasing the subject empties its personal data in each.
-The SDK keeps its guard because it can connect to older kernels, and a read or
-delivery does not yet carry proof of which kernel released it. It still refuses
-protected alternate-generation decoding and historical-generation reactor or
-reducer registration with `ErrUnsupported`, the guard that keeps ciphertext from
-older kernels out of typed fields and handlers. Dispatch also refuses a protected
-generation mismatch.
-Current-generation content and alternate generations of identities with **no
-protected registered generation** are unaffected. A protected sibling generation
-makes alternate decoding unsupported even when the requested generation's schema
-is unprotected.
+Typed alternate-generation reads require a verified Chronicle 19.181.3 or later
+and successful inline event-type registration by this client on the connection
+that answered. An unregistered generation may come back as stored bytes. All
+restricted registration modes are ineligible, including `RegistrationEventTypesOnly`.
+Hand-built or newly deserialized `events.Appended` values, and reads with compatibility
+checks or keep-alive disabled, carry no release evidence and return `ErrUnsupported`
+when decoding a protected alternate. An unchanged value read before a reconnect
+keeps its evidence; replacing alternate content with different bytes invalidates
+that content’s evidence. An empty released PII value cannot distinguish erasure from
+an unreleasable value. Current-generation content and alternate generations of
+identities with **no protected registered generation** are unaffected. A protected
+sibling generation makes the requirement apply even when the requested schema is
+unprotected.
 
-A current-generation reactor or reducer for a protected identity still compiles,
-but **fails at dispatch** if an event appended at an older generation arrives.
-This stops that partition until the guard is lifted; it is not a
-compile-time refusal of the current-generation observer.
-`TestKernelProtectedEventGenerationMigrationProfile` records the kernel behavior
-on reads. Lifting the guard needs kernel-verified release provenance on reads and
-deliveries (a 19.181.3 minimum-version gate); it is tracked in
-[Chronicle.Go#96](https://github.com/Cratis/Chronicle.Go/issues/96).
+A reactor or streaming reducer that subscribes to a historical generation of a
+protected identity requires the same kernel support and inline registration.
+The SDK refuses registration on an old or unknown kernel before opening the
+stream, and checks every reconnect. A current-generation observer can still
+open on an older kernel; an unverified protected mismatch will not invoke its
+handler. Passive reducers use the read rules above.
+
+A protected generation mismatch fails at dispatch for the affected partition if
+release evidence is missing, the requested alternate is absent, or the observer
+uses Pinned mode. The observer does not decode that representation or invoke its
+handler. `TestKernelProtectedEventGenerationMigrationProfile` covers release on
+reads and historical delivery on a supported kernel.
 
 Continue with [reading events](reading-events.md) and the
 [behavior-level parity map](../parity.md#event-evolution).

@@ -75,6 +75,8 @@ func (s *EventStore) prepareReactorOpen(ctx context.Context, g *generation, root
 			return nil, err
 		}
 		runtime.EventTypes = s.catalog
+		// Observer startup follows this generation's successful inline definition stages.
+		runtime.GenerationRelease = g.capabilities.GenerationRelease()
 		runtime.OnDelivered = delivered
 		s.acknowledgeRuntimeStage(root, stage)
 		return runtime, nil

@@ -5,12 +5,10 @@ package reactors_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 
 	"github.com/cratis/chronicle.go/compliance"
 	"github.com/cratis/chronicle.go/events"
-	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/observation"
 	"github.com/cratis/chronicle.go/reactors"
 	"github.com/cratis/chronicle.go/readmodels"
@@ -26,13 +24,13 @@ func TestReactorGenerationAdmission(t *testing.T) {
 	for _, tc := range []struct {
 		name                                            string
 		currentProtected, previousProtected, historical bool
-		wantErr                                         error
+		requiresRelease                                 bool
 	}{
-		{"protected historical", true, true, true, faults.ErrUnsupported},
-		{"current protection alone", true, false, true, faults.ErrUnsupported},
-		{"historical protection alone", false, true, true, faults.ErrUnsupported},
-		{"plain historical", false, false, true, nil},
-		{"protected current", true, true, false, nil},
+		{"protected historical", true, true, true, true},
+		{"current protection alone", true, false, true, true},
+		{"historical protection alone", false, true, true, true},
+		{"plain historical", false, false, true, false},
+		{"protected current", true, true, false, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			catalog := reactorGenerationCatalog(t, tc.currentProtected, tc.previousProtected)
@@ -49,12 +47,12 @@ func TestReactorGenerationAdmission(t *testing.T) {
 				t.Fatal(err)
 			}
 			plan, err := reactors.Compile(declaration, catalog, models, nil)
-			assertReactorGenerationAdmission(t, plan, err, tc.wantErr)
+			assertReactorGenerationAdmission(t, plan, err, tc.requiresRelease)
 		})
 	}
 }
 
-func TestReactorHistoricalDiscoveryReplayAndBatchRefuseBeforeActivation(t *testing.T) {
+func TestReactorHistoricalDiscoveryReplayAndBatchRequireReleaseWithoutActivation(t *testing.T) {
 	catalog := reactorGenerationCatalog(t, true, false)
 	models, err := readmodels.NewCatalog()
 	if err != nil {
@@ -79,30 +77,18 @@ func TestReactorHistoricalDiscoveryReplayAndBatchRefuseBeforeActivation(t *testi
 	for _, declaration := range []reactors.Declaration{discovered, replay, batch} {
 		t.Run(string(declaration.Identifier()), func(t *testing.T) {
 			plan, err := reactors.Compile(declaration, catalog, models, nil)
-			if !errors.Is(err, faults.ErrUnsupported) || plan != nil {
-				t.Fatalf("compile = %v, %v", plan, err)
-			}
+			assertReactorGenerationAdmission(t, plan, err, true)
 		})
 	}
 }
 
-func assertReactorGenerationAdmission(t *testing.T, plan *reactors.Plan, err, wantErr error) {
+func assertReactorGenerationAdmission(t *testing.T, plan *reactors.Plan, err error, requiresRelease bool) {
 	t.Helper()
-	if !errors.Is(err, wantErr) {
-		t.Fatalf("compile = %v", err)
+	if err != nil || plan == nil {
+		t.Fatal("expected a compiled plan", err)
 	}
-	if wantErr == nil {
-		return
-	}
-	if plan != nil {
-		t.Fatalf("refused plan = %v", plan)
-	}
-	var detail *reactors.DeclarationError
-	if !errors.As(err, &detail) {
-		t.Fatalf("declaration error = %v", err)
-	}
-	if detail.Reactor != "generation" {
-		t.Fatalf("reactor = %v", detail.Reactor)
+	if plan.RequiresGenerationRelease() != requiresRelease {
+		t.Fatal("unexpected protected generation requirement")
 	}
 }
 

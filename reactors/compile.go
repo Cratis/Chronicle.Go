@@ -46,19 +46,20 @@ type constructor = artifacts.Constructor
 // Plan is a catalog-isolated, immutable dispatch plan shared by both authoring
 // paths. Build it with Compile; reconnect reuses it without rediscovery.
 type Plan struct {
-	declaration    Declaration
-	sourceStore    string
-	handlers       map[events.TypeID]call
-	replayHandlers map[events.TypeID]call
-	descriptors    map[events.TypeID]events.Descriptor
-	ordered        []events.TypeRef
-	factory        constructor
-	middlewares    []constructor
-	services       ScopeFactory
-	shadows        []Shadow
-	catalog        *events.Catalog
-	sideEffects    []SideEffectHandler
-	batches        []batchCall
+	requiresGenerationRelease bool
+	declaration               Declaration
+	sourceStore               string
+	handlers                  map[events.TypeID]call
+	replayHandlers            map[events.TypeID]call
+	descriptors               map[events.TypeID]events.Descriptor
+	ordered                   []events.TypeRef
+	factory                   constructor
+	middlewares               []constructor
+	services                  ScopeFactory
+	shadows                   []Shadow
+	catalog                   *events.Catalog
+	sideEffects               []SideEffectHandler
+	batches                   []batchCall
 }
 
 // Logger returns the frozen borrowed diagnostic logger. Chronicle never closes it.

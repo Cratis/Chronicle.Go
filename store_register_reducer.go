@@ -11,6 +11,7 @@ import (
 
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/artifacts"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/reducers"
 )
@@ -40,6 +41,9 @@ func (r ReducerRegistration) Wait(ctx context.Context) error { return r.receipt.
 // Cancellation before publication changes nothing. After publication the addition
 // is retained on cancellation or an uncertain outcome. A confirmed model refusal
 // rolls back the unacknowledged addition and returns Published=false.
+// A streaming reducer subscribing to a historical generation of a protected identity
+// requires a verified Chronicle 19.181.3 or later; otherwise registration
+// returns ErrUnsupported without retaining the addition.
 func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.Declaration) (ReducerRegistration, error) {
 	if !s.validReducerRegistrationTarget(ctx, declaration) {
 		return ReducerRegistration{}, ErrInvalidConfiguration
@@ -59,6 +63,11 @@ func (s *EventStore) RegisterReducer(ctx context.Context, declaration reducers.D
 	plan, err := s.compileRuntimeReducer(declaration, s.definitionRoot())
 	if err != nil {
 		return ReducerRegistration{}, err
+	}
+	if plan.RequiresGenerationRelease() && !plan.IsPassive() {
+		if err := kernelcapability.Precheck(ctx, &clientTransport{client: s.client}, kernelcapability.NeedProtectedGenerations); err != nil {
+			return ReducerRegistration{}, err
+		}
 	}
 	published, outcome, receipt, err := s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReducerKind, id: string(plan.Identifier()), model: plan.Model().Identifier()}, func(base *definitionRoot) (*definitionRoot, error) {
 		return s.composeReducerAddition(base, plan)

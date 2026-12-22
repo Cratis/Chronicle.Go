@@ -4,12 +4,13 @@
 package reducers
 
 import (
-	"fmt"
-
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/eventprotection"
-	"github.com/cratis/chronicle.go/internal/faults"
 )
+
+// RequiresGenerationRelease reports whether the plan subscribes to a historical
+// generation of an identity with any protected generation.
+func (p *Plan) RequiresGenerationRelease() bool { return p.requiresGenerationRelease }
 
 func (p *Plan) validateGenerations(catalog *events.Catalog) error {
 	for _, ref := range p.ordered {
@@ -17,22 +18,11 @@ func (p *Plan) validateGenerations(catalog *events.Catalog) error {
 		if ref == current.Ref() {
 			continue
 		}
-		if err := historicalGenerationError(catalog, ref.ID); err != nil {
+		protected, err := eventprotection.IdentityProtected(catalog.Descriptors(), func(d events.Descriptor) bool { return d.Ref().ID == ref.ID })
+		if err != nil {
 			return p.declarationError("", p.descriptors[ref.ID].GoType(), err)
 		}
-	}
-	return nil
-}
-
-func historicalGenerationError(catalog *events.Catalog, id events.TypeID) error {
-	protected, err := eventprotection.IdentityProtected(catalog.Descriptors(), func(d events.Descriptor) bool { return d.Ref().ID == id })
-	if err != nil {
-		return err
-	}
-	// Only current content is released: Cratis/Chronicle#4623;
-	// remove this guard with Cratis/Chronicle.Go#96.
-	if protected {
-		return fmt.Errorf("%w: protected historical observer generation", faults.ErrUnsupported)
+		p.requiresGenerationRelease = p.requiresGenerationRelease || protected
 	}
 	return nil
 }

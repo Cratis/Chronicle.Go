@@ -11,6 +11,7 @@ import (
 	"github.com/cratis/chronicle.go/contracts/sequences"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"google.golang.org/grpc"
 )
@@ -70,11 +71,12 @@ func (s *Sequence) ReadPage(ctx context.Context, request PageRequest) (Page, err
 	}
 	rpc.EventStore, rpc.Namespace, rpc.EventSequenceId = string(s.store), string(s.namespace), string(s.id)
 	codec := &pageCodec{}
+	ctx, receipt := kernelcapability.WithReceipt(ctx, sequences.EventSequences_Page_FullMethodName)
 	response, err := s.service.Page(ctx, rpc, grpc.ForceCodec(codec))
 	if err != nil {
 		return Page{}, wire.RPCError(err)
 	}
-	return s.pageResult(response, codec.hasNext, request)
+	return s.pageResult(response, codec.hasNext, request, receipt.GenerationRelease())
 }
 
 // ReadLatest reads up to count matching events, newest first, from the sequence
@@ -123,7 +125,7 @@ func (r PageRequest) toWire() (*sequences.PageRequest, error) {
 	return rpc, nil
 }
 
-func (s *Sequence) pageResult(response *sequences.QueryResult_EventSequencePageResponse, hasNext bool, request PageRequest) (Page, error) {
+func (s *Sequence) pageResult(response *sequences.QueryResult_EventSequencePageResponse, hasNext bool, request PageRequest, proof kernelcapability.GenerationRelease) (Page, error) {
 	if err := wire.CheckEnvelope(response); err != nil {
 		return Page{}, err
 	}
@@ -131,7 +133,7 @@ func (s *Sequence) pageResult(response *sequences.QueryResult_EventSequencePageR
 	if data == nil || len(data.Events) > request.Count {
 		return Page{}, faults.ErrProtocol
 	}
-	loaded, err := s.pageEvents(data.Events, request)
+	loaded, err := s.pageEvents(data.Events, request, proof)
 	if err != nil {
 		return Page{}, err
 	}
@@ -145,10 +147,10 @@ func (s *Sequence) pageResult(response *sequences.QueryResult_EventSequencePageR
 	return Page{Events: loaded, Next: next}, nil
 }
 
-func (s *Sequence) pageEvents(data []*sequences.AppendedEventResponse, request PageRequest) ([]events.Appended, error) {
+func (s *Sequence) pageEvents(data []*sequences.AppendedEventResponse, request PageRequest, proof kernelcapability.GenerationRelease) ([]events.Appended, error) {
 	result := make([]events.Appended, len(data))
 	for i, event := range data {
-		converted, err := s.appended(event)
+		converted, err := s.appended(event, proof)
 		if err != nil {
 			return nil, fmt.Errorf("chronicle: read page event %d: %w", i, err)
 		}

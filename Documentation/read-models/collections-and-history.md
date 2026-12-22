@@ -165,9 +165,9 @@ connected kernel's verified version is 19.32.2 or later; a connection made with
 
 Reducer snapshots validate locally folded state like passive reducer reads,
 without a second release. They refuse protected event identities and unknown
-contribution generations with `ErrUnsupported`: a source read can include
-original content, revisions or alternate generations whose release is not
-guaranteed ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)).
+contribution generations with `ErrUnsupported`: the kernel releases `OriginalContent`
+using the first generation’s schema, which may not match the generation originally
+appended.
 This refusal also applies to unclassified models.
 
 For projection contributions, the kernel releases each event with its generation's

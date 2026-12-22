@@ -16,17 +16,18 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/identities"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/metadata"
 )
 
-func (s *Sequence) readResult(response *sequences.QueryResult_IEnumerable_AppendedEventResponse, from events.SequenceNumber, filter ScopeFilter) ([]events.Appended, error) {
+func (s *Sequence) readResult(response *sequences.QueryResult_IEnumerable_AppendedEventResponse, from events.SequenceNumber, filter ScopeFilter, proof kernelcapability.GenerationRelease) ([]events.Appended, error) {
 	if err := wire.CheckEnvelope(response); err != nil {
 		return nil, err
 	}
 	result := make([]events.Appended, len(response.Data))
 	for i, event := range response.Data {
-		converted, err := s.appended(event)
+		converted, err := s.appended(event, proof)
 		if err != nil {
 			return nil, fmt.Errorf("chronicle: read event %d: %w", i, err)
 		}
@@ -68,7 +69,7 @@ func matchesRead(ctx events.Context, filter ScopeFilter) bool {
 	return len(filter.EventTypes) == 0 || slices.ContainsFunc(filter.EventTypes, func(ref events.TypeRef) bool { return ref.ID == ctx.EventType.ID })
 }
 
-func (s *Sequence) appended(event *sequences.AppendedEventResponse) (events.Appended, error) {
+func (s *Sequence) appended(event *sequences.AppendedEventResponse, proof kernelcapability.GenerationRelease) (events.Appended, error) {
 	if event == nil || event.Context == nil || event.Context.EventType == nil {
 		return events.Appended{}, faults.ErrProtocol
 	}
@@ -136,6 +137,9 @@ func (s *Sequence) appended(event *sequences.AppendedEventResponse) (events.Appe
 			return events.Appended{}, err
 		}
 		result.GenerationalContent[key] = content
+	}
+	if len(result.GenerationalContent) != 0 {
+		result = result.WithGenerationRelease(proof, s.catalog)
 	}
 	return result, nil
 }
