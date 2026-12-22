@@ -1,10 +1,11 @@
 ---
 title: Read-model collections and history
-description: Read all model instances or correlation-grouped projection snapshots, with explicit event-count limits and fidelity caveats for historical views.
+description: Read all model instances or correlation-grouped projection and reducer snapshots, with explicit event-count limits and fidelity caveats for historical views.
 ---
 
 Use `reader.GetAll(ctx, count)` for a complete collection and
-`reader.GetSnapshots(ctx, key)` for the states a projection passed through.
+`reader.GetSnapshots(ctx, key)` for the states a
+projection or reducer passed through.
 Both use a registered `readmodels.Model[T]` and its frozen serialization plan.
 For paged sink queries or live updates, use [materialized windows and watches](index.md).
 
@@ -98,6 +99,8 @@ Each snapshot contains:
 Correlations are grouped **globally**. A/B/A becomes an A group containing the
 first and third events, followed by B. It is not three contiguous snapshots or
 a transaction timeline. Within each group, events are in sequence order.
+The last snapshot can therefore differ from `Get` for the same key. Use `Get` for
+the current state.
 
 Projection snapshots use kernel replay. Reducer snapshots fold matching source
 history **locally**, carrying model state from one correlation group to the next.

@@ -61,7 +61,7 @@ func (s *EventStore) readReducerSnapshots(ctx context.Context, model readmodels.
 func (s *EventStore) validateReducerSnapshotContributions(ctx context.Context, history []events.Appended) error {
 	// Passive Get consumes only released current content for protected
 	// identities. Snapshots also expose raw originals, revisions and
-	// alternate generations, whose release is not guaranteed (#4623).
+	// alternate generations, whose release is not guaranteed.
 	checked := make(map[events.TypeID]bool)
 	descriptors := s.catalog.Descriptors()
 	for _, event := range history {

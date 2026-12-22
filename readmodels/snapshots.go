@@ -41,8 +41,9 @@ type Snapshot[T any] struct {
 }
 
 // GetSnapshots reads correlation-grouped model history for a nonblank, specific
-// key. Reducers fold source history locally and require a local reducer plan;
-// the C# client asks the kernel and receives an empty list (Chronicle#6229).
+// key. Correlations are grouped globally, so the last snapshot can differ from
+// Get for the same key. Use Get for the current state.
+// Reducers fold source history locally and require a local reducer plan.
 // Reducer contributions with protection or unknown generations are refused
 // with ErrUnsupported because not every representation is guaranteed released.
 // Projection replay refuses unknown/defaulted/relationship producers. Classified
@@ -105,7 +106,7 @@ func (s *Service) validateSnapshotRead(ctx context.Context, d Descriptor, key Ke
 			return s.validateProjectionReplay(ctx, d)
 		}
 	}
-	return fmt.Errorf("%w: projection snapshot with a specific key required", faults.ErrUnsupported)
+	return fmt.Errorf("%w: snapshots require a projection or reducer and a specific key", faults.ErrUnsupported)
 }
 
 func (s *Service) reducerSnapshots(ctx context.Context, d Descriptor, key Key) ([]Snapshot[json.RawMessage], error) {
