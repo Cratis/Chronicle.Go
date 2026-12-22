@@ -33,17 +33,21 @@ func (s *EventStore) readPassiveReducer(ctx context.Context, model readmodels.De
 	if !plan.IsPassive() {
 		return empty, ErrUnsupported
 	}
-	sequence, err := s.EventSequence(plan.EventSequence())
-	if err != nil {
-		return empty, err
-	}
-	// C# reads source/type history; active observer metadata filters do not
-	// constrain historical queries. Sequence validates, sorts and rejects duplicates.
-	history, err := sequence.ReadSource(ctx, events.SourceID(key), eventsequences.SourceFilter{EventTypes: plan.EventTypes()})
+	history, err := s.readReducerSource(ctx, plan, key)
 	if err != nil {
 		return empty, err
 	}
 	return s.foldReducerHistory(ctx, plan, model, history)
+}
+
+func (s *EventStore) readReducerSource(ctx context.Context, plan *reducers.Plan, key readmodels.Key) ([]events.Appended, error) {
+	sequence, err := s.EventSequence(plan.EventSequence())
+	if err != nil {
+		return nil, err
+	}
+	// C# reads source/type history; active observer metadata filters do not
+	// constrain historical queries. Sequence validates, sorts and rejects duplicates.
+	return sequence.ReadSource(ctx, events.SourceID(key), eventsequences.SourceFilter{EventTypes: plan.EventTypes()})
 }
 
 func (s *EventStore) readReducerCollection(ctx context.Context, model readmodels.Descriptor, count events.Count) (readmodels.Collection[json.RawMessage], error) {
@@ -96,17 +100,9 @@ func (s *EventStore) foldReducerHistory(ctx context.Context, plan *reducers.Plan
 	if len(history) == 0 {
 		return empty, nil
 	}
-	batch, err := s.decodeReducerHistory(ctx, plan, history)
+	result, err := s.reduceHistoryBatch(ctx, plan, history, nil)
 	if err != nil {
 		return empty, err
-	}
-	if err := ctx.Err(); err != nil {
-		return empty, err
-	}
-	ctx = reducers.WithBatch(ctx, reducers.Batch{Reducer: plan.Identifier(), Store: s.name, Namespace: s.namespace, Sequence: plan.EventSequence()})
-	result := plan.Reduce(ctx, batch, nil, reducers.WithCallerIdentity())
-	if result.Err != nil {
-		return empty, result.Err
 	}
 	instance, err := reducerReadInstance(model, result)
 	if err != nil {
@@ -116,6 +112,19 @@ func (s *EventStore) foldReducerHistory(ctx context.Context, plan *reducers.Plan
 		return empty, err
 	}
 	return instance, nil
+}
+
+func (s *EventStore) reduceHistoryBatch(ctx context.Context, plan *reducers.Plan, history []events.Appended, initial any) (reducers.Result, error) {
+	batch, err := s.decodeReducerHistory(ctx, plan, history)
+	if err != nil {
+		return reducers.Result{}, err
+	}
+	if err := ctx.Err(); err != nil {
+		return reducers.Result{}, err
+	}
+	ctx = reducers.WithBatch(ctx, reducers.Batch{Reducer: plan.Identifier(), Store: s.name, Namespace: s.namespace, Sequence: plan.EventSequence()})
+	result := plan.Reduce(ctx, batch, initial, reducers.WithCallerIdentity())
+	return result, result.Err
 }
 
 func (s *EventStore) decodeReducerHistory(ctx context.Context, plan *reducers.Plan, history []events.Appended) ([]reducers.Event, error) {

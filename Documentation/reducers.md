@@ -139,12 +139,18 @@ which returns an incomplete-cleanup error; an external later `Close` joins clean
 `CloseContext` bounds the wait, not a callback that ignores cancellation. Retired callbacks can overlap a new
 generation until they honor cancellation, as with reactors.
 
-Bounded historical folds are supported: `reader.GetAll(ctx, &count)` with an
-explicit count folds the reducer locally (see
-[collections and history](read-models/collections-and-history.md)). Reducer
-snapshots are not: `GetSnapshots` returns `ErrUnsupported` for a reducer before
-any RPC. These replay callbacks do not complete all of #31. Local watch notifications use successful folds, not
-lifecycle callbacks. Reducer sessions remain unsupported.
+`reader.GetAll(ctx, &count)` with an explicit count folds the reducer locally.
+`reader.GetSnapshots(ctx, key)` also folds locally for passive and materialized
+reducers, grouping the source's events by correlation. The C# client instead asks
+the kernel and receives an empty list
+([Chronicle#6229](https://github.com/Cratis/Chronicle/issues/6229)). When a reducer
+leaves no model, the snapshot sets `Removed` and returns a zero typed value (or
+`{}` in the raw API). See
+[collections and history](read-models/collections-and-history.md) for read limits
+and protection rules. The last snapshot can differ from `Get`, so use `Get` for the
+current state. These replay callbacks do not complete all of #31. Local
+watch notifications use successful folds, not lifecycle callbacks. Reducer
+sessions remain unsupported.
 
 It prints `Balance: -6`. The example uses development TLS/credentials and creates
 a new namespace in `plain-go-reducers` each run, leaving its events there.
@@ -221,7 +227,9 @@ canonical fold shape, model identity, event generations and observer settings.
 Equivalent explicit and discovered signatures produce the same default hash.
 **Bump the version when method bodies, helpers or captured rules change.** Go
 cannot hash executable IL like C#: the deterministic default detects shape
-changes, not implementation-only changes. Generated source versions remain future work.
+changes, not implementation-only changes. Automatic versioning
+of changed bodies is still open in
+[#31](https://github.com/Cratis/Chronicle.Go/issues/31).
 
 `WithEventTagFilter` accepts any matching appended tag; `WithEventSourceType` and
 `WithEventStreamType` filter appended metadata. `WithTags` labels the reducer and
