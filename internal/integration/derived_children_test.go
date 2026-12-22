@@ -6,7 +6,6 @@
 package integration_test
 
 import (
-	"context"
 	"errors"
 	"reflect"
 	"strings"
@@ -14,10 +13,8 @@ import (
 	"time"
 
 	chronicle "github.com/cratis/chronicle.go"
-	readmodelcontracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/derivedchildrenfixtures"
-	"github.com/cratis/chronicle.go/jobs"
 	"github.com/cratis/chronicle.go/projections"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
@@ -97,46 +94,7 @@ func TestKernelSingleDerivedChildrenCreateJoinRemoveReaddAndReplay(t *testing.T)
 				t.Fatalf("relationship ReplayGetAll must refuse: %v", err)
 			}
 			t.Run("observer_replay", func(t *testing.T) {
-				// A projection replay rebuilds the read model into a new
-				// container and records a read-model occurrence for it. The
-				// occurrence, not an unchanged read-back, is the replay evidence.
-				explorer := readmodelcontracts.NewReadModelsClient(f.conn)
-				request := &readmodelcontracts.GetOccurrencesRequest{EventStore: string(f.storeName), Namespace: string(chronicle.DefaultNamespace), Type: &readmodelcontracts.ReadModelType{Identifier: string(model.Identifier()), Generation: uint32(model.Descriptor().Generation())}}
-				before, err := explorer.GetOccurrences(f.ctx, request)
-				if err != nil {
-					t.Fatal(err)
-				}
-				handle, err := store.Observers().Replay(f.ctx, "derived-children", events.EventLog)
-				if err != nil {
-					t.Fatal(err)
-				}
-				final, err := store.Jobs().WaitForTerminalOrAbsent(f.ctx, handle.ID(), 30*time.Second)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if final != nil && final.Status() != jobs.CompletedSuccessfully {
-					t.Fatalf("replay job %s status=%d", handle.ID(), final.Status())
-				}
-				ctx, cancel := context.WithTimeout(f.ctx, 30*time.Second)
-				defer cancel()
-				ticker := time.NewTicker(100 * time.Millisecond)
-				defer ticker.Stop()
-				for {
-					after, err := explorer.GetOccurrences(ctx, request)
-					if err != nil {
-						t.Fatal("replay occurrence unavailable", err)
-					}
-					if len(after.Occurrences) > len(before.Occurrences) {
-						latest := after.Occurrences[len(after.Occurrences)-1]
-						t.Logf("replay job %s recorded occurrence container=%s", handle.ID(), latest.ContainerName)
-						break
-					}
-					select {
-					case <-ctx.Done():
-						t.Fatal("replay recorded no read-model occurrence", ctx.Err())
-					case <-ticker.C:
-					}
-				}
+				replayProjection(t, f, store, model.Descriptor(), "derived-children")
 				replayed := awaitProjection(t, f.ctx, reader, "order", matches("readded"))
 				if !reflect.DeepEqual(readded.Value, replayed.Value) {
 					t.Fatalf("replay changed child: %+v", replayed)

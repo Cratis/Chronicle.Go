@@ -136,3 +136,56 @@ func TestInvalidTokenResponsesFailClosed(t *testing.T) {
 		})
 	}
 }
+
+func TestRefusedRedirectReturnsFixedError(t *testing.T) {
+	var forwarded atomic.Int32
+	target := httptest.NewTLSServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { forwarded.Add(1) }))
+	defer target.Close()
+	for name, location := range map[string]string{
+		"absolute":  target.URL + "/login?ticket=private-value",
+		"relative":  "/login?ticket=private-value",
+		"malformed": "https://elsewhere.example/%zz?ticket=private-value",
+	} {
+		t.Run(name, func(t *testing.T) {
+			calls, err := tokenError(t, func(w http.ResponseWriter, _ *http.Request) {
+				w.Header().Set("Location", location)
+				w.WriteHeader(http.StatusTemporaryRedirect)
+			})
+			if err == nil || err.Error() != "chronicle: token endpoint redirect refused" {
+				t.Fatalf("error = %v", err)
+			}
+			if calls != 1 || forwarded.Load() != 0 {
+				t.Fatalf("token requests = %d, forwarded = %d", calls, forwarded.Load())
+			}
+		})
+	}
+}
+
+func TestUnreadableTokenResponseHeaderIsNotQuoted(t *testing.T) {
+	_, err := tokenError(t, func(w http.ResponseWriter, _ *http.Request) {
+		conn, _, err := w.(http.Hijacker).Hijack()
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		defer func() { _ = conn.Close() }()
+		_, _ = conn.Write([]byte("HTTP/1.1 307 Temporary Redirect\r\nLocation: /login?ticket=private-value\x01\r\n\r\n"))
+	})
+	if err == nil || strings.Contains(err.Error(), "private-value") {
+		t.Fatalf("error = %v", err)
+	}
+}
+
+func tokenError(t *testing.T, handler http.HandlerFunc) (int32, error) {
+	t.Helper()
+	var calls atomic.Int32
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		handler(w, r)
+	}))
+	defer server.Close()
+	source := NewOAuth(strings.TrimPrefix(server.URL, "https://"), "client", "secret", &tls.Config{InsecureSkipVerify: true})
+	defer source.Close()
+	_, err := source.Token(t.Context())
+	return calls.Load(), err
+}
