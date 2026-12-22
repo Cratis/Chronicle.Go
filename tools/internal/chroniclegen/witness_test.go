@@ -22,7 +22,6 @@ func TestInstalledGeneratorRegistersArtifactsInFreshModule(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds and runs a fresh consumer module")
 	}
-	offlineGo(t)
 	t.Setenv("GONOPROXY", "none")
 	t.Setenv("GOPACKAGESDRIVER", "off")
 	t.Setenv("GOSUMDB", "off")
