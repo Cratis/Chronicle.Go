@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"strings"
 	"sync/atomic"
@@ -55,7 +56,10 @@ type OAuth struct {
 	invalidated          atomic.Bool
 }
 
-var errTokenRedirect = errors.New("chronicle: token endpoint redirect refused")
+var (
+	errTokenRedirect       = errors.New("chronicle: token endpoint redirect refused")
+	errTokenResponseHeader = errors.New("malformed response header")
+)
 
 // refuseRedirects fails a redirect response in the transport. http.Client would
 // otherwise include the redirect target in its error, even with CheckRedirect set.
@@ -63,6 +67,10 @@ type refuseRedirects struct{ *http.Transport }
 
 func (t refuseRedirects) RoundTrip(request *http.Request) (*http.Response, error) {
 	response, err := t.Transport.RoundTrip(request)
+	// The parser quotes the header line it rejects.
+	if _, ok := errors.AsType[textproto.ProtocolError](err); ok {
+		return nil, errTokenResponseHeader
+	}
 	if err != nil {
 		return nil, err
 	}
