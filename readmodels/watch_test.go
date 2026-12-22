@@ -469,7 +469,7 @@ func TestWatchUnknownModelReducerAndOptionsFailBeforeIO(t *testing.T) {
 	}
 }
 
-func TestWatchRefusesNoSinkBeforeIO(t *testing.T) {
+func TestWatchRefusesModelsWithoutChangeFeedBeforeIO(t *testing.T) {
 	for _, tc := range []struct {
 		name string
 		bind func(readmodels.Descriptor) (readmodels.Descriptor, error)
@@ -490,6 +490,10 @@ func TestWatchRefusesNoSinkBeforeIO(t *testing.T) {
 				return readmodels.Descriptor{}, err
 			}
 			return readmodels.BindReducer(d, "people", events.EventLog, false)
+		}},
+		{"inactive reducer", func(d readmodels.Descriptor) (readmodels.Descriptor, error) {
+			d, err := readmodels.BindReducer(d, "people", events.EventLog, false)
+			return d.WithObserverActive(false), err
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

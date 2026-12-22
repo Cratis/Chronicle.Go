@@ -50,7 +50,8 @@ selects on-demand local folding and no sink. An unseeded/deleted model returns
 scope, then releases supported protected values before returning. It is not a
 snapshot or concurrency token. Like C#, passive source/type reads do not apply
 the active observer's metadata filters. `WithActive(false)` alone only stops
-materialization; it does not turn reads into passive folds.
+materialization; it does not turn reads into passive folds. `Watch` and change
+reactors refuse the model of an inactive reducer, because it never gets a change.
 
 ## Add a reducer to a connected store
 

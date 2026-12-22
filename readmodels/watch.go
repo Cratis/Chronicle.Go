@@ -52,7 +52,8 @@ type Change[T any] struct {
 // interruption is terminal, never resumed. The context owns the full lifetime.
 // Watches cannot join hydration sessions: the wire has no session selector.
 // None-sink models have no change feed and fail with ErrUnsupported before I/O.
-// Use Get or GetAll for on-demand reads instead.
+// Use Get or GetAll for on-demand reads instead. Models of inactive reducers fail
+// the same way, because the kernel never delivers events to those reducers.
 // Classified projections fail with ErrUnsupported before opening a stream:
 // Watch cannot verify that the kernel serving it releases protected values.
 // Classified reducers fail with ErrUnsupported before attaching a local queue:
@@ -87,6 +88,9 @@ func watchRoute(d Descriptor) (local bool, err error) {
 	kind, id := d.Observer()
 	switch kind {
 	case Reducer:
+		if !d.IsObserverActive() {
+			return false, fmt.Errorf("%w: inactive reducer has no change feed; the kernel never runs it", faults.ErrUnsupported)
+		}
 		// Local reducer folds have no delivery-time erasure fence.
 		if len(d.definition.protected) != 0 {
 			return false, fmt.Errorf("%w: classified local watch has no erasure fence", faults.ErrUnsupported)

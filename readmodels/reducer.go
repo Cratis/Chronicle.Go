@@ -49,6 +49,23 @@ func BindReducer(d Descriptor, id string, sequence events.SequenceID, passive bo
 	return Descriptor{definition: &copy}, nil
 }
 
+// WithObserverActive returns a copy that records whether the kernel runs the
+// model's observer. An inactive observer has no change feed, so Watch and change
+// reactors refuse the model. Descriptors are active until told otherwise.
+func (d Descriptor) WithObserverActive(active bool) Descriptor {
+	if d.definition == nil {
+		return d
+	}
+	copy := *d.definition
+	copy.config.observerInactive = !active
+	return Descriptor{definition: &copy}
+}
+
+// IsObserverActive reports whether the kernel runs the model's observer.
+func (d Descriptor) IsObserverActive() bool {
+	return d.definition != nil && !d.definition.config.observerInactive
+}
+
 // PassiveReader is the store's in-process reducer seam. It returns raw state;
 // Service performs protected-value release before returning it to the caller.
 type PassiveReader func(context.Context, Descriptor, Key) (Instance[json.RawMessage], error)
