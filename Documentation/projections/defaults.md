@@ -102,9 +102,10 @@ support remains a [#38 follow-up](https://github.com/Cratis/Chronicle.Go/issues/
 
 Explicit observer replay is separate from that scenario endpoint. An accepted replay
 request or disappeared job does not prove completion, and unchanged materialized
-read-back may still be pre-replay state. The kernel witness requires successful
-terminal status for the exact replay job before comparing the resulting state;
-if that evidence disappears, replay completion remains unverified.
+read-back may still be pre-replay state. The kernel records a read-model
+occurrence only after a replay rebuilt and promoted the read model. The kernel
+witness waits for that occurrence, then confirms that the replayed state still
+carries the initial values.
 Initial-value authoring does not promise history revision/redaction rewind
 semantics or automatically trigger replay when only defaults change.
 

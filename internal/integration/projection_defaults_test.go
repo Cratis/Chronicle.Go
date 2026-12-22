@@ -6,17 +6,13 @@
 package integration_test
 
 import (
-	"context"
 	"errors"
 	"reflect"
 	"testing"
-	"time"
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/chronicletest"
-	jobcontracts "github.com/cratis/chronicle.go/contracts/jobs"
 	"github.com/cratis/chronicle.go/events"
-	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/projections"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
@@ -109,61 +105,7 @@ func TestKernelProjectionDefaultsMaterializationRemovalAndReplay(t *testing.T) {
 		t.Fatal("recreation lost defaults")
 	}
 	t.Run("replay_completion", func(t *testing.T) {
-		// Subscribe and receive the initial job snapshot before requesting replay,
-		// so a short-lived terminal transition can be captured by its exact ID.
-		ctx, cancel := context.WithTimeout(f.ctx, 10*time.Second)
-		defer cancel()
-		stream, err := jobcontracts.NewJobsClient(f.conn).ObserveJobs(ctx, &jobcontracts.ObserveJobsRequest{EventStore: string(f.storeName), Namespace: string(chronicle.DefaultNamespace)})
-		if err != nil {
-			t.Fatal(err)
-		}
-		initial, err := stream.Recv()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err = wire.CheckEnvelope(initial); err != nil {
-			t.Fatal(err)
-		}
-		handle, err := store.Observers().Replay(ctx, "default-account", events.EventLog)
-		if err != nil {
-			t.Fatal(err)
-		}
-		completed := false
-		for !completed {
-			snapshot, err := stream.Recv()
-			if err != nil {
-				if errors.Is(ctx.Err(), context.DeadlineExceeded) && f.ctx.Err() == nil {
-					job, readErr := handle.Get(f.ctx)
-					if readErr != nil {
-						t.Fatal(readErr)
-					}
-					if job == nil {
-						t.Skip("replay job disappeared without observable successful terminal status; unchanged read-back is not replay-completion evidence")
-					}
-				}
-				t.Fatal("replay completion unavailable", err)
-			}
-			if err := wire.CheckEnvelope(snapshot); err != nil {
-				t.Fatal(err)
-			}
-			for _, job := range snapshot.Data {
-				if job == nil || job.Id == nil || uuid.UUID(wire.Correlation(job.Id)) != handle.ID() {
-					continue
-				}
-				switch job.Status {
-				case jobcontracts.JobStatus_CompletedWithFailures, jobcontracts.JobStatus_JOB_STATUS_Failed, jobcontracts.JobStatus_JOB_STATUS_Stopped:
-					t.Fatalf("replay job %s status=%s", handle.ID(), job.Status)
-				case jobcontracts.JobStatus_JOB_STATUS_CompletedSuccessfully:
-					completed = true
-				}
-				for _, change := range job.StatusChanges {
-					if change != nil && change.Status == jobcontracts.JobStatus_JOB_STATUS_CompletedSuccessfully {
-						completed = true
-					}
-				}
-			}
-		}
-		t.Logf("replay job %s: observed CompletedSuccessfully", handle.ID())
+		replayProjection(t, f, store, model.Descriptor(), "default-account")
 		replayed := awaitProjection(t, f.ctx, reader, readmodels.Key(source), func(m DefaultsAccount) bool { return m.Name == "recreated" && m.Balance == 42 })
 		if !reflect.DeepEqual(recreated.Value, replayed.Value) {
 			t.Fatalf("completed replay changed state: %+v", replayed)
