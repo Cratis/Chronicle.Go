@@ -31,7 +31,7 @@ import (
 // Logger and handler identities are captured, not their mutable destination state;
 // see WithLogger for the pristine slog default's standard-log bridge exception.
 func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
-	config := clientConfig{logger: slog.Default(), uri: "chronicle://localhost:35000", connectTimeout: 5 * time.Second,
+	config := clientConfig{logger: slog.Default(), uri: DefaultConnectionString, connectTimeout: 5 * time.Second,
 		maxSendMessageSize: defaultMaxMessageSize, maxReceiveMessageSize: defaultMaxMessageSize, defaultSinkType: readmodels.MongoDB, defaultGraphSinkType: graphs.Neo4j,
 		keepAliveTimeout: 5 * time.Second, observerRetryWait: connection.Wait, observerBackoff: newObserverBackoff, registrationRetry: RegistrationRetry{MaxAttempts: 5, InitialDelay: 2 * time.Second, MaximumDelay: 30 * time.Second, AttemptTimeout: 30 * time.Second}}
 	for _, option := range options {

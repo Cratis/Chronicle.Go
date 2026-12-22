@@ -78,6 +78,8 @@ The option rejects configured reactors, reducers **including passive reducers**,
 
 Reuse a client and its store handles for the lifetime of a process where practical, rather than constructing a client for every request. Bound each operation with its own context. The process that owns the client must close it when finished; see [shutdown and ownership](#shutdown-and-ownership) for cancellation, draining and borrowed-resource limits. A short-lived job can own and close its client, but must still inspect transport errors and append outcomes before reporting success. Do not retry an ambiguous append automatically.
 
+For .NET callers, `ForShortLivedProcess` or `UseShortLivedProcess` with the default `Inline` registration mode maps to `WithSkipKeepAlive()` in Go. Compatibility checking and registration of supported artifacts remain enabled unless otherwise configured. Unlike .NET, which leaves client-hosted observers unregistered, Go rejects configured observers at construction. Go has no `EventTypesOnly` or `AtDeployment` registration mode and no serverless preset.
+
 The [getting-started example](../clients/go/getting-started.md) demonstrates bounded append and cleanup with a **normal client**, including its keep-alive worker. It is not a runnable skipped-session function/job example. Do not infer cloud-host suitability, cold-start cost or a latency improvement from this option.
 
 ## Evict cached event stores

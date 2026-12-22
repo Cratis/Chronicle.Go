@@ -31,6 +31,12 @@ Only use `chronicle+srv://` with DNS infrastructure and SRV records you trust, i
 
 `certificatePassword` is recognized but returns `ErrUnsupported`: the standard library reads neither PKCS#12 nor encrypted private keys. Use an unencrypted PEM file, or load the material yourself and pass it through `WithTLS`.
 
+### Attach credentials at run time
+
+Parse the endpoint with `ParseConnectionString`, then attach values from your secret store with `WithCredentials(clientID, secret)` or `WithAPIKey(key)`. Pass raw values; the encoder handles percent-escaping. Each method returns a copy, replaces any credential of the same kind, and rejects empty values and conflicts with another explicit authentication mode. Use the copy's `StringWithCredentials()` with `WithConnectionString`, or store it in a protected environment variable. Never log it: its credentials are recoverable. Use `String()` for diagnostics.
+
+`DefaultConnectionString` uses the default localhost endpoint without explicit credentials. `DevelopmentConnectionString` uses the same endpoint with the public development credentials set explicitly. Start from `DefaultConnectionString` when attaching an API key. Unlike .NET's development string, Go's development string still validates certificates. To connect to a local kernel with an untrusted development certificate, opt in with `WithDevelopmentDefaults()`.
+
 ## Custom load balancing
 
 Supply `WithLoadBalancer(balancer)` to choose an endpoint with your own
