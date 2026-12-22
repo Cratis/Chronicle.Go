@@ -266,8 +266,14 @@ func CompileReadModel(d ReadModelDeclaration, catalog *events.Catalog, models *r
 	if !d.config.materialized && ((kind != readmodels.Projection && kind != readmodels.Reducer) || observer == "") {
 		return nil, invalid("change reactor requires a projection or reducer")
 	}
-	if d.config.materialized && model.Sink().Type == readmodels.NoSink {
-		return nil, invalid("passive model has no materialized window")
+	if model.Sink().Type == readmodels.NoSink {
+		if d.config.materialized {
+			return nil, invalid("passive model has no materialized window")
+		}
+		return nil, invalid("None-sink model has no change feed; use Get or GetAll for on-demand reads")
+	}
+	if !d.config.materialized && !model.IsObserverActive() {
+		return nil, invalid("model of an inactive reducer has no change feed")
 	}
 	return p, nil
 }

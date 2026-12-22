@@ -23,4 +23,18 @@ docker exec "$container" sh -ec '
         -inkey /tmp/compliance-test.key -in /tmp/compliance-test.crt -passout pass:
     printf "%s\n" '\''{"Cratis":{"Chronicle":{"EncryptionCertificate":{"CertificatePath":"/tmp/compliance-test.pfx","CertificatePassword":""},"Compliance":{"Encryption":{"RevocationGrace":"00:00:01"}}}}}'\'' > /app/appsettings.Production.json
 '
+
+# Restart only a kernel that finished starting. A SQLite kernel stopped before its
+# first migration completes can hang at every later start.
+port=$(docker port "$container" 35000/tcp | head -n 1)
+port=${port##*:}
+for ((attempt = 1; ; attempt++)); do
+    curl -skf --noproxy '*' --max-time 3 "https://localhost:${port:?Publish container port 35000}/health" >/dev/null && break
+    if ((attempt == 90)); then
+        echo "The kernel in $container did not become healthy before the restart." >&2
+        docker logs --tail 100 "$container" >&2
+        exit 1
+    fi
+    sleep 2
+done
 docker restart "$container"

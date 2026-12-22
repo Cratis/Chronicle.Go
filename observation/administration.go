@@ -301,8 +301,11 @@ const (
 	RecoveryAccepted
 )
 
-// RetryPartition explicitly requests recovery of one failed partition without
-// clearing either quarantine. No automatic retry follows refusal or lost replies.
+// RetryPartition explicitly requests recovery of one failed partition. The kernel
+// also retries a partition it quarantined for running out of automatic retries;
+// the spent retry budget is kept, so another failure quarantines it again. An
+// observer quarantine still prevents recovery. No automatic retry follows
+// refusal or lost replies.
 func (s *Service) RetryPartition(ctx context.Context, id ID, sequence events.SequenceID, partition Partition) (RecoveryOutcome, error) {
 	if err := validate(ctx, id, sequence); err != nil {
 		return 0, err

@@ -26,8 +26,9 @@ import (
 // and no seeds are stored, although client preparation can invoke seeders to
 // compile seed definitions. Get on a passive reducer and counted GetAll on any
 // reducer fold the stored events; other projection and reducer reads are not
-// supported. Reducer Watch returns readmodels.ErrInterrupted. Client and Store
-// are borrowed until Close.
+// supported. Watch returns readmodels.ErrInterrupted for a materialized reducer
+// and chronicle.ErrUnsupported for a passive one. Client and Store are borrowed
+// until Close.
 type InMemoryEventStore struct {
 	// Client is the owned production client; do not replace it. Use it to open
 	// other stores and namespaces over the same storage.

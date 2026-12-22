@@ -17,6 +17,7 @@ import (
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/contracts/compliance"
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
+	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/readmodels"
 	"google.golang.org/grpc"
@@ -465,5 +466,67 @@ func TestWatchUnknownModelReducerAndOptionsFailBeforeIO(t *testing.T) {
 	}
 	if _, err := s.Watch(ctx, model.Identifier(), readmodels.WithWatchBuffer(0, 1)); !errors.Is(err, chronicle.ErrInvalidConfiguration) {
 		t.Fatal(err)
+	}
+}
+
+func TestWatchRefusesModelsWithoutChangeFeedBeforeIO(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		bind func(readmodels.Descriptor) (readmodels.Descriptor, error)
+	}{
+		{"inherited None projection", func(d readmodels.Descriptor) (readmodels.Descriptor, error) {
+			d, err := d.WithDefaultSinkType(readmodels.NoSink)
+			if err != nil {
+				return readmodels.Descriptor{}, err
+			}
+			return readmodels.BindProjection(d, "people", events.EventLog, false)
+		}},
+		{"passive projection", func(d readmodels.Descriptor) (readmodels.Descriptor, error) {
+			return readmodels.BindProjection(d, "people", events.EventLog, true)
+		}},
+		{"None reducer", func(d readmodels.Descriptor) (readmodels.Descriptor, error) {
+			d, err := d.WithDefaultSinkType(readmodels.NoSink)
+			if err != nil {
+				return readmodels.Descriptor{}, err
+			}
+			return readmodels.BindReducer(d, "people", events.EventLog, false)
+		}},
+		{"inactive reducer", func(d readmodels.Descriptor) (readmodels.Descriptor, error) {
+			d, err := readmodels.BindReducer(d, "people", events.EventLog, false)
+			return d.WithObserverActive(false), err
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			model := person(t)
+			bound, err := tc.bind(model.Descriptor())
+			if err != nil {
+				t.Fatal(err)
+			}
+			var calls atomic.Int32
+			kernel := &watchKernel{watch: func(_ *contracts.WatchRequest, stream grpc.ServerStreamingServer[contracts.ReadModelChangeset]) error {
+				calls.Add(1)
+				return stream.Send(&contracts.ReadModelChangeset{Subscribed: true})
+			}}
+			var changes readmodels.ReductionChanges
+			changes.BindGeneration(t.Context())
+			s, ctx := watchFixture(t, kernel, bound, readmodels.WithReductionChanges(&changes))
+			raw, err := s.Watch(ctx, model.Identifier())
+			if raw != nil {
+				_ = raw.Close()
+			}
+			if raw != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Errorf("Service.Watch opened subscription = %t, error = %v; want ErrUnsupported", raw != nil, err)
+			}
+			typed, err := readmodels.For(s, model).Watch(ctx)
+			if typed != nil {
+				_ = typed.Close()
+			}
+			if typed != nil || !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Errorf("Reader.Watch opened subscription = %t, error = %v; want ErrUnsupported", typed != nil, err)
+			}
+			if got := calls.Load(); got != 0 {
+				t.Errorf("Watch RPC calls = %d, want 0", got)
+			}
+		})
 	}
 }

@@ -15,8 +15,10 @@ import (
 	contracts "github.com/cratis/chronicle.go/contracts/readmodels"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
+	"github.com/cratis/chronicle.go/projections"
 	"github.com/cratis/chronicle.go/reactors"
 	"github.com/cratis/chronicle.go/readmodels"
+	"github.com/cratis/chronicle.go/reducers"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -440,6 +442,25 @@ func TestReadModelReactorValidationAtNewClientAndFrozenRegistries(t *testing.T) 
 		t.Fatal("client registry mutated")
 	}
 }
+func TestReadModelChangeReactorRefusesNoSinkAtPreparation(t *testing.T) {
+	registry, model := projectionRegistry(t)
+	if err := registry.AddProjection(projections.ModelBound(model)); err != nil {
+		t.Fatal(err)
+	}
+	if err := RegisterReadModelReactorHandlers(registry, "changes", model, []reactors.ReadModelHandler{reactors.ReadModelOn(readmodels.Added, func(*ProjectionModel) {})}); err != nil {
+		t.Fatal(err)
+	}
+	client, err := NewClient(WithRegistry(registry), WithDefaultSinkType(readmodels.NoSink))
+	if client != nil {
+		if closeErr := client.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}
+	if client != nil || !errors.Is(err, ErrInvalidConfiguration) {
+		t.Fatalf("prepared client = %t, error = %v; want ErrInvalidConfiguration", client != nil, err)
+	}
+}
+
 func TestReadModelReactorGenerationRetiresAndNamespacesStayIsolated(t *testing.T) {
 	registry, model := projectionRegistry(t)
 	calls := make(chan string, 8)
@@ -491,6 +512,34 @@ func TestReadModelReactorGenerationRetiresAndNamespacesStayIsolated(t *testing.T
 		case <-s.done:
 		case <-ctx.Done():
 			t.Fatal("watch leaked")
+		}
+	}
+}
+
+func TestReadModelChangeReactorRefusesInactiveReducerAtPreparation(t *testing.T) {
+	fold := func(_ context.Context, _ FoldChanged, current *FoldTotal, _ events.Context) (*FoldTotal, error) {
+		return current, nil
+	}
+	for _, active := range []bool{true, false} {
+		registry := foldRegistry(t, fold, reducers.WithActive(active))
+		model, err := readmodels.Define[FoldTotal]()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := RegisterReadModelReactorHandlers(registry, "changes", model, []reactors.ReadModelHandler{reactors.ReadModelOn(readmodels.Modified, func(*FoldTotal) {})}); err != nil {
+			t.Fatal(err)
+		}
+		client, err := NewClient(WithRegistry(registry))
+		if client != nil {
+			if closeErr := client.Close(); closeErr != nil {
+				t.Error(closeErr)
+			}
+		}
+		if active && err != nil {
+			t.Fatalf("active reducer refused: %v", err)
+		}
+		if !active && (client != nil || !errors.Is(err, ErrInvalidConfiguration)) {
+			t.Fatalf("inactive reducer: prepared client = %t, error = %v; want ErrInvalidConfiguration", client != nil, err)
 		}
 	}
 }
