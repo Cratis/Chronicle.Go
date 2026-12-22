@@ -100,7 +100,7 @@ client, err := chronicle.NewClient(chronicle.WithRegistry(registry))
 orders, err := client.EventStore(ctx, "orders")
 // ...
 shipping, err := client.EventStore(ctx, "shipping",
-	chronicle.WithStoreRegistrationMode(chronicle.RegistrationEventTypesOnly))
+    chronicle.WithStoreRegistrationMode(chronicle.RegistrationEventTypesOnly))
 ```
 
 `RegistrationEventTypesOnly` sends the **whole local event type catalog** of that handle's registry to the store, not just the types you append there. The store's owner must agree to that.
