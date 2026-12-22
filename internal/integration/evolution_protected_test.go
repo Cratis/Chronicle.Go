@@ -14,6 +14,7 @@ import (
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
+	"github.com/cratis/chronicle.go/jobs"
 	"github.com/cratis/chronicle.go/observation"
 	"github.com/cratis/chronicle.go/reactors"
 	"github.com/cratis/chronicle.go/readmodels"
@@ -104,8 +105,14 @@ func protectedEventGenerationMigrationProfile(t *testing.T, delivery events.Gene
 			t.Fatal("could not start historical replay")
 		}
 		assertProtectedPersonDeliveries(t, f.ctx, observer.deliveries, true)
-		if _, err := handle.WaitForCompletion(f.ctx, 20*time.Second); err != nil {
-			t.Fatal("historical replay did not complete")
+		// The kernel removes a successful job, so absence is expected here. The
+		// deliveries above are the evidence that the replay ran.
+		job, err := store.Jobs().WaitForTerminalOrAbsent(f.ctx, handle.ID(), 20*time.Second)
+		if err != nil {
+			t.Fatalf("historical replay of %s did not finish: %v", observer.id, err)
+		}
+		if job != nil && job.Status() != jobs.CompletedSuccessfully {
+			t.Fatalf("historical replay of %s ended with status %d", observer.id, job.Status())
 		}
 	}
 }
