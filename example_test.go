@@ -39,3 +39,24 @@ func ExampleParseConnectionString() {
 	fmt.Println(connection)
 	// Output: chronicle://localhost:35000
 }
+
+func ExampleConnectionString_WithCredentials() {
+	endpoint, err := chronicle.ParseConnectionString(chronicle.DefaultConnectionString)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	connection, err := endpoint.WithCredentials("sample-client", "sample+value&1")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	client, err := chronicle.NewClient(chronicle.WithConnectionString(connection.StringWithCredentials()))
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	defer func() { _ = client.Close() }()
+	fmt.Println(connection)
+	// Output: chronicle://localhost:35000
+}
