@@ -150,7 +150,7 @@ dropped.
 The SDK admits that exact type as a direct, non-omitting property of a
 materialized MongoDB projection read model. Its schema specifies an object with
 string-valued `additionalProperties`, as in the packaged C# profile and the event
-schema. Kernel round-trip verification is pending. Other UUID-map value types
+schema. Other UUID-map value types
 remain unsupported. See [Dictionaries and Ordering](projections/dictionaries-and-ordering.md)
 for the projection limits.
 

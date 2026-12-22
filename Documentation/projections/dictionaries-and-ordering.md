@@ -130,8 +130,8 @@ joins, variants, protection, or UUID-keyed dictionaries as identities, indexes,
 or correlation keys. Defined map types are still refused.
 
 `TestKernelGuidDictionaryProjection` checks the raw stored-event and model
-replies, typed values, replacement, empty maps, and replay. The pinned-kernel
-result is pending; the packaged C# schema alone does not prove the round trip.
+replies, typed values, replacement, empty maps, and replay against the pinned kernel
+(19.261.2).
 
 ## Projection or reducer?
 
