@@ -10244,6 +10244,90 @@ func (x *QueryResult_ScheduledAppendSnapshotResponse) GetData() *ScheduledAppend
 	return nil
 }
 
+type QueryResult_SequenceHistogramWindowResponse struct {
+	state               protoimpl.MessageState           `protogen:"open.v1"`
+	CorrelationId       *bcl.Guid                        `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized        bool                             `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults   []*ValidationResult              `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages   []string                         `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace string                           `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	Data                *SequenceHistogramWindowResponse `protobuf:"bytes,6,opt,name=Data,proto3" json:"Data,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) Reset() {
+	*x = QueryResult_SequenceHistogramWindowResponse{}
+	mi := &file_sequences_proto_msgTypes[95]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QueryResult_SequenceHistogramWindowResponse) ProtoMessage() {}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sequences_proto_msgTypes[95]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QueryResult_SequenceHistogramWindowResponse.ProtoReflect.Descriptor instead.
+func (*QueryResult_SequenceHistogramWindowResponse) Descriptor() ([]byte, []int) {
+	return file_sequences_proto_rawDescGZIP(), []int{95}
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *QueryResult_SequenceHistogramWindowResponse) GetData() *SequenceHistogramWindowResponse {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
 type QueryResult_SerializableDateTimeOffset struct {
 	state               protoimpl.MessageState      `protogen:"open.v1"`
 	CorrelationId       *bcl.Guid                   `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
@@ -10258,7 +10342,7 @@ type QueryResult_SerializableDateTimeOffset struct {
 
 func (x *QueryResult_SerializableDateTimeOffset) Reset() {
 	*x = QueryResult_SerializableDateTimeOffset{}
-	mi := &file_sequences_proto_msgTypes[95]
+	mi := &file_sequences_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10270,7 +10354,7 @@ func (x *QueryResult_SerializableDateTimeOffset) String() string {
 func (*QueryResult_SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *QueryResult_SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[95]
+	mi := &file_sequences_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10283,7 +10367,7 @@ func (x *QueryResult_SerializableDateTimeOffset) ProtoReflect() protoreflect.Mes
 
 // Deprecated: Use QueryResult_SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*QueryResult_SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{95}
+	return file_sequences_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *QueryResult_SerializableDateTimeOffset) GetCorrelationId() *bcl.Guid {
@@ -10342,7 +10426,7 @@ type QueryResult_StreamScopeCompletionResponse struct {
 
 func (x *QueryResult_StreamScopeCompletionResponse) Reset() {
 	*x = QueryResult_StreamScopeCompletionResponse{}
-	mi := &file_sequences_proto_msgTypes[96]
+	mi := &file_sequences_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10354,7 +10438,7 @@ func (x *QueryResult_StreamScopeCompletionResponse) String() string {
 func (*QueryResult_StreamScopeCompletionResponse) ProtoMessage() {}
 
 func (x *QueryResult_StreamScopeCompletionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[96]
+	mi := &file_sequences_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10367,7 +10451,7 @@ func (x *QueryResult_StreamScopeCompletionResponse) ProtoReflect() protoreflect.
 
 // Deprecated: Use QueryResult_StreamScopeCompletionResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_StreamScopeCompletionResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{96}
+	return file_sequences_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *QueryResult_StreamScopeCompletionResponse) GetCorrelationId() *bcl.Guid {
@@ -10428,7 +10512,7 @@ type RedactForEventSourceRequest struct {
 
 func (x *RedactForEventSourceRequest) Reset() {
 	*x = RedactForEventSourceRequest{}
-	mi := &file_sequences_proto_msgTypes[97]
+	mi := &file_sequences_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10440,7 +10524,7 @@ func (x *RedactForEventSourceRequest) String() string {
 func (*RedactForEventSourceRequest) ProtoMessage() {}
 
 func (x *RedactForEventSourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[97]
+	mi := &file_sequences_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10453,7 +10537,7 @@ func (x *RedactForEventSourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedactForEventSourceRequest.ProtoReflect.Descriptor instead.
 func (*RedactForEventSourceRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{97}
+	return file_sequences_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *RedactForEventSourceRequest) GetEventStore() string {
@@ -10527,7 +10611,7 @@ type RedactRequest struct {
 
 func (x *RedactRequest) Reset() {
 	*x = RedactRequest{}
-	mi := &file_sequences_proto_msgTypes[98]
+	mi := &file_sequences_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10539,7 +10623,7 @@ func (x *RedactRequest) String() string {
 func (*RedactRequest) ProtoMessage() {}
 
 func (x *RedactRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[98]
+	mi := &file_sequences_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10552,7 +10636,7 @@ func (x *RedactRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedactRequest.ProtoReflect.Descriptor instead.
 func (*RedactRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{98}
+	return file_sequences_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *RedactRequest) GetEventStore() string {
@@ -10622,7 +10706,7 @@ type ReopenStreamScopeRequest struct {
 
 func (x *ReopenStreamScopeRequest) Reset() {
 	*x = ReopenStreamScopeRequest{}
-	mi := &file_sequences_proto_msgTypes[99]
+	mi := &file_sequences_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10634,7 +10718,7 @@ func (x *ReopenStreamScopeRequest) String() string {
 func (*ReopenStreamScopeRequest) ProtoMessage() {}
 
 func (x *ReopenStreamScopeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[99]
+	mi := &file_sequences_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10647,7 +10731,7 @@ func (x *ReopenStreamScopeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenStreamScopeRequest.ProtoReflect.Descriptor instead.
 func (*ReopenStreamScopeRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{99}
+	return file_sequences_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *ReopenStreamScopeRequest) GetEventStore() string {
@@ -10730,7 +10814,7 @@ type ReopenStreamScopeResponse struct {
 
 func (x *ReopenStreamScopeResponse) Reset() {
 	*x = ReopenStreamScopeResponse{}
-	mi := &file_sequences_proto_msgTypes[100]
+	mi := &file_sequences_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10742,7 +10826,7 @@ func (x *ReopenStreamScopeResponse) String() string {
 func (*ReopenStreamScopeResponse) ProtoMessage() {}
 
 func (x *ReopenStreamScopeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[100]
+	mi := &file_sequences_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10755,7 +10839,7 @@ func (x *ReopenStreamScopeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReopenStreamScopeResponse.ProtoReflect.Descriptor instead.
 func (*ReopenStreamScopeResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{100}
+	return file_sequences_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ReopenStreamScopeResponse) GetIsSuccess() bool {
@@ -10785,7 +10869,7 @@ type ResolvedIdentity struct {
 
 func (x *ResolvedIdentity) Reset() {
 	*x = ResolvedIdentity{}
-	mi := &file_sequences_proto_msgTypes[101]
+	mi := &file_sequences_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10797,7 +10881,7 @@ func (x *ResolvedIdentity) String() string {
 func (*ResolvedIdentity) ProtoMessage() {}
 
 func (x *ResolvedIdentity) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[101]
+	mi := &file_sequences_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10810,7 +10894,7 @@ func (x *ResolvedIdentity) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResolvedIdentity.ProtoReflect.Descriptor instead.
 func (*ResolvedIdentity) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{101}
+	return file_sequences_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *ResolvedIdentity) GetSubject() string {
@@ -10864,7 +10948,7 @@ type ReviseRequest struct {
 
 func (x *ReviseRequest) Reset() {
 	*x = ReviseRequest{}
-	mi := &file_sequences_proto_msgTypes[102]
+	mi := &file_sequences_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10876,7 +10960,7 @@ func (x *ReviseRequest) String() string {
 func (*ReviseRequest) ProtoMessage() {}
 
 func (x *ReviseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[102]
+	mi := &file_sequences_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10889,7 +10973,7 @@ func (x *ReviseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReviseRequest.ProtoReflect.Descriptor instead.
 func (*ReviseRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{102}
+	return file_sequences_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ReviseRequest) GetEventStore() string {
@@ -10975,7 +11059,7 @@ type ScheduleAppendRequest struct {
 
 func (x *ScheduleAppendRequest) Reset() {
 	*x = ScheduleAppendRequest{}
-	mi := &file_sequences_proto_msgTypes[103]
+	mi := &file_sequences_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -10987,7 +11071,7 @@ func (x *ScheduleAppendRequest) String() string {
 func (*ScheduleAppendRequest) ProtoMessage() {}
 
 func (x *ScheduleAppendRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[103]
+	mi := &file_sequences_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11000,7 +11084,7 @@ func (x *ScheduleAppendRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleAppendRequest.ProtoReflect.Descriptor instead.
 func (*ScheduleAppendRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{103}
+	return file_sequences_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ScheduleAppendRequest) GetEventStore() string {
@@ -11147,7 +11231,7 @@ type ScheduleAppendResponse struct {
 
 func (x *ScheduleAppendResponse) Reset() {
 	*x = ScheduleAppendResponse{}
-	mi := &file_sequences_proto_msgTypes[104]
+	mi := &file_sequences_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11159,7 +11243,7 @@ func (x *ScheduleAppendResponse) String() string {
 func (*ScheduleAppendResponse) ProtoMessage() {}
 
 func (x *ScheduleAppendResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[104]
+	mi := &file_sequences_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11172,7 +11256,7 @@ func (x *ScheduleAppendResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleAppendResponse.ProtoReflect.Descriptor instead.
 func (*ScheduleAppendResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{104}
+	return file_sequences_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *ScheduleAppendResponse) GetStatus() ScheduleAppendStatus {
@@ -11207,7 +11291,7 @@ type ScheduleAppendResult struct {
 
 func (x *ScheduleAppendResult) Reset() {
 	*x = ScheduleAppendResult{}
-	mi := &file_sequences_proto_msgTypes[105]
+	mi := &file_sequences_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11219,7 +11303,7 @@ func (x *ScheduleAppendResult) String() string {
 func (*ScheduleAppendResult) ProtoMessage() {}
 
 func (x *ScheduleAppendResult) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[105]
+	mi := &file_sequences_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11232,7 +11316,7 @@ func (x *ScheduleAppendResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduleAppendResult.ProtoReflect.Descriptor instead.
 func (*ScheduleAppendResult) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{105}
+	return file_sequences_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *ScheduleAppendResult) GetStatus() ScheduleAppendStatus {
@@ -11277,7 +11361,7 @@ type ScheduledAppendSnapshotResponse struct {
 
 func (x *ScheduledAppendSnapshotResponse) Reset() {
 	*x = ScheduledAppendSnapshotResponse{}
-	mi := &file_sequences_proto_msgTypes[106]
+	mi := &file_sequences_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11289,7 +11373,7 @@ func (x *ScheduledAppendSnapshotResponse) String() string {
 func (*ScheduledAppendSnapshotResponse) ProtoMessage() {}
 
 func (x *ScheduledAppendSnapshotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[106]
+	mi := &file_sequences_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11302,7 +11386,7 @@ func (x *ScheduledAppendSnapshotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduledAppendSnapshotResponse.ProtoReflect.Descriptor instead.
 func (*ScheduledAppendSnapshotResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{106}
+	return file_sequences_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *ScheduledAppendSnapshotResponse) GetEventSequenceId() string {
@@ -11407,7 +11491,7 @@ type ScheduledEvent struct {
 
 func (x *ScheduledEvent) Reset() {
 	*x = ScheduledEvent{}
-	mi := &file_sequences_proto_msgTypes[107]
+	mi := &file_sequences_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11419,7 +11503,7 @@ func (x *ScheduledEvent) String() string {
 func (*ScheduledEvent) ProtoMessage() {}
 
 func (x *ScheduledEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[107]
+	mi := &file_sequences_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11432,7 +11516,7 @@ func (x *ScheduledEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScheduledEvent.ProtoReflect.Descriptor instead.
 func (*ScheduledEvent) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{107}
+	return file_sequences_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ScheduledEvent) GetKey() string {
@@ -11467,7 +11551,7 @@ type SequenceHistogramBucketResponse struct {
 
 func (x *SequenceHistogramBucketResponse) Reset() {
 	*x = SequenceHistogramBucketResponse{}
-	mi := &file_sequences_proto_msgTypes[108]
+	mi := &file_sequences_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11479,7 +11563,7 @@ func (x *SequenceHistogramBucketResponse) String() string {
 func (*SequenceHistogramBucketResponse) ProtoMessage() {}
 
 func (x *SequenceHistogramBucketResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[108]
+	mi := &file_sequences_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11492,7 +11576,7 @@ func (x *SequenceHistogramBucketResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SequenceHistogramBucketResponse.ProtoReflect.Descriptor instead.
 func (*SequenceHistogramBucketResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{108}
+	return file_sequences_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *SequenceHistogramBucketResponse) GetFrom() *SerializableDateTimeOffset {
@@ -11536,7 +11620,7 @@ type SequenceHistogramRequest struct {
 
 func (x *SequenceHistogramRequest) Reset() {
 	*x = SequenceHistogramRequest{}
-	mi := &file_sequences_proto_msgTypes[109]
+	mi := &file_sequences_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11548,7 +11632,7 @@ func (x *SequenceHistogramRequest) String() string {
 func (*SequenceHistogramRequest) ProtoMessage() {}
 
 func (x *SequenceHistogramRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[109]
+	mi := &file_sequences_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11561,7 +11645,7 @@ func (x *SequenceHistogramRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SequenceHistogramRequest.ProtoReflect.Descriptor instead.
 func (*SequenceHistogramRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{109}
+	return file_sequences_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *SequenceHistogramRequest) GetEventStore() string {
@@ -11648,6 +11732,74 @@ func (x *SequenceHistogramRequest) GetOccurredTo() *SerializableDateTimeOffset {
 	return nil
 }
 
+type SequenceHistogramWindowResponse struct {
+	state         protoimpl.MessageState             `protogen:"open.v1"`
+	Buckets       []*SequenceHistogramBucketResponse `protobuf:"bytes,1,rep,name=Buckets,proto3" json:"Buckets,omitempty"`
+	EffectiveFrom *SerializableDateTimeOffset        `protobuf:"bytes,2,opt,name=EffectiveFrom,proto3" json:"EffectiveFrom,omitempty"`
+	EffectiveTo   *SerializableDateTimeOffset        `protobuf:"bytes,3,opt,name=EffectiveTo,proto3" json:"EffectiveTo,omitempty"`
+	WasClamped    bool                               `protobuf:"varint,4,opt,name=WasClamped,proto3" json:"WasClamped,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SequenceHistogramWindowResponse) Reset() {
+	*x = SequenceHistogramWindowResponse{}
+	mi := &file_sequences_proto_msgTypes[111]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SequenceHistogramWindowResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SequenceHistogramWindowResponse) ProtoMessage() {}
+
+func (x *SequenceHistogramWindowResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sequences_proto_msgTypes[111]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SequenceHistogramWindowResponse.ProtoReflect.Descriptor instead.
+func (*SequenceHistogramWindowResponse) Descriptor() ([]byte, []int) {
+	return file_sequences_proto_rawDescGZIP(), []int{111}
+}
+
+func (x *SequenceHistogramWindowResponse) GetBuckets() []*SequenceHistogramBucketResponse {
+	if x != nil {
+		return x.Buckets
+	}
+	return nil
+}
+
+func (x *SequenceHistogramWindowResponse) GetEffectiveFrom() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.EffectiveFrom
+	}
+	return nil
+}
+
+func (x *SequenceHistogramWindowResponse) GetEffectiveTo() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.EffectiveTo
+	}
+	return nil
+}
+
+func (x *SequenceHistogramWindowResponse) GetWasClamped() bool {
+	if x != nil {
+		return x.WasClamped
+	}
+	return false
+}
+
 type SequenceHistogramWithNamedTagsRequest struct {
 	state           protoimpl.MessageState      `protogen:"open.v1"`
 	EventStore      string                      `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -11669,7 +11821,7 @@ type SequenceHistogramWithNamedTagsRequest struct {
 
 func (x *SequenceHistogramWithNamedTagsRequest) Reset() {
 	*x = SequenceHistogramWithNamedTagsRequest{}
-	mi := &file_sequences_proto_msgTypes[110]
+	mi := &file_sequences_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11681,7 +11833,7 @@ func (x *SequenceHistogramWithNamedTagsRequest) String() string {
 func (*SequenceHistogramWithNamedTagsRequest) ProtoMessage() {}
 
 func (x *SequenceHistogramWithNamedTagsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[110]
+	mi := &file_sequences_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11694,7 +11846,7 @@ func (x *SequenceHistogramWithNamedTagsRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use SequenceHistogramWithNamedTagsRequest.ProtoReflect.Descriptor instead.
 func (*SequenceHistogramWithNamedTagsRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{110}
+	return file_sequences_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *SequenceHistogramWithNamedTagsRequest) GetEventStore() string {
@@ -11798,7 +11950,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_sequences_proto_msgTypes[111]
+	mi := &file_sequences_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11810,7 +11962,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[111]
+	mi := &file_sequences_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11823,7 +11975,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{111}
+	return file_sequences_proto_rawDescGZIP(), []int{113}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -11842,7 +11994,7 @@ type StreamScopeCompletionResponse struct {
 
 func (x *StreamScopeCompletionResponse) Reset() {
 	*x = StreamScopeCompletionResponse{}
-	mi := &file_sequences_proto_msgTypes[112]
+	mi := &file_sequences_proto_msgTypes[114]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11854,7 +12006,7 @@ func (x *StreamScopeCompletionResponse) String() string {
 func (*StreamScopeCompletionResponse) ProtoMessage() {}
 
 func (x *StreamScopeCompletionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[112]
+	mi := &file_sequences_proto_msgTypes[114]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11867,7 +12019,7 @@ func (x *StreamScopeCompletionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StreamScopeCompletionResponse.ProtoReflect.Descriptor instead.
 func (*StreamScopeCompletionResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{112}
+	return file_sequences_proto_rawDescGZIP(), []int{114}
 }
 
 func (x *StreamScopeCompletionResponse) GetIsCompleted() bool {
@@ -11894,7 +12046,7 @@ type TailSequenceNumberRequest struct {
 
 func (x *TailSequenceNumberRequest) Reset() {
 	*x = TailSequenceNumberRequest{}
-	mi := &file_sequences_proto_msgTypes[113]
+	mi := &file_sequences_proto_msgTypes[115]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -11906,7 +12058,7 @@ func (x *TailSequenceNumberRequest) String() string {
 func (*TailSequenceNumberRequest) ProtoMessage() {}
 
 func (x *TailSequenceNumberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[113]
+	mi := &file_sequences_proto_msgTypes[115]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -11919,7 +12071,7 @@ func (x *TailSequenceNumberRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TailSequenceNumberRequest.ProtoReflect.Descriptor instead.
 func (*TailSequenceNumberRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{113}
+	return file_sequences_proto_rawDescGZIP(), []int{115}
 }
 
 func (x *TailSequenceNumberRequest) GetEventStore() string {
@@ -11996,7 +12148,7 @@ type ValidationResult struct {
 
 func (x *ValidationResult) Reset() {
 	*x = ValidationResult{}
-	mi := &file_sequences_proto_msgTypes[114]
+	mi := &file_sequences_proto_msgTypes[116]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12008,7 +12160,7 @@ func (x *ValidationResult) String() string {
 func (*ValidationResult) ProtoMessage() {}
 
 func (x *ValidationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[114]
+	mi := &file_sequences_proto_msgTypes[116]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12021,7 +12173,7 @@ func (x *ValidationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
 func (*ValidationResult) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{114}
+	return file_sequences_proto_rawDescGZIP(), []int{116}
 }
 
 func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
@@ -12060,7 +12212,7 @@ type VerifyContentRequest struct {
 
 func (x *VerifyContentRequest) Reset() {
 	*x = VerifyContentRequest{}
-	mi := &file_sequences_proto_msgTypes[115]
+	mi := &file_sequences_proto_msgTypes[117]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12072,7 +12224,7 @@ func (x *VerifyContentRequest) String() string {
 func (*VerifyContentRequest) ProtoMessage() {}
 
 func (x *VerifyContentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[115]
+	mi := &file_sequences_proto_msgTypes[117]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12085,7 +12237,7 @@ func (x *VerifyContentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyContentRequest.ProtoReflect.Descriptor instead.
 func (*VerifyContentRequest) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{115}
+	return file_sequences_proto_rawDescGZIP(), []int{117}
 }
 
 func (x *VerifyContentRequest) GetEventStore() string {
@@ -12146,7 +12298,7 @@ type VerifyContentResponse struct {
 
 func (x *VerifyContentResponse) Reset() {
 	*x = VerifyContentResponse{}
-	mi := &file_sequences_proto_msgTypes[116]
+	mi := &file_sequences_proto_msgTypes[118]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -12158,7 +12310,7 @@ func (x *VerifyContentResponse) String() string {
 func (*VerifyContentResponse) ProtoMessage() {}
 
 func (x *VerifyContentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_sequences_proto_msgTypes[116]
+	mi := &file_sequences_proto_msgTypes[118]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -12171,7 +12323,7 @@ func (x *VerifyContentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerifyContentResponse.ProtoReflect.Descriptor instead.
 func (*VerifyContentResponse) Descriptor() ([]byte, []int) {
-	return file_sequences_proto_rawDescGZIP(), []int{116}
+	return file_sequences_proto_rawDescGZIP(), []int{118}
 }
 
 func (x *VerifyContentResponse) GetResult() ContentVerificationResult {
@@ -12179,6 +12331,278 @@ func (x *VerifyContentResponse) GetResult() ContentVerificationResult {
 		return x.Result
 	}
 	return ContentVerificationResult_Unavailable
+}
+
+type WindowedSequenceHistogramRequest struct {
+	state           protoimpl.MessageState      `protogen:"open.v1"`
+	EventStore      string                      `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace       string                      `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	EventSequenceId string                      `protobuf:"bytes,3,opt,name=EventSequenceId,proto3" json:"EventSequenceId,omitempty"`
+	Resolution      string                      `protobuf:"bytes,4,opt,name=Resolution,proto3" json:"Resolution,omitempty"`
+	EventSourceId   string                      `protobuf:"bytes,5,opt,name=EventSourceId,proto3" json:"EventSourceId,omitempty"`
+	EventSourceType string                      `protobuf:"bytes,6,opt,name=EventSourceType,proto3" json:"EventSourceType,omitempty"`
+	EventStreamType string                      `protobuf:"bytes,7,opt,name=EventStreamType,proto3" json:"EventStreamType,omitempty"`
+	CorrelationId   string                      `protobuf:"bytes,8,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"`
+	EventTypeIds    string                      `protobuf:"bytes,9,opt,name=EventTypeIds,proto3" json:"EventTypeIds,omitempty"`
+	Tags            string                      `protobuf:"bytes,10,opt,name=Tags,proto3" json:"Tags,omitempty"`
+	OccurredFrom    *SerializableDateTimeOffset `protobuf:"bytes,11,opt,name=OccurredFrom,proto3" json:"OccurredFrom,omitempty"`
+	OccurredTo      *SerializableDateTimeOffset `protobuf:"bytes,12,opt,name=OccurredTo,proto3" json:"OccurredTo,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WindowedSequenceHistogramRequest) Reset() {
+	*x = WindowedSequenceHistogramRequest{}
+	mi := &file_sequences_proto_msgTypes[119]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WindowedSequenceHistogramRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WindowedSequenceHistogramRequest) ProtoMessage() {}
+
+func (x *WindowedSequenceHistogramRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sequences_proto_msgTypes[119]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WindowedSequenceHistogramRequest.ProtoReflect.Descriptor instead.
+func (*WindowedSequenceHistogramRequest) Descriptor() ([]byte, []int) {
+	return file_sequences_proto_rawDescGZIP(), []int{119}
+}
+
+func (x *WindowedSequenceHistogramRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetEventSequenceId() string {
+	if x != nil {
+		return x.EventSequenceId
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetResolution() string {
+	if x != nil {
+		return x.Resolution
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetEventSourceId() string {
+	if x != nil {
+		return x.EventSourceId
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetEventSourceType() string {
+	if x != nil {
+		return x.EventSourceType
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetEventStreamType() string {
+	if x != nil {
+		return x.EventStreamType
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetEventTypeIds() string {
+	if x != nil {
+		return x.EventTypeIds
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetTags() string {
+	if x != nil {
+		return x.Tags
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramRequest) GetOccurredFrom() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.OccurredFrom
+	}
+	return nil
+}
+
+func (x *WindowedSequenceHistogramRequest) GetOccurredTo() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.OccurredTo
+	}
+	return nil
+}
+
+type WindowedSequenceHistogramWithNamedTagsRequest struct {
+	state           protoimpl.MessageState      `protogen:"open.v1"`
+	EventStore      string                      `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace       string                      `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	EventSequenceId string                      `protobuf:"bytes,3,opt,name=EventSequenceId,proto3" json:"EventSequenceId,omitempty"`
+	NamedTags       []*NamedTagQueryCriterion   `protobuf:"bytes,4,rep,name=NamedTags,proto3" json:"NamedTags,omitempty"`
+	Resolution      string                      `protobuf:"bytes,5,opt,name=Resolution,proto3" json:"Resolution,omitempty"`
+	EventSourceId   string                      `protobuf:"bytes,6,opt,name=EventSourceId,proto3" json:"EventSourceId,omitempty"`
+	EventSourceType string                      `protobuf:"bytes,7,opt,name=EventSourceType,proto3" json:"EventSourceType,omitempty"`
+	EventStreamType string                      `protobuf:"bytes,8,opt,name=EventStreamType,proto3" json:"EventStreamType,omitempty"`
+	CorrelationId   string                      `protobuf:"bytes,9,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"`
+	EventTypeIds    string                      `protobuf:"bytes,10,opt,name=EventTypeIds,proto3" json:"EventTypeIds,omitempty"`
+	Tags            string                      `protobuf:"bytes,11,opt,name=Tags,proto3" json:"Tags,omitempty"`
+	OccurredFrom    *SerializableDateTimeOffset `protobuf:"bytes,12,opt,name=OccurredFrom,proto3" json:"OccurredFrom,omitempty"`
+	OccurredTo      *SerializableDateTimeOffset `protobuf:"bytes,13,opt,name=OccurredTo,proto3" json:"OccurredTo,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) Reset() {
+	*x = WindowedSequenceHistogramWithNamedTagsRequest{}
+	mi := &file_sequences_proto_msgTypes[120]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WindowedSequenceHistogramWithNamedTagsRequest) ProtoMessage() {}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sequences_proto_msgTypes[120]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WindowedSequenceHistogramWithNamedTagsRequest.ProtoReflect.Descriptor instead.
+func (*WindowedSequenceHistogramWithNamedTagsRequest) Descriptor() ([]byte, []int) {
+	return file_sequences_proto_rawDescGZIP(), []int{120}
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetEventSequenceId() string {
+	if x != nil {
+		return x.EventSequenceId
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetNamedTags() []*NamedTagQueryCriterion {
+	if x != nil {
+		return x.NamedTags
+	}
+	return nil
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetResolution() string {
+	if x != nil {
+		return x.Resolution
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetEventSourceId() string {
+	if x != nil {
+		return x.EventSourceId
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetEventSourceType() string {
+	if x != nil {
+		return x.EventSourceType
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetEventStreamType() string {
+	if x != nil {
+		return x.EventStreamType
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetCorrelationId() string {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetEventTypeIds() string {
+	if x != nil {
+		return x.EventTypeIds
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetTags() string {
+	if x != nil {
+		return x.Tags
+	}
+	return ""
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetOccurredFrom() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.OccurredFrom
+	}
+	return nil
+}
+
+func (x *WindowedSequenceHistogramWithNamedTagsRequest) GetOccurredTo() *SerializableDateTimeOffset {
+	if x != nil {
+		return x.OccurredTo
+	}
+	return nil
 }
 
 var File_sequences_proto protoreflect.FileDescriptor
@@ -13161,7 +13585,14 @@ const file_sequences_proto_rawDesc = "" +
 	"\x11ValidationResults\x18\x03 \x03(\v26.Cratis.Chronicle.Contracts.Sequences.ValidationResultR\x11ValidationResults\x12,\n" +
 	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
 	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12Y\n" +
-	"\x04Data\x18\x06 \x01(\v2E.Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponseR\x04Data\"\x99\x03\n" +
+	"\x04Data\x18\x06 \x01(\v2E.Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponseR\x04Data\"\xa3\x03\n" +
+	"+QueryResult_SequenceHistogramWindowResponse\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12d\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v26.Cratis.Chronicle.Contracts.Sequences.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12Y\n" +
+	"\x04Data\x18\x06 \x01(\v2E.Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWindowResponseR\x04Data\"\x99\x03\n" +
 	"&QueryResult_SerializableDateTimeOffset\x12/\n" +
 	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
 	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12d\n" +
@@ -13310,7 +13741,14 @@ const file_sequences_proto_rawDesc = "" +
 	"\fOccurredFrom\x18\v \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\fOccurredFrom\x12`\n" +
 	"\n" +
 	"OccurredTo\x18\f \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\n" +
-	"OccurredTo\"\xab\x05\n" +
+	"OccurredTo\"\xee\x02\n" +
+	"\x1fSequenceHistogramWindowResponse\x12_\n" +
+	"\aBuckets\x18\x01 \x03(\v2E.Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponseR\aBuckets\x12f\n" +
+	"\rEffectiveFrom\x18\x02 \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\rEffectiveFrom\x12b\n" +
+	"\vEffectiveTo\x18\x03 \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\vEffectiveTo\x12\x1e\n" +
+	"\n" +
+	"WasClamped\x18\x04 \x01(\bR\n" +
+	"WasClamped\"\xab\x05\n" +
 	"%SequenceHistogramWithNamedTagsRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -13363,7 +13801,48 @@ const file_sequences_proto_rawDesc = "" +
 	"\aContent\x18\x06 \x01(\tR\aContent\x12$\n" +
 	"\rEventSourceId\x18\a \x01(\tR\rEventSourceId\"p\n" +
 	"\x15VerifyContentResponse\x12W\n" +
-	"\x06Result\x18\x01 \x01(\x0e2?.Cratis.Chronicle.Contracts.Sequences.ContentVerificationResultR\x06Result*T\n" +
+	"\x06Result\x18\x01 \x01(\x0e2?.Cratis.Chronicle.Contracts.Sequences.ContentVerificationResultR\x06Result\"\xca\x04\n" +
+	" WindowedSequenceHistogramRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12(\n" +
+	"\x0fEventSequenceId\x18\x03 \x01(\tR\x0fEventSequenceId\x12\x1e\n" +
+	"\n" +
+	"Resolution\x18\x04 \x01(\tR\n" +
+	"Resolution\x12$\n" +
+	"\rEventSourceId\x18\x05 \x01(\tR\rEventSourceId\x12(\n" +
+	"\x0fEventSourceType\x18\x06 \x01(\tR\x0fEventSourceType\x12(\n" +
+	"\x0fEventStreamType\x18\a \x01(\tR\x0fEventStreamType\x12$\n" +
+	"\rCorrelationId\x18\b \x01(\tR\rCorrelationId\x12\"\n" +
+	"\fEventTypeIds\x18\t \x01(\tR\fEventTypeIds\x12\x12\n" +
+	"\x04Tags\x18\n" +
+	" \x01(\tR\x04Tags\x12d\n" +
+	"\fOccurredFrom\x18\v \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\fOccurredFrom\x12`\n" +
+	"\n" +
+	"OccurredTo\x18\f \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\n" +
+	"OccurredTo\"\xb3\x05\n" +
+	"-WindowedSequenceHistogramWithNamedTagsRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12(\n" +
+	"\x0fEventSequenceId\x18\x03 \x01(\tR\x0fEventSequenceId\x12Z\n" +
+	"\tNamedTags\x18\x04 \x03(\v2<.Cratis.Chronicle.Contracts.Sequences.NamedTagQueryCriterionR\tNamedTags\x12\x1e\n" +
+	"\n" +
+	"Resolution\x18\x05 \x01(\tR\n" +
+	"Resolution\x12$\n" +
+	"\rEventSourceId\x18\x06 \x01(\tR\rEventSourceId\x12(\n" +
+	"\x0fEventSourceType\x18\a \x01(\tR\x0fEventSourceType\x12(\n" +
+	"\x0fEventStreamType\x18\b \x01(\tR\x0fEventStreamType\x12$\n" +
+	"\rCorrelationId\x18\t \x01(\tR\rCorrelationId\x12\"\n" +
+	"\fEventTypeIds\x18\n" +
+	" \x01(\tR\fEventTypeIds\x12\x12\n" +
+	"\x04Tags\x18\v \x01(\tR\x04Tags\x12d\n" +
+	"\fOccurredFrom\x18\f \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\fOccurredFrom\x12`\n" +
+	"\n" +
+	"OccurredTo\x18\r \x01(\v2@.Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffsetR\n" +
+	"OccurredTo*T\n" +
 	"\rAppendOutcome\x12\r\n" +
 	"\tCommitted\x10\x00\x12\x13\n" +
 	"\x0fAlreadyAppended\x10\x01\x12\x1f\n" +
@@ -13457,7 +13936,7 @@ const file_sequences_proto_rawDesc = "" +
 	"\"VALIDATION_RESULT_SEVERITY_Unknown\x10\x00\x12\x0f\n" +
 	"\vInformation\x10\x01\x12\v\n" +
 	"\aWarning\x10\x02\x12\t\n" +
-	"\x05Error\x10\x032\xab;\n" +
+	"\x05Error\x10\x032\xb7>\n" +
 	"\x0eEventSequences\x12\xad\x01\n" +
 	"\x11AllEventSequences\x12>.Cratis.Chronicle.Contracts.Sequences.AllEventSequencesRequest\x1aX.Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse\x12\x81\x01\n" +
 	"\x06Append\x123.Cratis.Chronicle.Contracts.Sequences.AppendRequest\x1aB.Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse\x12\xa2\x01\n" +
@@ -13508,7 +13987,9 @@ const file_sequences_proto_rawDesc = "" +
 	"\x11SequenceHistogram\x12>.Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest\x1a].Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse\x12\xcc\x01\n" +
 	"\x1eSequenceHistogramWithNamedTags\x12K.Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest\x1a].Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse\x12\xa2\x01\n" +
 	"\x12TailSequenceNumber\x12?.Cratis.Chronicle.Contracts.Sequences.TailSequenceNumberRequest\x1aK.Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse\x12\x96\x01\n" +
-	"\rVerifyContent\x12:.Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest\x1aI.Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponseB\xa2\x02\n" +
+	"\rVerifyContent\x12:.Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest\x1aI.Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse\x12\xb6\x01\n" +
+	"\x19WindowedSequenceHistogram\x12F.Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramRequest\x1aQ.Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse\x12\xd0\x01\n" +
+	"&WindowedSequenceHistogramWithNamedTags\x12S.Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramWithNamedTagsRequest\x1aQ.Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponseB\xa2\x02\n" +
 	"(com.Cratis.Chronicle.Contracts.SequencesB\x0eSequencesProtoP\x01Z2github.com/cratis/chronicle.go/contracts/sequences\xa2\x02\x04CCCS\xaa\x02$Cratis.Chronicle.Contracts.Sequences\xca\x02$Cratis\\Chronicle\\Contracts\\Sequences\xe2\x020Cratis\\Chronicle\\Contracts\\Sequences\\GPBMetadata\xea\x02'Cratis::Chronicle::Contracts::Sequencesb\x06proto3"
 
 var (
@@ -13524,7 +14005,7 @@ func file_sequences_proto_rawDescGZIP() []byte {
 }
 
 var file_sequences_proto_enumTypes = make([]protoimpl.EnumInfo, 17)
-var file_sequences_proto_msgTypes = make([]protoimpl.MessageInfo, 119)
+var file_sequences_proto_msgTypes = make([]protoimpl.MessageInfo, 123)
 var file_sequences_proto_goTypes = []any{
 	(AppendOutcome)(0),                                              // 0: Cratis.Chronicle.Contracts.Sequences.AppendOutcome
 	(CancelScheduledAppendStatus)(0),                                // 1: Cratis.Chronicle.Contracts.Sequences.CancelScheduledAppendStatus
@@ -13638,157 +14119,161 @@ var file_sequences_proto_goTypes = []any{
 	(*QueryResult_IEnumerable_ScheduledAppendSnapshotResponse)(nil), // 109: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse
 	(*QueryResult_IEnumerable_SequenceHistogramBucketResponse)(nil), // 110: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse
 	(*QueryResult_ScheduledAppendSnapshotResponse)(nil),             // 111: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse
-	(*QueryResult_SerializableDateTimeOffset)(nil),                  // 112: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset
-	(*QueryResult_StreamScopeCompletionResponse)(nil),               // 113: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse
-	(*RedactForEventSourceRequest)(nil),                             // 114: Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest
-	(*RedactRequest)(nil),                                           // 115: Cratis.Chronicle.Contracts.Sequences.RedactRequest
-	(*ReopenStreamScopeRequest)(nil),                                // 116: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest
-	(*ReopenStreamScopeResponse)(nil),                               // 117: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeResponse
-	(*ResolvedIdentity)(nil),                                        // 118: Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity
-	(*ReviseRequest)(nil),                                           // 119: Cratis.Chronicle.Contracts.Sequences.ReviseRequest
-	(*ScheduleAppendRequest)(nil),                                   // 120: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest
-	(*ScheduleAppendResponse)(nil),                                  // 121: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResponse
-	(*ScheduleAppendResult)(nil),                                    // 122: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResult
-	(*ScheduledAppendSnapshotResponse)(nil),                         // 123: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse
-	(*ScheduledEvent)(nil),                                          // 124: Cratis.Chronicle.Contracts.Sequences.ScheduledEvent
-	(*SequenceHistogramBucketResponse)(nil),                         // 125: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse
-	(*SequenceHistogramRequest)(nil),                                // 126: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest
-	(*SequenceHistogramWithNamedTagsRequest)(nil),                   // 127: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest
-	(*SerializableDateTimeOffset)(nil),                              // 128: Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	(*StreamScopeCompletionResponse)(nil),                           // 129: Cratis.Chronicle.Contracts.Sequences.StreamScopeCompletionResponse
-	(*TailSequenceNumberRequest)(nil),                               // 130: Cratis.Chronicle.Contracts.Sequences.TailSequenceNumberRequest
-	(*ValidationResult)(nil),                                        // 131: Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	(*VerifyContentRequest)(nil),                                    // 132: Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest
-	(*VerifyContentResponse)(nil),                                   // 133: Cratis.Chronicle.Contracts.Sequences.VerifyContentResponse
-	nil,                                                             // 134: Cratis.Chronicle.Contracts.Sequences.Causation.PropertiesEntry
-	nil,                                                             // 135: Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.DetailsEntry
-	(*bcl.Guid)(nil),                                                // 136: bcl.Guid
-	(*bcl.TimeSpan)(nil),                                            // 137: bcl.TimeSpan
+	(*QueryResult_SequenceHistogramWindowResponse)(nil),             // 112: Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse
+	(*QueryResult_SerializableDateTimeOffset)(nil),                  // 113: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset
+	(*QueryResult_StreamScopeCompletionResponse)(nil),               // 114: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse
+	(*RedactForEventSourceRequest)(nil),                             // 115: Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest
+	(*RedactRequest)(nil),                                           // 116: Cratis.Chronicle.Contracts.Sequences.RedactRequest
+	(*ReopenStreamScopeRequest)(nil),                                // 117: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest
+	(*ReopenStreamScopeResponse)(nil),                               // 118: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeResponse
+	(*ResolvedIdentity)(nil),                                        // 119: Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity
+	(*ReviseRequest)(nil),                                           // 120: Cratis.Chronicle.Contracts.Sequences.ReviseRequest
+	(*ScheduleAppendRequest)(nil),                                   // 121: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest
+	(*ScheduleAppendResponse)(nil),                                  // 122: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResponse
+	(*ScheduleAppendResult)(nil),                                    // 123: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResult
+	(*ScheduledAppendSnapshotResponse)(nil),                         // 124: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse
+	(*ScheduledEvent)(nil),                                          // 125: Cratis.Chronicle.Contracts.Sequences.ScheduledEvent
+	(*SequenceHistogramBucketResponse)(nil),                         // 126: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse
+	(*SequenceHistogramRequest)(nil),                                // 127: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest
+	(*SequenceHistogramWindowResponse)(nil),                         // 128: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWindowResponse
+	(*SequenceHistogramWithNamedTagsRequest)(nil),                   // 129: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest
+	(*SerializableDateTimeOffset)(nil),                              // 130: Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	(*StreamScopeCompletionResponse)(nil),                           // 131: Cratis.Chronicle.Contracts.Sequences.StreamScopeCompletionResponse
+	(*TailSequenceNumberRequest)(nil),                               // 132: Cratis.Chronicle.Contracts.Sequences.TailSequenceNumberRequest
+	(*ValidationResult)(nil),                                        // 133: Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	(*VerifyContentRequest)(nil),                                    // 134: Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest
+	(*VerifyContentResponse)(nil),                                   // 135: Cratis.Chronicle.Contracts.Sequences.VerifyContentResponse
+	(*WindowedSequenceHistogramRequest)(nil),                        // 136: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramRequest
+	(*WindowedSequenceHistogramWithNamedTagsRequest)(nil),           // 137: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramWithNamedTagsRequest
+	nil,                  // 138: Cratis.Chronicle.Contracts.Sequences.Causation.PropertiesEntry
+	nil,                  // 139: Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.DetailsEntry
+	(*bcl.Guid)(nil),     // 140: bcl.Guid
+	(*bcl.TimeSpan)(nil), // 141: bcl.TimeSpan
 }
 var file_sequences_proto_depIdxs = []int32{
 	67,  // 0: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceId
-	136, // 1: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 1: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 2: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 3: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	74,  // 4: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.ConcurrencyScopes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope
 	63,  // 5: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
-	136, // 6: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.ExpectedIncarnation:type_name -> bcl.Guid
-	124, // 7: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.Schedules:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledEvent
-	136, // 8: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 6: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	125, // 7: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest.Schedules:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledEvent
+	140, // 8: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	68,  // 9: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags
-	136, // 10: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 10: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 11: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 12: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	74,  // 13: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.ConcurrencyScopes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope
 	63,  // 14: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
 	68,  // 15: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags
-	136, // 16: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 16: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 17: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 18: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	74,  // 19: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.ConcurrencyScopes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope
 	63,  // 20: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
-	136, // 21: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
-	124, // 22: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.Schedules:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledEvent
+	140, // 21: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	125, // 22: Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest.Schedules:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledEvent
 	91,  // 23: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.KeyedEventForEventSourceId
-	136, // 24: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 24: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 25: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 26: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	74,  // 27: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.ConcurrencyScopes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope
-	136, // 28: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.ExpectedIncarnation:type_name -> bcl.Guid
-	136, // 29: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.CorrelationId:type_name -> bcl.Guid
+	140, // 28: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 29: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.CorrelationId:type_name -> bcl.Guid
 	0,   // 30: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.Outcomes:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendOutcome
 	61,  // 31: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.ConstraintViolations:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintViolation
 	60,  // 32: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.ConcurrencyViolations:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyViolation
 	87,  // 33: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.IdempotencyConflicts:type_name -> Cratis.Chronicle.Contracts.Sequences.IdempotencyKeyConflict
-	137, // 34: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.RetryAfter:type_name -> bcl.TimeSpan
-	136, // 35: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	141, // 34: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse.RetryAfter:type_name -> bcl.TimeSpan
+	140, // 35: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	92,  // 36: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.KeyedEventForEventSourceIdWithNamedTags
-	136, // 37: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 37: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 38: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 39: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	74,  // 40: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest.ConcurrencyScopes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope
 	92,  // 41: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.KeyedEventForEventSourceIdWithNamedTags
-	136, // 42: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 42: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 43: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 44: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	74,  // 45: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.ConcurrencyScopes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope
-	136, // 46: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 46: Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	76,  // 47: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.EventToAppend
-	136, // 48: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.CorrelationId:type_name -> bcl.Guid
+	140, // 48: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.CorrelationId:type_name -> bcl.Guid
 	41,  // 49: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 50: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 51: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
-	128, // 52: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 52: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	63,  // 53: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
-	136, // 54: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.ExpectedIncarnation:type_name -> bcl.Guid
-	136, // 55: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.CorrelationId:type_name -> bcl.Guid
+	140, // 54: Cratis.Chronicle.Contracts.Sequences.AppendManyRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 55: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.CorrelationId:type_name -> bcl.Guid
 	61,  // 56: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.ConstraintViolations:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintViolation
 	60,  // 57: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.ConcurrencyViolations:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyViolation
 	64,  // 58: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceiptDetails
-	137, // 59: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.RetryAfter:type_name -> bcl.TimeSpan
-	122, // 60: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.Schedules:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResult
-	136, // 61: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	141, // 59: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.RetryAfter:type_name -> bcl.TimeSpan
+	123, // 60: Cratis.Chronicle.Contracts.Sequences.AppendManyResponse.Schedules:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResult
+	140, // 61: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	77,  // 62: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.EventToAppendWithNamedTags
-	136, // 63: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 64: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 63: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 64: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 65: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 66: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 67: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	63,  // 68: Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
 	77,  // 69: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.EventToAppendWithNamedTags
-	136, // 70: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 71: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 70: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 71: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 72: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 73: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 74: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	63,  // 75: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
-	136, // 76: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 76: Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	78,  // 77: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	136, // 78: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 79: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 78: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 79: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 80: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 81: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 82: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
-	136, // 83: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.ExpectedIncarnation:type_name -> bcl.Guid
-	136, // 84: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.CorrelationId:type_name -> bcl.Guid
+	140, // 83: Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 84: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.CorrelationId:type_name -> bcl.Guid
 	0,   // 85: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.Outcome:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendOutcome
 	61,  // 86: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.ConstraintViolations:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintViolation
 	60,  // 87: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.ConcurrencyViolation:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyViolation
 	87,  // 88: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.IdempotencyConflicts:type_name -> Cratis.Chronicle.Contracts.Sequences.IdempotencyKeyConflict
-	137, // 89: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.RetryAfter:type_name -> bcl.TimeSpan
-	136, // 90: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	141, // 89: Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse.RetryAfter:type_name -> bcl.TimeSpan
+	140, // 90: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	78,  // 91: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	94,  // 92: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
-	136, // 93: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 94: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 93: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 94: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 95: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 96: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 97: Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	78,  // 98: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	94,  // 99: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
-	136, // 100: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 101: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 100: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 101: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 102: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 103: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 104: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
-	136, // 105: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 105: Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	78,  // 106: Cratis.Chronicle.Contracts.Sequences.AppendRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	136, // 107: Cratis.Chronicle.Contracts.Sequences.AppendRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 108: Cratis.Chronicle.Contracts.Sequences.AppendRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 107: Cratis.Chronicle.Contracts.Sequences.AppendRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 108: Cratis.Chronicle.Contracts.Sequences.AppendRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 109: Cratis.Chronicle.Contracts.Sequences.AppendRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 110: Cratis.Chronicle.Contracts.Sequences.AppendRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 111: Cratis.Chronicle.Contracts.Sequences.AppendRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	63,  // 112: Cratis.Chronicle.Contracts.Sequences.AppendRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
-	136, // 113: Cratis.Chronicle.Contracts.Sequences.AppendRequest.ExpectedIncarnation:type_name -> bcl.Guid
-	136, // 114: Cratis.Chronicle.Contracts.Sequences.AppendResponse.CorrelationId:type_name -> bcl.Guid
+	140, // 113: Cratis.Chronicle.Contracts.Sequences.AppendRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 114: Cratis.Chronicle.Contracts.Sequences.AppendResponse.CorrelationId:type_name -> bcl.Guid
 	61,  // 115: Cratis.Chronicle.Contracts.Sequences.AppendResponse.ConstraintViolations:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintViolation
 	60,  // 116: Cratis.Chronicle.Contracts.Sequences.AppendResponse.ConcurrencyViolation:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyViolation
 	64,  // 117: Cratis.Chronicle.Contracts.Sequences.AppendResponse.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceiptDetails
-	137, // 118: Cratis.Chronicle.Contracts.Sequences.AppendResponse.RetryAfter:type_name -> bcl.TimeSpan
-	136, // 119: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	141, // 118: Cratis.Chronicle.Contracts.Sequences.AppendResponse.RetryAfter:type_name -> bcl.TimeSpan
+	140, // 119: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	78,  // 120: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	136, // 121: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 122: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 121: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 122: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 123: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 124: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 125: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
@@ -13796,284 +14281,299 @@ var file_sequences_proto_depIdxs = []int32{
 	94,  // 127: Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
 	78,  // 128: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	94,  // 129: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
-	136, // 130: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 131: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 130: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 131: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 132: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 133: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	59,  // 134: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.ConcurrencyScope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	63,  // 135: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.EffectReceipt:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectReceipt
-	136, // 136: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
+	140, // 136: Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest.ExpectedIncarnation:type_name -> bcl.Guid
 	66,  // 137: Cratis.Chronicle.Contracts.Sequences.AppendedEventResponse.Context:type_name -> Cratis.Chronicle.Contracts.Sequences.EventContext
 	70,  // 138: Cratis.Chronicle.Contracts.Sequences.AppendedEventResponse.Revisions:type_name -> Cratis.Chronicle.Contracts.Sequences.EventRevision
 	90,  // 139: Cratis.Chronicle.Contracts.Sequences.AppendedEventResponse.GenerationalContent:type_name -> Cratis.Chronicle.Contracts.Sequences.KeyValuePair_Int32_String
 	1,   // 140: Cratis.Chronicle.Contracts.Sequences.CancelScheduledAppendResponse.Status:type_name -> Cratis.Chronicle.Contracts.Sequences.CancelScheduledAppendStatus
-	128, // 141: Cratis.Chronicle.Contracts.Sequences.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	134, // 142: Cratis.Chronicle.Contracts.Sequences.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation.PropertiesEntry
+	130, // 141: Cratis.Chronicle.Contracts.Sequences.Causation.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	138, // 142: Cratis.Chronicle.Contracts.Sequences.Causation.Properties:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation.PropertiesEntry
 	2,   // 143: Cratis.Chronicle.Contracts.Sequences.ClosedStreamResponse.Origin:type_name -> Cratis.Chronicle.Contracts.Sequences.ClosedStreamOrigin
-	128, // 144: Cratis.Chronicle.Contracts.Sequences.ClosedStreamResponse.ClosedAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	136, // 145: Cratis.Chronicle.Contracts.Sequences.CommandResult.CorrelationId:type_name -> bcl.Guid
-	131, // 146: Cratis.Chronicle.Contracts.Sequences.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	136, // 147: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 148: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	130, // 144: Cratis.Chronicle.Contracts.Sequences.ClosedStreamResponse.ClosedAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 145: Cratis.Chronicle.Contracts.Sequences.CommandResult.CorrelationId:type_name -> bcl.Guid
+	133, // 146: Cratis.Chronicle.Contracts.Sequences.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 147: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 148: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	22,  // 149: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceResponse
-	136, // 150: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 151: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 150: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 151: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	26,  // 152: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendManyResponse
-	136, // 153: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 154: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 153: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 154: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	30,  // 155: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendOnceResponse
-	136, // 156: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 157: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 156: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 157: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	34,  // 158: Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendResponse
-	136, // 159: Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 160: Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 159: Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 160: Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	40,  // 161: Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.CancelScheduledAppendResponse
-	136, // 162: Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 163: Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 162: Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 163: Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	57,  // 164: Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.CompleteStreamResponse
-	136, // 165: Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid.CorrelationId:type_name -> bcl.Guid
-	131, // 166: Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	136, // 167: Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid.Response:type_name -> bcl.Guid
-	136, // 168: Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 169: Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	117, // 170: Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeResponse
-	136, // 171: Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 172: Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	121, // 173: Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResponse
-	136, // 174: Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 175: Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	133, // 176: Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.VerifyContentResponse
+	140, // 165: Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid.CorrelationId:type_name -> bcl.Guid
+	133, // 166: Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 167: Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid.Response:type_name -> bcl.Guid
+	140, // 168: Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 169: Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	118, // 170: Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeResponse
+	140, // 171: Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 172: Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	122, // 173: Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResponse
+	140, // 174: Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 175: Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	135, // 176: Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse.Response:type_name -> Cratis.Chronicle.Contracts.Sequences.VerifyContentResponse
 	78,  // 177: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	136, // 178: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 179: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 178: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 179: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 180: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 181: Cratis.Chronicle.Contracts.Sequences.CompensateRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	3,   // 182: Cratis.Chronicle.Contracts.Sequences.CompleteStreamResponse.Error:type_name -> Cratis.Chronicle.Contracts.Sequences.CompleteStreamError
 	78,  // 183: Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope.EventTypes:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	59,  // 184: Cratis.Chronicle.Contracts.Sequences.ConcurrencyViolation.Scope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	4,   // 185: Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.ConstraintType:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintType
-	135, // 186: Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.Details:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.DetailsEntry
+	139, // 186: Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.Details:type_name -> Cratis.Chronicle.Contracts.Sequences.ConstraintViolation.DetailsEntry
 	6,   // 187: Cratis.Chronicle.Contracts.Sequences.EffectReceiptDetails.Outcome:type_name -> Cratis.Chronicle.Contracts.Sequences.EffectOutcome
-	128, // 188: Cratis.Chronicle.Contracts.Sequences.EffectReceiptDetails.RecordedAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 189: Cratis.Chronicle.Contracts.Sequences.EndOfRequest.Start:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 188: Cratis.Chronicle.Contracts.Sequences.EffectReceiptDetails.RecordedAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 189: Cratis.Chronicle.Contracts.Sequences.EndOfRequest.Start:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	8,   // 190: Cratis.Chronicle.Contracts.Sequences.EndOfRequest.Resolution:type_name -> Cratis.Chronicle.Contracts.Sequences.HistogramResolution
 	78,  // 191: Cratis.Chronicle.Contracts.Sequences.EventContext.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	128, // 192: Cratis.Chronicle.Contracts.Sequences.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	136, // 193: Cratis.Chronicle.Contracts.Sequences.EventContext.CorrelationId:type_name -> bcl.Guid
+	130, // 192: Cratis.Chronicle.Contracts.Sequences.EventContext.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 193: Cratis.Chronicle.Contracts.Sequences.EventContext.CorrelationId:type_name -> bcl.Guid
 	41,  // 194: Cratis.Chronicle.Contracts.Sequences.EventContext.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	88,  // 195: Cratis.Chronicle.Contracts.Sequences.EventContext.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	7,   // 196: Cratis.Chronicle.Contracts.Sequences.EventContext.ObservationState:type_name -> Cratis.Chronicle.Contracts.Sequences.EventObservationState
 	94,  // 197: Cratis.Chronicle.Contracts.Sequences.EventContext.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
 	78,  // 198: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceId.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	128, // 199: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceId.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 199: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceId.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 200: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceId.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
 	78,  // 201: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	94,  // 202: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
-	128, // 203: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 203: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	41,  // 204: Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	128, // 205: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	136, // 206: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.CorrelationId:type_name -> bcl.Guid
+	130, // 205: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 206: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.CorrelationId:type_name -> bcl.Guid
 	41,  // 207: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	118, // 208: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity
+	119, // 208: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity
 	11,  // 209: Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse.InitiatorType:type_name -> Cratis.Chronicle.Contracts.Sequences.InitiatorType
 	88,  // 210: Cratis.Chronicle.Contracts.Sequences.EventRevision.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
-	128, // 211: Cratis.Chronicle.Contracts.Sequences.EventRevision.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 211: Cratis.Chronicle.Contracts.Sequences.EventRevision.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	37,  // 212: Cratis.Chronicle.Contracts.Sequences.EventSequencePageResponse.Events:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendedEventResponse
 	59,  // 213: Cratis.Chronicle.Contracts.Sequences.EventSourceConcurrencyScope.Scope:type_name -> Cratis.Chronicle.Contracts.Sequences.ConcurrencyScope
 	78,  // 214: Cratis.Chronicle.Contracts.Sequences.EventToAppend.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	78,  // 215: Cratis.Chronicle.Contracts.Sequences.EventToAppendWithNamedTags.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
 	94,  // 216: Cratis.Chronicle.Contracts.Sequences.EventToAppendWithNamedTags.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
-	128, // 217: Cratis.Chronicle.Contracts.Sequences.ExportEventsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 218: Cratis.Chronicle.Contracts.Sequences.ExportEventsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 219: Cratis.Chronicle.Contracts.Sequences.ExportedEventResponse.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 217: Cratis.Chronicle.Contracts.Sequences.ExportEventsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 218: Cratis.Chronicle.Contracts.Sequences.ExportEventsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 219: Cratis.Chronicle.Contracts.Sequences.ExportedEventResponse.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	94,  // 220: Cratis.Chronicle.Contracts.Sequences.ExportedEventResponse.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
 	15,  // 221: Cratis.Chronicle.Contracts.Sequences.GetScheduledAppendsRequest.State:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendStateFilter
 	9,   // 222: Cratis.Chronicle.Contracts.Sequences.IdempotencyKeyConflict.Reason:type_name -> Cratis.Chronicle.Contracts.Sequences.IdempotencyConflictReason
 	88,  // 223: Cratis.Chronicle.Contracts.Sequences.Identity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
 	67,  // 224: Cratis.Chronicle.Contracts.Sequences.KeyedEventForEventSourceId.Event:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceId
 	68,  // 225: Cratis.Chronicle.Contracts.Sequences.KeyedEventForEventSourceIdWithNamedTags.Event:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags
-	128, // 226: Cratis.Chronicle.Contracts.Sequences.QueryEventsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 227: Cratis.Chronicle.Contracts.Sequences.QueryEventsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 226: Cratis.Chronicle.Contracts.Sequences.QueryEventsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 227: Cratis.Chronicle.Contracts.Sequences.QueryEventsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
 	95,  // 228: Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTagQueryCriterion
-	128, // 229: Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 230: Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	136, // 231: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 232: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	130, // 229: Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 230: Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 231: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 232: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	72,  // 233: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSequencePageResponse
-	136, // 234: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 235: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 234: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 235: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	73,  // 236: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSequenceTailResponse
-	136, // 237: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 238: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 237: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 238: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	75,  // 239: Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSourceEventsResponse
-	136, // 240: Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution.CorrelationId:type_name -> bcl.Guid
-	131, // 241: Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 240: Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution.CorrelationId:type_name -> bcl.Guid
+	133, // 241: Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	8,   // 242: Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.HistogramResolution
-	136, // 243: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 244: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 243: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 244: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	37,  // 245: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.AppendedEventResponse
-	136, // 246: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 247: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 246: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 247: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	42,  // 248: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.ClosedStreamResponse
-	136, // 249: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 250: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 249: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 250: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	69,  // 251: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.EventMetadataResponse
-	136, // 252: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 253: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 252: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 253: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	71,  // 254: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.EventSequenceNamesResponse
-	136, // 255: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 256: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	140, // 255: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 256: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
 	80,  // 257: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.ExportedEventResponse
-	136, // 258: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 259: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	123, // 260: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse
-	136, // 261: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 262: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	125, // 263: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse
-	136, // 264: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 265: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	123, // 266: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse
-	136, // 267: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset.CorrelationId:type_name -> bcl.Guid
-	131, // 268: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	128, // 269: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	136, // 270: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse.CorrelationId:type_name -> bcl.Guid
-	131, // 271: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
-	129, // 272: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.StreamScopeCompletionResponse
-	41,  // 273: Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	88,  // 274: Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
-	41,  // 275: Cratis.Chronicle.Contracts.Sequences.RedactRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	88,  // 276: Cratis.Chronicle.Contracts.Sequences.RedactRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
-	41,  // 277: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	88,  // 278: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
-	12,  // 279: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeResponse.Error:type_name -> Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeError
-	10,  // 280: Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity.Resolution:type_name -> Cratis.Chronicle.Contracts.Sequences.IdentityResolution
-	118, // 281: Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity
-	78,  // 282: Cratis.Chronicle.Contracts.Sequences.ReviseRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	41,  // 283: Cratis.Chronicle.Contracts.Sequences.ReviseRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	88,  // 284: Cratis.Chronicle.Contracts.Sequences.ReviseRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
-	128, // 285: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.Due:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	78,  // 286: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	94,  // 287: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
-	136, // 288: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.CorrelationId:type_name -> bcl.Guid
-	128, // 289: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	41,  // 290: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
-	88,  // 291: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
-	13,  // 292: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResponse.Status:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendStatus
-	13,  // 293: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResult.Status:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendStatus
-	128, // 294: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.Due:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	14,  // 295: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.State:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendState
-	128, // 296: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.ScheduledAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 297: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.NextAttempt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 298: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.EndedAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 299: Cratis.Chronicle.Contracts.Sequences.ScheduledEvent.Due:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	68,  // 300: Cratis.Chronicle.Contracts.Sequences.ScheduledEvent.Event:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags
-	128, // 301: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse.From:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 302: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse.To:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 303: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 304: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	95,  // 305: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTagQueryCriterion
-	128, // 306: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	128, // 307: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
-	16,  // 308: Cratis.Chronicle.Contracts.Sequences.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResultSeverity
-	78,  // 309: Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
-	5,   // 310: Cratis.Chronicle.Contracts.Sequences.VerifyContentResponse.Result:type_name -> Cratis.Chronicle.Contracts.Sequences.ContentVerificationResult
-	17,  // 311: Cratis.Chronicle.Contracts.Sequences.EventSequences.AllEventSequences:input_type -> Cratis.Chronicle.Contracts.Sequences.AllEventSequencesRequest
-	33,  // 312: Cratis.Chronicle.Contracts.Sequences.EventSequences.Append:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendRequest
-	38,  // 313: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendedEvents:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendedEventsRequest
-	25,  // 314: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendMany:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyRequest
-	18,  // 315: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSources:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest
-	19,  // 316: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest
-	20,  // 317: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest
-	21,  // 318: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnce:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest
-	23,  // 319: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest
-	24,  // 320: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest
-	27,  // 321: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest
-	28,  // 322: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest
-	29,  // 323: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnce:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest
-	31,  // 324: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest
-	32,  // 325: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest
-	35,  // 326: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest
-	36,  // 327: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest
-	39,  // 328: Cratis.Chronicle.Contracts.Sequences.EventSequences.CancelScheduledAppend:input_type -> Cratis.Chronicle.Contracts.Sequences.CancelScheduledAppendRequest
-	43,  // 329: Cratis.Chronicle.Contracts.Sequences.EventSequences.ClosedStreams:input_type -> Cratis.Chronicle.Contracts.Sequences.ClosedStreamsRequest
-	55,  // 330: Cratis.Chronicle.Contracts.Sequences.EventSequences.Compensate:input_type -> Cratis.Chronicle.Contracts.Sequences.CompensateRequest
-	56,  // 331: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStream:input_type -> Cratis.Chronicle.Contracts.Sequences.CompleteStreamRequest
-	58,  // 332: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStreamScope:input_type -> Cratis.Chronicle.Contracts.Sequences.CompleteStreamScopeRequest
-	62,  // 333: Cratis.Chronicle.Contracts.Sequences.EventSequences.CopyEventsForEventSource:input_type -> Cratis.Chronicle.Contracts.Sequences.CopyEventsForEventSourceRequest
-	65,  // 334: Cratis.Chronicle.Contracts.Sequences.EventSequences.EndOf:input_type -> Cratis.Chronicle.Contracts.Sequences.EndOfRequest
-	79,  // 335: Cratis.Chronicle.Contracts.Sequences.EventSequences.ExportEvents:input_type -> Cratis.Chronicle.Contracts.Sequences.ExportEventsRequest
-	81,  // 336: Cratis.Chronicle.Contracts.Sequences.EventSequences.ForEventSourceIdAndEventTypes:input_type -> Cratis.Chronicle.Contracts.Sequences.ForEventSourceIdAndEventTypesRequest
-	82,  // 337: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumber:input_type -> Cratis.Chronicle.Contracts.Sequences.FromSequenceNumberRequest
-	83,  // 338: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumberWithErasedProperties:input_type -> Cratis.Chronicle.Contracts.Sequences.FromSequenceNumberWithErasedPropertiesRequest
-	84,  // 339: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppend:input_type -> Cratis.Chronicle.Contracts.Sequences.GetScheduledAppendRequest
-	85,  // 340: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppends:input_type -> Cratis.Chronicle.Contracts.Sequences.GetScheduledAppendsRequest
-	86,  // 341: Cratis.Chronicle.Contracts.Sequences.EventSequences.HasEventsForEventSourceId:input_type -> Cratis.Chronicle.Contracts.Sequences.HasEventsForEventSourceIdRequest
-	89,  // 342: Cratis.Chronicle.Contracts.Sequences.EventSequences.IsStreamScopeCompleted:input_type -> Cratis.Chronicle.Contracts.Sequences.IsStreamScopeCompletedRequest
-	93,  // 343: Cratis.Chronicle.Contracts.Sequences.EventSequences.MetadataAt:input_type -> Cratis.Chronicle.Contracts.Sequences.MetadataAtRequest
-	96,  // 344: Cratis.Chronicle.Contracts.Sequences.EventSequences.Page:input_type -> Cratis.Chronicle.Contracts.Sequences.PageRequest
-	97,  // 345: Cratis.Chronicle.Contracts.Sequences.EventSequences.ParseResolution:input_type -> Cratis.Chronicle.Contracts.Sequences.ParseResolutionRequest
-	98,  // 346: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEvents:input_type -> Cratis.Chronicle.Contracts.Sequences.QueryEventsRequest
-	99,  // 347: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEventsWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest
-	115, // 348: Cratis.Chronicle.Contracts.Sequences.EventSequences.Redact:input_type -> Cratis.Chronicle.Contracts.Sequences.RedactRequest
-	114, // 349: Cratis.Chronicle.Contracts.Sequences.EventSequences.RedactForEventSource:input_type -> Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest
-	116, // 350: Cratis.Chronicle.Contracts.Sequences.EventSequences.ReopenStreamScope:input_type -> Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest
-	119, // 351: Cratis.Chronicle.Contracts.Sequences.EventSequences.Revise:input_type -> Cratis.Chronicle.Contracts.Sequences.ReviseRequest
-	120, // 352: Cratis.Chronicle.Contracts.Sequences.EventSequences.ScheduleAppend:input_type -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest
-	126, // 353: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogram:input_type -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest
-	127, // 354: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogramWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest
-	130, // 355: Cratis.Chronicle.Contracts.Sequences.EventSequences.TailSequenceNumber:input_type -> Cratis.Chronicle.Contracts.Sequences.TailSequenceNumberRequest
-	132, // 356: Cratis.Chronicle.Contracts.Sequences.EventSequences.VerifyContent:input_type -> Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest
-	107, // 357: Cratis.Chronicle.Contracts.Sequences.EventSequences.AllEventSequences:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse
-	48,  // 358: Cratis.Chronicle.Contracts.Sequences.EventSequences.Append:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
-	104, // 359: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendedEvents:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
-	46,  // 360: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendMany:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
-	46,  // 361: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSources:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
-	46,  // 362: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
-	46,  // 363: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
-	45,  // 364: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnce:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse
-	45,  // 365: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse
-	45,  // 366: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse
-	46,  // 367: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
-	46,  // 368: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
-	47,  // 369: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnce:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse
-	47,  // 370: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse
-	47,  // 371: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse
-	48,  // 372: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
-	48,  // 373: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
-	49,  // 374: Cratis.Chronicle.Contracts.Sequences.EventSequences.CancelScheduledAppend:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse
-	105, // 375: Cratis.Chronicle.Contracts.Sequences.EventSequences.ClosedStreams:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse
-	48,  // 376: Cratis.Chronicle.Contracts.Sequences.EventSequences.Compensate:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
-	50,  // 377: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStream:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse
-	50,  // 378: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStreamScope:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse
-	51,  // 379: Cratis.Chronicle.Contracts.Sequences.EventSequences.CopyEventsForEventSource:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid
-	112, // 380: Cratis.Chronicle.Contracts.Sequences.EventSequences.EndOf:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset
-	108, // 381: Cratis.Chronicle.Contracts.Sequences.EventSequences.ExportEvents:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse
-	104, // 382: Cratis.Chronicle.Contracts.Sequences.EventSequences.ForEventSourceIdAndEventTypes:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
-	104, // 383: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumber:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
-	104, // 384: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumberWithErasedProperties:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
-	111, // 385: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppend:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse
-	109, // 386: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppends:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse
-	102, // 387: Cratis.Chronicle.Contracts.Sequences.EventSequences.HasEventsForEventSourceId:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse
-	113, // 388: Cratis.Chronicle.Contracts.Sequences.EventSequences.IsStreamScopeCompleted:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse
-	106, // 389: Cratis.Chronicle.Contracts.Sequences.EventSequences.MetadataAt:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse
-	100, // 390: Cratis.Chronicle.Contracts.Sequences.EventSequences.Page:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse
-	103, // 391: Cratis.Chronicle.Contracts.Sequences.EventSequences.ParseResolution:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution
-	104, // 392: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEvents:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
-	104, // 393: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEventsWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
-	44,  // 394: Cratis.Chronicle.Contracts.Sequences.EventSequences.Redact:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult
-	44,  // 395: Cratis.Chronicle.Contracts.Sequences.EventSequences.RedactForEventSource:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult
-	52,  // 396: Cratis.Chronicle.Contracts.Sequences.EventSequences.ReopenStreamScope:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse
-	44,  // 397: Cratis.Chronicle.Contracts.Sequences.EventSequences.Revise:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult
-	53,  // 398: Cratis.Chronicle.Contracts.Sequences.EventSequences.ScheduleAppend:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse
-	110, // 399: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogram:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse
-	110, // 400: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogramWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse
-	101, // 401: Cratis.Chronicle.Contracts.Sequences.EventSequences.TailSequenceNumber:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse
-	54,  // 402: Cratis.Chronicle.Contracts.Sequences.EventSequences.VerifyContent:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse
-	357, // [357:403] is the sub-list for method output_type
-	311, // [311:357] is the sub-list for method input_type
-	311, // [311:311] is the sub-list for extension type_name
-	311, // [311:311] is the sub-list for extension extendee
-	0,   // [0:311] is the sub-list for field type_name
+	140, // 258: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 259: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	124, // 260: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse
+	140, // 261: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 262: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	126, // 263: Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse
+	140, // 264: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 265: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	124, // 266: Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse
+	140, // 267: Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 268: Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	128, // 269: Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWindowResponse
+	140, // 270: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset.CorrelationId:type_name -> bcl.Guid
+	133, // 271: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	130, // 272: Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	140, // 273: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse.CorrelationId:type_name -> bcl.Guid
+	133, // 274: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResult
+	131, // 275: Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse.Data:type_name -> Cratis.Chronicle.Contracts.Sequences.StreamScopeCompletionResponse
+	41,  // 276: Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
+	88,  // 277: Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
+	41,  // 278: Cratis.Chronicle.Contracts.Sequences.RedactRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
+	88,  // 279: Cratis.Chronicle.Contracts.Sequences.RedactRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
+	41,  // 280: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
+	88,  // 281: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
+	12,  // 282: Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeResponse.Error:type_name -> Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeError
+	10,  // 283: Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity.Resolution:type_name -> Cratis.Chronicle.Contracts.Sequences.IdentityResolution
+	119, // 284: Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity.OnBehalfOf:type_name -> Cratis.Chronicle.Contracts.Sequences.ResolvedIdentity
+	78,  // 285: Cratis.Chronicle.Contracts.Sequences.ReviseRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
+	41,  // 286: Cratis.Chronicle.Contracts.Sequences.ReviseRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
+	88,  // 287: Cratis.Chronicle.Contracts.Sequences.ReviseRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
+	130, // 288: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.Due:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	78,  // 289: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
+	94,  // 290: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTag
+	140, // 291: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.CorrelationId:type_name -> bcl.Guid
+	130, // 292: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.Occurred:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	41,  // 293: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.Causation:type_name -> Cratis.Chronicle.Contracts.Sequences.Causation
+	88,  // 294: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest.CausedBy:type_name -> Cratis.Chronicle.Contracts.Sequences.Identity
+	13,  // 295: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResponse.Status:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendStatus
+	13,  // 296: Cratis.Chronicle.Contracts.Sequences.ScheduleAppendResult.Status:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendStatus
+	130, // 297: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.Due:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	14,  // 298: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.State:type_name -> Cratis.Chronicle.Contracts.Sequences.ScheduledAppendState
+	130, // 299: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.ScheduledAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 300: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.NextAttempt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 301: Cratis.Chronicle.Contracts.Sequences.ScheduledAppendSnapshotResponse.EndedAt:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 302: Cratis.Chronicle.Contracts.Sequences.ScheduledEvent.Due:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	68,  // 303: Cratis.Chronicle.Contracts.Sequences.ScheduledEvent.Event:type_name -> Cratis.Chronicle.Contracts.Sequences.EventForEventSourceIdWithNamedTags
+	130, // 304: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse.From:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 305: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse.To:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 306: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 307: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	126, // 308: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWindowResponse.Buckets:type_name -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramBucketResponse
+	130, // 309: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWindowResponse.EffectiveFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 310: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWindowResponse.EffectiveTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	95,  // 311: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTagQueryCriterion
+	130, // 312: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 313: Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	16,  // 314: Cratis.Chronicle.Contracts.Sequences.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.Sequences.ValidationResultSeverity
+	78,  // 315: Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest.EventType:type_name -> Cratis.Chronicle.Contracts.Sequences.EventType
+	5,   // 316: Cratis.Chronicle.Contracts.Sequences.VerifyContentResponse.Result:type_name -> Cratis.Chronicle.Contracts.Sequences.ContentVerificationResult
+	130, // 317: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 318: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	95,  // 319: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramWithNamedTagsRequest.NamedTags:type_name -> Cratis.Chronicle.Contracts.Sequences.NamedTagQueryCriterion
+	130, // 320: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramWithNamedTagsRequest.OccurredFrom:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	130, // 321: Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramWithNamedTagsRequest.OccurredTo:type_name -> Cratis.Chronicle.Contracts.Sequences.SerializableDateTimeOffset
+	17,  // 322: Cratis.Chronicle.Contracts.Sequences.EventSequences.AllEventSequences:input_type -> Cratis.Chronicle.Contracts.Sequences.AllEventSequencesRequest
+	33,  // 323: Cratis.Chronicle.Contracts.Sequences.EventSequences.Append:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendRequest
+	38,  // 324: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendedEvents:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendedEventsRequest
+	25,  // 325: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendMany:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyRequest
+	18,  // 326: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSources:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesRequest
+	19,  // 327: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesToNamespaceRequest
+	20,  // 328: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyForEventSourcesWithNamedTagsRequest
+	21,  // 329: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnce:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceRequest
+	23,  // 330: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceToNamespaceRequest
+	24,  // 331: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyOnceWithNamedTagsRequest
+	27,  // 332: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyToNamespaceRequest
+	28,  // 333: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendManyWithNamedTagsRequest
+	29,  // 334: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnce:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendOnceRequest
+	31,  // 335: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendOnceToNamespaceRequest
+	32,  // 336: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendOnceWithNamedTagsRequest
+	35,  // 337: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendToNamespace:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendToNamespaceRequest
+	36,  // 338: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.AppendWithNamedTagsRequest
+	39,  // 339: Cratis.Chronicle.Contracts.Sequences.EventSequences.CancelScheduledAppend:input_type -> Cratis.Chronicle.Contracts.Sequences.CancelScheduledAppendRequest
+	43,  // 340: Cratis.Chronicle.Contracts.Sequences.EventSequences.ClosedStreams:input_type -> Cratis.Chronicle.Contracts.Sequences.ClosedStreamsRequest
+	55,  // 341: Cratis.Chronicle.Contracts.Sequences.EventSequences.Compensate:input_type -> Cratis.Chronicle.Contracts.Sequences.CompensateRequest
+	56,  // 342: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStream:input_type -> Cratis.Chronicle.Contracts.Sequences.CompleteStreamRequest
+	58,  // 343: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStreamScope:input_type -> Cratis.Chronicle.Contracts.Sequences.CompleteStreamScopeRequest
+	62,  // 344: Cratis.Chronicle.Contracts.Sequences.EventSequences.CopyEventsForEventSource:input_type -> Cratis.Chronicle.Contracts.Sequences.CopyEventsForEventSourceRequest
+	65,  // 345: Cratis.Chronicle.Contracts.Sequences.EventSequences.EndOf:input_type -> Cratis.Chronicle.Contracts.Sequences.EndOfRequest
+	79,  // 346: Cratis.Chronicle.Contracts.Sequences.EventSequences.ExportEvents:input_type -> Cratis.Chronicle.Contracts.Sequences.ExportEventsRequest
+	81,  // 347: Cratis.Chronicle.Contracts.Sequences.EventSequences.ForEventSourceIdAndEventTypes:input_type -> Cratis.Chronicle.Contracts.Sequences.ForEventSourceIdAndEventTypesRequest
+	82,  // 348: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumber:input_type -> Cratis.Chronicle.Contracts.Sequences.FromSequenceNumberRequest
+	83,  // 349: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumberWithErasedProperties:input_type -> Cratis.Chronicle.Contracts.Sequences.FromSequenceNumberWithErasedPropertiesRequest
+	84,  // 350: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppend:input_type -> Cratis.Chronicle.Contracts.Sequences.GetScheduledAppendRequest
+	85,  // 351: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppends:input_type -> Cratis.Chronicle.Contracts.Sequences.GetScheduledAppendsRequest
+	86,  // 352: Cratis.Chronicle.Contracts.Sequences.EventSequences.HasEventsForEventSourceId:input_type -> Cratis.Chronicle.Contracts.Sequences.HasEventsForEventSourceIdRequest
+	89,  // 353: Cratis.Chronicle.Contracts.Sequences.EventSequences.IsStreamScopeCompleted:input_type -> Cratis.Chronicle.Contracts.Sequences.IsStreamScopeCompletedRequest
+	93,  // 354: Cratis.Chronicle.Contracts.Sequences.EventSequences.MetadataAt:input_type -> Cratis.Chronicle.Contracts.Sequences.MetadataAtRequest
+	96,  // 355: Cratis.Chronicle.Contracts.Sequences.EventSequences.Page:input_type -> Cratis.Chronicle.Contracts.Sequences.PageRequest
+	97,  // 356: Cratis.Chronicle.Contracts.Sequences.EventSequences.ParseResolution:input_type -> Cratis.Chronicle.Contracts.Sequences.ParseResolutionRequest
+	98,  // 357: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEvents:input_type -> Cratis.Chronicle.Contracts.Sequences.QueryEventsRequest
+	99,  // 358: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEventsWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.QueryEventsWithNamedTagsRequest
+	116, // 359: Cratis.Chronicle.Contracts.Sequences.EventSequences.Redact:input_type -> Cratis.Chronicle.Contracts.Sequences.RedactRequest
+	115, // 360: Cratis.Chronicle.Contracts.Sequences.EventSequences.RedactForEventSource:input_type -> Cratis.Chronicle.Contracts.Sequences.RedactForEventSourceRequest
+	117, // 361: Cratis.Chronicle.Contracts.Sequences.EventSequences.ReopenStreamScope:input_type -> Cratis.Chronicle.Contracts.Sequences.ReopenStreamScopeRequest
+	120, // 362: Cratis.Chronicle.Contracts.Sequences.EventSequences.Revise:input_type -> Cratis.Chronicle.Contracts.Sequences.ReviseRequest
+	121, // 363: Cratis.Chronicle.Contracts.Sequences.EventSequences.ScheduleAppend:input_type -> Cratis.Chronicle.Contracts.Sequences.ScheduleAppendRequest
+	127, // 364: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogram:input_type -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramRequest
+	129, // 365: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogramWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.SequenceHistogramWithNamedTagsRequest
+	132, // 366: Cratis.Chronicle.Contracts.Sequences.EventSequences.TailSequenceNumber:input_type -> Cratis.Chronicle.Contracts.Sequences.TailSequenceNumberRequest
+	134, // 367: Cratis.Chronicle.Contracts.Sequences.EventSequences.VerifyContent:input_type -> Cratis.Chronicle.Contracts.Sequences.VerifyContentRequest
+	136, // 368: Cratis.Chronicle.Contracts.Sequences.EventSequences.WindowedSequenceHistogram:input_type -> Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramRequest
+	137, // 369: Cratis.Chronicle.Contracts.Sequences.EventSequences.WindowedSequenceHistogramWithNamedTags:input_type -> Cratis.Chronicle.Contracts.Sequences.WindowedSequenceHistogramWithNamedTagsRequest
+	107, // 370: Cratis.Chronicle.Contracts.Sequences.EventSequences.AllEventSequences:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventSequenceNamesResponse
+	48,  // 371: Cratis.Chronicle.Contracts.Sequences.EventSequences.Append:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
+	104, // 372: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendedEvents:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
+	46,  // 373: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendMany:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
+	46,  // 374: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSources:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
+	46,  // 375: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
+	46,  // 376: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyForEventSourcesWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
+	45,  // 377: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnce:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse
+	45,  // 378: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse
+	45,  // 379: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyOnceWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyOnceResponse
+	46,  // 380: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
+	46,  // 381: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendManyWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendManyResponse
+	47,  // 382: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnce:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse
+	47,  // 383: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse
+	47,  // 384: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendOnceWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendOnceResponse
+	48,  // 385: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendToNamespace:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
+	48,  // 386: Cratis.Chronicle.Contracts.Sequences.EventSequences.AppendWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
+	49,  // 387: Cratis.Chronicle.Contracts.Sequences.EventSequences.CancelScheduledAppend:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_CancelScheduledAppendResponse
+	105, // 388: Cratis.Chronicle.Contracts.Sequences.EventSequences.ClosedStreams:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ClosedStreamResponse
+	48,  // 389: Cratis.Chronicle.Contracts.Sequences.EventSequences.Compensate:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_AppendResponse
+	50,  // 390: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStream:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse
+	50,  // 391: Cratis.Chronicle.Contracts.Sequences.EventSequences.CompleteStreamScope:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_CompleteStreamResponse
+	51,  // 392: Cratis.Chronicle.Contracts.Sequences.EventSequences.CopyEventsForEventSource:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_Guid
+	113, // 393: Cratis.Chronicle.Contracts.Sequences.EventSequences.EndOf:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_SerializableDateTimeOffset
+	108, // 394: Cratis.Chronicle.Contracts.Sequences.EventSequences.ExportEvents:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ExportedEventResponse
+	104, // 395: Cratis.Chronicle.Contracts.Sequences.EventSequences.ForEventSourceIdAndEventTypes:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
+	104, // 396: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumber:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
+	104, // 397: Cratis.Chronicle.Contracts.Sequences.EventSequences.FromSequenceNumberWithErasedProperties:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
+	111, // 398: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppend:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_ScheduledAppendSnapshotResponse
+	109, // 399: Cratis.Chronicle.Contracts.Sequences.EventSequences.GetScheduledAppends:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_ScheduledAppendSnapshotResponse
+	102, // 400: Cratis.Chronicle.Contracts.Sequences.EventSequences.HasEventsForEventSourceId:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSourceEventsResponse
+	114, // 401: Cratis.Chronicle.Contracts.Sequences.EventSequences.IsStreamScopeCompleted:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_StreamScopeCompletionResponse
+	106, // 402: Cratis.Chronicle.Contracts.Sequences.EventSequences.MetadataAt:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_EventMetadataResponse
+	100, // 403: Cratis.Chronicle.Contracts.Sequences.EventSequences.Page:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequencePageResponse
+	103, // 404: Cratis.Chronicle.Contracts.Sequences.EventSequences.ParseResolution:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_HistogramResolution
+	104, // 405: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEvents:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
+	104, // 406: Cratis.Chronicle.Contracts.Sequences.EventSequences.QueryEventsWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_AppendedEventResponse
+	44,  // 407: Cratis.Chronicle.Contracts.Sequences.EventSequences.Redact:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult
+	44,  // 408: Cratis.Chronicle.Contracts.Sequences.EventSequences.RedactForEventSource:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult
+	52,  // 409: Cratis.Chronicle.Contracts.Sequences.EventSequences.ReopenStreamScope:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_ReopenStreamScopeResponse
+	44,  // 410: Cratis.Chronicle.Contracts.Sequences.EventSequences.Revise:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult
+	53,  // 411: Cratis.Chronicle.Contracts.Sequences.EventSequences.ScheduleAppend:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_ScheduleAppendResponse
+	110, // 412: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogram:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse
+	110, // 413: Cratis.Chronicle.Contracts.Sequences.EventSequences.SequenceHistogramWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_IEnumerable_SequenceHistogramBucketResponse
+	101, // 414: Cratis.Chronicle.Contracts.Sequences.EventSequences.TailSequenceNumber:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_EventSequenceTailResponse
+	54,  // 415: Cratis.Chronicle.Contracts.Sequences.EventSequences.VerifyContent:output_type -> Cratis.Chronicle.Contracts.Sequences.CommandResult_VerifyContentResponse
+	112, // 416: Cratis.Chronicle.Contracts.Sequences.EventSequences.WindowedSequenceHistogram:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse
+	112, // 417: Cratis.Chronicle.Contracts.Sequences.EventSequences.WindowedSequenceHistogramWithNamedTags:output_type -> Cratis.Chronicle.Contracts.Sequences.QueryResult_SequenceHistogramWindowResponse
+	370, // [370:418] is the sub-list for method output_type
+	322, // [322:370] is the sub-list for method input_type
+	322, // [322:322] is the sub-list for extension type_name
+	322, // [322:322] is the sub-list for extension extendee
+	0,   // [0:322] is the sub-list for field type_name
 }
 
 func init() { file_sequences_proto_init() }
@@ -14087,7 +14587,7 @@ func file_sequences_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sequences_proto_rawDesc), len(file_sequences_proto_rawDesc)),
 			NumEnums:      17,
-			NumMessages:   119,
+			NumMessages:   123,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

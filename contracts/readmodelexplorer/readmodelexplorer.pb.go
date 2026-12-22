@@ -124,15 +124,19 @@ func (ValidationResultSeverity) EnumDescriptor() ([]byte, []int) {
 }
 
 type AllSnapshotsForReadModelRequest struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	EventStore      string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
-	Namespace       string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
-	ReadModel       string                 `protobuf:"bytes,3,opt,name=ReadModel,proto3" json:"ReadModel,omitempty"`
-	ReadModelKey    string                 `protobuf:"bytes,4,opt,name=ReadModelKey,proto3" json:"ReadModelKey,omitempty"`
-	EventSequenceId string                 `protobuf:"bytes,5,opt,name=EventSequenceId,proto3" json:"EventSequenceId,omitempty"`
-	Grouping        string                 `protobuf:"bytes,6,opt,name=Grouping,proto3" json:"Grouping,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	EventStore        string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace         string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	ReadModel         string                 `protobuf:"bytes,3,opt,name=ReadModel,proto3" json:"ReadModel,omitempty"`
+	ReadModelKey      string                 `protobuf:"bytes,4,opt,name=ReadModelKey,proto3" json:"ReadModelKey,omitempty"`
+	EventSequenceId   string                 `protobuf:"bytes,5,opt,name=EventSequenceId,proto3" json:"EventSequenceId,omitempty"`
+	Grouping          string                 `protobuf:"bytes,6,opt,name=Grouping,proto3" json:"Grouping,omitempty"`
+	From              uint64                 `protobuf:"varint,7,opt,name=From,proto3" json:"From,omitempty"`
+	To                uint64                 `protobuf:"varint,8,opt,name=To,proto3" json:"To,omitempty"`
+	Limit             int32                  `protobuf:"varint,9,opt,name=Limit,proto3" json:"Limit,omitempty"`
+	ContinuationToken string                 `protobuf:"bytes,10,opt,name=ContinuationToken,proto3" json:"ContinuationToken,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *AllSnapshotsForReadModelRequest) Reset() {
@@ -203,6 +207,34 @@ func (x *AllSnapshotsForReadModelRequest) GetEventSequenceId() string {
 func (x *AllSnapshotsForReadModelRequest) GetGrouping() string {
 	if x != nil {
 		return x.Grouping
+	}
+	return ""
+}
+
+func (x *AllSnapshotsForReadModelRequest) GetFrom() uint64 {
+	if x != nil {
+		return x.From
+	}
+	return 0
+}
+
+func (x *AllSnapshotsForReadModelRequest) GetTo() uint64 {
+	if x != nil {
+		return x.To
+	}
+	return 0
+}
+
+func (x *AllSnapshotsForReadModelRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *AllSnapshotsForReadModelRequest) GetContinuationToken() string {
+	if x != nil {
+		return x.ContinuationToken
 	}
 	return ""
 }
@@ -780,13 +812,14 @@ func (x *QueryResult_IEnumerable_ReadModelSnapshotResponse) GetData() []*ReadMod
 }
 
 type ReadModelSnapshotResponse struct {
-	state         protoimpl.MessageState      `protogen:"open.v1"`
-	Occurred      *SerializableDateTimeOffset `protobuf:"bytes,1,opt,name=Occurred,proto3" json:"Occurred,omitempty"`
-	CorrelationId *bcl.Guid                   `protobuf:"bytes,2,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
-	Instance      string                      `protobuf:"bytes,3,opt,name=Instance,proto3" json:"Instance,omitempty"`
-	Events        []*Event                    `protobuf:"bytes,4,rep,name=Events,proto3" json:"Events,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState      `protogen:"open.v1"`
+	Occurred          *SerializableDateTimeOffset `protobuf:"bytes,1,opt,name=Occurred,proto3" json:"Occurred,omitempty"`
+	CorrelationId     *bcl.Guid                   `protobuf:"bytes,2,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	Instance          string                      `protobuf:"bytes,3,opt,name=Instance,proto3" json:"Instance,omitempty"`
+	Events            []*Event                    `protobuf:"bytes,4,rep,name=Events,proto3" json:"Events,omitempty"`
+	ContinuationToken string                      `protobuf:"bytes,5,opt,name=ContinuationToken,proto3" json:"ContinuationToken,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ReadModelSnapshotResponse) Reset() {
@@ -845,6 +878,13 @@ func (x *ReadModelSnapshotResponse) GetEvents() []*Event {
 		return x.Events
 	}
 	return nil
+}
+
+func (x *ReadModelSnapshotResponse) GetContinuationToken() string {
+	if x != nil {
+		return x.ContinuationToken
+	}
+	return ""
 }
 
 // Represents a DateTimeOffset value as an ISO 8601 string (e.g., "2024-01-15T12:30:00.0000000+02:00").
@@ -956,7 +996,7 @@ var File_readmodelexplorer_proto protoreflect.FileDescriptor
 
 const file_readmodelexplorer_proto_rawDesc = "" +
 	"\n" +
-	"\x17readmodelexplorer.proto\x12,Cratis.Chronicle.Contracts.ReadModelExplorer\x1a\x16protobuf-net/bcl.proto\"\xe7\x01\n" +
+	"\x17readmodelexplorer.proto\x12,Cratis.Chronicle.Contracts.ReadModelExplorer\x1a\x16protobuf-net/bcl.proto\"\xcf\x02\n" +
 	"\x1fAllSnapshotsForReadModelRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -965,7 +1005,12 @@ const file_readmodelexplorer_proto_rawDesc = "" +
 	"\tReadModel\x18\x03 \x01(\tR\tReadModel\x12\"\n" +
 	"\fReadModelKey\x18\x04 \x01(\tR\fReadModelKey\x12(\n" +
 	"\x0fEventSequenceId\x18\x05 \x01(\tR\x0fEventSequenceId\x12\x1a\n" +
-	"\bGrouping\x18\x06 \x01(\tR\bGrouping\"\xad\x02\n" +
+	"\bGrouping\x18\x06 \x01(\tR\bGrouping\x12\x12\n" +
+	"\x04From\x18\a \x01(\x04R\x04From\x12\x0e\n" +
+	"\x02To\x18\b \x01(\x04R\x02To\x12\x14\n" +
+	"\x05Limit\x18\t \x01(\x05R\x05Limit\x12,\n" +
+	"\x11ContinuationToken\x18\n" +
+	" \x01(\tR\x11ContinuationToken\"\xad\x02\n" +
 	"\tCausation\x12d\n" +
 	"\bOccurred\x18\x01 \x01(\v2H.Cratis.Chronicle.Contracts.ReadModelExplorer.SerializableDateTimeOffsetR\bOccurred\x12\x12\n" +
 	"\x04Type\x18\x02 \x01(\tR\x04Type\x12g\n" +
@@ -1024,12 +1069,13 @@ const file_readmodelexplorer_proto_rawDesc = "" +
 	"\x11ValidationResults\x18\x03 \x03(\v2>.Cratis.Chronicle.Contracts.ReadModelExplorer.ValidationResultR\x11ValidationResults\x12,\n" +
 	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
 	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12[\n" +
-	"\x04Data\x18\x06 \x03(\v2G.Cratis.Chronicle.Contracts.ReadModelExplorer.ReadModelSnapshotResponseR\x04Data\"\x9b\x02\n" +
+	"\x04Data\x18\x06 \x03(\v2G.Cratis.Chronicle.Contracts.ReadModelExplorer.ReadModelSnapshotResponseR\x04Data\"\xc9\x02\n" +
 	"\x19ReadModelSnapshotResponse\x12d\n" +
 	"\bOccurred\x18\x01 \x01(\v2H.Cratis.Chronicle.Contracts.ReadModelExplorer.SerializableDateTimeOffsetR\bOccurred\x12/\n" +
 	"\rCorrelationId\x18\x02 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\x1a\n" +
 	"\bInstance\x18\x03 \x01(\tR\bInstance\x12K\n" +
-	"\x06Events\x18\x04 \x03(\v23.Cratis.Chronicle.Contracts.ReadModelExplorer.EventR\x06Events\"2\n" +
+	"\x06Events\x18\x04 \x03(\v23.Cratis.Chronicle.Contracts.ReadModelExplorer.EventR\x06Events\x12,\n" +
+	"\x11ContinuationToken\x18\x05 \x01(\tR\x11ContinuationToken\"2\n" +
 	"\x1aSerializableDateTimeOffset\x12\x14\n" +
 	"\x05Value\x18\x01 \x01(\tR\x05Value\"\xaa\x01\n" +
 	"\x10ValidationResult\x12b\n" +

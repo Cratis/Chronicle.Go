@@ -589,6 +589,98 @@ func (x *CommandResult_CheckEventTypeRegistrationsResponse) GetResponse() *Check
 	return nil
 }
 
+type CommandResult_Guid struct {
+	state                      protoimpl.MessageState `protogen:"open.v1"`
+	CorrelationId              *bcl.Guid              `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	IsAuthorized               bool                   `protobuf:"varint,2,opt,name=IsAuthorized,proto3" json:"IsAuthorized,omitempty"`
+	ValidationResults          []*ValidationResult    `protobuf:"bytes,3,rep,name=ValidationResults,proto3" json:"ValidationResults,omitempty"`
+	ExceptionMessages          []string               `protobuf:"bytes,4,rep,name=ExceptionMessages,proto3" json:"ExceptionMessages,omitempty"`
+	ExceptionStackTrace        string                 `protobuf:"bytes,5,opt,name=ExceptionStackTrace,proto3" json:"ExceptionStackTrace,omitempty"`
+	AuthorizationFailureReason string                 `protobuf:"bytes,6,opt,name=AuthorizationFailureReason,proto3" json:"AuthorizationFailureReason,omitempty"`
+	Response                   *bcl.Guid              `protobuf:"bytes,7,opt,name=Response,proto3" json:"Response,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *CommandResult_Guid) Reset() {
+	*x = CommandResult_Guid{}
+	mi := &file_eventtypes_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommandResult_Guid) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommandResult_Guid) ProtoMessage() {}
+
+func (x *CommandResult_Guid) ProtoReflect() protoreflect.Message {
+	mi := &file_eventtypes_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommandResult_Guid.ProtoReflect.Descriptor instead.
+func (*CommandResult_Guid) Descriptor() ([]byte, []int) {
+	return file_eventtypes_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CommandResult_Guid) GetCorrelationId() *bcl.Guid {
+	if x != nil {
+		return x.CorrelationId
+	}
+	return nil
+}
+
+func (x *CommandResult_Guid) GetIsAuthorized() bool {
+	if x != nil {
+		return x.IsAuthorized
+	}
+	return false
+}
+
+func (x *CommandResult_Guid) GetValidationResults() []*ValidationResult {
+	if x != nil {
+		return x.ValidationResults
+	}
+	return nil
+}
+
+func (x *CommandResult_Guid) GetExceptionMessages() []string {
+	if x != nil {
+		return x.ExceptionMessages
+	}
+	return nil
+}
+
+func (x *CommandResult_Guid) GetExceptionStackTrace() string {
+	if x != nil {
+		return x.ExceptionStackTrace
+	}
+	return ""
+}
+
+func (x *CommandResult_Guid) GetAuthorizationFailureReason() string {
+	if x != nil {
+		return x.AuthorizationFailureReason
+	}
+	return ""
+}
+
+func (x *CommandResult_Guid) GetResponse() *bcl.Guid {
+	if x != nil {
+		return x.Response
+	}
+	return nil
+}
+
 type CommandResult_NormalizeEventTypeSchemasResponse struct {
 	state                      protoimpl.MessageState             `protogen:"open.v1"`
 	CorrelationId              *bcl.Guid                          `protobuf:"bytes,1,opt,name=CorrelationId,proto3" json:"CorrelationId,omitempty"` // default value could not be applied: 00000000-0000-0000-0000-000000000000
@@ -604,7 +696,7 @@ type CommandResult_NormalizeEventTypeSchemasResponse struct {
 
 func (x *CommandResult_NormalizeEventTypeSchemasResponse) Reset() {
 	*x = CommandResult_NormalizeEventTypeSchemasResponse{}
-	mi := &file_eventtypes_proto_msgTypes[6]
+	mi := &file_eventtypes_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -616,7 +708,7 @@ func (x *CommandResult_NormalizeEventTypeSchemasResponse) String() string {
 func (*CommandResult_NormalizeEventTypeSchemasResponse) ProtoMessage() {}
 
 func (x *CommandResult_NormalizeEventTypeSchemasResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[6]
+	mi := &file_eventtypes_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -629,7 +721,7 @@ func (x *CommandResult_NormalizeEventTypeSchemasResponse) ProtoReflect() protore
 
 // Deprecated: Use CommandResult_NormalizeEventTypeSchemasResponse.ProtoReflect.Descriptor instead.
 func (*CommandResult_NormalizeEventTypeSchemasResponse) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{6}
+	return file_eventtypes_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CommandResult_NormalizeEventTypeSchemasResponse) GetCorrelationId() *bcl.Guid {
@@ -691,7 +783,7 @@ type CreateEventTypeRequest struct {
 
 func (x *CreateEventTypeRequest) Reset() {
 	*x = CreateEventTypeRequest{}
-	mi := &file_eventtypes_proto_msgTypes[7]
+	mi := &file_eventtypes_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -703,7 +795,7 @@ func (x *CreateEventTypeRequest) String() string {
 func (*CreateEventTypeRequest) ProtoMessage() {}
 
 func (x *CreateEventTypeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[7]
+	mi := &file_eventtypes_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +808,7 @@ func (x *CreateEventTypeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEventTypeRequest.ProtoReflect.Descriptor instead.
 func (*CreateEventTypeRequest) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{7}
+	return file_eventtypes_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateEventTypeRequest) GetEventStore() string {
@@ -744,7 +836,7 @@ type EventType struct {
 
 func (x *EventType) Reset() {
 	*x = EventType{}
-	mi := &file_eventtypes_proto_msgTypes[8]
+	mi := &file_eventtypes_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -756,7 +848,7 @@ func (x *EventType) String() string {
 func (*EventType) ProtoMessage() {}
 
 func (x *EventType) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[8]
+	mi := &file_eventtypes_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -769,7 +861,7 @@ func (x *EventType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventType.ProtoReflect.Descriptor instead.
 func (*EventType) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{8}
+	return file_eventtypes_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *EventType) GetId() string {
@@ -808,7 +900,7 @@ type EventTypeCheckResult struct {
 
 func (x *EventTypeCheckResult) Reset() {
 	*x = EventTypeCheckResult{}
-	mi := &file_eventtypes_proto_msgTypes[9]
+	mi := &file_eventtypes_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -820,7 +912,7 @@ func (x *EventTypeCheckResult) String() string {
 func (*EventTypeCheckResult) ProtoMessage() {}
 
 func (x *EventTypeCheckResult) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[9]
+	mi := &file_eventtypes_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -833,7 +925,7 @@ func (x *EventTypeCheckResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeCheckResult.ProtoReflect.Descriptor instead.
 func (*EventTypeCheckResult) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{9}
+	return file_eventtypes_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *EventTypeCheckResult) GetEventType() string {
@@ -900,7 +992,7 @@ type EventTypeDetailsResponse struct {
 
 func (x *EventTypeDetailsResponse) Reset() {
 	*x = EventTypeDetailsResponse{}
-	mi := &file_eventtypes_proto_msgTypes[10]
+	mi := &file_eventtypes_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -912,7 +1004,7 @@ func (x *EventTypeDetailsResponse) String() string {
 func (*EventTypeDetailsResponse) ProtoMessage() {}
 
 func (x *EventTypeDetailsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[10]
+	mi := &file_eventtypes_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -925,7 +1017,7 @@ func (x *EventTypeDetailsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeDetailsResponse.ProtoReflect.Descriptor instead.
 func (*EventTypeDetailsResponse) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{10}
+	return file_eventtypes_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *EventTypeDetailsResponse) GetType() *EventType {
@@ -978,16 +1070,18 @@ func (x *EventTypeDetailsResponse) GetOrigin() string {
 }
 
 type EventTypeGenerationDefinition struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Generation    uint32                 `protobuf:"varint,1,opt,name=Generation,proto3" json:"Generation,omitempty"`
-	Schema        string                 `protobuf:"bytes,2,opt,name=Schema,proto3" json:"Schema,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                       protoimpl.MessageState `protogen:"open.v1"`
+	Generation                  uint32                 `protobuf:"varint,1,opt,name=Generation,proto3" json:"Generation,omitempty"`
+	Schema                      string                 `protobuf:"bytes,2,opt,name=Schema,proto3" json:"Schema,omitempty"`
+	PropertyDefaults            map[string]string      `protobuf:"bytes,3,rep,name=PropertyDefaults,proto3" json:"PropertyDefaults,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	PropertiesRequiringDefaults []string               `protobuf:"bytes,4,rep,name=PropertiesRequiringDefaults,proto3" json:"PropertiesRequiringDefaults,omitempty"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
 }
 
 func (x *EventTypeGenerationDefinition) Reset() {
 	*x = EventTypeGenerationDefinition{}
-	mi := &file_eventtypes_proto_msgTypes[11]
+	mi := &file_eventtypes_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -999,7 +1093,7 @@ func (x *EventTypeGenerationDefinition) String() string {
 func (*EventTypeGenerationDefinition) ProtoMessage() {}
 
 func (x *EventTypeGenerationDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[11]
+	mi := &file_eventtypes_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1012,7 +1106,7 @@ func (x *EventTypeGenerationDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeGenerationDefinition.ProtoReflect.Descriptor instead.
 func (*EventTypeGenerationDefinition) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{11}
+	return file_eventtypes_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *EventTypeGenerationDefinition) GetGeneration() uint32 {
@@ -1029,6 +1123,20 @@ func (x *EventTypeGenerationDefinition) GetSchema() string {
 	return ""
 }
 
+func (x *EventTypeGenerationDefinition) GetPropertyDefaults() map[string]string {
+	if x != nil {
+		return x.PropertyDefaults
+	}
+	return nil
+}
+
+func (x *EventTypeGenerationDefinition) GetPropertiesRequiringDefaults() []string {
+	if x != nil {
+		return x.PropertiesRequiringDefaults
+	}
+	return nil
+}
+
 type EventTypeMigrationDefinition struct {
 	state            protoimpl.MessageState         `protogen:"open.v1"`
 	FromGeneration   uint32                         `protobuf:"varint,1,opt,name=FromGeneration,proto3" json:"FromGeneration,omitempty"`
@@ -1042,7 +1150,7 @@ type EventTypeMigrationDefinition struct {
 
 func (x *EventTypeMigrationDefinition) Reset() {
 	*x = EventTypeMigrationDefinition{}
-	mi := &file_eventtypes_proto_msgTypes[12]
+	mi := &file_eventtypes_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1054,7 +1162,7 @@ func (x *EventTypeMigrationDefinition) String() string {
 func (*EventTypeMigrationDefinition) ProtoMessage() {}
 
 func (x *EventTypeMigrationDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[12]
+	mi := &file_eventtypes_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1067,7 +1175,7 @@ func (x *EventTypeMigrationDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeMigrationDefinition.ProtoReflect.Descriptor instead.
 func (*EventTypeMigrationDefinition) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{12}
+	return file_eventtypes_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *EventTypeMigrationDefinition) GetFromGeneration() uint32 {
@@ -1115,7 +1223,7 @@ type EventTypeMigrationOperation struct {
 
 func (x *EventTypeMigrationOperation) Reset() {
 	*x = EventTypeMigrationOperation{}
-	mi := &file_eventtypes_proto_msgTypes[13]
+	mi := &file_eventtypes_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1127,7 +1235,7 @@ func (x *EventTypeMigrationOperation) String() string {
 func (*EventTypeMigrationOperation) ProtoMessage() {}
 
 func (x *EventTypeMigrationOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[13]
+	mi := &file_eventtypes_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1140,7 +1248,7 @@ func (x *EventTypeMigrationOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeMigrationOperation.ProtoReflect.Descriptor instead.
 func (*EventTypeMigrationOperation) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{13}
+	return file_eventtypes_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *EventTypeMigrationOperation) GetOperation() string {
@@ -1171,7 +1279,7 @@ type EventTypeRegistration struct {
 
 func (x *EventTypeRegistration) Reset() {
 	*x = EventTypeRegistration{}
-	mi := &file_eventtypes_proto_msgTypes[14]
+	mi := &file_eventtypes_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1183,7 +1291,7 @@ func (x *EventTypeRegistration) String() string {
 func (*EventTypeRegistration) ProtoMessage() {}
 
 func (x *EventTypeRegistration) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[14]
+	mi := &file_eventtypes_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1196,7 +1304,7 @@ func (x *EventTypeRegistration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EventTypeRegistration.ProtoReflect.Descriptor instead.
 func (*EventTypeRegistration) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{14}
+	return file_eventtypes_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *EventTypeRegistration) GetType() *EventType {
@@ -1252,7 +1360,7 @@ type EventTypesWithAnnotationsResponse struct {
 
 func (x *EventTypesWithAnnotationsResponse) Reset() {
 	*x = EventTypesWithAnnotationsResponse{}
-	mi := &file_eventtypes_proto_msgTypes[15]
+	mi := &file_eventtypes_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1264,7 +1372,7 @@ func (x *EventTypesWithAnnotationsResponse) String() string {
 func (*EventTypesWithAnnotationsResponse) ProtoMessage() {}
 
 func (x *EventTypesWithAnnotationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[15]
+	mi := &file_eventtypes_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1277,7 +1385,7 @@ func (x *EventTypesWithAnnotationsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use EventTypesWithAnnotationsResponse.ProtoReflect.Descriptor instead.
 func (*EventTypesWithAnnotationsResponse) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{15}
+	return file_eventtypes_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *EventTypesWithAnnotationsResponse) GetEventTypeId() string {
@@ -1310,7 +1418,7 @@ type GetEventTypesWithAnnotationsRequest struct {
 
 func (x *GetEventTypesWithAnnotationsRequest) Reset() {
 	*x = GetEventTypesWithAnnotationsRequest{}
-	mi := &file_eventtypes_proto_msgTypes[16]
+	mi := &file_eventtypes_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +1430,7 @@ func (x *GetEventTypesWithAnnotationsRequest) String() string {
 func (*GetEventTypesWithAnnotationsRequest) ProtoMessage() {}
 
 func (x *GetEventTypesWithAnnotationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[16]
+	mi := &file_eventtypes_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1335,7 +1443,7 @@ func (x *GetEventTypesWithAnnotationsRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use GetEventTypesWithAnnotationsRequest.ProtoReflect.Descriptor instead.
 func (*GetEventTypesWithAnnotationsRequest) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{16}
+	return file_eventtypes_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GetEventTypesWithAnnotationsRequest) GetEventStore() string {
@@ -1355,7 +1463,7 @@ type NormalizeEventTypeSchemasRequest struct {
 
 func (x *NormalizeEventTypeSchemasRequest) Reset() {
 	*x = NormalizeEventTypeSchemasRequest{}
-	mi := &file_eventtypes_proto_msgTypes[17]
+	mi := &file_eventtypes_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1367,7 +1475,7 @@ func (x *NormalizeEventTypeSchemasRequest) String() string {
 func (*NormalizeEventTypeSchemasRequest) ProtoMessage() {}
 
 func (x *NormalizeEventTypeSchemasRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[17]
+	mi := &file_eventtypes_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1380,7 +1488,7 @@ func (x *NormalizeEventTypeSchemasRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NormalizeEventTypeSchemasRequest.ProtoReflect.Descriptor instead.
 func (*NormalizeEventTypeSchemasRequest) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{17}
+	return file_eventtypes_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *NormalizeEventTypeSchemasRequest) GetEventStore() string {
@@ -1406,7 +1514,7 @@ type NormalizeEventTypeSchemasResponse struct {
 
 func (x *NormalizeEventTypeSchemasResponse) Reset() {
 	*x = NormalizeEventTypeSchemasResponse{}
-	mi := &file_eventtypes_proto_msgTypes[18]
+	mi := &file_eventtypes_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1418,7 +1526,7 @@ func (x *NormalizeEventTypeSchemasResponse) String() string {
 func (*NormalizeEventTypeSchemasResponse) ProtoMessage() {}
 
 func (x *NormalizeEventTypeSchemasResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[18]
+	mi := &file_eventtypes_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1431,7 +1539,7 @@ func (x *NormalizeEventTypeSchemasResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use NormalizeEventTypeSchemasResponse.ProtoReflect.Descriptor instead.
 func (*NormalizeEventTypeSchemasResponse) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{18}
+	return file_eventtypes_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *NormalizeEventTypeSchemasResponse) GetChanged() []*EventTypesWithAnnotationsResponse {
@@ -1450,7 +1558,7 @@ type ObserveEventTypesRequest struct {
 
 func (x *ObserveEventTypesRequest) Reset() {
 	*x = ObserveEventTypesRequest{}
-	mi := &file_eventtypes_proto_msgTypes[19]
+	mi := &file_eventtypes_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1462,7 +1570,7 @@ func (x *ObserveEventTypesRequest) String() string {
 func (*ObserveEventTypesRequest) ProtoMessage() {}
 
 func (x *ObserveEventTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[19]
+	mi := &file_eventtypes_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1475,7 +1583,7 @@ func (x *ObserveEventTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserveEventTypesRequest.ProtoReflect.Descriptor instead.
 func (*ObserveEventTypesRequest) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{19}
+	return file_eventtypes_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ObserveEventTypesRequest) GetEventStore() string {
@@ -1499,7 +1607,7 @@ type QueryResult_IEnumerable_EventTypeDetailsResponse struct {
 
 func (x *QueryResult_IEnumerable_EventTypeDetailsResponse) Reset() {
 	*x = QueryResult_IEnumerable_EventTypeDetailsResponse{}
-	mi := &file_eventtypes_proto_msgTypes[20]
+	mi := &file_eventtypes_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1511,7 +1619,7 @@ func (x *QueryResult_IEnumerable_EventTypeDetailsResponse) String() string {
 func (*QueryResult_IEnumerable_EventTypeDetailsResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_EventTypeDetailsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[20]
+	mi := &file_eventtypes_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1524,7 +1632,7 @@ func (x *QueryResult_IEnumerable_EventTypeDetailsResponse) ProtoReflect() protor
 
 // Deprecated: Use QueryResult_IEnumerable_EventTypeDetailsResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_EventTypeDetailsResponse) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{20}
+	return file_eventtypes_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *QueryResult_IEnumerable_EventTypeDetailsResponse) GetCorrelationId() *bcl.Guid {
@@ -1583,7 +1691,7 @@ type QueryResult_IEnumerable_EventTypesWithAnnotationsResponse struct {
 
 func (x *QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) Reset() {
 	*x = QueryResult_IEnumerable_EventTypesWithAnnotationsResponse{}
-	mi := &file_eventtypes_proto_msgTypes[21]
+	mi := &file_eventtypes_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1595,7 +1703,7 @@ func (x *QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) String() str
 func (*QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) ProtoMessage() {}
 
 func (x *QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[21]
+	mi := &file_eventtypes_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1608,7 +1716,7 @@ func (x *QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) ProtoReflect
 
 // Deprecated: Use QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.ProtoReflect.Descriptor instead.
 func (*QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{21}
+	return file_eventtypes_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *QueryResult_IEnumerable_EventTypesWithAnnotationsResponse) GetCorrelationId() *bcl.Guid {
@@ -1664,7 +1772,7 @@ type RegisterEventTypesRequest struct {
 
 func (x *RegisterEventTypesRequest) Reset() {
 	*x = RegisterEventTypesRequest{}
-	mi := &file_eventtypes_proto_msgTypes[22]
+	mi := &file_eventtypes_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1676,7 +1784,7 @@ func (x *RegisterEventTypesRequest) String() string {
 func (*RegisterEventTypesRequest) ProtoMessage() {}
 
 func (x *RegisterEventTypesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[22]
+	mi := &file_eventtypes_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1689,7 +1797,7 @@ func (x *RegisterEventTypesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterEventTypesRequest.ProtoReflect.Descriptor instead.
 func (*RegisterEventTypesRequest) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{22}
+	return file_eventtypes_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RegisterEventTypesRequest) GetEventStore() string {
@@ -1723,7 +1831,7 @@ type RegisterSingleEventTypeRequest struct {
 
 func (x *RegisterSingleEventTypeRequest) Reset() {
 	*x = RegisterSingleEventTypeRequest{}
-	mi := &file_eventtypes_proto_msgTypes[23]
+	mi := &file_eventtypes_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1735,7 +1843,7 @@ func (x *RegisterSingleEventTypeRequest) String() string {
 func (*RegisterSingleEventTypeRequest) ProtoMessage() {}
 
 func (x *RegisterSingleEventTypeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[23]
+	mi := &file_eventtypes_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1748,7 +1856,7 @@ func (x *RegisterSingleEventTypeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterSingleEventTypeRequest.ProtoReflect.Descriptor instead.
 func (*RegisterSingleEventTypeRequest) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{23}
+	return file_eventtypes_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RegisterSingleEventTypeRequest) GetEventStore() string {
@@ -1765,6 +1873,66 @@ func (x *RegisterSingleEventTypeRequest) GetType() *EventTypeRegistration {
 	return nil
 }
 
+type RerunEventTypeGenerationBackfillRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EventStore    string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
+	Namespace     string                 `protobuf:"bytes,2,opt,name=Namespace,proto3" json:"Namespace,omitempty"`
+	EventTypeId   string                 `protobuf:"bytes,3,opt,name=EventTypeId,proto3" json:"EventTypeId,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RerunEventTypeGenerationBackfillRequest) Reset() {
+	*x = RerunEventTypeGenerationBackfillRequest{}
+	mi := &file_eventtypes_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RerunEventTypeGenerationBackfillRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RerunEventTypeGenerationBackfillRequest) ProtoMessage() {}
+
+func (x *RerunEventTypeGenerationBackfillRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_eventtypes_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RerunEventTypeGenerationBackfillRequest.ProtoReflect.Descriptor instead.
+func (*RerunEventTypeGenerationBackfillRequest) Descriptor() ([]byte, []int) {
+	return file_eventtypes_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *RerunEventTypeGenerationBackfillRequest) GetEventStore() string {
+	if x != nil {
+		return x.EventStore
+	}
+	return ""
+}
+
+func (x *RerunEventTypeGenerationBackfillRequest) GetNamespace() string {
+	if x != nil {
+		return x.Namespace
+	}
+	return ""
+}
+
+func (x *RerunEventTypeGenerationBackfillRequest) GetEventTypeId() string {
+	if x != nil {
+		return x.EventTypeId
+	}
+	return ""
+}
+
 type ValidationResult struct {
 	state         protoimpl.MessageState   `protogen:"open.v1"`
 	Severity      ValidationResultSeverity `protobuf:"varint,1,opt,name=Severity,proto3,enum=Cratis.Chronicle.Contracts.EventTypes.ValidationResultSeverity" json:"Severity,omitempty"` // default value could not be applied: Error
@@ -1776,7 +1944,7 @@ type ValidationResult struct {
 
 func (x *ValidationResult) Reset() {
 	*x = ValidationResult{}
-	mi := &file_eventtypes_proto_msgTypes[24]
+	mi := &file_eventtypes_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1788,7 +1956,7 @@ func (x *ValidationResult) String() string {
 func (*ValidationResult) ProtoMessage() {}
 
 func (x *ValidationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_eventtypes_proto_msgTypes[24]
+	mi := &file_eventtypes_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1801,7 +1969,7 @@ func (x *ValidationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidationResult.ProtoReflect.Descriptor instead.
 func (*ValidationResult) Descriptor() ([]byte, []int) {
-	return file_eventtypes_proto_rawDescGZIP(), []int{24}
+	return file_eventtypes_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ValidationResult) GetSeverity() ValidationResultSeverity {
@@ -1860,7 +2028,15 @@ const file_eventtypes_proto_rawDesc = "" +
 	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
 	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12>\n" +
 	"\x1aAuthorizationFailureReason\x18\x06 \x01(\tR\x1aAuthorizationFailureReason\x12f\n" +
-	"\bResponse\x18\a \x01(\v2J.Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsResponseR\bResponse\"\xf3\x03\n" +
+	"\bResponse\x18\a \x01(\v2J.Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsResponseR\bResponse\"\x97\x03\n" +
+	"\x12CommandResult_Guid\x12/\n" +
+	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
+	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12e\n" +
+	"\x11ValidationResults\x18\x03 \x03(\v27.Cratis.Chronicle.Contracts.EventTypes.ValidationResultR\x11ValidationResults\x12,\n" +
+	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
+	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x12>\n" +
+	"\x1aAuthorizationFailureReason\x18\x06 \x01(\tR\x1aAuthorizationFailureReason\x12%\n" +
+	"\bResponse\x18\a \x01(\v2\t.bcl.GuidR\bResponse\"\xf3\x03\n" +
 	"/CommandResult_NormalizeEventTypeSchemasResponse\x12/\n" +
 	"\rCorrelationId\x18\x01 \x01(\v2\t.bcl.GuidR\rCorrelationId\x12\"\n" +
 	"\fIsAuthorized\x18\x02 \x01(\bR\fIsAuthorized\x12e\n" +
@@ -1899,12 +2075,17 @@ const file_eventtypes_proto_rawDesc = "" +
 	"\n" +
 	"Visibility\x18\x06 \x01(\x0e2:.Cratis.Chronicle.Contracts.EventTypes.EventTypeVisibilityR\n" +
 	"Visibility\x12\x16\n" +
-	"\x06Origin\x18\a \x01(\tR\x06Origin\"W\n" +
+	"\x06Origin\x18\a \x01(\tR\x06Origin\"\xe7\x02\n" +
 	"\x1dEventTypeGenerationDefinition\x12\x1e\n" +
 	"\n" +
 	"Generation\x18\x01 \x01(\rR\n" +
 	"Generation\x12\x16\n" +
-	"\x06Schema\x18\x02 \x01(\tR\x06Schema\"\xa2\x02\n" +
+	"\x06Schema\x18\x02 \x01(\tR\x06Schema\x12\x86\x01\n" +
+	"\x10PropertyDefaults\x18\x03 \x03(\v2Z.Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition.PropertyDefaultsEntryR\x10PropertyDefaults\x12@\n" +
+	"\x1bPropertiesRequiringDefaults\x18\x04 \x03(\tR\x1bPropertiesRequiringDefaults\x1aC\n" +
+	"\x15PropertyDefaultsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa2\x02\n" +
 	"\x1cEventTypeMigrationDefinition\x12&\n" +
 	"\x0eFromGeneration\x18\x01 \x01(\rR\x0eFromGeneration\x12\"\n" +
 	"\fToGeneration\x18\x02 \x01(\rR\fToGeneration\x12b\n" +
@@ -1974,7 +2155,13 @@ const file_eventtypes_proto_rawDesc = "" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
 	"EventStore\x12P\n" +
-	"\x04Type\x18\x02 \x01(\v2<.Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistrationR\x04Type\"\xa3\x01\n" +
+	"\x04Type\x18\x02 \x01(\v2<.Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistrationR\x04Type\"\x89\x01\n" +
+	"'RerunEventTypeGenerationBackfillRequest\x12\x1e\n" +
+	"\n" +
+	"EventStore\x18\x01 \x01(\tR\n" +
+	"EventStore\x12\x1c\n" +
+	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x12 \n" +
+	"\vEventTypeId\x18\x03 \x01(\tR\vEventTypeId\"\xa3\x01\n" +
 	"\x10ValidationResult\x12[\n" +
 	"\bSeverity\x18\x01 \x01(\x0e2?.Cratis.Chronicle.Contracts.EventTypes.ValidationResultSeverityR\bSeverity\x12\x18\n" +
 	"\aMessage\x18\x02 \x01(\tR\aMessage\x12\x18\n" +
@@ -1998,7 +2185,7 @@ const file_eventtypes_proto_rawDesc = "" +
 	"\"VALIDATION_RESULT_SEVERITY_Unknown\x10\x00\x12\x0f\n" +
 	"\vInformation\x10\x01\x12\v\n" +
 	"\aWarning\x10\x02\x12\t\n" +
-	"\x05Error\x10\x032\xa6\f\n" +
+	"\x05Error\x10\x032\xd6\r\n" +
 	"\n" +
 	"EventTypes\x12\xb9\x01\n" +
 	"\x17AllEventTypeGenerations\x12E.Cratis.Chronicle.Contracts.EventTypes.AllEventTypeGenerationsRequest\x1aW.Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse\x12\xa5\x01\n" +
@@ -2009,7 +2196,8 @@ const file_eventtypes_proto_rawDesc = "" +
 	"\x19NormalizeEventTypeSchemas\x12G.Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasRequest\x1aV.Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse\x12\xaf\x01\n" +
 	"\x11ObserveEventTypes\x12?.Cratis.Chronicle.Contracts.EventTypes.ObserveEventTypesRequest\x1aW.Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse0\x01\x12\x8c\x01\n" +
 	"\x12RegisterEventTypes\x12@.Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest\x1a4.Cratis.Chronicle.Contracts.EventTypes.CommandResult\x12\x96\x01\n" +
-	"\x17RegisterSingleEventType\x12E.Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest\x1a4.Cratis.Chronicle.Contracts.EventTypes.CommandResultB\xa9\x02\n" +
+	"\x17RegisterSingleEventType\x12E.Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest\x1a4.Cratis.Chronicle.Contracts.EventTypes.CommandResult\x12\xad\x01\n" +
+	" RerunEventTypeGenerationBackfill\x12N.Cratis.Chronicle.Contracts.EventTypes.RerunEventTypeGenerationBackfillRequest\x1a9.Cratis.Chronicle.Contracts.EventTypes.CommandResult_GuidB\xa9\x02\n" +
 	")com.Cratis.Chronicle.Contracts.EventTypesB\x0fEventtypesProtoP\x01Z3github.com/cratis/chronicle.go/contracts/eventtypes\xa2\x02\x04CCCE\xaa\x02%Cratis.Chronicle.Contracts.EventTypes\xca\x02%Cratis\\Chronicle\\Contracts\\EventTypes\xe2\x021Cratis\\Chronicle\\Contracts\\EventTypes\\GPBMetadata\xea\x02(Cratis::Chronicle::Contracts::EventTypesb\x06proto3"
 
 var (
@@ -2025,7 +2213,7 @@ func file_eventtypes_proto_rawDescGZIP() []byte {
 }
 
 var file_eventtypes_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_eventtypes_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_eventtypes_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
 var file_eventtypes_proto_goTypes = []any{
 	(EventTypeOwner)(0),                                               // 0: Cratis.Chronicle.Contracts.EventTypes.EventTypeOwner
 	(EventTypeSource)(0),                                              // 1: Cratis.Chronicle.Contracts.EventTypes.EventTypeSource
@@ -2037,80 +2225,89 @@ var file_eventtypes_proto_goTypes = []any{
 	(*CheckEventTypeRegistrationsResponse)(nil),                       // 7: Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsResponse
 	(*CommandResult)(nil),                                             // 8: Cratis.Chronicle.Contracts.EventTypes.CommandResult
 	(*CommandResult_CheckEventTypeRegistrationsResponse)(nil),         // 9: Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse
-	(*CommandResult_NormalizeEventTypeSchemasResponse)(nil),           // 10: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse
-	(*CreateEventTypeRequest)(nil),                                    // 11: Cratis.Chronicle.Contracts.EventTypes.CreateEventTypeRequest
-	(*EventType)(nil),                                                 // 12: Cratis.Chronicle.Contracts.EventTypes.EventType
-	(*EventTypeCheckResult)(nil),                                      // 13: Cratis.Chronicle.Contracts.EventTypes.EventTypeCheckResult
-	(*EventTypeDetailsResponse)(nil),                                  // 14: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse
-	(*EventTypeGenerationDefinition)(nil),                             // 15: Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition
-	(*EventTypeMigrationDefinition)(nil),                              // 16: Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationDefinition
-	(*EventTypeMigrationOperation)(nil),                               // 17: Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationOperation
-	(*EventTypeRegistration)(nil),                                     // 18: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
-	(*EventTypesWithAnnotationsResponse)(nil),                         // 19: Cratis.Chronicle.Contracts.EventTypes.EventTypesWithAnnotationsResponse
-	(*GetEventTypesWithAnnotationsRequest)(nil),                       // 20: Cratis.Chronicle.Contracts.EventTypes.GetEventTypesWithAnnotationsRequest
-	(*NormalizeEventTypeSchemasRequest)(nil),                          // 21: Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasRequest
-	(*NormalizeEventTypeSchemasResponse)(nil),                         // 22: Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasResponse
-	(*ObserveEventTypesRequest)(nil),                                  // 23: Cratis.Chronicle.Contracts.EventTypes.ObserveEventTypesRequest
-	(*QueryResult_IEnumerable_EventTypeDetailsResponse)(nil),          // 24: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
-	(*QueryResult_IEnumerable_EventTypesWithAnnotationsResponse)(nil), // 25: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse
-	(*RegisterEventTypesRequest)(nil),                                 // 26: Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest
-	(*RegisterSingleEventTypeRequest)(nil),                            // 27: Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest
-	(*ValidationResult)(nil),                                          // 28: Cratis.Chronicle.Contracts.EventTypes.ValidationResult
-	(*bcl.Guid)(nil),                                                  // 29: bcl.Guid
+	(*CommandResult_Guid)(nil),                                        // 10: Cratis.Chronicle.Contracts.EventTypes.CommandResult_Guid
+	(*CommandResult_NormalizeEventTypeSchemasResponse)(nil),           // 11: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse
+	(*CreateEventTypeRequest)(nil),                                    // 12: Cratis.Chronicle.Contracts.EventTypes.CreateEventTypeRequest
+	(*EventType)(nil),                                                 // 13: Cratis.Chronicle.Contracts.EventTypes.EventType
+	(*EventTypeCheckResult)(nil),                                      // 14: Cratis.Chronicle.Contracts.EventTypes.EventTypeCheckResult
+	(*EventTypeDetailsResponse)(nil),                                  // 15: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse
+	(*EventTypeGenerationDefinition)(nil),                             // 16: Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition
+	(*EventTypeMigrationDefinition)(nil),                              // 17: Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationDefinition
+	(*EventTypeMigrationOperation)(nil),                               // 18: Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationOperation
+	(*EventTypeRegistration)(nil),                                     // 19: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
+	(*EventTypesWithAnnotationsResponse)(nil),                         // 20: Cratis.Chronicle.Contracts.EventTypes.EventTypesWithAnnotationsResponse
+	(*GetEventTypesWithAnnotationsRequest)(nil),                       // 21: Cratis.Chronicle.Contracts.EventTypes.GetEventTypesWithAnnotationsRequest
+	(*NormalizeEventTypeSchemasRequest)(nil),                          // 22: Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasRequest
+	(*NormalizeEventTypeSchemasResponse)(nil),                         // 23: Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasResponse
+	(*ObserveEventTypesRequest)(nil),                                  // 24: Cratis.Chronicle.Contracts.EventTypes.ObserveEventTypesRequest
+	(*QueryResult_IEnumerable_EventTypeDetailsResponse)(nil),          // 25: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
+	(*QueryResult_IEnumerable_EventTypesWithAnnotationsResponse)(nil), // 26: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse
+	(*RegisterEventTypesRequest)(nil),                                 // 27: Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest
+	(*RegisterSingleEventTypeRequest)(nil),                            // 28: Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest
+	(*RerunEventTypeGenerationBackfillRequest)(nil),                   // 29: Cratis.Chronicle.Contracts.EventTypes.RerunEventTypeGenerationBackfillRequest
+	(*ValidationResult)(nil),                                          // 30: Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	nil,                                                               // 31: Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition.PropertyDefaultsEntry
+	(*bcl.Guid)(nil),                                                  // 32: bcl.Guid
 }
 var file_eventtypes_proto_depIdxs = []int32{
-	18, // 0: Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsRequest.Types:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
-	13, // 1: Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsResponse.Results:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeCheckResult
-	29, // 2: Cratis.Chronicle.Contracts.EventTypes.CommandResult.CorrelationId:type_name -> bcl.Guid
-	28, // 3: Cratis.Chronicle.Contracts.EventTypes.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
-	29, // 4: Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse.CorrelationId:type_name -> bcl.Guid
-	28, // 5: Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	19, // 0: Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsRequest.Types:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
+	14, // 1: Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsResponse.Results:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeCheckResult
+	32, // 2: Cratis.Chronicle.Contracts.EventTypes.CommandResult.CorrelationId:type_name -> bcl.Guid
+	30, // 3: Cratis.Chronicle.Contracts.EventTypes.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	32, // 4: Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 5: Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
 	7,  // 6: Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse.Response:type_name -> Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsResponse
-	29, // 7: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse.CorrelationId:type_name -> bcl.Guid
-	28, // 8: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
-	22, // 9: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse.Response:type_name -> Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasResponse
-	12, // 10: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Type:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventType
-	0,  // 11: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Owner:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeOwner
-	1,  // 12: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Source:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeSource
-	2,  // 13: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Visibility:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeVisibility
-	17, // 14: Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationDefinition.Operations:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationOperation
-	12, // 15: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Type:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventType
-	15, // 16: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Generations:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition
-	16, // 17: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Migrations:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationDefinition
-	2,  // 18: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Visibility:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeVisibility
-	19, // 19: Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasResponse.Changed:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypesWithAnnotationsResponse
-	29, // 20: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse.CorrelationId:type_name -> bcl.Guid
-	28, // 21: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
-	14, // 22: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse.Data:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse
-	29, // 23: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.CorrelationId:type_name -> bcl.Guid
-	28, // 24: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
-	19, // 25: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.Data:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypesWithAnnotationsResponse
-	18, // 26: Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest.Types:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
-	18, // 27: Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest.Type:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
-	3,  // 28: Cratis.Chronicle.Contracts.EventTypes.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResultSeverity
-	4,  // 29: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypeGenerations:input_type -> Cratis.Chronicle.Contracts.EventTypes.AllEventTypeGenerationsRequest
-	5,  // 30: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypes:input_type -> Cratis.Chronicle.Contracts.EventTypes.AllEventTypesRequest
-	6,  // 31: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CheckEventTypeRegistrations:input_type -> Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsRequest
-	11, // 32: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CreateEventType:input_type -> Cratis.Chronicle.Contracts.EventTypes.CreateEventTypeRequest
-	20, // 33: Cratis.Chronicle.Contracts.EventTypes.EventTypes.GetEventTypesWithAnnotations:input_type -> Cratis.Chronicle.Contracts.EventTypes.GetEventTypesWithAnnotationsRequest
-	21, // 34: Cratis.Chronicle.Contracts.EventTypes.EventTypes.NormalizeEventTypeSchemas:input_type -> Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasRequest
-	23, // 35: Cratis.Chronicle.Contracts.EventTypes.EventTypes.ObserveEventTypes:input_type -> Cratis.Chronicle.Contracts.EventTypes.ObserveEventTypesRequest
-	26, // 36: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterEventTypes:input_type -> Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest
-	27, // 37: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterSingleEventType:input_type -> Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest
-	24, // 38: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypeGenerations:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
-	24, // 39: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypes:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
-	9,  // 40: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CheckEventTypeRegistrations:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse
-	8,  // 41: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CreateEventType:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult
-	25, // 42: Cratis.Chronicle.Contracts.EventTypes.EventTypes.GetEventTypesWithAnnotations:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse
-	10, // 43: Cratis.Chronicle.Contracts.EventTypes.EventTypes.NormalizeEventTypeSchemas:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse
-	24, // 44: Cratis.Chronicle.Contracts.EventTypes.EventTypes.ObserveEventTypes:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
-	8,  // 45: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterEventTypes:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult
-	8,  // 46: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterSingleEventType:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult
-	38, // [38:47] is the sub-list for method output_type
-	29, // [29:38] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	32, // 7: Cratis.Chronicle.Contracts.EventTypes.CommandResult_Guid.CorrelationId:type_name -> bcl.Guid
+	30, // 8: Cratis.Chronicle.Contracts.EventTypes.CommandResult_Guid.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	32, // 9: Cratis.Chronicle.Contracts.EventTypes.CommandResult_Guid.Response:type_name -> bcl.Guid
+	32, // 10: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 11: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	23, // 12: Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse.Response:type_name -> Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasResponse
+	13, // 13: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Type:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventType
+	0,  // 14: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Owner:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeOwner
+	1,  // 15: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Source:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeSource
+	2,  // 16: Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse.Visibility:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeVisibility
+	31, // 17: Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition.PropertyDefaults:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition.PropertyDefaultsEntry
+	18, // 18: Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationDefinition.Operations:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationOperation
+	13, // 19: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Type:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventType
+	16, // 20: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Generations:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeGenerationDefinition
+	17, // 21: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Migrations:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeMigrationDefinition
+	2,  // 22: Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration.Visibility:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeVisibility
+	20, // 23: Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasResponse.Changed:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypesWithAnnotationsResponse
+	32, // 24: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 25: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	15, // 26: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse.Data:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeDetailsResponse
+	32, // 27: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.CorrelationId:type_name -> bcl.Guid
+	30, // 28: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResult
+	20, // 29: Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse.Data:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypesWithAnnotationsResponse
+	19, // 30: Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest.Types:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
+	19, // 31: Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest.Type:type_name -> Cratis.Chronicle.Contracts.EventTypes.EventTypeRegistration
+	3,  // 32: Cratis.Chronicle.Contracts.EventTypes.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.EventTypes.ValidationResultSeverity
+	4,  // 33: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypeGenerations:input_type -> Cratis.Chronicle.Contracts.EventTypes.AllEventTypeGenerationsRequest
+	5,  // 34: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypes:input_type -> Cratis.Chronicle.Contracts.EventTypes.AllEventTypesRequest
+	6,  // 35: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CheckEventTypeRegistrations:input_type -> Cratis.Chronicle.Contracts.EventTypes.CheckEventTypeRegistrationsRequest
+	12, // 36: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CreateEventType:input_type -> Cratis.Chronicle.Contracts.EventTypes.CreateEventTypeRequest
+	21, // 37: Cratis.Chronicle.Contracts.EventTypes.EventTypes.GetEventTypesWithAnnotations:input_type -> Cratis.Chronicle.Contracts.EventTypes.GetEventTypesWithAnnotationsRequest
+	22, // 38: Cratis.Chronicle.Contracts.EventTypes.EventTypes.NormalizeEventTypeSchemas:input_type -> Cratis.Chronicle.Contracts.EventTypes.NormalizeEventTypeSchemasRequest
+	24, // 39: Cratis.Chronicle.Contracts.EventTypes.EventTypes.ObserveEventTypes:input_type -> Cratis.Chronicle.Contracts.EventTypes.ObserveEventTypesRequest
+	27, // 40: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterEventTypes:input_type -> Cratis.Chronicle.Contracts.EventTypes.RegisterEventTypesRequest
+	28, // 41: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterSingleEventType:input_type -> Cratis.Chronicle.Contracts.EventTypes.RegisterSingleEventTypeRequest
+	29, // 42: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RerunEventTypeGenerationBackfill:input_type -> Cratis.Chronicle.Contracts.EventTypes.RerunEventTypeGenerationBackfillRequest
+	25, // 43: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypeGenerations:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
+	25, // 44: Cratis.Chronicle.Contracts.EventTypes.EventTypes.AllEventTypes:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
+	9,  // 45: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CheckEventTypeRegistrations:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult_CheckEventTypeRegistrationsResponse
+	8,  // 46: Cratis.Chronicle.Contracts.EventTypes.EventTypes.CreateEventType:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult
+	26, // 47: Cratis.Chronicle.Contracts.EventTypes.EventTypes.GetEventTypesWithAnnotations:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypesWithAnnotationsResponse
+	11, // 48: Cratis.Chronicle.Contracts.EventTypes.EventTypes.NormalizeEventTypeSchemas:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult_NormalizeEventTypeSchemasResponse
+	25, // 49: Cratis.Chronicle.Contracts.EventTypes.EventTypes.ObserveEventTypes:output_type -> Cratis.Chronicle.Contracts.EventTypes.QueryResult_IEnumerable_EventTypeDetailsResponse
+	8,  // 50: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterEventTypes:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult
+	8,  // 51: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RegisterSingleEventType:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult
+	10, // 52: Cratis.Chronicle.Contracts.EventTypes.EventTypes.RerunEventTypeGenerationBackfill:output_type -> Cratis.Chronicle.Contracts.EventTypes.CommandResult_Guid
+	43, // [43:53] is the sub-list for method output_type
+	33, // [33:43] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_eventtypes_proto_init() }
@@ -2124,7 +2321,7 @@ func file_eventtypes_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_eventtypes_proto_rawDesc), len(file_eventtypes_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   25,
+			NumMessages:   28,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

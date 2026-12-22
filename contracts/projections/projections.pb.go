@@ -1017,13 +1017,14 @@ func (x *FromEventPropertyDefinition) GetPropertyExpression() string {
 }
 
 type FromEveryDefinition struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Properties      map[string]string      `protobuf:"bytes,1,rep,name=Properties,proto3" json:"Properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	IncludeChildren bool                   `protobuf:"varint,2,opt,name=IncludeChildren,proto3" json:"IncludeChildren,omitempty"`
-	AutoMap         AutoMap                `protobuf:"varint,3,opt,name=AutoMap,proto3,enum=Cratis.Chronicle.Contracts.Projections.AutoMap" json:"AutoMap,omitempty"`
-	Key             string                 `protobuf:"bytes,4,opt,name=Key,proto3" json:"Key,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Properties            map[string]string      `protobuf:"bytes,1,rep,name=Properties,proto3" json:"Properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	IncludeChildren       bool                   `protobuf:"varint,2,opt,name=IncludeChildren,proto3" json:"IncludeChildren,omitempty"`
+	AutoMap               AutoMap                `protobuf:"varint,3,opt,name=AutoMap,proto3,enum=Cratis.Chronicle.Contracts.Projections.AutoMap" json:"AutoMap,omitempty"`
+	Key                   string                 `protobuf:"bytes,4,opt,name=Key,proto3" json:"Key,omitempty"`
+	UnmatchedJoinFallback bool                   `protobuf:"varint,5,opt,name=UnmatchedJoinFallback,proto3" json:"UnmatchedJoinFallback,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *FromEveryDefinition) Reset() {
@@ -1082,6 +1083,13 @@ func (x *FromEveryDefinition) GetKey() string {
 		return x.Key
 	}
 	return ""
+}
+
+func (x *FromEveryDefinition) GetUnmatchedJoinFallback() bool {
+	if x != nil {
+		return x.UnmatchedJoinFallback
+	}
+	return false
 }
 
 type GetAllDeclarationsRequest struct {
@@ -2617,12 +2625,13 @@ func (x *ProjectionPreview) GetReadModel() *ReadModelDefinition {
 }
 
 type ProjectionWithDeclaration struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Identifier    string                 `protobuf:"bytes,1,opt,name=Identifier,proto3" json:"Identifier,omitempty"`
-	ContainerName string                 `protobuf:"bytes,2,opt,name=ContainerName,proto3" json:"ContainerName,omitempty"`
-	Declaration   string                 `protobuf:"bytes,3,opt,name=Declaration,proto3" json:"Declaration,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state                        protoimpl.MessageState `protogen:"open.v1"`
+	Identifier                   string                 `protobuf:"bytes,1,opt,name=Identifier,proto3" json:"Identifier,omitempty"`
+	ContainerName                string                 `protobuf:"bytes,2,opt,name=ContainerName,proto3" json:"ContainerName,omitempty"`
+	Declaration                  string                 `protobuf:"bytes,3,opt,name=Declaration,proto3" json:"Declaration,omitempty"`
+	DeclarationUnavailableReason string                 `protobuf:"bytes,4,opt,name=DeclarationUnavailableReason,proto3" json:"DeclarationUnavailableReason,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *ProjectionWithDeclaration) Reset() {
@@ -2672,6 +2681,13 @@ func (x *ProjectionWithDeclaration) GetContainerName() string {
 func (x *ProjectionWithDeclaration) GetDeclaration() string {
 	if x != nil {
 		return x.Declaration
+	}
+	return ""
+}
+
+func (x *ProjectionWithDeclaration) GetDeclarationUnavailableReason() string {
+	if x != nil {
+		return x.DeclarationUnavailableReason
 	}
 	return ""
 }
@@ -3407,14 +3423,15 @@ const file_projections_proto_rawDesc = "" +
 	"\x04From\x18\x02 \x01(\v26.Cratis.Chronicle.Contracts.Projections.FromDefinitionR\x04From\"\x96\x01\n" +
 	"\x1bFromEventPropertyDefinition\x12G\n" +
 	"\x05Event\x18\x01 \x01(\v21.Cratis.Chronicle.Contracts.Projections.EventTypeR\x05Event\x12.\n" +
-	"\x12PropertyExpression\x18\x02 \x01(\tR\x12PropertyExpression\"\xc8\x02\n" +
+	"\x12PropertyExpression\x18\x02 \x01(\tR\x12PropertyExpression\"\xfe\x02\n" +
 	"\x13FromEveryDefinition\x12k\n" +
 	"\n" +
 	"Properties\x18\x01 \x03(\v2K.Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.PropertiesEntryR\n" +
 	"Properties\x12(\n" +
 	"\x0fIncludeChildren\x18\x02 \x01(\bR\x0fIncludeChildren\x12I\n" +
 	"\aAutoMap\x18\x03 \x01(\x0e2/.Cratis.Chronicle.Contracts.Projections.AutoMapR\aAutoMap\x12\x10\n" +
-	"\x03Key\x18\x04 \x01(\tR\x03Key\x1a=\n" +
+	"\x03Key\x18\x04 \x01(\tR\x03Key\x124\n" +
+	"\x15UnmatchedJoinFallback\x18\x05 \x01(\bR\x15UnmatchedJoinFallback\x1a=\n" +
 	"\x0fPropertiesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\";\n" +
@@ -3581,13 +3598,14 @@ const file_projections_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2:.Cratis.Chronicle.Contracts.Projections.ChildrenDefinitionR\x05value:\x028\x01\"\x9a\x01\n" +
 	"\x11ProjectionPreview\x12*\n" +
 	"\x10ReadModelEntries\x18\x01 \x03(\tR\x10ReadModelEntries\x12Y\n" +
-	"\tReadModel\x18\x02 \x01(\v2;.Cratis.Chronicle.Contracts.Projections.ReadModelDefinitionR\tReadModel\"\x83\x01\n" +
+	"\tReadModel\x18\x02 \x01(\v2;.Cratis.Chronicle.Contracts.Projections.ReadModelDefinitionR\tReadModel\"\xc7\x01\n" +
 	"\x19ProjectionWithDeclaration\x12\x1e\n" +
 	"\n" +
 	"Identifier\x18\x01 \x01(\tR\n" +
 	"Identifier\x12$\n" +
 	"\rContainerName\x18\x02 \x01(\tR\rContainerName\x12 \n" +
-	"\vDeclaration\x18\x03 \x01(\tR\vDeclaration\"\x91\x05\n" +
+	"\vDeclaration\x18\x03 \x01(\tR\vDeclaration\x12B\n" +
+	"\x1cDeclarationUnavailableReason\x18\x04 \x01(\tR\x1cDeclarationUnavailableReason\"\x91\x05\n" +
 	"\x13ReadModelDefinition\x12I\n" +
 	"\x04Type\x18\x01 \x01(\v25.Cratis.Chronicle.Contracts.Projections.ReadModelTypeR\x04Type\x12$\n" +
 	"\rContainerName\x18\x02 \x01(\tR\rContainerName\x12 \n" +
