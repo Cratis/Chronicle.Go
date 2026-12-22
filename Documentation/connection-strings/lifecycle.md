@@ -122,7 +122,7 @@ Handles are cached per store, namespace and mode, so the same coordinates can ha
 
 The application relies on the job for everything it uses, including the store and namespace. The SDK does not check that the registration happened or matches the local types. Reactors and reducers do not run in the application: host them on an Inline handle in a long-running process.
 
-This mode is proven only against an in-process fake kernel. **Appending and reading through it against a real Chronicle kernel, including whether the kernel creates a missing namespace on append, is unverified.**
+Against the pinned kernel, `TestKernelRestrictedRegistrationModesUseDeployedDefinitions` appends an event in each restricted mode and reads the result of a projection that only the deployment registered. It also does so with `RegistrationAtDeployment` in a namespace the deployment never opened. Constraints registered by the deployment, and a reconnect in a restricted mode, have not been tested against a real kernel.
 
 ## Evict cached event stores
 

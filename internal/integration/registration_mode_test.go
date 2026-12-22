@@ -55,7 +55,7 @@ func TestKernelRestrictedRegistrationModesUseDeployedDefinitions(t *testing.T) {
 	}{
 		{"event types only", chronicle.RegistrationEventTypesOnly, chronicle.DefaultNamespace},
 		{"at deployment", chronicle.RegistrationAtDeployment, chronicle.DefaultNamespace},
-		{"at deployment in a namespace nobody ensured", chronicle.RegistrationAtDeployment, "undeployed"},
+		{"at deployment in a namespace nobody ensured", chronicle.RegistrationAtDeployment, "new"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			registry, model := deployedRegistry(t)
