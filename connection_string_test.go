@@ -7,6 +7,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -103,16 +104,41 @@ func TestSRVNameServerDefaultsToDNSPort(t *testing.T) {
 }
 
 func TestConnectionStringRedaction(t *testing.T) {
-	for _, input := range []string{"chronicle://user:sensitive@host", "chronicle://host?apiKey=sensitive", "chronicle://host?certificatePassword=sensitive"} {
-		value, err := ParseConnectionString(input)
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, text := range []string{value.String(), fmt.Sprintf("%+v", value), fmt.Sprintf("%#v", value)} {
-			if strings.Contains(text, "sensitive") {
-				t.Fatal("credential leaked")
+	const id, sensitive = "fixture-client", "fixture-sensitive"
+	base, err := ParseConnectionString(DefaultConnectionString)
+	if err != nil {
+		t.Fatal("could not parse the default connection string")
+	}
+	for _, test := range []struct {
+		name  string
+		build func() (ConnectionString, error)
+	}{
+		{"parsed credentials", func() (ConnectionString, error) {
+			return ParseConnectionString("chronicle://" + id + ":" + sensitive + "@host")
+		}},
+		{"parsed API key", func() (ConnectionString, error) {
+			return ParseConnectionString("chronicle://host?apiKey=" + sensitive)
+		}},
+		{"parsed certificate password", func() (ConnectionString, error) {
+			return ParseConnectionString("chronicle://host?certificatePassword=" + sensitive)
+		}},
+		{"attached credentials", func() (ConnectionString, error) { return base.WithCredentials(id, sensitive) }},
+		{"attached API key", func() (ConnectionString, error) { return base.WithAPIKey(sensitive) }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			value, err := test.build()
+			if err != nil {
+				t.Fatal("could not configure fixture credentials")
 			}
-		}
+			for _, v := range []any{value, &value} {
+				for _, format := range []string{"%s", "%v", "%+v", "%#v", "%q"} {
+					text := fmt.Sprintf(format, v)
+					if strings.Contains(text, id) || strings.Contains(text, sensitive) {
+						t.Errorf("format %s disclosed a credential", format)
+					}
+				}
+			}
+		})
 	}
 }
 
@@ -157,7 +183,13 @@ func TestTLSValidationPrecedence(t *testing.T) {
 }
 
 func FuzzParseConnectionString(f *testing.F) {
-	for _, seed := range []string{"", "chronicle://localhost", "chronicle://u:p%40ss@[::1]:35000?auth=none", "chronicle+srv://host", "chronicle://one,two", "chronicle://[bad]", "chronicle://host?x=%zz"} {
+	for _, seed := range []string{
+		"", "chronicle://localhost", "chronicle://u:p%40ss@[::1]:35000?auth=none",
+		"chronicle://host?certificatePath=%C3%A9", "chronicle://host?certificatePath=%FF",
+		"chronicle+srv://host", "chronicle://one,two", "chronicle://[bad]", "chronicle://host?x=%zz",
+		"chronicle://host?apiKey=sample%20%26+value", "chronicle://host?certificatePassword=sample%20value",
+		"chronicle+srv://host?srvNameServer=[::1]:53", "chronicle://id%40example:p%3Ass%2Bword@[::1]",
+	} {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, input string) {
@@ -169,7 +201,11 @@ func FuzzParseConnectionString(f *testing.F) {
 			t.Fatal("accepted empty endpoint")
 		}
 		if _, err := ParseConnectionString(parsed.String()); err != nil {
-			t.Fatalf("redacted endpoint cannot parse: %v", err)
+			t.Fatal("redacted endpoint cannot parse")
+		}
+		reparsed, err := ParseConnectionString(parsed.StringWithCredentials())
+		if err != nil || !reflect.DeepEqual(reparsed, parsed) {
+			t.Fatal("encoded connection did not round-trip")
 		}
 	})
 }
