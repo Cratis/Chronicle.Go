@@ -43,7 +43,8 @@ func run(pass *analysis.Pass) (any, error) {
 
 func appendCallback(info *types.Info, registration *ast.CallExpr) *ast.CallExpr {
 	index := handlersArgument(info, registration)
-	if index < 0 || !knownReplayPolicy(info, registration.Args[index+1:]) {
+	// One multi-value call can supply every argument, leaving no handler list to read.
+	if index < 0 || index >= len(registration.Args) || !knownReplayPolicy(info, registration.Args[index+1:]) {
 		return nil
 	}
 	handlers, ok := ast.Unparen(registration.Args[index]).(*ast.CompositeLit)

@@ -31,4 +31,9 @@ func Register(registry *chronicle.Registry, unknown reactors.Option, handlers []
 	_, _ = reactors.DefineHandlers("custom", []reactors.Handler{reactors.Returning(customEffect)})
 	_, _ = reactors.DefineHandlers("indirect", handlers)
 	_ = reactors.Returning(appendEvent)
+	_ = chronicle.RegisterReactorHandlers(arguments(registry, handlers))
+}
+
+func arguments(registry *chronicle.Registry, handlers []reactors.Handler) (*chronicle.Registry, reactors.ID, []reactors.Handler) {
+	return registry, "multi-value", handlers
 }

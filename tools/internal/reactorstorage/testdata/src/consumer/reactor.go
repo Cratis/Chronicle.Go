@@ -33,4 +33,7 @@ func register(registry *chronicle.Registry, factory func(*v1.Collection) *reacto
 	_ = chronicle.RegisterReactor[*reactor](registry, newReactor, reactors.Replay("Handle"))
 	_, _ = reactors.Define[*reactor](newReactor)
 	_, _ = reactors.Define[*reactor](factory)
+	_ = chronicle.RegisterReactor[*reactor](arguments(registry))
 }
+
+func arguments(registry *chronicle.Registry) (*chronicle.Registry, any) { return registry, newReactor }

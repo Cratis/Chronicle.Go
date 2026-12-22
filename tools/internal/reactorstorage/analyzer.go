@@ -85,6 +85,9 @@ func (r reporter) checkRegistration(call *ast.CallExpr) {
 	default:
 		return
 	}
+	if index >= len(call.Args) {
+		return // One multi-value call can supply every argument.
+	}
 	receiver := registeredType(info, call.Fun)
 	if receiver == nil {
 		return
