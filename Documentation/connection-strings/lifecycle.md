@@ -109,7 +109,7 @@ A handle in either restricted mode:
 
 - runs **no reactors, reducers, read-model reactors or other observers** from the registry. It registers no external subscriptions and sends no seeds;
 - refuses `RegisterConstraint`, `RegisterProjection`, `RegisterReactor` and `RegisterReducer` with `ErrUnsupported`. Use an Inline handle for them;
-- runs no reducer streams, so `Watch` on a reducer read model returns `readmodels.ErrInterrupted`.
+- runs no reducer streams, so `Watch` on a materialized reducer read model returns `readmodels.ErrInterrupted`.
 
 Handles are cached per store, namespace and mode, so the same coordinates can have an Inline and a restricted handle. Branch and rehearsal handles keep the mode of the handle they came from. Other explicit calls are not blocked. A mode decides what is registered; it is **not an authorization boundary**.
 

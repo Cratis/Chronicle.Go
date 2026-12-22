@@ -126,8 +126,10 @@ scenario substitute, except that an append without an explicit time is stamped
 with the current time. `Get` on a passive reducer read model folds stored events
 with the real reducer. `GetAll` with an event count does so for any reducer read
 model. Other reads of materialized reducers, and all projection reads, return
-`chronicle.ErrUnsupported`. Reducer watches return `readmodels.ErrInterrupted`
-instead of waiting for changes that cannot arrive.
+`chronicle.ErrUnsupported`. Watching a materialized reducer returns
+`readmodels.ErrInterrupted` instead of waiting for changes that cannot arrive.
+Watching a passive reducer returns `chronicle.ErrUnsupported`, as it does
+against a running kernel.
 
 Appends of any event type named by a registry constraint, including removal or
 reopening events, return `chronicle.ErrUnsupported` without storing anything.
