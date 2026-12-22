@@ -101,7 +101,7 @@ func (s *OAuth) Token(ctx context.Context) (Token, error) {
 		return Token{}, s.lastError
 	}
 	token, err := s.fetch(ctx)
-	if err != nil || (s.external && ctx.Err() != nil) {
+	if err != nil {
 		if ctx.Err() != nil {
 			return Token{}, ctx.Err()
 		}
@@ -142,10 +142,10 @@ func (s *OAuth) fetch(ctx context.Context) (Token, error) {
 		}
 		return Token{}, s.exchangeError(fmt.Sprintf("chronicle: token endpoint returned HTTP %d", response.StatusCode), nil)
 	}
-	return s.readToken(response.Body)
+	return s.readToken(ctx, response.Body)
 }
 
-func (s *OAuth) readToken(reader io.Reader) (Token, error) {
+func (s *OAuth) readToken(ctx context.Context, reader io.Reader) (Token, error) {
 	body, err := io.ReadAll(io.LimitReader(reader, oauthBodyLimit+1))
 	if err != nil {
 		return Token{}, s.exchangeError("chronicle: read token response", err)
@@ -153,7 +153,18 @@ func (s *OAuth) readToken(reader io.Reader) (Token, error) {
 	if len(body) > oauthBodyLimit {
 		return Token{}, s.exchangeError("chronicle: token response too large", nil)
 	}
-	return decodeToken(body)
+	token, err := decodeToken(body)
+	if !s.external {
+		return token, err
+	}
+	if ctx.Err() != nil {
+		return Token{}, ctx.Err()
+	}
+	if err != nil {
+		// Keep terminal invalid-token classification without exposing payloads.
+		return Token{}, &externalOAuthError{cause: err}
+	}
+	return token, nil
 }
 
 func decodeToken(body []byte) (Token, error) {

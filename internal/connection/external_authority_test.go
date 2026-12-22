@@ -370,6 +370,12 @@ func TestExternalOAuthResponseErrorsAreRedacted(t *testing.T) {
 					t.Fatal("credential rejection lost its HTTP status")
 				}
 			}
+			if tc.name == "malformed" {
+				var rejected *AuthenticationError
+				if !errors.As(errors.Unwrap(err), &rejected) {
+					t.Fatal("the exchange error must retain its invalid-token classification")
+				}
+			}
 		})
 	}
 }

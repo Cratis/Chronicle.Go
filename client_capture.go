@@ -94,10 +94,7 @@ func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
 	if config.resolver == nil {
 		config.resolver = connection.Resolver(uri.nameServer)
 	}
-	authorityOAuth := newAuthorityOAuth(config, uri)
-	if authorityOAuth != nil {
-		config.tokenSource = authorityOAuth
-	}
+	authorityOAuth := captureAuthorityOAuth(&config, uri)
 	c := &Client{config: config, uri: uri, tls: tlsConfig, authorityOAuth: authorityOAuth,
 		catalogs: make(map[StoreName]*events.Catalog), storeConstraints: make(map[StoreName][]constraints.Definition), stores: make(map[storeKey]*EventStore),
 		readModelCatalogs: make(map[StoreName]*readmodels.Catalog), storeProjections: make(map[StoreName][]projections.Definition),
@@ -120,6 +117,14 @@ func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
 }
 
 // The external endpoint and its token cache do not depend on the selected kernel.
+func captureAuthorityOAuth(config *clientConfig, uri ConnectionString) *connection.OAuth {
+	source := newAuthorityOAuth(*config, uri)
+	if source != nil {
+		config.tokenSource = source
+	}
+	return source
+}
+
 func newAuthorityOAuth(config clientConfig, uri ConnectionString) *connection.OAuth {
 	if config.tokenEndpoint.set {
 		return connection.NewExternalOAuth(config.tokenEndpoint.url, "", strings.Join(config.tokenEndpoint.scopes, " "), uri.clientID, uri.secret, config.authorityTLS)
