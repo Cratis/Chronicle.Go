@@ -85,22 +85,27 @@ func watchRoute(d Descriptor) (local bool, err error) {
 		return false, fmt.Errorf("%w: None-sink model has no change feed; use Get or GetAll for on-demand reads", faults.ErrUnsupported)
 	}
 	kind, id := d.Observer()
-	// Local reducer folds have no delivery-time erasure fence.
-	if kind == Reducer && len(d.definition.protected) != 0 {
-		return false, fmt.Errorf("%w: classified local watch has no erasure fence", faults.ErrUnsupported)
+	switch kind {
+	case Reducer:
+		// Local reducer folds have no delivery-time erasure fence.
+		if len(d.definition.protected) != 0 {
+			return false, fmt.Errorf("%w: classified local watch has no erasure fence", faults.ErrUnsupported)
+		}
+		if id != "" {
+			return true, nil
+		}
+	case Projection:
+		if id == "" {
+			break
+		}
+		// Watch advertises no release capability. Compatibility and keep-alive
+		// may reach a different kernel.
+		if len(d.definition.protected) != 0 {
+			return false, fmt.Errorf("%w: cannot verify protected value release on the projection Watch stream", faults.ErrUnsupported)
+		}
+		return false, nil
 	}
-	if kind == Reducer && id != "" {
-		return true, nil
-	}
-	if kind != Projection || id == "" {
-		return false, fmt.Errorf("%w: Watch requires a projection; reducer notifications are local", faults.ErrUnsupported)
-	}
-	// Watch advertises no release capability. Compatibility and keep-alive
-	// may reach a different kernel.
-	if len(d.definition.protected) != 0 {
-		return false, fmt.Errorf("%w: cannot verify protected value release on the projection Watch stream", faults.ErrUnsupported)
-	}
-	return false, nil
+	return false, fmt.Errorf("%w: Watch requires a projection; reducer notifications are local", faults.ErrUnsupported)
 }
 
 func watch[T any](ctx context.Context, s *Service, d Descriptor, decode func(json.RawMessage) (T, error), options []WatchOption) (*Subscription[Change[T]], error) {
