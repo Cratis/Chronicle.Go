@@ -19,6 +19,23 @@ type guidProjectedModel struct {
 
 type guidProjectedEvent struct{ Values map[uuid.UUID]string }
 
+type guidDottedEvent struct {
+	Labels map[uuid.UUID]string `json:"outer.labels"`
+}
+
+// The kernel reads a dot in a source name as a path into a nested object.
+func TestGuidDictionaryProjectionRefusesDottedSourceName(t *testing.T) {
+	builder := projections.NewBuilder("guid-dictionary", mustModel[guidProjectedModel](t), projections.NoAutoMap())
+	projections.From(builder, mustEvent[guidDottedEvent](t), func(from *projections.FromBuilder[guidProjectedModel, guidDottedEvent]) {
+		projections.Map(from,
+			projections.Path[guidProjectedModel, map[uuid.UUID]string]("Values"),
+			projections.Path[guidDottedEvent, map[uuid.UUID]string]("outer.labels"))
+	})
+	if _, err := builder.Build(); !errors.Is(err, chronicle.ErrUnsupported) {
+		t.Fatalf("dotted source name: %v", err)
+	}
+}
+
 func TestGuidDictionaryProjectionAdmission(t *testing.T) {
 	model := mustModel[guidProjectedModel](t)
 	event := mustEvent[guidProjectedEvent](t)

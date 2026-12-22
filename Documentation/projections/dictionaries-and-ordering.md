@@ -125,7 +125,7 @@ Several `children` directives on one field must declare the same ordering.
 For a direct `map[uuid.UUID]string` property on a materialized MongoDB projection
 read model, the SDK accepts AutoMap from the same property name or an explicit
 whole-property `Map`. The source must also be a direct, non-omitting property of
-that exact type. This does not enable per-entry writes, child or nested maps,
+that exact type, and its name cannot contain a dot. This does not enable per-entry writes, child or nested maps,
 joins, variants, protection, or UUID-keyed dictionaries as identities, indexes,
 or correlation keys. Defined map types are still refused. So is any other sink,
 including one selected with `WithDefaultSinkType`.

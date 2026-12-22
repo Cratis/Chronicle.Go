@@ -118,6 +118,19 @@ func TestGuidDictionaryReadModelRefusesUnqualifiedDefaultSinks(t *testing.T) {
 	}
 }
 
+func TestGuidDictionaryReadModelRefusesPassiveBinding(t *testing.T) {
+	model, err := chronicle.RegisterReadModel[guidLabels](chronicle.NewRegistry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readmodels.BindProjection(model.Descriptor(), "labels", events.EventLog, true); !errors.Is(err, chronicle.ErrUnsupported) {
+		t.Fatalf("passive binding: %v", err)
+	}
+	if _, err := readmodels.BindProjection(model.Descriptor(), "labels", events.EventLog, false); err != nil {
+		t.Fatalf("materialized binding: %v", err)
+	}
+}
+
 func guidLabelsProjection(t *testing.T, options ...readmodels.ModelOption) *chronicle.Registry {
 	t.Helper()
 	registry := chronicle.NewRegistry()
