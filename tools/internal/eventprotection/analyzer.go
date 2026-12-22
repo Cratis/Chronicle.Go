@@ -13,6 +13,7 @@ import (
 	"strings"
 
 	"github.com/cratis/chronicle.go/declarations"
+	"github.com/cratis/chronicle.go/tools/internal/chroniclegen"
 	"golang.org/x/tools/go/analysis"
 )
 
@@ -37,22 +38,30 @@ var Analyzer = &analysis.Analyzer{
 
 func run(pass *analysis.Pass) (any, error) {
 	structs := localStructs(pass)
-	for _, file := range pass.Files {
-		for node := range ast.Preorder(file) {
-			call, ok := node.(*ast.CallExpr)
-			if !ok {
-				continue
-			}
-			typ := declaredEventType(pass.TypesInfo, call)
-			decl, ok := structs[typ]
-			if !ok {
-				continue
-			}
-			delete(structs, typ) // Repeated declarations cannot re-report the same tag.
+	check := func(typ *types.Named) {
+		if decl := structs[typ]; decl != nil {
+			delete(structs, typ)
 			inspectFields(pass, decl)
 		}
 	}
+	for _, file := range pass.Files {
+		if chroniclegen.IsRegistrationOutput(pass.Fset, file) {
+			continue
+		}
+		inspectDeclarations(pass.TypesInfo, file, check)
+	}
+	for _, typ := range chroniclegen.ReadVetMetadata(pass.Pkg, pass.TypesInfo, pass.Fset, pass.Files).Events {
+		check(typ)
+	}
 	return nil, nil
+}
+
+func inspectDeclarations(info *types.Info, file *ast.File, check func(*types.Named)) {
+	for node := range ast.Preorder(file) {
+		if call, ok := node.(*ast.CallExpr); ok {
+			check(declaredEventType(info, call))
+		}
+	}
 }
 
 func localStructs(pass *analysis.Pass) map[*types.Named]*ast.StructType {
