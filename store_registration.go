@@ -163,7 +163,9 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 	}
 	for _, descriptor := range descriptors {
 		registration := registrations[descriptor.Ref().ID]
-		registration.Generations = append(registration.Generations, &eventtypes.EventTypeGenerationDefinition{Generation: uint32(descriptor.Ref().Generation), Schema: descriptor.Schema()})
+		registration.Generations = append(registration.Generations, &eventtypes.EventTypeGenerationDefinition{
+			Generation: uint32(descriptor.Ref().Generation), Schema: descriptor.Schema(), PropertyDefaults: descriptor.PropertyDefaults(),
+		})
 	}
 	for _, registration := range request.Types {
 		slices.SortFunc(registration.Generations, func(a, b *eventtypes.EventTypeGenerationDefinition) int {

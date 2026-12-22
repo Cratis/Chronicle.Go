@@ -1,0 +1,181 @@
+// Copyright (c) Cratis. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+package chronicle_test
+
+import (
+	"encoding/json"
+	"errors"
+	"maps"
+	"strings"
+	"testing"
+	"time"
+
+	chronicle "github.com/cratis/chronicle.go"
+	"github.com/cratis/chronicle.go/compliance"
+	"github.com/cratis/chronicle.go/contracts/eventtypes"
+	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/serialization"
+	"github.com/google/uuid"
+	"google.golang.org/protobuf/proto"
+)
+
+type quoteStatus int32
+type quoteAmount float64
+type quoteTerms struct {
+	PaymentDays int
+	Currency    string `json:"class./~currency"`
+}
+type quoteIssued struct {
+	Terms    *quoteTerms
+	Status   quoteStatus
+	Amount   quoteAmount
+	At       time.Time
+	QuoteID  uuid.UUID
+	Labels   []string
+	Factors  map[string]int
+	Currency string
+}
+type quoteIssuedPreviously struct{ Currency string }
+
+func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
+	codecs, err := serialization.NewCodecs(serialization.Enum(serialization.EnumMember[quoteStatus]{Name: "Issued", Value: 2}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := quoteIssued{
+		Terms: &quoteTerms{PaymentDays: 30, Currency: "NOK"}, Status: 2, Amount: 12.5,
+		At: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), QuoteID: uuid.MustParse("8d3c2284-c6f7-4225-a2bf-e738e2afba98"),
+		Labels: []string{"new", "online"}, Factors: map[string]int{"z": 2, "a": 1}, Currency: "NOK",
+	}
+	cases := []struct {
+		property, pointer, want string
+		value                   any
+	}{
+		{"Terms", "/properties/terms", `{"paymentDays":30,"class./~currency":"NOK"}`, value.Terms},
+		{"Terms.Currency", "/properties/terms/properties/class.~1~0currency", `"NOK"`, value.Terms.Currency},
+		{"Status", "/properties/status", `2`, value.Status},
+		{"Amount", "/properties/amount", `12.5`, value.Amount},
+		{"At", "/properties/at", `"2026-01-02T03:04:05Z"`, value.At},
+		{"QuoteID", "/properties/quoteID", `"8d3c2284-c6f7-4225-a2bf-e738e2afba98"`, value.QuoteID},
+		{"Labels", "/properties/labels", `["new","online"]`, value.Labels},
+		{"Factors", "/properties/factors", `{"a":1,"z":2}`, value.Factors},
+		{"Currency", "/properties/currency", `"NOK"`, value.Currency},
+	}
+	register := func(withDefaults bool) *eventtypes.RegisterEventTypesRequest {
+		t.Helper()
+		registry := chronicle.NewRegistry()
+		options := []events.TypeOption{events.WithGeneration(2), events.WithCodecs(codecs)}
+		var previous []events.TypeOption
+		terms := *value.Terms
+		if withDefaults {
+			for _, c := range cases {
+				input := c.value
+				if c.property == "Terms" {
+					input = &terms
+				}
+				options = append(options, events.WithPropertyDefault(c.property, input))
+			}
+			previous = append(previous, events.WithPropertyDefault("Currency", "SEK"))
+		}
+		current, err := chronicle.RegisterEvent[quoteIssued](registry, options...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		terms.Currency = "changed after declaration"
+		if _, err := chronicle.RegisterEventGeneration[quoteIssuedPreviously](registry, current, 1, previous...); err != nil {
+			t.Fatal(err)
+		}
+		requests := make(chan *eventtypes.RegisterEventTypesRequest, 1)
+		client, _ := testClient(t, &fakeKernel{register: func(request *eventtypes.RegisterEventTypesRequest) { requests <- request }},
+			chronicle.WithRegistry(registry), chronicle.WithNamingPolicy(serialization.CamelCase))
+		ctx := testContext(t)
+		if _, err := client.EventStore(ctx, "property-defaults"); err != nil {
+			t.Fatal(err)
+		}
+		select {
+		case got := <-requests:
+			return got
+		case <-ctx.Done():
+			t.Fatal("no registration captured", ctx.Err())
+			return nil
+		}
+	}
+	first, second, plain := register(true), register(true), register(false)
+	wire := first.Types[0]
+	if !proto.Equal(first, second) {
+		t.Fatal("registration changed across independently started clients")
+	}
+	if got := wire.Generations[0]; got.Generation != 1 || !maps.Equal(got.PropertyDefaults, map[string]string{"/properties/currency": `"SEK"`}) {
+		t.Fatalf("historical generation defaults: %v", got.PropertyDefaults)
+	}
+	current := wire.Generations[1]
+	if current.Generation != 2 || len(current.PropertyDefaults) != len(cases) {
+		t.Fatalf("current generation defaults: %v", current.PropertyDefaults)
+	}
+	for _, c := range cases {
+		t.Run(c.property, func(t *testing.T) {
+			got := current.PropertyDefaults[c.pointer]
+			if c.property == "Terms" { // Member order is not a wire requirement for an object default.
+				var actual, want map[string]any
+				if json.Unmarshal([]byte(got), &actual) != nil || json.Unmarshal([]byte(c.want), &want) != nil || !maps.Equal(actual, want) {
+					t.Fatalf("%s: got %s, want %s", c.pointer, got, c.want)
+				}
+			} else if got != c.want {
+				t.Fatalf("%s: got %s, want %s", c.pointer, got, c.want)
+			}
+		})
+	}
+	for _, generation := range wire.Generations {
+		generation.PropertyDefaults = nil
+	}
+	if !proto.Equal(first, plain) {
+		t.Fatal("registration changed beyond the declared generation defaults")
+	}
+}
+
+type protectedQuoteDetails struct {
+	PrivateNote string `chronicle:"pii"`
+	PublicNote  string
+}
+type quoteAccepted struct {
+	Details  protectedQuoteDetails
+	Private  quoteTerms `chronicle:"pii"`
+	Notes    []protectedQuoteDetails
+	Currency string
+	Label    *string
+	Secret   string
+}
+
+func TestInvalidEventPropertyDefaultsFailRegistrationWithoutValues(t *testing.T) {
+	const value = "sensitive-value-must-not-appear"
+	for _, c := range []struct {
+		name, property string
+		value          any
+		extra          []events.TypeOption
+	}{
+		{name: "unknown", property: "Missing", value: value},
+		{name: "collection child", property: "Notes.PublicNote", value: value},
+		{name: "wrong type", property: "Details", value: value},
+		{name: "null", property: "Label"},
+		{name: "typed null", property: "Label", value: (*string)(nil)},
+		{name: "duplicate", property: "Currency", value: value, extra: []events.TypeOption{events.WithPropertyDefault("Currency", "NOK")}},
+		{name: "personal", property: "Details.PrivateNote", value: value},
+		{name: "protected ancestor", property: "Private.Currency", value: value},
+		{name: "protected descendant", property: "Details", value: protectedQuoteDetails{PrivateNote: value}},
+		{name: "protected collection descendant", property: "Notes", value: []protectedQuoteDetails{{PrivateNote: value}}},
+		{name: "encrypted", property: "Secret", value: value, extra: []events.TypeOption{events.WithProtection(compliance.Property("Secret", compliance.Classification{Encrypted: true, Scope: compliance.Namespace}))}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			registry := chronicle.NewRegistry()
+			options := append(c.extra, events.WithID("quote-accepted"), events.WithPropertyDefault(c.property, c.value))
+			_, err := chronicle.RegisterEvent[quoteAccepted](registry, options...)
+			if !errors.Is(err, chronicle.ErrInvalidConfiguration) || !strings.Contains(err.Error(), "quote-accepted") || !strings.Contains(err.Error(), c.property) || strings.Contains(err.Error(), value) {
+				t.Fatalf("expected an identifying registration error with no default value, got %v", err)
+			}
+		})
+	}
+	if _, err := chronicle.RegisterEvent[quoteAccepted](chronicle.NewRegistry(), events.WithPropertyDefault("Details.PublicNote", "visible")); err != nil {
+		t.Fatalf("an unprotected sibling can have a default: %v", err)
+	}
+}

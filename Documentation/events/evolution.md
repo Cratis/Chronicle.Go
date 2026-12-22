@@ -96,11 +96,38 @@ registered generation, and both JSON transformations for every link. No empty
 placeholder schema replaces a historical codec. Kernel validation also protects
 persisted schemas from incompatible same-generation changes.
 
-Go does not send defaults for fields added in place to a registered generation.
-Where the kernel supports in-place additions, a new string, list, or object
-field must be nullable in its schema (for example, use `*string`, `*[]Item`, or
-`*Details`). Otherwise, use a new generation. `omitempty` alone does not make
-its schema nullable.
+For an in-place addition to a registered generation, make the new string, list,
+or object field nullable (for example, `*string`, `*[]Item`, or `*Details`), or
+supply a default with `events.WithPropertyDefault`. For changes that are not
+additive, use a new generation. `omitempty` alone does not make a schema nullable.
+
+Declared defaults require Chronicle 19.268.1 or later and
+`chronicle.WithEventTypeGenerationValidation(true)` on the client. Fractions
+such as `0.1` require `<KERNEL_WITH_7075>` or later ([Chronicle#7075](https://github.com/Cratis/Chronicle/issues/7075)).
+The kernel records the default for the added property, reads earlier events
+with it, and refuses a later change to it. A declaration does not fill in fields
+when the SDK encodes a new append.
+
+```go
+type PurchaseRecorded struct {
+    Number   string
+    Currency string // Added in place to generation 1.
+}
+registry := chronicle.NewRegistry()
+_, err := chronicle.RegisterEvent[PurchaseRecorded](registry,
+    events.WithID("purchase-recorded"),
+    events.WithPropertyDefault("Currency", "NOK"))
+if err != nil {
+    panic(err)
+}
+```
+
+See the [compiled example](../../events/property_defaults_example_test.go).
+Use Go field names (such as `Terms.Currency` for nested object fields), not JSON
+names, and pass a non-null value of the field's type. A default travels as plain
+JSON metadata; do not use it for personal data, encryption-protected values,
+or objects or collections containing protected members. Use the same option
+with `RegisterEventGeneration` to address a historical generation.
 
 Validation remains disabled by default for C# compatibility. That permits a
 current generation above one without a chain, but does not excuse malformed
@@ -118,9 +145,9 @@ The integration suite exercises registration, historical backfill, upcast,
 downcast, and observers subscribed to each generation against the kernel.
 The [two-generation C# capture](../../serialization/testdata/evolution-witness/README.md)
 records the 19.268.1 client's event registration and both payloads. The unit
-test compares the outgoing registration and pins the missing in-place default
-metadata as a known difference. The Go kernel test replays the captured request
-with generation validation enabled in both registration orders, reads both
+test compares the outgoing registration without defaults. The Go kernel test
+replays the captured request with generation validation enabled in both
+registration orders, reads both
 representations of each write, checks historical reactor delivery, and checks
 that replay rebuilds the same projection. It does not run a C# consumer.
 

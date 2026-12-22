@@ -17,22 +17,23 @@ import (
 
 // Descriptor is immutable event schema and serialization metadata. Its zero value is invalid.
 type Descriptor struct {
-	typ           reflect.Type
-	ref           TypeRef
-	plan          *serialization.Plan
-	tags          []Tag
-	subject       func(any) (Subject, bool)
-	taggedSubject bool
-	subjectFields map[string]bool
-	sourceStore   string
-	visibility    Visibility
-	unique        []Unique
-	removes       []string
-	tombstone     bool
-	compensation  *Descriptor
-	schema        string
-	historicalFor *Descriptor
-	protection    []compliance.Declaration
+	typ              reflect.Type
+	ref              TypeRef
+	plan             *serialization.Plan
+	tags             []Tag
+	subject          func(any) (Subject, bool)
+	taggedSubject    bool
+	subjectFields    map[string]bool
+	sourceStore      string
+	visibility       Visibility
+	unique           []Unique
+	removes          []string
+	tombstone        bool
+	compensation     *Descriptor
+	schema           string
+	historicalFor    *Descriptor
+	protection       []compliance.Declaration
+	propertyDefaults []propertyDefault
 }
 
 // SameDeclaration reports exact declaration identity, not merely matching wire
@@ -101,6 +102,7 @@ type typeConfig struct {
 	tombstone          bool
 	compensation       *Descriptor
 	protection         []compliance.Declaration
+	propertyDefaults   []propertyDefaultOption
 }
 
 // WithCodecs selects an immutable, explicit derived codec set. The last option
@@ -158,6 +160,10 @@ func Define[T any](options ...TypeOption) (Type[T], error) {
 		return Type[T]{}, err
 	}
 	descriptor, err = descriptor.withCompensationSchema()
+	if err != nil {
+		return Type[T]{}, err
+	}
+	descriptor.propertyDefaults, err = descriptor.compilePropertyDefaults(config.propertyDefaults)
 	if err != nil {
 		return Type[T]{}, err
 	}
