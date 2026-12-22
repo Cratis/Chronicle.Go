@@ -1,0 +1,34 @@
+{
+  "fixture": "profile.json",
+  "generator": "capture/Program.cs",
+  "project": "capture/NamingRecordsCapture.csproj",
+  "declarations": "capture/Declarations.cs",
+  "isolation": "capture/Isolation.cs",
+  "sdk": "10.0.401",
+  "sdkRollForward": "disable",
+  "runtime": "10.0.12",
+  "runtimeRollForward": "Disable",
+  "packages": {
+    "Cratis.Chronicle": "19.268.1",
+    "Cratis.Fundamentals": "7.39.2"
+  },
+  "chroniclePackageSource": "876858e31031188cd90c86857b2e3c179db85f9c",
+  "fundamentalsPackageSource": "00a01adb26655ae914cc753816efef4e083d5590",
+  "dependencyResolution": "capture/packages.lock.json; restore --locked-mode from nuget.org",
+  "owningSources": [
+    "Cratis/Chronicle:Source/Clients/DotNET/ChronicleClient.cs",
+    "Cratis/Chronicle:Source/Clients/DotNET/Events/EventSerializer.cs",
+    "Cratis/Chronicle:Source/Clients/DotNET/Schemas/JsonSchemaGenerator.cs"
+  ],
+  "limits": "Packaged options, event payload, and event and read-model schemas only; no connection, event registry, kernel or database.",
+  "sha256": {
+    "profile.json": "af23767420b729ee6d60170eed14f904ca446cebf436c5224f357082675614c2",
+    "capture/.gitignore": "6c5082c7e6de3e350189c67a1aacf757485ecc26e0a3cf96683528565f3e5f12",
+    "capture/NamingRecordsCapture.csproj": "6977603337b99088366e9587ec03fbb9182a6e25e3f111c7d5ef84119ba3b953",
+    "capture/Declarations.cs": "41648d19bdca0019c7c684f210f4cd9a7b40154ad170830988bfb5b57910492a",
+    "capture/Isolation.cs": "81fd46e3d8ebafa84f78898d030155e3c9067911d8a810c6ba6b061687dfaebc",
+    "capture/Program.cs": "b3b5e6c0dcb23a0502e815457e305cf64371d83f175ff1f85c6358f0a4d383ca",
+    "capture/global.json": "4e7d5022b2a5a8d02bb951bb264a4c8613eabc332572a0af5f9743d23f23d84e",
+    "capture/packages.lock.json": "77a967f633d68bbf53c30f8358fb8fd7c413d48c227c48331da857a4cd5dfcc4"
+  }
+}

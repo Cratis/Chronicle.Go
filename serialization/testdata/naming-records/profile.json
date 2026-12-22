@@ -1,0 +1,319 @@
+{
+  "runtime": "10.0.12",
+  "chronicle": "19.268.1\u002B876858e31031188cd90c86857b2e3c179db85f9c.876858e31031188cd90c86857b2e3c179db85f9c",
+  "fundamentals": "1.0.0\u002B00a01adb26655ae914cc753816efef4e083d5590",
+  "profiles": [
+    {
+      "policy": "DefaultNamingPolicy",
+      "declaredType": "NamingRecord",
+      "payload": {
+        "URLValue": "https://example.test/record",
+        "Id": "csharp-record",
+        "Details": {
+          "URLValue": "https://example.test/nested",
+          "DisplayName": "Nested value"
+        }
+      },
+      "eventSchema": {
+        "type": "object",
+        "properties": {
+          "URLValue": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "Details": {
+            "type": "object",
+            "properties": {
+              "URLValue": {
+                "type": "string"
+              },
+              "DisplayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "URLValue",
+              "DisplayName"
+            ],
+            "title": "NamingRecordDetail"
+          }
+        },
+        "required": [
+          "URLValue",
+          "Id",
+          "Details"
+        ],
+        "title": "NamingRecord"
+      },
+      "readModelSchema": {
+        "type": "object",
+        "properties": {
+          "URLValue": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "Details": {
+            "type": "object",
+            "properties": {
+              "URLValue": {
+                "type": "string"
+              },
+              "DisplayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "URLValue",
+              "DisplayName"
+            ],
+            "title": "NamingRecordDetail"
+          }
+        },
+        "required": [
+          "URLValue",
+          "Id",
+          "Details"
+        ],
+        "title": "NamingRecord"
+      }
+    },
+    {
+      "policy": "DefaultNamingPolicy",
+      "declaredType": "ExplicitNamingRecord",
+      "payload": {
+        "url_value": "https://example.test/tagged",
+        "Id": "csharp-tagged",
+        "details": {
+          "uri": "https://example.test/detail",
+          "display_name": "Tagged value"
+        }
+      },
+      "eventSchema": {
+        "type": "object",
+        "properties": {
+          "url_value": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "uri",
+              "display_name"
+            ],
+            "title": "ExplicitNamingRecordDetail"
+          }
+        },
+        "required": [
+          "url_value",
+          "Id",
+          "details"
+        ],
+        "title": "ExplicitNamingRecord"
+      },
+      "readModelSchema": {
+        "type": "object",
+        "properties": {
+          "url_value": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "uri",
+              "display_name"
+            ],
+            "title": "ExplicitNamingRecordDetail"
+          }
+        },
+        "required": [
+          "url_value",
+          "Id",
+          "details"
+        ],
+        "title": "ExplicitNamingRecord"
+      }
+    },
+    {
+      "policy": "CamelCaseNamingPolicy",
+      "declaredType": "NamingRecord",
+      "payload": {
+        "URLValue": "https://example.test/record",
+        "id": "csharp-record",
+        "details": {
+          "URLValue": "https://example.test/nested",
+          "displayName": "Nested value"
+        }
+      },
+      "eventSchema": {
+        "type": "object",
+        "properties": {
+          "URLValue": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "URLValue": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "URLValue",
+              "displayName"
+            ],
+            "title": "NamingRecordDetail"
+          }
+        },
+        "required": [
+          "URLValue",
+          "id",
+          "details"
+        ],
+        "title": "NamingRecord"
+      },
+      "readModelSchema": {
+        "type": "object",
+        "properties": {
+          "URLValue": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "URLValue": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "URLValue",
+              "displayName"
+            ],
+            "title": "NamingRecordDetail"
+          }
+        },
+        "required": [
+          "URLValue",
+          "id",
+          "details"
+        ],
+        "title": "NamingRecord"
+      }
+    },
+    {
+      "policy": "CamelCaseNamingPolicy",
+      "declaredType": "ExplicitNamingRecord",
+      "payload": {
+        "url_value": "https://example.test/tagged",
+        "Id": "csharp-tagged",
+        "details": {
+          "uri": "https://example.test/detail",
+          "display_name": "Tagged value"
+        }
+      },
+      "eventSchema": {
+        "type": "object",
+        "properties": {
+          "url_value": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "uri",
+              "display_name"
+            ],
+            "title": "ExplicitNamingRecordDetail"
+          }
+        },
+        "required": [
+          "url_value",
+          "Id",
+          "details"
+        ],
+        "title": "ExplicitNamingRecord"
+      },
+      "readModelSchema": {
+        "type": "object",
+        "properties": {
+          "url_value": {
+            "type": "string"
+          },
+          "Id": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "uri": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "uri",
+              "display_name"
+            ],
+            "title": "ExplicitNamingRecordDetail"
+          }
+        },
+        "required": [
+          "url_value",
+          "Id",
+          "details"
+        ],
+        "title": "ExplicitNamingRecord"
+      }
+    }
+  ]
+}
