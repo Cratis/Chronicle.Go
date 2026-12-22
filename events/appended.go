@@ -69,14 +69,6 @@ func (a Appended) HasGenerationRelease(ref TypeRef) bool {
 	return false
 }
 
-// UnmarshalJSON decodes the public fields without trusting any release evidence,
-// even when the receiver previously held a stamped value.
-func (a *Appended) UnmarshalJSON(data []byte) error {
-	type fields Appended
-	a.release = nil
-	return json.Unmarshal(data, (*fields)(a))
-}
-
 // Context contains persisted event metadata. Its slices and maps belong to the
 // read result, not shared client state; callers may modify their own result.
 type Context struct {

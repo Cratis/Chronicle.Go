@@ -178,10 +178,11 @@ Typed alternate-generation reads require a verified Chronicle 19.181.3 or later
 and successful inline event-type registration by this client on the connection
 that answered. An unregistered generation may come back as stored bytes. All
 restricted registration modes are ineligible, including `RegistrationEventTypesOnly`.
-Hand-built or deserialized `events.Appended` values, and reads with compatibility
+Hand-built or newly deserialized `events.Appended` values, and reads with compatibility
 checks or keep-alive disabled, carry no release evidence and return `ErrUnsupported`
 when decoding a protected alternate. An unchanged value read before a reconnect
-keeps its evidence. An empty released PII value cannot distinguish erasure from
+keeps its evidence; replacing alternate content with different bytes invalidates
+that content’s evidence. An empty released PII value cannot distinguish erasure from
 an unreleasable value. Current-generation content and alternate generations of
 identities with **no protected registered generation** are unaffected. A protected
 sibling generation makes the requirement apply even when the requested schema is
@@ -194,14 +195,11 @@ stream, and checks every reconnect. A current-generation observer can still
 open on an older kernel; an unverified protected mismatch will not invoke its
 handler. Passive reducers use the read rules above.
 
-A current-generation reactor or reducer for a protected identity still compiles,
-but **fails at dispatch** if an event appended at an older generation arrives.
-This stops that partition until the guard is lifted; it is not a
-compile-time refusal of the current-generation observer.
-`TestKernelProtectedEventGenerationMigrationProfile` records the kernel behavior
-on reads. Lifting the guard needs kernel-verified release provenance on reads and
-deliveries (a 19.181.3 minimum-version gate); it is tracked in
-[Chronicle.Go#96](https://github.com/Cratis/Chronicle.Go/issues/96).
+A protected generation mismatch fails at dispatch for the affected partition if
+release evidence is missing, the requested alternate is absent, or the observer
+uses Pinned mode. The observer does not decode that representation or invoke its
+handler. `TestKernelProtectedEventGenerationMigrationProfile` covers release on
+reads and historical delivery on a supported kernel.
 
 Continue with [reading events](reading-events.md) and the
 [behavior-level parity map](../parity.md#event-evolution).

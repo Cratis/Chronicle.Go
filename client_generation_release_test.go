@@ -123,15 +123,27 @@ func TestProtectedReadProvenanceSurvivesReconnectButNotJSON(t *testing.T) {
 		t.Fatal("could not serialize the read result")
 	}
 	var restored events.Appended
-	copyOfOriginal := original
-	for _, target := range []*events.Appended{&restored, &copyOfOriginal} {
-		if err := json.Unmarshal(data, target); err != nil {
-			t.Fatal("could not deserialize the read result")
-		}
-		assertGenerationReleaseDecode(t, store.EventTypes(), *target, false)
+	if err := json.Unmarshal(data, &restored); err != nil {
+		t.Fatal("could not deserialize the read result")
 	}
-	original.GenerationalContent[1] = json.RawMessage(`{"Value":"replacement"}`)
+	assertGenerationReleaseDecode(t, store.EventTypes(), restored, false)
+
+	// Decode different bytes into the value that already carries release evidence.
+	replacement := []byte(`{"GenerationalContent":{"1":{"Value":"replacement"}}}`)
+	if err := json.Unmarshal(replacement, &original); err != nil {
+		t.Fatal("could not replace alternate content through JSON")
+	}
 	assertGenerationReleaseDecode(t, store.EventTypes(), original, false)
+}
+
+func TestEmbeddedAppendedDecodesAlongsideOwnFields(t *testing.T) {
+	var wrapper struct {
+		events.Appended
+		Extra int
+	}
+	if err := json.Unmarshal([]byte(`{"ID":"read","Extra":7}`), &wrapper); err != nil || wrapper.ID != "read" || wrapper.Extra != 7 {
+		t.Fatal("JSON did not populate the embedded and owning fields")
+	}
 }
 
 func TestProtectedReadDoesNotDispatchAfterFailedGenerationRegistration(t *testing.T) {

@@ -11,6 +11,7 @@ import (
 
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/internal/artifacts"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/reactors"
 )
 
@@ -50,6 +51,9 @@ func (r ReactorRegistration) Wait(ctx context.Context) error { return r.receipt.
 // Cancellation before publication changes nothing. After publication the
 // addition survives cancellation and uncertain outcomes. A confirmed opening
 // refusal rolls back the unacknowledged addition and returns Published=false.
+// A reactor subscribing to a historical generation of a protected identity
+// requires a verified Chronicle 19.181.3 or later; otherwise registration
+// returns ErrUnsupported without retaining the addition.
 func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.Declaration) (result ReactorRegistration, err error) {
 	if s == nil || s.storeOwner == nil || s.client == nil || s.definitions == nil || nilValue(ctx) || declaration.Identifier() == "" {
 		return result, ErrInvalidConfiguration
@@ -78,6 +82,11 @@ func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.D
 	})
 	if err != nil {
 		return result, err
+	}
+	if plan.RequiresGenerationRelease() {
+		if err := kernelcapability.Precheck(ctx, &clientTransport{client: s.client}, kernelcapability.NeedProtectedGenerations); err != nil {
+			return result, err
+		}
 	}
 	result.Published, result.Outcome, result.receipt, err = s.publishDefinitionRoot(ctx, runtimeAddition{kind: runtimeReactorKind, id: string(plan.Identifier())}, func(base *definitionRoot) (*definitionRoot, error) {
 		if err := validateReactorAddition(base.snapshot, string(plan.Identifier())); err != nil {
