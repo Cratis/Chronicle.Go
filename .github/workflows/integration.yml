@@ -15,7 +15,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.261.2-development
+        image: cratis/chronicle:19.268.0-development
         ports:
           - 35000:35000
     steps:
@@ -48,6 +48,12 @@ jobs:
           status=$?
           jq -rj 'select(.Action == "output") | .Output' integration-results.json
           exit "$status"
+      - name: Repeat the partition retry test without the live-delivery wait
+        if: always()
+        env:
+          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
+          CHRONICLE_INTEGRATION_CONTAINER: ${{ job.services.chronicle.id }}
+        run: go test -tags=integration -count=10 -timeout=6m -v -run '^TestKernelOperationsRetryFailedPartition$' ./internal/integration
       - name: Slowest integration tests
         if: always()
         run: |
@@ -67,7 +73,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.261.2-development
+        image: cratis/chronicle:19.268.0-development
         ports:
           - 35000:35000
         options: --label org.cratis.go-kernel-restart=${{ github.run_id }}-${{ github.run_attempt }}
@@ -114,7 +120,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.261.2-development
+        image: cratis/chronicle:19.268.0-development
         env:
           Cratis__Chronicle__Storage__Type: sqlite
           Cratis__Chronicle__Storage__ConnectionDetails: 'Data Source=/data/chronicle.db'
@@ -159,7 +165,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.261.2-development
+        image: cratis/chronicle:19.268.0-development
         env:
           Cratis__Chronicle__Storage__Type: inmemory
         ports:
