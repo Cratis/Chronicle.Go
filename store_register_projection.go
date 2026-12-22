@@ -60,6 +60,9 @@ func (s *EventStore) RegisterProjection(ctx context.Context, declaration project
 	if declaration.Model().GoType() == nil || declaration.Identifier() == "" {
 		return result, ErrInvalidConfiguration
 	}
+	if err = s.runtimeAdditionRefusal(); err != nil {
+		return result, err
+	}
 	if err = s.waitDefinitionFlight(ctx); err != nil {
 		return result, err
 	}
@@ -216,5 +219,5 @@ func (s *EventStore) readersFor(root *definitionRoot) (*readmodels.Service, erro
 	}
 	// Reducer plans can be added but not replaced. A reader resolving a plan
 	// for its own model always gets the same producer it would have pinned.
-	return readmodels.New(s.name, s.namespace, root.snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithProjectionReplayValidator(validator), readmodels.WithSnapshotEventCatalog(root.snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
+	return readmodels.New(s.name, s.namespace, root.snapshot.models, transport, readmodels.WithReleasedPassiveReader(s.readPassiveReducer), readmodels.WithReducerCollectionReader(s.readReducerCollection), readmodels.WithReducerSnapshotReader(s.readReducerSnapshots), readmodels.WithProjectionReplayValidator(validator), readmodels.WithSnapshotEventCatalog(root.snapshot.events), readmodels.WithReductionChanges(&s.readModelChanges))
 }

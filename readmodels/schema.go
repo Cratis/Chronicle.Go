@@ -6,14 +6,39 @@ package readmodels
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
+	"slices"
 	"strings"
 
 	"github.com/cratis/chronicle.go/compliance"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/serialization"
+	"github.com/google/uuid"
 )
 
+var guidDictionaryType = reflect.TypeFor[map[uuid.UUID]string]()
+
+func guidDictionaryField(f serialization.Field) bool { return f.Type == guidDictionaryType }
+
+func validateGuidDictionaryModel(plan *serialization.Plan, config modelConfig) error {
+	for _, f := range serialization.EmittedRootFields(plan.Fields()) {
+		if !guidDictionaryField(f) {
+			continue
+		}
+		if config.observer != Projection || config.sink.Type != MongoDB || config.passive {
+			return fmt.Errorf("%w: UUID maps require a materialized MongoDB projection", faults.ErrUnsupported)
+		}
+		if slices.Contains(config.indexes, f.Path) || config.subject == f.Path {
+			return fmt.Errorf("%w: UUID map cannot be an index or subject: %s", faults.ErrUnsupported, f.Path)
+		}
+	}
+	return nil
+}
+
 func modelSchema(plan *serialization.Plan, config modelConfig) (string, error) {
+	if err := validateGuidDictionaryModel(plan, config); err != nil {
+		return "", err
+	}
 	options := append([]compliance.Declaration(nil), config.protection...)
 	for _, path := range config.pii {
 		options = append(options, compliance.Property(path, compliance.Classification{PII: true}))

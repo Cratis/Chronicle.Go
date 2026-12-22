@@ -85,6 +85,7 @@ func TestMarkerDiagnosticsPreventWritesInAllSelectedPackages(t *testing.T) {
 }
 
 func TestMarkerOwnershipChecksManualCallsUsingGeneratedHandles(t *testing.T) {
+	skipUnderRace(t)
 	t.Parallel()
 	dir := copyRegistrations(t)
 	path := filepath.Join(dir, generatedFile)

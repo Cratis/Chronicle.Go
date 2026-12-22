@@ -7,7 +7,6 @@ package integration_test
 
 import (
 	"context"
-	"errors"
 	"testing"
 	"time"
 
@@ -187,8 +186,9 @@ func TestKernelModelHistoryReducerCollectionRoutingAndDeletion(t *testing.T) {
 			if err != nil || len(all.Instances) != 2 || all.Instances[0].Value.Amount != -6 || all.Instances[0].LastHandled == nil || *all.Instances[0].LastHandled != 2 || all.ProcessedEventsCount != 3 {
 				t.Fatalf("all=%+v err=%v", all, err)
 			}
-			if _, err := reader.GetSnapshots(f.ctx, "a"); !errors.Is(err, chronicle.ErrUnsupported) {
-				t.Fatal("reducer snapshots not refused", err)
+			history, err := reader.GetSnapshots(f.ctx, "a")
+			if err != nil || len(history) == 0 || history[len(history)-1].Removed || history[len(history)-1].Instance.Amount != -6 {
+				t.Fatalf("reducer history=%+v err=%v", history, err)
 			}
 			appendSuccessfully(t, f.ctx, store, "a", ReducedAccountDeleted{})
 			all, err = reader.GetAll(f.ctx, new(events.UnlimitedCount))

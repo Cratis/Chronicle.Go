@@ -194,7 +194,7 @@ func pendingRemovals(pending []*runtimeAddition, attempted *definitionRoot, stag
 
 func (s *EventStore) rollbackReaders(root *definitionRoot) (map[*storeOwner]*readmodels.Service, error) {
 	readers := make(map[*storeOwner]*readmodels.Service)
-	for _, owner := range s.client.storeOwners {
+	for _, owner := range s.client.ownersLocked() {
 		if owner.name != s.name {
 			continue
 		}

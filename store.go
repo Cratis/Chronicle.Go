@@ -40,7 +40,10 @@ type ValidationResult = wire.ValidationResult
 
 // StoreOption selects a store handle. Options are last-wins; nil is invalid.
 type StoreOption func(*storeConfig)
-type storeConfig struct{ namespace Namespace }
+type storeConfig struct {
+	namespace        Namespace
+	registrationMode RegistrationMode
+}
 
 // WithNamespace selects a nonblank namespace; it does not grant authorization.
 func WithNamespace(namespace Namespace) StoreOption {
@@ -70,6 +73,7 @@ type storeOwner struct {
 	latestReaders *readmodels.Service
 	name          StoreName
 	namespace     Namespace
+	mode          RegistrationMode
 	branch        branches.Name // Set when a branch namespace is opened through its handle.
 	catalog       *events.Catalog
 	log           *eventsequences.Sequence
@@ -126,14 +130,15 @@ func (s *EventStore) EventSequence(id events.SequenceID) (*eventsequences.Sequen
 }
 
 // EventStore connects, ensures the store/namespace and registers its explicit
-// events, read models and constraints before returning a cached handle. Cache keys include both coordinates.
+// events, read models and constraints before returning a cached handle. A restricted
+// RegistrationMode registers less, or nothing. Cache keys include both coordinates and the mode.
 // Concurrent calls share registration; failed passes can be retried on the same handle.
 // Required registrations never report successful readiness after a failed envelope.
 func (c *Client) EventStore(ctx context.Context, name StoreName, options ...StoreOption) (*EventStore, error) {
 	if err := c.requirePrepared("event store", false); err != nil {
 		return nil, err
 	}
-	config := storeConfig{namespace: DefaultNamespace}
+	config := storeConfig{namespace: DefaultNamespace, registrationMode: c.config.registrationMode}
 	for _, option := range options {
 		if option == nil {
 			return nil, fmt.Errorf("%w: nil store option", ErrInvalidConfiguration)
@@ -143,16 +148,19 @@ func (c *Client) EventStore(ctx context.Context, name StoreName, options ...Stor
 	if strings.TrimSpace(string(name)) == "" || strings.TrimSpace(string(config.namespace)) == "" {
 		return nil, fmt.Errorf("%w: store and namespace must be nonblank", ErrInvalidConfiguration)
 	}
+	if err := config.registrationMode.validate(); err != nil {
+		return nil, err
+	}
 	if err := c.connect(ctx, false); err != nil {
 		return nil, err
 	}
-	key := storeKey{name: name, namespace: config.namespace}
+	key := modeKey{storeKey: storeKey{name: name, namespace: config.namespace}, mode: config.registrationMode}
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
 		return nil, ErrClosed
 	}
-	store := c.stores[key]
+	store := c.cachedStoreLocked(key)
 	if store == nil {
 		owner, err := c.storeOwnerLocked(key)
 		if err != nil {
@@ -160,7 +168,7 @@ func (c *Client) EventStore(ctx context.Context, name StoreName, options ...Stor
 			return nil, err
 		}
 		store = &EventStore{storeOwner: owner}
-		c.stores[key] = store
+		c.cacheStoreLocked(key, store)
 	}
 	c.mu.Unlock()
 	if _, err := store.WaitForRegistration(ctx); err != nil {
@@ -169,17 +177,17 @@ func (c *Client) EventStore(ctx context.Context, name StoreName, options ...Stor
 	return store, nil
 }
 
-// storeOwnerLocked composes callback-free resources once per coordinate. Their
+// storeOwnerLocked composes callback-free resources once per coordinate and mode. Their
 // transport retains a private binding, not a cached facade or cache membership.
-func (c *Client) storeOwnerLocked(key storeKey) (*storeOwner, error) {
-	if owner := c.storeOwners[key]; owner != nil {
+func (c *Client) storeOwnerLocked(key modeKey) (*storeOwner, error) {
+	if owner := c.cachedOwnerLocked(key); owner != nil {
 		return owner, nil
 	}
 	snapshot, err := c.selectedStoreSnapshotLocked(key.name)
 	if err != nil {
 		return nil, err
 	}
-	owner := &storeOwner{client: c, name: key.name, namespace: key.namespace, branch: c.branchNames[key], catalog: snapshot.events, definitions: c.definitions[key.name]}
+	owner := &storeOwner{client: c, name: key.name, namespace: key.namespace, mode: key.mode, branch: c.branchNames[key.storeKey], catalog: snapshot.events, definitions: c.definitions[key.name]}
 	store := &EventStore{storeOwner: owner}
 	store.log, err = eventsequences.New(key.name, key.namespace, events.EventLog, snapshot.events, &clientTransport{client: c, store: store})
 	if err != nil {
@@ -193,10 +201,7 @@ func (c *Client) storeOwnerLocked(key storeKey) (*storeOwner, error) {
 	if err != nil {
 		return nil, err
 	}
-	if c.storeOwners == nil {
-		c.storeOwners = make(map[storeKey]*storeOwner)
-	}
-	c.storeOwners[key] = owner
+	c.retainOwnerLocked(key, owner)
 	return owner, nil
 }
 
@@ -216,6 +221,7 @@ func (c *Client) EvictEventStores() error {
 		return err
 	}
 	clear(c.stores)
+	clear(c.restrictedStores)
 	return nil
 }
 

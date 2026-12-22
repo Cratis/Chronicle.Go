@@ -10,6 +10,7 @@ import (
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/chronicletest"
+	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/readmodels"
 )
@@ -66,6 +67,38 @@ func ExampleEventScenario() {
 	// Output:
 	// 1 0
 	// true
+}
+
+func ExampleOpenInMemoryEventStore() {
+	ctx := context.Background()
+	registry := chronicle.NewRegistry()
+	if _, err := chronicle.RegisterEvent[AccountOpened](registry); err != nil {
+		panic(err)
+	}
+	memory, err := chronicletest.OpenInMemoryEventStore(ctx, chronicletest.Config{Registry: registry})
+	if err != nil {
+		panic(err)
+	}
+	defer func() {
+		if err := memory.Close(); err != nil {
+			panic(err)
+		}
+	}()
+
+	openAccount := func(store *chronicle.EventStore) ([]events.Appended, error) {
+		log := store.EventLog()
+		result, err := log.Append(ctx, "account-1", AccountOpened{Name: "Ada"})
+		if err = errors.Join(err, result.Err()); err != nil {
+			return nil, err
+		}
+		return log.ReadSource(ctx, "account-1", eventsequences.SourceFilter{})
+	}
+	history, err := openAccount(memory.Store)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println(len(history), history[0].Context.SequenceNumber)
+	// Output: 1 0
 }
 
 func ExampleReadModelScenario() {

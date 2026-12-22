@@ -120,6 +120,23 @@ type BoundScoreboard struct {
 
 Several `children` directives on one field must declare the same ordering.
 
+## UUID-keyed properties
+
+For a direct `map[uuid.UUID]string` property on a materialized MongoDB projection
+read model, the SDK accepts AutoMap from the same property name or an explicit
+whole-property `Map`. The source must also be a direct, non-omitting property of
+that exact type, and its name cannot contain a dot. This does not enable per-entry writes, child or nested maps,
+joins, variants, protection, or UUID-keyed dictionaries as identities, indexes,
+or correlation keys. Defined map types are still refused. So is any other sink,
+including one selected with `WithDefaultSinkType`.
+
+A nil source map is left out of the event. What that does to an existing model
+value is unverified; append an empty map to clear the property.
+
+`TestKernelGuidDictionaryProjection` checks the raw stored-event and model
+replies, typed values, replacement, empty maps, and replay against the pinned kernel
+(19.261.2).
+
 ## Projection or reducer?
 
 Prefer a projection when every change is one of these declarative operations:

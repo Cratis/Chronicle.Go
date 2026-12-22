@@ -55,6 +55,9 @@ func (c *Client) beginShutdown(graceful bool) {
 			}
 			c.hooks.finish()
 			c.work.Wait()
+			if c.authorityOAuth != nil {
+				c.authorityOAuth.Close()
+			}
 			if c.balancer != nil {
 				c.balancer.Close()
 			}
