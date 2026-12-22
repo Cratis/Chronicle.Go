@@ -107,11 +107,12 @@ explicit MongoDB override.
 
 For immediate projection reads, use
 `chronicle.WithDefaultSinkType(readmodels.NoSink)`. This does not make a projection
-passive: its authored active and rewindable flags stay unchanged. `Get` uses the
-requested event-source identity to replay its state instead of reading a
-materialized document. Explicit materialized model sinks still override this
-default; passive projections and passive reducers still use None. Existing
-None-backed reducer behavior remains local, on-demand folding.
+passive: its authored active and rewindable flags stay unchanged. For supported
+source-keyed projections, `Get` replays one event source, `GetAll` reads the
+collection from history, and `GetSnapshots` reads correlation-grouped history
+for one source. Explicit materialized model sinks still override this default;
+passive projections and passive reducers still use None. Go folds None-backed
+reducers locally for `Get` and `GetAll`; reducer `GetSnapshots` is unsupported.
 
 Only source-keyed projection graphs are supported: root, child and nested keys
 and parent keys must be omitted or use event-source identity. Custom property,
@@ -126,22 +127,26 @@ before publication or registration. Basic source-keyed projections may inherit
 None; custom-key projections are refused. The runtime API's existing restrictions
 on other shapes remain unchanged.
 
-None does not provide materialized windows, counts, paging or live query
-semantics. Immediate reads are not evidence that those routes, or live SQL and
-InMemory backends, work.
+None has no change feed. `Watch` and materialized window reads and subscriptions
+return `ErrUnsupported`. Change reactors on None models fail during client
+preparation with `ErrInvalidConfiguration`. Use the on-demand reads above, not
+materialized counts, paging or live query semantics.
 
 These options select kernel-owned providers, not client database drivers or
 connection configuration. A successful registration does not prove that the
 server has a usable SQL or InMemory backend. The pinned kernel witness covers
 MongoDB materialization, including a MongoDB model overriding a SQL client
-default; live SQL and InMemory support are not qualified by that witness.
+default. The separate `backend-sinks` CI jobs check materialized projection and
+reducer reads and projection `Watch` on SQLite (SQL) and InMemory; they do not
+cover PostgreSQL or SQL Server.
 
 ## Watch changes
 
-`reader.Watch(ctx, options...)` returns a `*readmodels.Subscription[readmodels.Change[T]]`
-only after the kernel sends `Subscribed`. **Subscription readiness is not a current
-model snapshot.** Establish the watch before producing events you need to observe.
-A projection watch does not require a reducer.
+For an active, materialized projection, `reader.Watch(ctx, options...)` returns a
+`*readmodels.Subscription[readmodels.Change[T]]` after the kernel sends `Subscribed`.
+**Subscription readiness is not a current model snapshot.** Establish the watch
+before producing events you need to observe. A projection watch does not require
+a reducer.
 
 Use `Recv()` for one change at a time, or range over `subscription.Values()`.
 `Change.Type` is `Added`, `Modified` or `Removed`; `Key` is always available.
@@ -182,9 +187,10 @@ folds have no delivery-time erasure fence.
 
 ### Local reducer notifications
 
-For a registered reducer, `Watch` attaches to successful folds delivered through
-this client's reducer observation runtime instead. Passive one-shot reads do not
-publish into this feed. Readiness is a local attachment, not a server
+For a registered reducer with a materialized sink, `Watch` attaches to successful
+folds delivered through this client's reducer observation runtime instead.
+Passive one-shot reads do not publish into this feed. Readiness is a local
+attachment, not a server
 `Subscribed` signal. Unclassified fold values are already plaintext and are
 validated without a remote release; changes are `Modified` or `Removed`, with
 unknown event metadata. Classified local watches fail with `ErrUnsupported`:
@@ -219,7 +225,7 @@ Pass nil for the C# defaults, skip 0 / take 50, or pass
 negative means empty except `readmodels.UnlimitedInstances` (-1). Aligned ranges
 use a kernel page directly; non-aligned ranges fetch a covering page from the
 start and slice locally, capped at `math.MaxInt32`. Large covering/unlimited
-requests can be expensive. Passive models have no sink window and fail explicitly.
+requests can be expensive. None-sink models have no sink window and fail explicitly.
 
 To observe only matching instances, filter each window after receiving it. Like
 `IReadModels.Observe<T>(filter)` in the .NET client, this runs the filter in your
