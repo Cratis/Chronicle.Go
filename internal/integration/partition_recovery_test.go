@@ -165,6 +165,13 @@ func registerPartitionRecoveryReactor(t *testing.T, f *kernelFixture) (*chronicl
 	if _, err = store.WaitForRegistration(f.ctx); err != nil {
 		t.Fatal(err)
 	}
+	// Registration can finish while the kernel is still starting the observer. An
+	// event appended then arrives through startup catch-up, and a failure there can
+	// hold back unrelated partitions. These cases are about live delivery.
+	waitOperations(t, f.ctx, func() bool {
+		observer, err := store.Observers().Get(f.ctx, partitionRecoveryReactor, events.EventLog)
+		return err == nil && observer.IsSubscribed() && observer.RunningState() == observation.Active
+	})
 	return store, probe
 }
 
