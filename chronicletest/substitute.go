@@ -39,14 +39,21 @@ type substituteKernel struct {
 	mu         sync.Mutex
 	events     map[sequenceKey][]*sequences.AppendedEventResponse
 	visibility map[[2]string]eventtypes.EventTypeVisibility // store and type ID
+	refused    map[events.TypeID]string                     // missing behavior by type ID; frozen before opening the first store
+	now        func() time.Time                             // nil stamps appends deterministically by position
 }
 
-func substituteConnection() *substituteTransport {
-	transport := newSubstituteTransport()
-	kernel := &substituteKernel{
+func substituteConnection() *substituteTransport { return newSubstituteKernel().connect() }
+
+func newSubstituteKernel() *substituteKernel {
+	return &substituteKernel{
 		events:     make(map[sequenceKey][]*sequences.AppendedEventResponse),
 		visibility: make(map[[2]string]eventtypes.EventTypeVisibility),
 	}
+}
+
+func (kernel *substituteKernel) connect() *substituteTransport {
+	transport := newSubstituteTransport()
 	clients.RegisterConnectionServiceServer(transport, kernel)
 	eventstores.RegisterEventStoresServer(transport, kernel)
 	eventtypes.RegisterEventTypesServer(transport, kernel)
@@ -146,7 +153,11 @@ func (k *substituteKernel) append(r *sequences.AppendRequest) uint64 {
 	position := uint64(len(k.events[key]))
 	occurred := r.Occurred
 	if occurred == nil || occurred.Value == "" {
-		occurred = &sequences.SerializableDateTimeOffset{Value: time.Unix(0, int64(position)).UTC().Format(time.RFC3339Nano)}
+		stamp := time.Unix(0, int64(position))
+		if k.now != nil {
+			stamp = k.now()
+		}
+		occurred = &sequences.SerializableDateTimeOffset{Value: stamp.UTC().Format(time.RFC3339Nano)}
 	}
 	// Substituted scenarios keep EventSource metadata only: there is no source
 	// registry or validation. A named source with an empty or Default type is
@@ -161,8 +172,18 @@ func (k *substituteKernel) append(r *sequences.AppendRequest) uint64 {
 	k.events[key] = append(k.events[key], proto.Clone(event).(*sequences.AppendedEventResponse))
 	return position
 }
+func (k *substituteKernel) checkRefused(event *sequences.EventType) error {
+	if behavior, refused := k.refused[events.TypeID(event.GetId())]; refused {
+		return unsupported(behavior)
+	}
+	return nil
+}
+
 func (k *substituteKernel) Append(_ context.Context, r *sequences.AppendRequest) (*sequences.CommandResult_AppendResponse, error) {
 	if err := checkScope(r.ConcurrencyScope); err != nil {
+		return nil, err
+	}
+	if err := k.checkRefused(r.EventType); err != nil {
 		return nil, err
 	}
 	k.mu.Lock()
@@ -180,6 +201,9 @@ func (k *substituteKernel) AppendMany(_ context.Context, r *sequences.AppendMany
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	for _, event := range r.Events {
+		if err := k.checkRefused(event.GetEventType()); err != nil {
+			return nil, err
+		}
 		if code := k.refusal(r.EventStore, r.EventSequenceId, event.GetEventType().GetId()); code != "" {
 			return &sequences.CommandResult_AppendManyResponse{IsAuthorized: true, Response: &sequences.AppendManyResponse{CorrelationId: r.CorrelationId, HasErrors: true, Errors: []string{code}}}, nil
 		}

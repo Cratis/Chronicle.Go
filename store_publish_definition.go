@@ -58,7 +58,7 @@ func (s *EventStore) publishDefinitionRoot(ctx context.Context, addition runtime
 				break
 			}
 			complete := true
-			for _, store := range s.client.storeOwners {
+			for _, store := range s.client.ownersLocked() {
 				if store.name == s.name && readers[store] == nil {
 					complete = false
 					break

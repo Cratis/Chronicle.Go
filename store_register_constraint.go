@@ -40,6 +40,9 @@ func (s *EventStore) RegisterConstraint(ctx context.Context, definition constrai
 	if err := ctx.Err(); err != nil {
 		return ConstraintRegistration{}, err
 	}
+	if err := s.runtimeAdditionRefusal(); err != nil {
+		return ConstraintRegistration{}, err
+	}
 	if err := s.waitDefinitionFlight(ctx); err != nil {
 		return ConstraintRegistration{}, err
 	}
