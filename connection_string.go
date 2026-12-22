@@ -14,6 +14,13 @@ import (
 const developmentClient = "chronicle-dev-client"
 const developmentSecret = "chronicle-dev-secret"
 
+// DefaultConnectionString is the endpoint NewClient uses without WithConnectionString.
+const DefaultConnectionString = "chronicle://localhost:35000"
+
+// DevelopmentConnectionString adds the public development client credentials.
+// Use it only with local kernels. It does not relax TLS validation.
+const DevelopmentConnectionString = "chronicle://" + developmentClient + ":" + developmentSecret + "@localhost:35000"
+
 // ServerAddress is a Chronicle endpoint. Port defaults to 35000 during parsing.
 type ServerAddress struct {
 	// Host is a DNS name or unbracketed IP address.
@@ -26,7 +33,8 @@ type ServerAddress struct {
 func (a ServerAddress) String() string { return net.JoinHostPort(a.Host, strconv.Itoa(int(a.Port))) }
 
 // ConnectionString is an immutable parsed URI. Its zero value is not a usable endpoint.
-// String and GoString never expose credentials. Parsing does not resolve DNS or connect.
+// Only StringWithCredentials exposes credentials; String and GoString never do.
+// Parsing does not resolve DNS or connect.
 type ConnectionString struct {
 	addresses                                []ServerAddress
 	clientID, secret, apiKey                 string
@@ -61,6 +69,84 @@ func (s ConnectionString) String() string {
 
 // GoString is the credential-safe representation used by fmt with %#v.
 func (s ConnectionString) GoString() string { return s.String() }
+
+// WithCredentials returns a copy with the raw OAuth client ID and secret attached
+// or replaced. It rejects empty values and conflicts with API key or no authentication.
+func (s ConnectionString) WithCredentials(clientID, secret string) (ConnectionString, error) {
+	if clientID == "" || secret == "" {
+		return ConnectionString{}, invalidURI("credentials")
+	}
+	s.clientID, s.secret, s.explicitCredentials = clientID, secret, true
+	if err := s.validateAuthentication(); err != nil {
+		return ConnectionString{}, err
+	}
+	return s, nil
+}
+
+// WithAPIKey returns a copy with the raw API key attached or replaced.
+// It rejects an empty key and conflicts with explicit credentials or no authentication.
+func (s ConnectionString) WithAPIKey(key string) (ConnectionString, error) {
+	if key == "" {
+		return ConnectionString{}, invalidURI("empty API key")
+	}
+	s.apiKey = key
+	if err := s.validateAuthentication(); err != nil {
+		return ConnectionString{}, err
+	}
+	return s, nil
+}
+
+// StringWithCredentials returns a canonical connection string containing any explicit
+// client credentials, API key and certificate password in recoverable form. Pass it to
+// WithConnectionString or store it in a protected environment variable. Never log it;
+// use String for diagnostics. The zero value has no endpoint and its result cannot be parsed.
+func (s ConnectionString) StringWithCredentials() string {
+	endpoint := s.String()
+	if s.explicitCredentials {
+		scheme, addresses, _ := strings.Cut(endpoint, "://")
+		endpoint = scheme + "://" + escapeConnectionValue(s.clientID) + ":" + escapeConnectionValue(s.secret) + "@" + addresses
+	}
+
+	var options []string
+	if s.apiKey != "" {
+		options = append(options, "apiKey="+escapeConnectionValue(s.apiKey))
+	}
+	if s.tlsSpecified {
+		options = append(options, "skipTlsValidation="+strconv.FormatBool(s.skipTLS))
+	}
+	if s.disableTLS {
+		options = append(options, "disableTls=true")
+	}
+	if s.skipCompatibility {
+		options = append(options, "skipCompatibilityCheck=true")
+	}
+	if s.skipKeepAlive {
+		options = append(options, "skipKeepAlive=true")
+	}
+	for _, option := range []struct{ name, value string }{
+		{"loadBalancer", s.loadBalancer},
+		{"srvNameServer", s.nameServer},
+		{"certificatePath", s.certificatePath},
+		{"certificatePassword", s.certificatePassword},
+		{"caCertificatePath", s.caCertificatePath},
+	} {
+		if option.value != "" {
+			options = append(options, option.name+"="+escapeConnectionValue(option.value))
+		}
+	}
+	if s.noAuth {
+		options = append(options, "auth=none")
+	}
+	if len(options) > 0 {
+		endpoint += "?" + strings.Join(options, "&")
+	}
+	return endpoint
+}
+
+func escapeConnectionValue(value string) string {
+	// The parser treats a literal '+' as data, not as an encoded space.
+	return strings.ReplaceAll(url.QueryEscape(value), "+", "%20")
+}
 
 // ParseConnectionString parses Chronicle's multi-host grammar, including encoded
 // credentials and IPv6. Unknown options, partial credentials and conflicting auth
@@ -168,10 +254,14 @@ func ParseConnectionString(value string) (ConnectionString, error) {
 			return s, invalidURI("unknown option")
 		}
 	}
+	return s, s.validateAuthentication()
+}
+
+func (s ConnectionString) validateAuthentication() error {
 	if (s.noAuth && (s.explicitCredentials || s.apiKey != "")) || (s.explicitCredentials && s.apiKey != "") {
-		return s, invalidURI("conflicting authentication")
+		return invalidURI("conflicting authentication")
 	}
-	return s, nil
+	return nil
 }
 
 // setFlag records a boolean option already validated by the parser.
