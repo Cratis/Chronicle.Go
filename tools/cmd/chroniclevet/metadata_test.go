@@ -1,9 +1,10 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-package chroniclegen_test
+package main
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"testing"
@@ -16,9 +17,19 @@ import (
 )
 
 func TestGeneratedMetadataDoesNotChangeDiagnostics(t *testing.T) {
-	dir := copyModule(t)
-	const source = "declarations.go"
-	write(t, filepath.Join(dir, source), read(t, filepath.Join(toolsDir, "testdata/vetmetadata", source)))
+	for name, value := range map[string]string{"GOWORK": "off", "GOTOOLCHAIN": "local", "GOPROXY": "off", "GOFLAGS": ""} {
+		t.Setenv(name, value)
+	}
+	dir := t.TempDir()
+	for _, file := range []string{"go.mod", "go.sum", "testdata/vetmetadata/declarations.go"} {
+		data, err := os.ReadFile(filepath.Join("../..", file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, filepath.Base(file)), data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	analyzer := &analysis.Analyzer{
 		Name: "chroniclemetadataequivalence",
 		Doc:  "check event protection and reserved read model names",
@@ -42,7 +53,9 @@ func TestGeneratedMetadataDoesNotChangeDiagnostics(t *testing.T) {
 		return findings
 	}
 	before := check()
-	generate(t, chroniclegen.Config{Dir: dir})
+	if err := chroniclegen.Generate(t.Context(), chroniclegen.Config{Dir: dir}); err != nil {
+		t.Fatal(err)
+	}
 	if after := check(); !slices.Equal(before, after) {
 		t.Fatalf("diagnostics without generated code = %v, with = %v", before, after)
 	}
