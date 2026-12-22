@@ -266,9 +266,9 @@ func assertProtectedPersonOtherGenerations(t *testing.T, catalog *events.Catalog
 }
 
 func releasedProtectedPersonV1(source events.SourceID, person ProtectedPersonV1, erased bool) bool {
-	name, secret := "Ada Lovelace", "old-secret"
+	name, secret := "Ada Lovelace", "migrated-secret"
 	if source == "new" {
-		name, secret = "Grace Hopper", "new-secret"
+		name, secret = "Grace Hopper", "current-secret"
 	}
 	if erased {
 		name = ""
