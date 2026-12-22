@@ -105,3 +105,57 @@ jobs:
         run: |
           [[ "$CHRONICLE_RESTART_SERVICE_ID" =~ ^[0-9a-f]{64}$ ]]
           timeout 10 docker --context default inspect --type container --format '{{.State.Status}} (exit {{.State.ExitCode}})' "$CHRONICLE_RESTART_SERVICE_ID"
+
+  backend-sinks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sink: SQL
+            storage: sqlite
+            connection-details: 'Data Source=/data/chronicle.db'
+          - sink: InMemory
+            storage: inmemory
+    env:
+      GOWORK: 'off'
+      GOTOOLCHAIN: local
+    services:
+      chronicle:
+        image: cratis/chronicle:19.261.2-development
+        env:
+          Cratis__Chronicle__Storage__Type: ${{ matrix.storage }}
+          Cratis__Chronicle__Storage__ConnectionDetails: ${{ matrix.connection-details }}
+        ports:
+          - 35000:35000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: go.sum
+      - name: Configure disposable compliance encryption certificate
+        env:
+          CHRONICLE_SERVICE_ID: ${{ job.services.chronicle.id }}
+        run: bash scripts/configure-compliance-integration.sh "$CHRONICLE_SERVICE_ID"
+      - name: Wait for the kernel
+        run: timeout 180 bash -c 'until curl -skf https://localhost:35000/health > /dev/null; do sleep 2; done'
+      - name: Witness backend materialization
+        env:
+          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
+          CHRONICLE_INTEGRATION_SINK: ${{ matrix.sink }}
+        run: |
+          set +e
+          go test -tags=integration -count=1 -timeout=5m -json -run '^TestKernelMaterializesWithBackendSink$' ./internal/integration > backend-sink-results.json
+          status=$?
+          jq -rj 'select(.Action == "output") | .Output' backend-sink-results.json
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          jq -es 'any(.[]; .Action == "pass" and .Test == "TestKernelMaterializesWithBackendSink")' backend-sink-results.json
+      - name: Kernel diagnostics on failure
+        if: failure()
+        env:
+          CHRONICLE_SERVICE_ID: ${{ job.services.chronicle.id }}
+        run: docker logs "$CHRONICLE_SERVICE_ID" --tail 150
