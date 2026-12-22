@@ -4,11 +4,80 @@
 package projections_test
 
 import (
+	"errors"
 	"testing"
 
+	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/projections"
 	"github.com/google/uuid"
 )
+
+type guidProjectedModel struct {
+	Lookup string
+	Values map[uuid.UUID]string
+}
+
+type guidProjectedEvent struct{ Values map[uuid.UUID]string }
+
+type guidDottedEvent struct {
+	Labels map[uuid.UUID]string `json:"outer.labels"`
+}
+
+// The kernel reads a dot in a source name as a path into a nested object.
+func TestGuidDictionaryProjectionRefusesDottedSourceName(t *testing.T) {
+	builder := projections.NewBuilder("guid-dictionary", mustModel[guidProjectedModel](t), projections.NoAutoMap())
+	projections.From(builder, mustEvent[guidDottedEvent](t), func(from *projections.FromBuilder[guidProjectedModel, guidDottedEvent]) {
+		projections.Map(from,
+			projections.Path[guidProjectedModel, map[uuid.UUID]string]("Values"),
+			projections.Path[guidDottedEvent, map[uuid.UUID]string]("outer.labels"))
+	})
+	if _, err := builder.Build(); !errors.Is(err, chronicle.ErrUnsupported) {
+		t.Fatalf("dotted source name: %v", err)
+	}
+}
+
+func TestGuidDictionaryProjectionAdmission(t *testing.T) {
+	model := mustModel[guidProjectedModel](t)
+	event := mustEvent[guidProjectedEvent](t)
+	for _, mode := range []string{"automap", "explicit", "join", "variant", "correlation key", "set once"} {
+		t.Run(mode, func(t *testing.T) {
+			var options []projections.Option
+			switch mode {
+			case "explicit":
+				options = append(options, projections.NoAutoMap())
+			case "variant":
+				options = append(options, projections.VariantOf[interface{ Values() }]())
+			}
+			builder := projections.NewBuilder("guid-dictionary", model, options...)
+			modelValues := projections.Path[guidProjectedModel, map[uuid.UUID]string]("Values")
+			eventValues := projections.Path[guidProjectedEvent, map[uuid.UUID]string]("Values")
+			switch mode {
+			case "join":
+				projections.Join(builder, event, projections.Path[guidProjectedModel, string]("Lookup"), nil)
+			case "correlation key":
+				projections.From(builder, event, nil, projections.UsingKey(eventValues))
+			case "explicit":
+				projections.From(builder, event, func(from *projections.FromBuilder[guidProjectedModel, guidProjectedEvent]) {
+					projections.Map(from, modelValues, eventValues)
+				})
+			case "set once":
+				projections.From(builder, event, func(from *projections.FromBuilder[guidProjectedModel, guidProjectedEvent]) {
+					projections.MapOnce(from, modelValues, eventValues)
+				})
+			default:
+				projections.From(builder, event, nil)
+			}
+			_, err := builder.Build()
+			acceptable := errors.Is(err, chronicle.ErrUnsupported)
+			if mode == "automap" || mode == "explicit" {
+				acceptable = err == nil
+			}
+			if !acceptable {
+				t.Fatalf("GUID dictionary projection error = %v", err)
+			}
+		})
+	}
+}
 
 type guidControlKey struct {
 	Item string `json:"item"`

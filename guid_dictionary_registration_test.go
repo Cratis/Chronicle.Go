@@ -12,6 +12,8 @@ import (
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/projections"
+	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/serialization"
 	"github.com/google/uuid"
 )
@@ -77,10 +79,79 @@ func checkOldGenerationKeepsStringKeys(t *testing.T, registry *chronicle.Registr
 	}
 }
 
-func TestGuidDictionaryReadModelStaysRefused(t *testing.T) {
-	if _, err := chronicle.RegisterReadModel[guidLabels](chronicle.NewRegistry()); err == nil || !errors.Is(err, chronicle.ErrUnsupported) && !errors.Is(err, chronicle.ErrInvalidConfiguration) {
-		t.Fatalf("read model registration: %v", err)
+func TestGuidDictionaryReadModelRefusesUnqualifiedOptions(t *testing.T) {
+	for name, option := range map[string]readmodels.ModelOption{
+		"index":   readmodels.WithIndexes("Labels"),
+		"PII":     readmodels.WithPII("Labels"),
+		"subject": readmodels.WithSubjectProperty("Labels"),
+		"SQL":     readmodels.WithSink(readmodels.Sink{Type: readmodels.SQL}),
+		"reducer": readmodels.WithObserver(readmodels.Reducer, "labels"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if _, err := chronicle.RegisterReadModel[guidLabels](chronicle.NewRegistry(), option); !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Fatalf("read model registration: %v", err)
+			}
+		})
 	}
+}
+
+// The client-wide default is applied after a model was admitted, so it needs its own refusal.
+func TestGuidDictionaryReadModelRefusesUnqualifiedDefaultSinks(t *testing.T) {
+	for _, kind := range []readmodels.SinkType{readmodels.SQL, readmodels.InMemory, readmodels.NoSink} {
+		t.Run(string(kind), func(t *testing.T) {
+			client, err := chronicle.NewClient(chronicle.WithRegistry(guidLabelsProjection(t)), chronicle.WithDefaultSinkType(kind))
+			if err == nil {
+				_ = client.Close()
+			}
+			if !errors.Is(err, chronicle.ErrUnsupported) {
+				t.Fatalf("default sink admitted: %v", err)
+			}
+			explicit := guidLabelsProjection(t, readmodels.WithSink(readmodels.Sink{Type: readmodels.MongoDB}))
+			client, err = chronicle.NewClient(chronicle.WithRegistry(explicit), chronicle.WithDefaultSinkType(kind))
+			if err != nil {
+				t.Fatalf("explicit MongoDB sink refused: %v", err)
+			}
+			if err := client.Close(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestGuidDictionaryReadModelRefusesPassiveBinding(t *testing.T) {
+	model, err := chronicle.RegisterReadModel[guidLabels](chronicle.NewRegistry())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readmodels.BindProjection(model.Descriptor(), "labels", events.EventLog, true); !errors.Is(err, chronicle.ErrUnsupported) {
+		t.Fatalf("passive binding: %v", err)
+	}
+	if _, err := readmodels.BindProjection(model.Descriptor(), "labels", events.EventLog, false); err != nil {
+		t.Fatalf("materialized binding: %v", err)
+	}
+}
+
+func guidLabelsProjection(t *testing.T, options ...readmodels.ModelOption) *chronicle.Registry {
+	t.Helper()
+	registry := chronicle.NewRegistry()
+	event, err := chronicle.RegisterEvent[guidLabels](registry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	model, err := chronicle.RegisterReadModel[guidLabels](registry, options...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	builder := projections.NewBuilder("labels", model, projections.AutoMap())
+	projections.From(builder, event, nil)
+	projection, err := builder.Build()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.AddProjection(projection); err != nil {
+		t.Fatal(err)
+	}
+	return registry
 }
 
 type piiStringLabels struct {
