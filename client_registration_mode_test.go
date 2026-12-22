@@ -325,7 +325,10 @@ func TestRegistrationModeSurvivesReconnect(t *testing.T) {
 			kernel := &supervisedKernel{}
 			client, ctx, sent := modeClient(t, kernel, WithRegistrationMode(tc.mode))
 			store := openMode(t, ctx, client, "store")
-			assertSent(t, sent, tc.catalog)
+			// Replay takes the handles one at a time in name order, so once it has
+			// reached the sentinel it has sent everything it will for the store.
+			sentinel := openMode(t, ctx, client, "store-sentinel")
+			assertSent(t, sent, timesCatalog(tc.catalog, 2))
 			client.mu.Lock()
 			old := client.current
 			client.mu.Unlock()
@@ -333,18 +336,24 @@ func TestRegistrationModeSurvivesReconnect(t *testing.T) {
 			awaitSignal(t, ctx, old.ctx.Done())
 			// Neither Ready nor an operation may run first: both register on demand.
 			awaitReplay(t, ctx, store, old)
-			twice := maps.Clone(tc.catalog)
-			for method := range twice {
-				twice[method] = 2
-			}
-			assertSent(t, sent, twice)
+			awaitReplay(t, ctx, sentinel, old)
+			replayed := timesCatalog(tc.catalog, 4)
+			assertSent(t, sent, replayed)
 			if err := client.Ready(ctx); err != nil {
 				t.Fatal(err)
 			}
 			appendMode(t, ctx, store)
-			assertSent(t, sent, twice)
+			assertSent(t, sent, replayed)
 		})
 	}
+}
+
+func timesCatalog(catalog map[string]int, factor int) map[string]int {
+	scaled := maps.Clone(catalog)
+	for method := range scaled {
+		scaled[method] *= factor
+	}
+	return scaled
 }
 
 // awaitReplay waits for the background replay to complete this handle's barrier
