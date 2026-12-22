@@ -124,32 +124,39 @@ For more than one event, use [atomic batches](batches.md). Enrichment hooks and 
 
 Use `chronicle.WithEventTagEnrichers` when creating the client to register functions
 that return named tags for each event. Each `events.EventTagEnricher` receives the
-selected audit context, event store, sequence, source, registered type, read-only
+selected audit context, event store, sequence, source, event type, read-only
 event value and a private copy of the event's deduplicated explicit tags.
 Enrichers do not see ambient tags or tags returned by earlier enrichers.
 
-Use `events.WithAmbientTags` to apply tags to appends made with a derived context:
+Use `events.WithAmbientTags` to apply tags to appends and imports made with a
+derived context:
 
 ```go
 ctx = events.WithAmbientTags(ctx, events.NamedTag{Name: "region", Value: "north"})
 ```
 
-Pass the derived context when calling append or preparing an event. Nested scopes
-add their tags after the parent's and leave the parent unchanged.
+Pass the derived context when appending or preparing an event, calling `Import`,
+or adding entries with `ImportSession.Add`. Nested scopes add their tags after
+the parent's and leave the parent unchanged.
 
-Tags are sent in this order: per-entry tags, per-call tags, ambient tags (outer
-scopes first), then enricher tags in registration order. The first occurrence of
+For appends, the order is per-entry tags, per-call tags, ambient tags (outer
+scopes first), then enricher tags in registration order. Streaming imports use
+that order without per-call tags; like .NET, Go has no call-level import tag
+option. Set explicit import tags on `Entry.NamedTags`. The first occurrence of
 an exact name/value pair wins. Different values for the same name are retained;
 this order does not make one value override another. Ambient and enricher tags
-use the same validation as explicit named tags. Ambient `audience` applies only
-to the outbox; Go does not implement .NET `[Audience]` type or property declarations.
-An explicit or enricher-supplied `audience` tag is not subject to that ambient rule.
+use the same validation as explicit named tags.
 
-An invalid tag or enricher failure prevents an append RPC. Enricher errors are
-reported as preparation errors without exposing callback error details. Prepared
-batches and staged events capture tags at preparation time; committing does not
-read a new ambient scope or run the enrichers again. Streaming imports do not
-apply dynamic tags.
+When migrating from .NET, do not rely on ambient `audience` outside the outbox.
+Until Go supports .NET's `[Audience]` event type and property declarations,
+ambient `audience` applies only to the outbox. Set `audience` explicitly or return
+it from a registered enricher for events in other sequences.
+
+An invalid tag or enricher failure prevents an append RPC. In an import, it
+stops preparation of that entry; earlier chunks may already be staged. Enricher
+errors are reported as preparation errors without exposing callback error details.
+Prepared batches and staged events capture tags at preparation time; committing
+does not read a new ambient scope or run the enrichers again.
 
 ## Attribute an append to a registered source
 

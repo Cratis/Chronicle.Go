@@ -237,7 +237,8 @@ func (s *Sequence) snapshotEntry(ctx context.Context, frozen frozenBatchEntry, c
 	if err != nil {
 		return nil, nil, err
 	}
-	named, err := s.resolveNamedTags(ctx, frozen, append(slices.Clone(entry.NamedTags), config.named...), ambient)
+	target := tagEnrichmentTarget{source: entry.Source, value: entry.Event, ref: frozen.descriptor.Ref(), index: frozen.index}
+	named, err := s.resolveNamedTags(ctx, target, append(slices.Clone(entry.NamedTags), config.named...), ambient)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -30,6 +30,10 @@ func TestProjectionSnippetsMatchCompiledExample(t *testing.T) {
 	checkProjectionSnippets(t, "examples/projections/main.go", "Documentation/projections/index.md", []string{"model-bound", "fluent"})
 }
 
+func TestObserveFilterSnippetMatchesCompiledExample(t *testing.T) {
+	checkProjectionSnippets(t, "readmodels/example_observe_filter_test.go", "Documentation/read-models/index.md", []string{"observe-filter"})
+}
+
 func checkProjectionSnippets(t *testing.T, sourcePath, pagePath string, names []string) {
 	t.Helper()
 	source, err := os.ReadFile(sourcePath)

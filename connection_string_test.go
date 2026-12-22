@@ -118,6 +118,7 @@ func TestConnectionStringRedaction(t *testing.T) {
 
 func TestClientOptionValidation(t *testing.T) {
 	for _, options := range [][]ClientOption{
+		{WithEventTagEnrichers(nil)},
 		{nil}, {WithConnectTimeout(0)}, {WithTLS(nil)}, {WithTokenSource(nil)}, {WithGRPCConnection(nil)}, {WithTLS(&tls.Config{MinVersion: tls.VersionTLS11})},
 		{WithConnectionString("chronicle://user:secret@host"), WithNoAuthentication()},
 	} {
