@@ -7,6 +7,7 @@ package integration_test
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"io"
 	"net"
@@ -256,7 +257,8 @@ func newPartitionRecoveryKernel(t *testing.T, backoff, maxRetries int) *kernelFi
 
 func awaitPartitionRecoveryKernel(t *testing.T, ctx context.Context, address string) {
 	t.Helper()
-	transport := &http.Transport{TLSClientConfig: restartTLS()}
+	// The only target is the disposable loopback kernel with its development certificate.
+	transport := &http.Transport{TLSClientConfig: &tls.Config{MinVersion: tls.VersionTLS12, InsecureSkipVerify: true}}
 	defer transport.CloseIdleConnections()
 	client := &http.Client{Transport: transport, Timeout: 2 * time.Second,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
