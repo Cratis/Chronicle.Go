@@ -67,11 +67,7 @@ func (d *definitionCoordinator) notifyLocked() {
 func (c *Client) storeOwnerSnapshot() []*storeOwner {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	owners := make([]*storeOwner, 0, len(c.storeOwners))
-	for _, owner := range c.storeOwners {
-		owners = append(owners, owner)
-	}
-	return owners
+	return c.ownersLocked()
 }
 
 func (c *Client) definitionsLocked(name StoreName) (*definitionCoordinator, error) {

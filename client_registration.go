@@ -162,8 +162,11 @@ func (s *EventStore) registerForAdmission(ctx context.Context, g *generation) er
 // storeSnapshot is registration membership, never the resource ownership set.
 func (c *Client) storeSnapshot() []*EventStore {
 	c.mu.Lock()
-	stores := make([]*EventStore, 0, len(c.stores))
+	stores := make([]*EventStore, 0, len(c.stores)+len(c.restrictedStores))
 	for _, store := range c.stores {
+		stores = append(stores, store)
+	}
+	for _, store := range c.restrictedStores {
 		stores = append(stores, store)
 	}
 	c.mu.Unlock()
@@ -171,7 +174,10 @@ func (c *Client) storeSnapshot() []*EventStore {
 		if stores[i].name != stores[j].name {
 			return stores[i].name < stores[j].name
 		}
-		return stores[i].namespace < stores[j].namespace
+		if stores[i].namespace != stores[j].namespace {
+			return stores[i].namespace < stores[j].namespace
+		}
+		return stores[i].mode < stores[j].mode
 	})
 	return stores
 }
@@ -229,6 +235,9 @@ func (s *EventStore) registerRoot(ctx context.Context, g *generation, waitReady 
 	if outcome.Failure != nil {
 		return outcome, &RegistrationError{Outcome: outcome}
 	}
+	if s.restricted() {
+		return outcome, nil
+	}
 	// Seeding must follow observer registration sends even during background
 	// replay. Without seeds, retain the nonblocking observer startup path.
 	hasExternalSubscriptions := len(s.externalSubscriptions()) > 0
@@ -258,7 +267,7 @@ func (s *EventStore) registerRoot(ctx context.Context, g *generation, waitReady 
 }
 
 func (s *EventStore) registerDefinitionStages(ctx context.Context, g *generation, root *definitionRoot, callerOwned bool) RegistrationOutcome {
-	barrier := g.registrations.For(registrationKey(s.name, s.namespace, root.revision))
+	barrier := g.registrations.For(s.barrierKey(root.revision))
 	run := func(ctx context.Context) ([]ArtifactRegistration, error) { return s.registerStages(ctx, g, root) }
 	if callerOwned {
 		return barrier.Run(ctx, g.number, s.client.config.registrationRetry, retryRegistration, run)
@@ -305,8 +314,11 @@ func (s *EventStore) registerSeedStage(ctx context.Context, g *generation, outco
 }
 
 func (s *EventStore) needsRegistrationReplay(g *generation) bool {
-	outcome := g.registrations.For(registrationKey(s.name, s.namespace, s.definitionRoot().revision)).Snapshot()
-	return !outcome.HasRun || outcome.RetryPending || s.needsSeedRegistration(g) || s.needsExternalSubscriptionRegistration(g)
+	outcome := g.registrations.For(s.barrierKey(s.definitionRoot().revision)).Snapshot()
+	if !outcome.HasRun || outcome.RetryPending {
+		return true
+	}
+	return !s.restricted() && (s.needsSeedRegistration(g) || s.needsExternalSubscriptionRegistration(g))
 }
 
 func (c *Client) replayRegistrations(g *generation) {

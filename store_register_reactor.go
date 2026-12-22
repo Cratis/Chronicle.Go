@@ -57,6 +57,9 @@ func (s *EventStore) RegisterReactor(ctx context.Context, declaration reactors.D
 	if err = ctx.Err(); err != nil {
 		return result, err
 	}
+	if err = s.runtimeAdditionRefusal(); err != nil {
+		return result, err
+	}
 	if s.client.config.skipKeepAlive {
 		return result, skipKeepAliveObserverError()
 	}
