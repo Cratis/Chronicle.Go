@@ -26,7 +26,7 @@ type SinkDefaultsAmountChanged struct {
 
 type SinkDefaultsProfile struct {
 	ID     string `json:"id" chronicle:"key"`
-	Name   string `json:"name" chronicle:"set(SinkDefaultsCreated)"`
+	Name   string `json:"name" chronicle:"set(SinkDefaultsCreated,from=Name)"`
 	Amount int    `json:"amount" chronicle:"set(SinkDefaultsAmountChanged)"`
 }
 
