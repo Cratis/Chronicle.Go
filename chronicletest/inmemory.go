@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"sync"
 	"testing"
+	"time"
 
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/events"
@@ -23,9 +24,10 @@ import (
 // storage. Pass Store to the code under test. Reactors, reducers, projections,
 // and seeds in the registry are accepted but not registered. No observers run
 // and no seeds are stored, although client preparation can invoke seeders to
-// compile seed definitions. Passive reducer reads can fold the stored events;
-// projections and materialized reducer reads are not supported. Reducer Watch
-// returns readmodels.ErrInterrupted. Client and Store are borrowed until Close.
+// compile seed definitions. Get on a passive reducer and counted GetAll on any
+// reducer fold the stored events; other projection and reducer reads are not
+// supported. Reducer Watch returns readmodels.ErrInterrupted. Client and Store
+// are borrowed until Close.
 type InMemoryEventStore struct {
 	// Client is the owned production client; do not replace it. Use it to open
 	// other stores and namespaces over the same storage.
@@ -40,8 +42,9 @@ type InMemoryEventStore struct {
 // OpenInMemoryEventStore opens a store with config.Registry using event-types-only
 // registration. Registry reactors, reducers, and projections are not registered
 // or run as observers, and no seeds are registered or applied. Appends that need
-// constraint or concurrency enforcement return chronicle.ErrUnsupported without
-// storing anything. Protected event registrations are refused with
+// constraint or concurrency enforcement, and appends of an event type registered
+// with several generations, return chronicle.ErrUnsupported without storing
+// anything. Protected event registrations are refused with
 // chronicle.ErrUnsupported. The Kernel engine and any connection string are
 // rejected with chronicle.ErrInvalidConfiguration. The caller must call Close.
 func OpenInMemoryEventStore(ctx context.Context, config Config) (*InMemoryEventStore, error) {
@@ -53,6 +56,7 @@ func OpenInMemoryEventStore(ctx context.Context, config Config) (*InMemoryEventS
 		return nil, err
 	}
 	kernel := newSubstituteKernel()
+	kernel.now = time.Now
 	transport := memoryTransport{kernel.connect()}
 	result := &InMemoryEventStore{closeTransport: func() error {
 		err := transport.Close()
@@ -63,7 +67,7 @@ func OpenInMemoryEventStore(ctx context.Context, config Config) (*InMemoryEventS
 	options = append(options, chronicle.WithRegistrationMode(chronicle.RegistrationEventTypesOnly))
 	result.Client, err = chronicle.NewClient(options...)
 	if err == nil {
-		kernel.governed, err = validateMemoryArtifacts(result.Client, config.Store)
+		kernel.refused, err = validateMemoryArtifacts(result.Client, config.Store)
 	}
 	if err == nil {
 		result.Store, err = result.Client.EventStore(ctx, config.Store, chronicle.WithNamespace(config.Namespace))
@@ -74,30 +78,37 @@ func OpenInMemoryEventStore(ctx context.Context, config Config) (*InMemoryEventS
 	return result, nil
 }
 
-// Config supplies one registry. Use its naming-bound constraint types across
-// all store handles, and refuse protection we cannot apply to stored payloads.
-func validateMemoryArtifacts(client *chronicle.Client, store chronicle.StoreName) (map[events.TypeID]struct{}, error) {
+// validateMemoryArtifacts returns the event types whose appends need behavior the
+// store lacks. Config supplies one registry, so its naming-bound types apply to
+// all store handles. Protection cannot be applied to stored payloads and is an error.
+func validateMemoryArtifacts(client *chronicle.Client, store chronicle.StoreName) (map[events.TypeID]string, error) {
 	artifacts, err := client.Artifacts(store)
 	if err != nil {
 		return nil, err
 	}
+	refused := make(map[events.TypeID]string)
+	registered := make(map[events.TypeID]bool)
 	for _, event := range artifacts.Events.Descriptors() {
+		// Without migration a reader of another generation would silently see zero values.
+		if registered[event.Ref().ID] {
+			refused[event.Ref().ID] = "event migration"
+		}
+		registered[event.Ref().ID] = true
 		protected, err := serialization.ProtectionRoots(event.Schema())
 		if err != nil || len(protected) != 0 {
 			return nil, fmt.Errorf("%w: cannot store protected event type %q in memory", chronicle.ErrUnsupported, event.Ref().ID)
 		}
 	}
-	governed := make(map[events.TypeID]struct{})
 	for _, definition := range artifacts.Constraints {
 		participants := definition.EventTypes()
 		if len(participants) == 0 {
 			return nil, fmt.Errorf("%w: constraint %q has no identifiable event types", chronicle.ErrUnsupported, definition.Name())
 		}
 		for _, event := range append(participants, definition.RemovalTypes()...) {
-			governed[event.Ref().ID] = struct{}{}
+			refused[event.Ref().ID] = "constraint enforcement"
 		}
 	}
-	return governed, nil
+	return refused, nil
 }
 
 // NewInMemoryEventStore opens an in-memory event store for t, fails t if it cannot

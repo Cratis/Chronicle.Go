@@ -122,20 +122,22 @@ if err := result.Err(); err != nil {
 ```
 
 Single and same-source batch appends and finite event reads work as in the
-scenario substitute. `Get` and counted `GetAll` on a passive reducer read model
-fold stored events with the real reducer. Projection and materialized reducer
-reads return `chronicle.ErrUnsupported`; reducer watches return
-`readmodels.ErrInterrupted` instead of waiting for changes that cannot arrive.
+scenario substitute, except that an append without an explicit time is stamped
+with the current time. `Get` on a passive reducer read model folds stored events
+with the real reducer. `GetAll` with an event count does so for any reducer read
+model. Other reads of materialized reducers, and all projection reads, return
+`chronicle.ErrUnsupported`. Reducer watches return `readmodels.ErrInterrupted`
+instead of waiting for changes that cannot arrive.
 
 Appends of any event type named by a registry constraint, including removal or
 reopening events, return `chronicle.ErrUnsupported` without storing anything.
-The default concurrency strategy is unchecked; appends that request a check
-instead return `chronicle.ErrUnsupported`. Both rules apply to `AppendMany`.
+So do appends of an event type registered with more than one generation, because
+the store does not migrate events between generations. The default concurrency strategy is unchecked; appends that request a check
+instead return `chronicle.ErrUnsupported`. These rules also apply to `AppendMany`.
 Multi-source batch and transaction writes are not supported. Observer waits,
 explicit seed registration, external subscriptions, and other operations that
 need kernel services also return `chronicle.ErrUnsupported`. The store refuses
-protected event registrations
-rather than storing unprotected payloads. Use the
+protected event registrations rather than storing unprotected payloads. Use the
 [read-model](#assert-a-read-model) or [reactor](#assert-reactor-results) scenario
 to test those behaviors in isolation, or use a kernel scenario to test actual
 observer delivery, constraints, concurrency or data protection.

@@ -131,6 +131,30 @@ func TestInMemoryEventStoreFoldsPassiveReducerAndInterruptsWatch(t *testing.T) {
 	}
 }
 
+func TestInMemoryEventStoreFoldsMaterializedReducerOnlyForCountedCollections(t *testing.T) {
+	registry := eventRegistry(t)
+	model, err := chronicle.RegisterReadModel[Account](registry)
+	requireMemorySuccess(t, err)
+	requireMemorySuccess(t, chronicle.RegisterReducerHandlers(registry, model, "materialized-account", []reducers.Handler{
+		reducers.On(func(_ context.Context, event AccountOpened, _ *Account, _ events.Context) (*Account, error) {
+			return &Account{Name: event.Name}, nil
+		}),
+	}))
+	store := chronicletest.NewInMemoryEventStore(t, chronicletest.Config{Registry: registry}).Store
+	assertMemoryAppend(t, store.EventLog(), AccountOpened{Name: "Ada"}, 0)
+	reader := readmodels.For(store.ReadModels(), model)
+	_, err = reader.Get(t.Context(), "account")
+	assertMemoryRefusal(t, err)
+	_, err = reader.GetAll(t.Context(), nil)
+	assertMemoryRefusal(t, err)
+	count := events.Count(1)
+	collection, err := reader.GetAll(t.Context(), &count)
+	requireMemorySuccess(t, err)
+	if len(collection.Instances) != 1 || collection.Instances[0].Value.Name != "Ada" {
+		t.Fatalf("counted collection: %+v", collection)
+	}
+}
+
 func TestInMemoryEventStoreRefusesGovernedAppendsAtomically(t *testing.T) {
 	registry := eventRegistry(t)
 	opened, err := events.Define[AccountOpened]()
@@ -188,6 +212,45 @@ func TestInMemoryEventStoreRefusesGovernedAppendsAtomically(t *testing.T) {
 }
 
 type memoryReopened struct{}
+
+type memoryLegacyAccount struct{ Holder string }
+
+func TestInMemoryEventStoreRefusesEventsWithSeveralGenerations(t *testing.T) {
+	registry := chronicle.NewRegistry()
+	current, err := chronicle.RegisterEvent[AccountOpened](registry, events.WithGeneration(2))
+	requireMemorySuccess(t, err)
+	_, err = chronicle.RegisterEventGeneration[memoryLegacyAccount](registry, current, 1)
+	requireMemorySuccess(t, err)
+	log := chronicletest.NewInMemoryEventStore(t, chronicletest.Config{Registry: registry}).Store.EventLog()
+	for _, event := range []any{memoryLegacyAccount{Holder: "Ada"}, AccountOpened{Name: "Ada"}} {
+		_, err = log.Append(t.Context(), "account", event)
+		assertMemoryRefusal(t, err)
+		_, err = log.AppendMany(t.Context(), "account", []any{event})
+		assertMemoryRefusal(t, err)
+	}
+	assertMemoryEmpty(t, log)
+}
+
+func TestInMemoryEventStoreStampsAppendsWithTheCurrentTime(t *testing.T) {
+	log := chronicletest.NewInMemoryEventStore(t, chronicletest.Config{Registry: eventRegistry(t)}).Store.EventLog()
+	before := time.Now()
+	assertMemoryAppend(t, log, AccountOpened{Name: "Ada"}, 0)
+	batch, err := log.AppendMany(t.Context(), "account", []any{AccountOpened{Name: "Grace"}})
+	requireMemorySuccess(t, err)
+	requireMemorySuccess(t, batch.Err())
+	after := time.Now()
+	history, err := log.ReadSource(t.Context(), "account", eventsequences.SourceFilter{})
+	requireMemorySuccess(t, err)
+	if len(history) != 2 {
+		t.Fatalf("history: %+v", history)
+	}
+	for _, event := range history {
+		// Transport precision can be coarser than the local clock.
+		if occurred := event.Context.Occurred; occurred.Before(before.Add(-time.Second)) || occurred.After(after.Add(time.Second)) {
+			t.Errorf("event occurred at %v, want between %v and %v", occurred, before, after)
+		}
+	}
+}
 
 func TestInMemoryEventStoreRefusesConcurrencyScopesWithoutStoring(t *testing.T) {
 	for _, tc := range []struct {
