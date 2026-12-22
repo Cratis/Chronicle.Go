@@ -141,6 +141,8 @@ NotSet, a fresh missing correlation, and **no** implicit process root.
 With `net/http`, wrap the registered handler once with `httpcausation.Middleware`,
 not the whole `http.ServeMux`. The mux sets the matched pattern before calling
 its registered handler. Wrapping the whole mux records only the method.
+Include the method in the pattern. Without it, the stored method is whatever
+valid method name the client sent.
 
 This excerpt from the [runnable example](https://github.com/Cratis/Chronicle.Go/blob/main/httpcausation/example_test.go)
 shows where to wrap the handler:
