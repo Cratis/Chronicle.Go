@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/tls"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/cratis/chronicle.go/eventsequences"
@@ -46,6 +47,8 @@ type clientConfig struct {
 	uri                                             string
 	tls                                             *tls.Config
 	tokenSource                                     TokenSource
+	authority, tokenEndpoint                        externalOAuthOption
+	authorityTLS                                    *tls.Config // Only in-package tests can supply authority roots.
 	noAuth, development, skipCompatibility          bool
 	connectTimeout                                  time.Duration
 	keepAliveTimeout                                time.Duration
@@ -139,6 +142,37 @@ func WithTLS(config *tls.Config) ClientOption {
 // WithTokenSource uses a caller-owned credential source; it is never closed by the client.
 func WithTokenSource(source TokenSource) ClientOption {
 	return func(c *clientConfig) { c.tokenSource, c.tokenSet = source, true }
+}
+
+type externalOAuthOption struct {
+	url    string
+	scopes []string
+	set    bool
+}
+
+// WithAuthority requests tokens from an external OpenID Connect authority instead of
+// the Chronicle kernel. The token endpoint is discovered on first use from
+// {authority}/.well-known/openid-configuration and kept for the client's lifetime.
+//
+// The connection string must carry the client ID and secret registered with the
+// authority; the development credentials are refused. The authority must be an absolute
+// https URL without user info, query or fragment. Its certificate is validated against
+// the system roots: WithTLS, certificate options, skipTlsValidation and
+// WithDevelopmentDefaults apply to the kernel only. Redirects are refused.
+//
+// Scopes are optional and sent space-separated. Invalid values, disableTls, and
+// combining this option with WithTokenEndpoint, WithTokenSource or another
+// authentication mode fail NewClient with ErrInvalidConfiguration.
+func WithAuthority(authority string, scopes ...string) ClientOption {
+	option := externalOAuthOption{url: authority, scopes: slices.Clone(scopes), set: true}
+	return func(c *clientConfig) { c.authority = option }
+}
+
+// WithTokenEndpoint requests tokens from this external OAuth token endpoint, without
+// discovery. The URL may carry a query. All other rules of WithAuthority apply.
+func WithTokenEndpoint(endpoint string, scopes ...string) ClientOption {
+	option := externalOAuthOption{url: endpoint, scopes: slices.Clone(scopes), set: true}
+	return func(c *clientConfig) { c.tokenEndpoint = option }
 }
 
 // WithNoAuthentication suppresses OAuth and authorization metadata. Conflicting URI credentials are invalid.

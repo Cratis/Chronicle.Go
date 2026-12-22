@@ -94,7 +94,11 @@ func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
 	if config.resolver == nil {
 		config.resolver = connection.Resolver(uri.nameServer)
 	}
-	c := &Client{config: config, uri: uri, tls: tlsConfig,
+	authorityOAuth := newAuthorityOAuth(config, uri)
+	if authorityOAuth != nil {
+		config.tokenSource = authorityOAuth
+	}
+	c := &Client{config: config, uri: uri, tls: tlsConfig, authorityOAuth: authorityOAuth,
 		catalogs: make(map[StoreName]*events.Catalog), storeConstraints: make(map[StoreName][]constraints.Definition), stores: make(map[storeKey]*EventStore),
 		readModelCatalogs: make(map[StoreName]*readmodels.Catalog), storeProjections: make(map[StoreName][]projections.Definition),
 		storeSeeds: make(map[StoreName]seeding.Definition), changed: make(chan struct{}), closeDone: make(chan struct{}),
@@ -113,6 +117,18 @@ func CaptureClient(options ...ClientOption) (*ClientPreparation, error) {
 	c.transport = &clientTransport{client: c}
 	p.client = c
 	return p, nil
+}
+
+// The external endpoint and its token cache do not depend on the selected kernel.
+func newAuthorityOAuth(config clientConfig, uri ConnectionString) *connection.OAuth {
+	if config.tokenEndpoint.set {
+		return connection.NewExternalOAuth(config.tokenEndpoint.url, "", strings.Join(config.tokenEndpoint.scopes, " "), uri.clientID, uri.secret, config.authorityTLS)
+	}
+	if config.authority.set {
+		discovery := strings.TrimRight(config.authority.url, "/") + "/.well-known/openid-configuration"
+		return connection.NewExternalOAuth("", discovery, strings.Join(config.authority.scopes, " "), uri.clientID, uri.secret, config.authorityTLS)
+	}
+	return nil
 }
 
 func skipKeepAliveObserverError() error {

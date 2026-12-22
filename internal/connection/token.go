@@ -48,6 +48,8 @@ func (e *AuthenticationError) Error() string {
 type OAuth struct {
 	client               *http.Client
 	endpoint, id, secret string
+	discovery, scope     string
+	external             bool
 	gate                 chan struct{}
 	cached               Token
 	failedAt             time.Time
@@ -99,7 +101,7 @@ func (s *OAuth) Token(ctx context.Context) (Token, error) {
 		return Token{}, s.lastError
 	}
 	token, err := s.fetch(ctx)
-	if err != nil {
+	if err != nil || (s.external && ctx.Err() != nil) {
 		if ctx.Err() != nil {
 			return Token{}, ctx.Err()
 		}
@@ -115,15 +117,21 @@ func (s *OAuth) Token(ctx context.Context) (Token, error) {
 }
 
 func (s *OAuth) fetch(ctx context.Context) (Token, error) {
+	if err := s.resolveExternalEndpoint(ctx); err != nil {
+		return Token{}, err
+	}
 	form := url.Values{"grant_type": {"client_credentials"}, "client_id": {s.id}, "client_secret": {s.secret}}
+	if s.scope != "" {
+		form.Set("scope", s.scope)
+	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodPost, s.endpoint, strings.NewReader(form.Encode()))
 	if err != nil {
-		return Token{}, errors.New("chronicle: invalid token endpoint")
+		return Token{}, s.exchangeError("chronicle: invalid token endpoint", nil)
 	}
 	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	response, err := s.client.Do(request)
 	if err != nil {
-		return Token{}, fmt.Errorf("chronicle: token exchange: %w", err)
+		return Token{}, s.exchangeError("chronicle: token exchange", err)
 	}
 	// The body is fully read below; a read-only HTTP body's Close error cannot
 	// change the token result or conceal an incomplete read.
@@ -132,15 +140,23 @@ func (s *OAuth) fetch(ctx context.Context) (Token, error) {
 		if response.StatusCode == http.StatusBadRequest || response.StatusCode == http.StatusUnauthorized || response.StatusCode == http.StatusForbidden {
 			return Token{}, &AuthenticationError{StatusCode: response.StatusCode}
 		}
-		return Token{}, fmt.Errorf("chronicle: token endpoint returned HTTP %d", response.StatusCode)
+		return Token{}, s.exchangeError(fmt.Sprintf("chronicle: token endpoint returned HTTP %d", response.StatusCode), nil)
 	}
-	body, err := io.ReadAll(io.LimitReader(response.Body, 1024*1024+1))
+	return s.readToken(response.Body)
+}
+
+func (s *OAuth) readToken(reader io.Reader) (Token, error) {
+	body, err := io.ReadAll(io.LimitReader(reader, oauthBodyLimit+1))
 	if err != nil {
-		return Token{}, fmt.Errorf("chronicle: read token response: %w", err)
+		return Token{}, s.exchangeError("chronicle: read token response", err)
 	}
-	if len(body) > 1024*1024 {
-		return Token{}, errors.New("chronicle: token response too large")
+	if len(body) > oauthBodyLimit {
+		return Token{}, s.exchangeError("chronicle: token response too large", nil)
 	}
+	return decodeToken(body)
+}
+
+func decodeToken(body []byte) (Token, error) {
 	var data struct {
 		AccessToken string `json:"access_token"`
 		ExpiresIn   *int64 `json:"expires_in"`
@@ -157,4 +173,14 @@ func (s *OAuth) fetch(ctx context.Context) (Token, error) {
 		return Token{}, &AuthenticationError{}
 	}
 	return Token{AccessToken: data.AccessToken, Expiry: time.Now().Add(time.Duration(seconds) * time.Second)}, nil
+}
+
+func (s *OAuth) exchangeError(message string, cause error) error {
+	if s.external {
+		return &externalOAuthError{cause: safeAuthorityCause(cause)}
+	}
+	if cause == nil {
+		return errors.New(message)
+	}
+	return fmt.Errorf("%s: %w", message, cause)
 }

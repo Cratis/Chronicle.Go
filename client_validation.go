@@ -6,6 +6,9 @@ package chronicle
 import (
 	"fmt"
 	"math"
+	"strings"
+
+	"github.com/cratis/chronicle.go/internal/connection"
 )
 
 type optionRule func(config clientConfig) error
@@ -31,6 +34,7 @@ var uriRules = []uriRule{
 	checkMessageSizes,
 	checkKeepAlive,
 	checkLifecycle,
+	checkExternalOAuth,
 	checkAuthenticationConflicts,
 }
 
@@ -145,6 +149,46 @@ func checkAuthenticationConflicts(config clientConfig, uri ConnectionString) err
 	noAuthConflict := config.noAuth && (uri.explicitCredentials || uri.apiKey != "" || config.tokenSource != nil)
 	tokenConflict := config.tokenSource != nil && (uri.noAuth || uri.explicitCredentials || uri.apiKey != "")
 	return rejectIf(noAuthConflict || tokenConflict, "conflicting authentication options")
+}
+
+func checkExternalOAuth(config clientConfig, uri ConnectionString) error {
+	if config.authority.set && config.tokenEndpoint.set {
+		return rejectIf(true, "WithAuthority conflicts with WithTokenEndpoint")
+	}
+	option, name := config.tokenEndpoint, "WithTokenEndpoint"
+	if config.authority.set {
+		option, name = config.authority, "WithAuthority"
+	}
+	if !option.set {
+		return nil
+	}
+	if !connection.ValidExternalOAuthURL(option.url, config.authority.set) {
+		return rejectIf(true, name+" requires a valid HTTPS URL")
+	}
+	if hasBlankScope(option.scopes) {
+		return rejectIf(true, name+" does not accept blank scopes")
+	}
+	return checkExternalOAuthCredentials(config, uri, name)
+}
+
+func hasBlankScope(scopes []string) bool {
+	for _, scope := range scopes {
+		if strings.TrimSpace(scope) == "" {
+			return true
+		}
+	}
+	return false
+}
+
+func checkExternalOAuthCredentials(config clientConfig, uri ConnectionString, option string) error {
+	if config.tokenSet || config.noAuth || uri.noAuth || uri.apiKey != "" {
+		return rejectIf(true, option+" conflicts with another authentication mode")
+	}
+	developmentPair := uri.clientID == developmentClient && uri.secret == developmentSecret
+	if !uri.explicitCredentials || developmentPair {
+		return rejectIf(true, option+" requires explicit non-development client credentials")
+	}
+	return rejectIf(uri.disableTLS, option+" requires a secure kernel connection")
 }
 
 func sizeOutOfRange(set bool, size int64) bool {

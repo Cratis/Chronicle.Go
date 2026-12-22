@@ -38,6 +38,7 @@ type Client struct {
 	config           clientConfig
 	uri              ConnectionString
 	tls              *tls.Config
+	authorityOAuth   *connection.OAuth
 	balancer         *connection.Balancer
 	hooks            connectionHooks
 	catalog          *events.Catalog
