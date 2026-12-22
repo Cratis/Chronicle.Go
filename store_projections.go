@@ -5,6 +5,9 @@ package chronicle
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
 	"slices"
 	"time"
 
@@ -14,6 +17,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 )
 
 // Polling bounds for a projection registration the kernel applies in the
@@ -23,16 +27,25 @@ const (
 	projectionRegistrationMaxPoll   = 2 * time.Second
 )
 
-// ProjectionRegistrationNotAppliedError reports projections the kernel accepted
-// but could not apply in the background. Reason is the kernel's description and
-// is kept out of Error because it is server-supplied.
+// ErrProjectionRegistrationOutcomeUnknown means a failed batch may have applied
+// some projections. The status does not identify which projections applied.
+var ErrProjectionRegistrationOutcomeUnknown = errors.New("chronicle: projection registration outcome unknown")
+
+// ProjectionRegistrationNotAppliedError reports a failed batch accepted for
+// background application. It matches ErrProjectionRegistrationOutcomeUnknown;
+// a batch failure does not establish that none of its projections applied.
 type ProjectionRegistrationNotAppliedError struct {
-	// Reason is the kernel's description of why it could not apply them.
+	// Reason is the kernel's description of the batch failure, omitted from Error.
 	Reason string
 }
 
 func (e *ProjectionRegistrationNotAppliedError) Error() string {
-	return "chronicle: the kernel accepted the projections but could not apply them"
+	return ErrProjectionRegistrationOutcomeUnknown.Error()
+}
+
+// Is preserves an outcome check independent of the server's failure text.
+func (e *ProjectionRegistrationNotAppliedError) Is(target error) bool {
+	return target == ErrProjectionRegistrationOutcomeUnknown
 }
 
 // Projections returns a detached list of this store's immutable compiled
@@ -53,7 +66,11 @@ func (s *EventStore) projectionDefinitions() []projections.Definition {
 	return s.client.projections
 }
 func (s *EventStore) registerProjections(ctx context.Context, g *generation, root *definitionRoot, full bool) error {
-	return s.definitionStage(ctx, g, root, "projections", full, func(ctx context.Context) error {
+	stage := runtimeStage{name: "projections", kind: runtimeProjectionKind}
+	if !full {
+		stage.id = root.delta.Identifier()
+	}
+	return s.definitionStage(ctx, g, root, stage, full, func(ctx context.Context) error {
 		request := &contracts.RegisterRequest{EventStore: string(s.name), Owner: contracts.ProjectionOwner_PROJECTION_OWNER_Client, FullSet: full}
 		definitions := root.snapshot.projections
 		if !full {
@@ -68,6 +85,11 @@ func (s *EventStore) registerProjections(ctx context.Context, g *generation, roo
 				request.Projections = append(request.Projections, graph.Projection())
 			}
 		}
+		registrant, err := projectionSubmissionRegistrant(request)
+		if err != nil {
+			return err
+		}
+		request.Registrant = registrant
 		response, err := contracts.NewProjectionsClient(s.definitionTransport(g, root, full)).Register(ctx, request, grpc.ForceCodec(projectionRegistrationCodec{}))
 		if err != nil {
 			return wire.RPCError(err)
@@ -75,22 +97,33 @@ func (s *EventStore) registerProjections(ctx context.Context, g *generation, roo
 		if response == nil {
 			return ErrProtocol
 		}
-		return s.awaitProjectionRegistration(ctx, g)
+		return s.awaitProjectionRegistration(ctx, g, registrant)
 	})
 }
 
-// awaitProjectionRegistration waits until the kernel has applied the projections
-// it accepted. Since Chronicle 19.240.0 the kernel answers Register once it has
-// taken the registration in and applies it in the background, so definitions,
-// decision reads and observers are only in place once the status says Applied.
-// The client registers without a registrant, so the status covers this store's
-// anonymous registrations. A kernel without the status applied the registration
-// before it answered.
-func (s *EventStore) awaitProjectionRegistration(ctx context.Context, g *generation) error {
+// Hash the exact payload before assigning the registrant or connection ID. A
+// different submission must not change the status of a deduplicated replay.
+// At Chronicle 19.261.2 an empty registrant did not retire projections. With
+// content registrants the same registrant always submits the same set, so there
+// is still nothing to retire. A shared projection ID can acquire this registrant
+// and no longer be retired by another application's stable registrant.
+func projectionSubmissionRegistrant(request *contracts.RegisterRequest) (string, error) {
+	payload, err := proto.MarshalOptions{Deterministic: true}.Marshal(request)
+	if err != nil {
+		return "", err
+	}
+	digest := sha256.Sum256(payload)
+	return "chronicle.go/" + hex.EncodeToString(digest[:16]), nil
+}
+
+// Since Chronicle 19.240.0 Register acknowledges acceptance, not application.
+// Poll the exact submission until applied. Older kernels apply synchronously
+// and report Unimplemented for status.
+func (s *EventStore) awaitProjectionRegistration(ctx context.Context, g *generation, registrant string) error {
 	client := contracts.NewProjectionsClient(g.transport)
 	delay := projectionRegistrationFirstPoll
 	for {
-		result, err := client.GetRegistrationStatus(ctx, &contracts.GetRegistrationStatusRequest{EventStore: string(s.name)})
+		result, err := client.GetRegistrationStatus(ctx, &contracts.GetRegistrationStatusRequest{EventStore: string(s.name), Registrant: registrant})
 		if status.Code(err) == codes.Unimplemented {
 			return nil
 		}

@@ -44,18 +44,18 @@ func (e *RegistrationError) Unwrap() error { return e.Outcome.Failure }
 // A failed reactor Open is reported with its ID while subscription retries continue;
 // a later call observes successful readiness once Open recovers.
 func (s *EventStore) WaitForRegistration(ctx context.Context) (RegistrationOutcome, error) {
-	return s.waitForRegistration(ctx, false)
+	return s.waitForRegistration(ctx, nil)
 }
 
 // Explicit runtime publication retains its caller's authorization context and
 // stage-level cancellation outcome; ordinary readiness only waits on owned work.
-func (s *EventStore) waitForRegistration(ctx context.Context, callerOwned bool) (RegistrationOutcome, error) {
+func (s *EventStore) waitForRegistration(ctx context.Context, addition *runtimeAddition) (RegistrationOutcome, error) {
 	for {
 		g, attemptCtx, done, err := s.client.acquireRegistrationReady(ctx)
 		if err != nil {
 			return RegistrationOutcome{}, err
 		}
-		outcome, err := s.registerWithOwnership(attemptCtx, g, true, callerOwned)
+		outcome, err := s.registerWithOwnership(attemptCtx, g, true, addition)
 		if err == nil {
 			err = g.ctx.Err()
 		}
@@ -200,16 +200,19 @@ func (s *EventStore) register(ctx context.Context, g *generation) (RegistrationO
 }
 
 func (s *EventStore) registerWithReadiness(ctx context.Context, g *generation, waitReady bool) (RegistrationOutcome, error) {
-	return s.registerWithOwnership(ctx, g, waitReady, false)
+	return s.registerWithOwnership(ctx, g, waitReady, nil)
 }
 
-func (s *EventStore) registerWithOwnership(ctx context.Context, g *generation, waitReady, callerOwned bool) (RegistrationOutcome, error) {
+func (s *EventStore) registerWithOwnership(ctx context.Context, g *generation, waitReady bool, addition *runtimeAddition) (RegistrationOutcome, error) {
 	for {
 		if err := ctx.Err(); err != nil {
 			return RegistrationOutcome{}, err
 		}
 		root := s.definitionRoot()
-		outcome, err := s.registerRoot(ctx, g, waitReady, root, callerOwned)
+		outcome, err := s.registerRoot(ctx, g, waitReady, root, addition != nil)
+		if addition != nil && s.runtimeAdditionFailed(addition) {
+			return outcome, err
+		}
 		if !s.definitionCurrent(root) || errors.Is(err, errDefinitionSuperseded) {
 			continue
 		}
@@ -230,7 +233,7 @@ func (s *EventStore) registerRoot(ctx context.Context, g *generation, waitReady 
 	// replay. Without seeds, retain the nonblocking observer startup path.
 	hasExternalSubscriptions := len(s.externalSubscriptions()) > 0
 	waitReady = s.registrationNeedsReadiness(waitReady, hasExternalSubscriptions)
-	if name, err := s.startRegistrationObservers(ctx, g, waitReady); err != nil {
+	if name, err := s.startRegistrationObservers(ctx, g, root, waitReady); err != nil {
 		outcome.Failure = err
 		outcome.RetryPending = ctx.Err() == nil && g.ctx.Err() == nil
 		outcome.Artifacts = append(outcome.Artifacts, ArtifactRegistration{Name: name, Failure: err})
@@ -268,11 +271,11 @@ func (s *EventStore) registrationNeedsReadiness(waitReady, hasExternalSubscripti
 	return waitReady || !s.seedDefinition().IsEmpty() || hasExternalSubscriptions
 }
 
-func (s *EventStore) startRegistrationObservers(ctx context.Context, g *generation, waitReady bool) (string, error) {
-	if err := s.startReactors(ctx, g, waitReady); err != nil {
+func (s *EventStore) startRegistrationObservers(ctx context.Context, g *generation, root *definitionRoot, waitReady bool) (string, error) {
+	if err := s.startReactors(ctx, g, root, waitReady); err != nil {
 		return "reactors", err
 	}
-	if err := s.startReducers(ctx, g, waitReady); err != nil {
+	if err := s.startReducers(ctx, g, root, waitReady); err != nil {
 		return "reducers", err
 	}
 	return "", nil

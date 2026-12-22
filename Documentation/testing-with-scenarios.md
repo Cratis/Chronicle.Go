@@ -55,7 +55,10 @@ types, registrations and imports for each scenario kind.
 earlier committed events remain. Exercise production code with `EventLog()` or
 `Store`; there is no test-only append implementation on the client side.
 The substitute supports single append, same-source `AppendMany`, finite source
-and sequence reads, tail, next and has-events. Other RPCs fail explicitly.
+and sequence reads, tail, next and has-events. Single and same-source batch
+appends emulate the [visibility refusals](events/event-types.md#public-and-private-event-types):
+public types on the event log and private types on the outbox are rejected before
+storage. Other RPCs fail explicitly.
 
 The substitute installs the client's no-check concurrency strategy, like C#'s
 `EventScenario`; explicitly requested checks are refused, never reported as
@@ -67,7 +70,7 @@ local tests of those plans, and a kernel event scenario for actual observers.
 
 Set `Engine: chronicletest.Kernel`, `ConnectionString` to your test server, and
 `Development: true` only for its self-signed development certificate. Tests use
-`cratis/chronicle:19.245.0-development`. The fixture does not start Docker or silently
+`cratis/chronicle:19.261.2-development`. The fixture does not start Docker or silently
 fall back to a fake.
 
 ```go

@@ -18,6 +18,10 @@ import (
 
 // Capabilities are positive evidence only; the zero value admits nothing.
 type Capabilities struct {
+	// IdempotentAppends is advertised during compatibility preflight, not derived from version.
+	IdempotentAppends bool
+	// ClosesStreamConstraints is advertised during compatibility preflight.
+	ClosesStreamConstraints bool
 	// MixedAllReplay means replay and history fold every event a projection
 	// that subscribes to all events handles live (Chronicle#4562, 19.32.1).
 	MixedAllReplay bool
@@ -33,6 +37,12 @@ type Capabilities struct {
 	// commits with its events or not at all (Chronicle 19.245.0).
 	AppendWithSchedules bool
 }
+
+// IdempotentAppends is the kernel's capability advertisement for keyed appends.
+const IdempotentAppends = "idempotent-appends"
+
+// ClosesStreamConstraints is the kernel's event-driven stream closure advertisement.
+const ClosesStreamConstraints = "closes-stream-constraints"
 
 // Minimum kernel releases for each capability.
 const (
@@ -160,6 +170,8 @@ type Need struct {
 
 // The capabilities gated operations depend on, with payload-free feature names.
 var (
+	NeedIdempotentAppends          = Need{IdempotentAppends, "", func(c Capabilities) bool { return c.IdempotentAppends }}
+	NeedClosesStreamConstraints    = Need{ClosesStreamConstraints, "", func(c Capabilities) bool { return c.ClosesStreamConstraints }}
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
 	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
@@ -168,8 +180,11 @@ var (
 	NeedNestedCollectionProtection = Need{"protection beneath maps or on collection-valued array elements", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 )
 
-// Refusal returns the payload-free ErrUnsupported naming the minimum release.
+// Refusal returns the payload-free ErrUnsupported naming the missing requirement.
 func (n Need) Refusal() error {
+	if n.minimum == "" {
+		return fmt.Errorf("%w: kernel does not advertise %s", faults.ErrUnsupported, n.feature)
+	}
 	return fmt.Errorf("%w: %s requires Chronicle %s or later", faults.ErrUnsupported, n.feature, n.minimum)
 }
 

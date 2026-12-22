@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/cratis/chronicle.go/contracts/sequences"
+	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
@@ -62,6 +63,42 @@ func TestAppendBatchWithSchedulesSendsTheEventsAndTheSchedulesInOneRequest(t *te
 	}
 	if len(result.Schedules) != 1 || result.Schedules[0].Status != eventsequences.Scheduled || result.Schedules[0].Revision != 1 || !result.Schedules[0].IsScheduled() {
 		t.Fatalf("schedules=%+v", result.Schedules)
+	}
+}
+
+func TestTaggedPreparedBatchSendsSchedulesInTheSameRequest(t *testing.T) {
+	var got *sequences.AppendManyForEventSourcesWithNamedTagsRequest
+	var appends int
+	sequence, _ := scheduleFixture(t, appendWithSchedulesKernel, map[string]rpcHandler{
+		"TailSequenceNumber": tail,
+		"AppendManyForEventSourcesWithNamedTags": func(ctx context.Context, request any) (any, error) {
+			appends++
+			got = request.(*sequences.AppendManyForEventSourcesWithNamedTagsRequest)
+			return manyOK(&sequences.ScheduleAppendResult{Status: sequences.ScheduleAppendStatus_Scheduled, Revision: 1})(ctx, request)
+		},
+	})
+	entries, schedules := grantedAndExpiry("trial:vessel-1")
+	entries[0].NamedTags = []events.NamedTag{{Name: "region", Value: "north"}}
+	ctx := testContext(t)
+	batch, err := sequence.PrepareBatch(ctx, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	batch, err = batch.WithSchedules(ctx, schedules)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := sequence.AppendPreparedBatch(ctx, batch)
+	if err != nil || result.Disposition != eventsequences.Committed {
+		t.Fatalf("result=%+v err=%v", result, err)
+	}
+	if appends != 1 || len(got.GetEvents()) != 1 || len(got.GetSchedules()) != 1 {
+		t.Fatalf("appends=%d request=%v", appends, got)
+	}
+	tag := got.Events[0].GetNamedTags()
+	schedule := got.Schedules[0]
+	if len(tag) != 1 || tag[0].GetName() != "region" || tag[0].GetValue() != "north" || schedule.GetKey() != "trial:vessel-1" || schedule.GetEvent().GetContent() != `{"value":"expired"}` {
+		t.Fatalf("tags=%v schedule=%v", tag, schedule)
 	}
 }
 

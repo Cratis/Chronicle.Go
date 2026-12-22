@@ -13,19 +13,23 @@ import (
 )
 
 func (s *EventStore) reducerPlans() []*reducers.Plan {
-	if s.reducerSnapshot != nil {
-		return s.reducerSnapshot
+	if s.definitions != nil {
+		return s.reducerPlansFor(s.definitionRoot())
 	}
 	if plans, ok := s.client.reducers.stores[s.name]; ok {
 		return plans
 	}
 	return s.client.reducers.defaults
 }
-func (s *EventStore) startReducers(ctx context.Context, g *generation, waitReady bool) error {
+func (s *EventStore) reducerPlansFor(root *definitionRoot) []*reducers.Plan {
+	return root.snapshot.reducers
+}
+
+func (s *EventStore) startReducers(ctx context.Context, g *generation, root *definitionRoot, waitReady bool) error {
 	s.readModelChanges.BindGeneration(g.ctx)
 	var plans []observerPlan
-	for _, plan := range s.reducerPlans() {
-		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), operation: "reducer", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
+	for _, plan := range s.reducerPlansFor(root) {
+		plans = append(plans, observerPlan{id: string(plan.Identifier()), logger: plan.Logger(), current: func() bool { return s.definitions.root == root }, operation: "reducer", open: func(ctx context.Context, g *generation, delivered func()) (observerStream, error) {
 			runtime, err := observerruntime.OpenReducer(ctx, g.transport, g.id, s.name, s.namespace, plan)
 			if err == nil {
 				runtime.EventTypes = s.catalog

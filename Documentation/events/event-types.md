@@ -88,6 +88,8 @@ type AccountRegistered struct {
 | `events.WithTombstone()` | Records descriptor-only metadata (`IsTombstone()`); wire flag stays false like C#'s inert attribute; does not erase data |
 | `events.WithCompensationFor(eventHandle)` | Adds top-level `compensationFor` schema metadata with the target's persisted ID; no compensation execution |
 | `events.WithSourceStore(name)` | Declares source-store provenance, including the registration's `EventStore` field and existing observer inbox inference; never routes appends |
+| `events.WithPublic()` | Registers public visibility; the kernel refuses the type on the event log |
+| `events.WithPrivate()` | Registers private visibility; the kernel refuses the type on the outbox |
 | `events.WithTags(tags...)` | Static append labels, merged distinctly with dynamic tags. Repeated options are last-wins; inputs are copied |
 
 Compensation targets must be registered in the same store catalog. The 19.32.3
@@ -98,6 +100,30 @@ remain explicit append or observer options, not event-field routing tags.
 `pii`, `compliance-details(...)` and `encrypted(...)` feed the shared
 [compliance schema pipeline](../compliance.md), including nested/type metadata
 through `events.WithProtection`. A subject tag is identity metadata, not encryption.
+
+## Public and private event types
+
+Declare `events.WithPublic()` for a producer's outbox event type:
+
+```go
+_, err := chronicle.RegisterEvent[OrderPublished](registry, events.WithPublic())
+```
+
+The kernel enforces visibility on the event log and outbox. Visibility does not
+reroute an append; use `store.EventSequence(events.Outbox)` to select the outbox.
+
+| Stored visibility | Event log | Outbox |
+| --- | --- | --- |
+| Public | Refused | Allowed |
+| Private | Allowed | Refused |
+| Unspecified | Allowed with a kernel warning | Allowed with a kernel warning |
+
+If neither option is given, Go sends `Unspecified`, which preserves any stored
+visibility. Use `events.WithPrivate()` to revert a previous public registration.
+`events.WithSourceStore` does not imply public visibility. The current generation
+sets the visibility for all generations; a historical declaration cannot override
+it. `Descriptor.Visibility()` reports the declared value, not the kernel's stored
+value. Combining `WithPublic()` and `WithPrivate()` fails the declaration.
 
 ## JSON and schema rules
 

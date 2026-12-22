@@ -25,6 +25,24 @@ func WithEventEnrichers(providers ...events.EventEnricher) ClientOption {
 	return func(c *clientConfig) { c.outgoing.Enrichers = append(c.outgoing.Enrichers, providers...) }
 }
 
+// WithEventTagEnrichers appends borrowed named-tag callbacks in order, including
+// duplicates. The slice is copied and nil entries fail client configuration.
+// Like WithEventEnrichers, providers are synchronous, may run concurrently
+// without SDK locks or work leases, and are never closed by the SDK.
+func WithEventTagEnrichers(providers ...events.EventTagEnricher) ClientOption {
+	providers = slices.Clone(providers)
+	return func(c *clientConfig) { c.outgoing.TagEnrichers = append(c.outgoing.TagEnrichers, providers...) }
+}
+
+func validateTagEnrichers(providers []events.EventTagEnricher) error {
+	for _, provider := range providers {
+		if provider == nil {
+			return fmt.Errorf("%w: nil event tag enricher", ErrInvalidConfiguration)
+		}
+	}
+	return nil
+}
+
 // WithIdentityProvider selects the borrowed actor provider. Last wins; nil
 // disables it. Handled values override context identity, including NotSet.
 func WithIdentityProvider(provider metadata.IdentityProvider) ClientOption {
@@ -56,6 +74,10 @@ func captureOutgoing(config *clientConfig) error {
 		if provider == nil {
 			return fmt.Errorf("%w: nil event enricher", ErrInvalidConfiguration)
 		}
+	}
+	config.outgoing.TagEnrichers = slices.Clone(config.outgoing.TagEnrichers)
+	if err := validateTagEnrichers(config.outgoing.TagEnrichers); err != nil {
+		return err
 	}
 	if config.rootCausation == nil {
 		return nil

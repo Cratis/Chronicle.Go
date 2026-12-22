@@ -47,10 +47,12 @@ func (id *ImportID) UnmarshalText(data []byte) error {
 	return nil
 }
 
-// IdempotencyKey identifies an imported event in its source system, typically
-// the source's event ID. Re-importing an event with the same key into the same
-// sequence reports it as already appended instead of appending it again. The
-// empty key means the event is not deduplicated.
+// IdempotencyKey identifies one intended append. For an import it is typically
+// the source system's event ID: re-importing an event with the same key into
+// the same sequence reports it as already appended instead of appending it
+// again. For imports, an empty key means no deduplication. [Sequence.AppendOnce]
+// requires a nonblank key of at most 512 UTF-16 code units and preserves
+// surrounding whitespace. Keys are persisted: never put personal data in a key.
 type IdempotencyKey string
 
 // ImportState is the lifecycle state of an import session. Values match the

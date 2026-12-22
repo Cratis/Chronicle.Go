@@ -7,15 +7,22 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
 	"github.com/cratis/chronicle.go/compliance"
+	"github.com/cratis/chronicle.go/contracts/clients"
 	"github.com/cratis/chronicle.go/contracts/eventtypes"
 	readmodelcontracts "github.com/cratis/chronicle.go/contracts/readmodels"
+	"github.com/cratis/chronicle.go/contracts/sequences"
+	"github.com/cratis/chronicle.go/eventsequences"
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/readmodels"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -50,6 +57,125 @@ func TestKernelCapabilitiesAreRecordedFromVerifiedVersion(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestIdempotencyCapabilityRequiresExplicitAdvertisement(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		advertised []string
+		skip       bool
+		want       bool
+	}{
+		{"advertised", []string{"future-capability", "idempotent-appends"}, false, true},
+		{"high version alone", nil, false, false},
+		{"compatibility not checked", []string{"idempotent-appends"}, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var options []ClientOption
+			if tc.skip {
+				options = append(options, WithSkipCompatibilityCheck())
+			}
+			client, ctx := supervisionClient(t, &supervisedKernel{}, options...)
+			const version = "19.261.2-development"
+			client.config.borrowed = advertisedCapabilitiesConn{
+				ClientConnInterface: &decisionProfileConn{ClientConnInterface: client.config.borrowed, version: version, protocol: pinnedProtocol},
+				advertise:           func() []string { return tc.advertised },
+			}
+			store, err := client.EventStore(ctx, "store")
+			if err != nil {
+				t.Fatal(err)
+			}
+			var want kernelcapability.Capabilities
+			if !tc.skip {
+				want = kernelcapability.FromVersion(version)
+			}
+			want.IdempotentAppends = tc.want
+			got, err := (&clientTransport{client: client, store: store}).KernelCapabilities(ctx)
+			if err != nil || got != want {
+				t.Fatalf("capabilities = %+v, %v; want %+v", got, err, want)
+			}
+		})
+	}
+}
+
+func TestKeyedAppendRechecksCapabilityOnReplacementGeneration(t *testing.T) {
+	entered, release := make(chan struct{}), make(chan struct{})
+	kernel := &supervisedKernel{streamInterceptor: gateReplacementConnect(entered, release)}
+	releaseConnect := sync.OnceFunc(func() { close(release) })
+	t.Cleanup(releaseConnect)
+	var client *Client
+	var ctx context.Context
+	var reconnect sync.Once
+	client, ctx = supervisionClient(t, kernel, WithAppendOriginResolver(func(ctx context.Context) (eventsequences.Origin, bool, error) {
+		// Origin resolution runs after the capability pre-check but before dispatch.
+		reconnect.Do(func() {
+			kernel.endStream <- status.Error(codes.Unavailable, "replace generation before dispatch")
+			awaitSignal(t, ctx, entered)
+			releaseConnect()
+			if err := client.Ready(ctx); err != nil {
+				t.Fatal(err)
+			}
+		})
+		return eventsequences.Origin{}, false, nil
+	}))
+	var handshakes atomic.Int32
+	var keyedWrites atomic.Int32
+	client.config.borrowed = advertisedCapabilitiesConn{
+		ClientConnInterface: client.config.borrowed,
+		advertise: func() []string {
+			if handshakes.Add(1) == 1 {
+				return []string{"idempotent-appends"}
+			}
+			return nil
+		},
+		keyedWrites: &keyedWrites,
+	}
+	store, err := client.EventStore(ctx, "store")
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := store.EventLog()
+	scope := eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()})
+	_, err = log.AppendOnce(ctx, "intent", "source", lifecycleEvent{}, scope)
+	var unknown *eventsequences.OutcomeUnknownError
+	if !errors.Is(err, faults.ErrUnsupported) || errors.As(err, &unknown) || handshakes.Load() != 2 || keyedWrites.Load() != 0 || kernel.appends.Load() != 0 {
+		t.Fatalf("reconnected keyed append: err=%v, handshakes=%d, keyed writes=%d, unkeyed writes=%d", err, handshakes.Load(), keyedWrites.Load(), kernel.appends.Load())
+	}
+	// The same cached handle can still dispatch unkeyed appends.
+	res, err := log.Append(ctx, "source", lifecycleEvent{}, scope)
+	if err != nil || res.Disposition != eventsequences.Committed || kernel.appends.Load() != 1 {
+		t.Fatalf("unkeyed append on replacement: %+v, %v", res, err)
+	}
+}
+
+type advertisedCapabilitiesConn struct {
+	grpc.ClientConnInterface
+	advertise   func() []string
+	keyedWrites *atomic.Int32
+}
+
+func (c advertisedCapabilitiesConn) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
+	if method == sequences.EventSequences_AppendOnce_FullMethodName && c.keyedWrites != nil {
+		c.keyedWrites.Add(1)
+	}
+	if err := c.ClientConnInterface.Invoke(ctx, method, args, reply, options...); err != nil {
+		return err
+	}
+	if response, ok := reply.(*clients.CompatibilityResponse); ok {
+		response.Capabilities = c.advertise()
+	}
+	return nil
+}
+
+// readinessProbeConn answers the skipped-session readiness probe, which the
+// supervised fixture kernel does not implement.
+type readinessProbeConn struct{ grpc.ClientConnInterface }
+
+func (c readinessProbeConn) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
+	if method == clients.ConnectionService_GetConnectedClients_FullMethodName {
+		return nil
+	}
+	return c.ClientConnInterface.Invoke(ctx, method, args, reply, options...)
 }
 
 type nestedProtectionContact struct {

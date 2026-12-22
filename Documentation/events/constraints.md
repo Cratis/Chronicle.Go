@@ -1,9 +1,9 @@
 ---
-title: Enforce unique event constraints
-description: Declare unique-value and event-type lifecycle constraints, release claims when no longer needed, and inspect violations reported at append time.
+title: Enforce event constraints
+description: Declare uniqueness and stream closure rules, and inspect violations reported at append time.
 ---
 
-Use constraints when a value or event lifecycle must remain unique even when writers race. Chronicle checks the rule inside the append; a client-side lookup cannot replace it. Constraint APIs are experimental in the v0.x Go SDK.
+Use constraints when a value or event lifecycle must remain unique, or when a closing event must prevent later appends. Chronicle checks the rule inside the append; a client-side lookup cannot replace it. Constraint APIs are experimental in the v0.x Go SDK.
 
 ## Model-bound constraints
 
@@ -84,7 +84,7 @@ func declarations() (*chronicle.Registry, error) {
 }
 ```
 
-The example imports `chronicle`, `constraints`, and `events` from `github.com/cratis/chronicle.go`. Go scans field declarations only on explicitly registered roots and has no package-global registry. Both `WithRegistry` and `WithRegistryForStore` take frozen snapshots at `NewClient`; adding definitions later does not update an existing client. A store-specific registry replaces the default one, including constraints. `EventStore.Constraints()` returns a defensive copy of its definitions.
+The example imports `chronicle`, `constraints`, and `events` from `github.com/cratis/chronicle.go`. Go scans field declarations only on explicitly registered roots and has no package-global registry. Both `WithRegistry` and `WithRegistryForStore` take frozen snapshots at `NewClient`; editing a registry later does not update an existing client. To add a constraint at runtime, [register it on the store](#add-a-constraint-to-a-connected-store). A store-specific registry replaces the default one, including constraints. `EventStore.Constraints()` returns a defensive copy of its definitions.
 
 ## Choose the constraint kind
 
@@ -138,6 +138,99 @@ See the [executable mode example](https://github.com/Cratis/Chronicle.Go/blob/ma
 Scope dimensions combine; omission adds no extra dimensions. Source ID identifies the owner, not an optional dimension. Every namespace and sequence has separate constraint state. **No sequence selection means all sequences**, including outbox, rather than just the event log. Scope and sequence selection also govern removers.
 
 The kernel owns batch semantics. A rejected [atomic batch](batches.md) persists none of its events. Event-type lifecycle removals can open a new cycle for later events in the same batch; do not assume property-value claims have identical intermediate-release semantics.
+
+## Close a stream by appending an event
+
+Use `constraints.ClosesStream` with a nonblank owner name and at least one
+closing event descriptor. Use `ReopenedBy` to name events that remove this
+owner's closure on the same scope. Reopening cannot remove a manual closure
+from `CompleteStream` or a closure owned by another declaration.
+
+```go
+definition, err := constraints.ClosesStream("order-finalized", finalized.Descriptor()).
+    ReopenedBy(reopened.Descriptor()).
+    ForEventLog().
+    WithMessage("Order closed at event {ClosedAtSequenceNumber}").
+    Build()
+```
+
+By default, closures match the source ID, stream type, and stream ID of the
+closing append. Calling any of `PerEventSourceID`, `PerEventSourceType`,
+`PerEventStreamType`, or `PerEventStreamID` replaces that default with the set
+of dimensions you select. `EventStreamIDFrom("order.streamId")` includes the
+stream ID dimension and takes its value from that serialized payload path
+instead of the append metadata. Every closing and reopening event must
+expose the path; the kernel rejects the append if it cannot resolve a value.
+`ForEventSequences` limits the declaration to selected sequences.
+
+Register the built definition with `Registry.AddConstraint`,
+`RegisterConstraintFactory`, or `store.RegisterConstraint`. The kernel must
+advertise `closes-stream-constraints` during compatibility preflight. Without
+it, registration fails with `errors.Is(err, chronicle.ErrUnsupported)` before
+issuing registration RPCs. `WithSkipCompatibilityCheck` leaves the capability
+unknown, so a store with a closing declaration cannot register until
+compatibility is checked; the C# client sends the declaration when it cannot
+see the capabilities.
+
+A later append to a closed scope is rejected with a `constraints.StreamClosed`
+violation. Inspect `constraints.ClosedBy` for the owner (empty for a manual
+closure) and `constraints.ClosedAtSequenceNumber` for the closing position in
+`Violation.Details`. `WithMessage` renders the named declaration's message for
+its own closure; `Violation.ConstraintName` still carries the kernel's
+`closed-stream` name. Invalid closing or reopening scopes instead return a
+`constraints.ClosesStreamConstraint` violation.
+
+## Add a constraint to a connected store
+
+Use `store.RegisterConstraint` to add one built definition to a connected
+store. Build it with descriptors from `store.EventTypes()` so the paths use the
+store's naming policy. All participating and removal events must already be
+registered for the store.
+
+```go
+claimed, ok := store.EventTypes().Lookup(EmailReserved{})
+if !ok {
+    return fmt.Errorf("EmailReserved is not registered for this store")
+}
+definition, err := constraints.UniqueValues("accounts-unique-email").
+    On(claimed, "email").
+    Build()
+if err != nil {
+    return err
+}
+registration, err := store.RegisterConstraint(ctx, definition)
+```
+
+- `registration.Published` means the constraint is in the store's desired set,
+  visible through `Constraints()` in every namespace. Publication invalidates
+  the store's issued decision guards. Cancellation before publication leaves
+  the store unchanged.
+- `registration.Outcome` describes the namespace's registration pass. If
+  `Published` is true and `err` is non-nil, the definition is retained: call
+  `WaitForRegistration` rather than submitting it again. A confirmed refusal
+  rolls back only pending additions in the refused submission. An in-call
+  rollback returns `Published=false`. Reconnect replays the complete desired
+  constraint set. Adding a constraint does not resend
+  read-model or projection definitions.
+
+Before a dependent write, call `registration.Wait(ctx)` if the addition was
+published. It reports this addition's disposition, even after the registering
+call was canceled: `nil` means registered, and a `RegistrationError` means it
+was rolled back. `WaitForRegistration` can succeed on a replacement snapshot
+that does not include the refused addition.
+
+Successful registration acknowledges that the kernel persisted the definition.
+On a store with history, acknowledgement can arrive before reindex catch-up
+finishes. Until it finishes, governed appends can be rejected with
+`eventsequences.ConstraintIndexUnavailable`. Nothing is stored on that refusal;
+treat it as retryable and retry the unchanged append after a delay. This is
+different from a constraint violation, which is not retryable without a change
+in state. Existing duplicates are not rejected retroactively.
+
+Replacement and removal are not supported by this API. The SDK refuses names
+already in its desired set, but cannot see definitions owned by other clients.
+The kernel upserts by name, so a collision can overwrite another client's
+constraint. Use stable, application-prefixed names.
 
 ## Handle violations without retrying blindly
 

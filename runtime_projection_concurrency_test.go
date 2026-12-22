@@ -79,21 +79,27 @@ func TestRuntimePublishedCancellationRetainsRootAndReportsActualStage(t *testing
 		t.Run(stage, func(t *testing.T) {
 			registry, _ := projectionRegistry(t)
 			kernel := runtimeKernel()
-			entered := make(chan struct{})
+			entered, allow := make(chan struct{}), make(chan struct{})
 			var models, projectionsSent atomic.Int32
 			kernel.readModels.(*readModelKernel).register = func(ctx context.Context, _ *modelcontracts.RegisterManyRequest) error {
 				if models.Add(1) == 2 && stage == "read-models" {
 					close(entered)
-					<-ctx.Done()
-					return ctx.Err()
+					select {
+					case <-allow:
+					case <-ctx.Done():
+						return ctx.Err()
+					}
 				}
 				return nil
 			}
 			kernel.projections.(*projectionKernel).register = func(ctx context.Context, _ *contracts.RegisterRequest) error {
 				if projectionsSent.Add(1) == 2 && stage == "projections" {
 					close(entered)
-					<-ctx.Done()
-					return ctx.Err()
+					select {
+					case <-allow:
+					case <-ctx.Done():
+						return ctx.Err()
+					}
 				}
 				return nil
 			}
@@ -113,7 +119,8 @@ func TestRuntimePublishedCancellationRetainsRootAndReportsActualStage(t *testing
 			go func() { result, err := store.RegisterProjection(callCtx, declaration); done <- completion{result, err} }()
 			awaitSignal(t, ctx, entered)
 			cancel()
-			finished := <-done
+			finished := receiveOpening(t, ctx, done)
+			close(allow)
 			if !finished.result.Published || !errors.Is(finished.err, context.Canceled) || errors.Is(finished.err, ErrDestructiveRegistrationUnknown) {
 				t.Fatal(finished)
 			}

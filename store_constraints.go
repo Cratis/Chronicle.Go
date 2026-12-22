@@ -15,21 +15,26 @@ import (
 	"github.com/cratis/chronicle.go/internal/wire"
 )
 
-// Constraints returns the frozen definitions registered for this logical store.
-// The slice is a copy. Enforcement and removal are kernel operations at append time.
-func (s *EventStore) Constraints() []constraints.Definition { return slices.Clone(s.constraints) }
+// Constraints returns a copy of the current desired definitions for this logical
+// store, including published runtime additions awaiting acknowledgement.
+func (s *EventStore) Constraints() []constraints.Definition {
+	return slices.Clone(s.definitionRoot().snapshot.constraints)
+}
 
-func (s *EventStore) registerConstraints(ctx context.Context, g *generation) error {
-	if len(s.constraints) == 0 {
+func (s *EventStore) registerConstraints(ctx context.Context, g *generation, root *definitionRoot) error {
+	definitions := root.snapshot.constraints
+	if len(definitions) == 0 {
 		return nil
 	}
 	request := &constraintcontracts.RegisterConstraintsRequest{EventStore: string(s.name)}
-	for _, definition := range s.constraints {
+	for _, definition := range definitions {
 		request.Constraints = append(request.Constraints, constraintContract(definition))
 	}
 	// This RPC returns Empty, not a CommandResult envelope. Its gRPC status is
 	// the acknowledgement; absence of a response is not successful registration.
-	result, err := constraintcontracts.NewConstraintsClient(g.transport).Register(ctx, request)
+	transport := s.definitionTransport(g, root, false)
+	transport.constraint = true
+	result, err := constraintcontracts.NewConstraintsClient(transport).Register(ctx, request)
 	if err != nil {
 		return err
 	}
@@ -39,14 +44,29 @@ func (s *EventStore) registerConstraints(ctx context.Context, g *generation) err
 	return nil
 }
 
+func hasClosingConstraints(definitions []constraints.Definition) bool {
+	return slices.ContainsFunc(definitions, func(d constraints.Definition) bool {
+		return d.Kind() == constraints.ClosesStreamConstraint
+	})
+}
+
 func constraintContract(d constraints.Definition) *constraintcontracts.Constraint {
-	result := &constraintcontracts.Constraint{Name: d.Name(), Type: constraintcontracts.ConstraintType(d.Kind()),
-		Definition: &constraintcontracts.OneOf_UniqueConstraintDefinition_UniqueEventTypeConstraintDefinition{}}
-	for _, removal := range d.RemovalTypes() {
-		result.RemovedWith = append(result.RemovedWith, string(removal.Ref().ID))
-	}
+	result := &constraintcontracts.Constraint{Name: d.Name(), Type: constraintcontracts.ConstraintType(d.Kind())}
 	for _, sequence := range d.EventSequences() {
 		result.EventSequences = append(result.EventSequences, string(sequence))
+	}
+	if d.Kind() == constraints.ClosesStreamConstraint {
+		result.ClosesStream = closingConstraintContract(d)
+	} else {
+		setUniquenessContract(result, d)
+	}
+	return result
+}
+
+func setUniquenessContract(result *constraintcontracts.Constraint, d constraints.Definition) {
+	result.Definition = &constraintcontracts.OneOf_UniqueConstraintDefinition_UniqueEventTypeConstraintDefinition{}
+	for _, removal := range d.RemovalTypes() {
+		result.RemovedWith = append(result.RemovedWith, string(removal.Ref().ID))
 	}
 	scope := d.Scope()
 	if scope != (constraints.Scope{}) {
@@ -70,7 +90,19 @@ func constraintContract(d constraints.Definition) *constraintcontracts.Constrain
 		}
 		result.Definition.Value1 = unique
 	}
-	return result
+}
+
+func closingConstraintContract(d constraints.Definition) *constraintcontracts.ClosesStreamConstraintDefinition {
+	closing := &constraintcontracts.ClosesStreamConstraintDefinition{
+		Dimensions: uint32(d.ClosingDimensions()), EventStreamIdFrom: d.StreamIDPath(),
+	}
+	for _, event := range d.EventTypes() {
+		closing.EventTypeIds = append(closing.EventTypeIds, string(event.Ref().ID))
+	}
+	for _, event := range d.RemovalTypes() {
+		closing.ReopenedBy = append(closing.ReopenedBy, string(event.Ref().ID))
+	}
+	return closing
 }
 
 func uniqueConstraintContract(d constraints.Definition) *constraintcontracts.UniqueConstraintDefinition {
@@ -91,26 +123,46 @@ func (s *EventStore) resolveConstraintMessages(reply any) {
 			return // The sequence decoder reports envelope failures, without calling providers.
 		}
 		violations = result.GetResponse().GetConstraintViolations()
+	case *sequences.CommandResult_AppendOnceResponse:
+		if wire.CheckEnvelope(result) != nil {
+			return
+		}
+		violations = result.GetResponse().GetConstraintViolations()
 	case *sequences.CommandResult_AppendManyResponse:
 		if wire.CheckEnvelope(result) != nil {
 			return
 		}
 		violations = result.GetResponse().GetConstraintViolations()
 	}
+	if len(violations) == 0 {
+		return
+	}
+	// The root is immutable. Run message providers after releasing Client.mu.
+	definitions := s.definitionRoot().snapshot.constraints
 	for _, violation := range violations {
-		if violation == nil {
-			continue // The sequence decoder rejects malformed responses.
+		if violation != nil { // The sequence decoder rejects malformed responses.
+			resolveConstraintViolation(violation, definitions)
 		}
-		for _, definition := range s.constraints {
-			if definition.Name() == violation.ConstraintName {
-				resolved := definition.ResolveMessage(constraints.Violation{
-					EventTypeID: events.TypeID(violation.EventTypeId), SequenceNumber: events.SequenceNumber(violation.SequenceNumber),
-					Type: constraints.Type(violation.ConstraintType), ConstraintName: violation.ConstraintName,
-					Message: violation.Message, Details: violation.Details,
-				})
-				violation.Message = resolved.Message
-				break
-			}
+	}
+}
+
+func resolveConstraintViolation(violation *sequences.ConstraintViolation, definitions []constraints.Definition) {
+	name := violation.ConstraintName
+	owner := violation.Details[constraints.ClosedBy]
+	ownedClosure := violation.ConstraintType == sequences.ConstraintType_StreamClosed && owner != ""
+	if ownedClosure {
+		name = owner
+	}
+	for _, definition := range definitions {
+		if definition.Name() != name || (ownedClosure && definition.Kind() != constraints.ClosesStreamConstraint) {
+			continue
 		}
+		resolved := definition.ResolveMessage(constraints.Violation{
+			EventTypeID: events.TypeID(violation.EventTypeId), SequenceNumber: events.SequenceNumber(violation.SequenceNumber),
+			Type: constraints.Type(violation.ConstraintType), ConstraintName: violation.ConstraintName,
+			Message: violation.Message, Details: violation.Details,
+		})
+		violation.Message = resolved.Message
+		return
 	}
 }

@@ -6,6 +6,8 @@
 package integration_test
 
 import (
+	"context"
+	"math"
 	"testing"
 	"time"
 
@@ -61,5 +63,33 @@ func awaitObserversObserving(t *testing.T, f *kernelFixture, namespace chronicle
 			t.Fatalf("observers did not reach the observing state before appends: %v", f.ctx.Err())
 		case <-ticker.C:
 		}
+	}
+}
+
+// logObserverPending logs what a timed-out delivery wait was still waiting
+// for: the kernel's observer progress, its failed partitions and the store's
+// jobs. Next <= Tail on an active, subscribed observer with no failed
+// partition means the kernel still holds undelivered events; a catch-up job
+// that failed to start (Chronicle.Go#235) shows up in the job list. It uses a
+// fresh bound so it still reports after the fixture deadline expired.
+func logObserverPending(t *testing.T, f *kernelFixture, store *chronicle.EventStore, id string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(f.ctx), 5*time.Second)
+	defer cancel()
+	info, err := contracts.NewObserversClient(f.conn).GetObserverInformation(ctx, &contracts.GetObserverInformationRequest{EventStore: string(f.storeName), Namespace: string(store.Namespace()), EventSequenceId: "event-log", ObserverId: id})
+	if err != nil {
+		t.Logf("observer %s in %s/%s: %v", id, f.storeName, store.Namespace(), err)
+	} else {
+		// The kernel reports an unavailable tail as the maximum sequence number.
+		tail := info.GetTailEventSequenceNumber()
+		pending := tail != math.MaxUint64 && info.GetNextEventSequenceNumber() <= tail
+		t.Logf("observer %s in %s/%s: running=%v subscribed=%t next=%d lastHandled=%d tail=%d handled=%d pending=%t", id, f.storeName, store.Namespace(), info.GetRunningState(), info.GetIsSubscribed(), info.GetNextEventSequenceNumber(), info.GetLastHandledEventSequenceNumber(), info.GetTailEventSequenceNumber(), info.GetHandledEventCount(), pending)
+	}
+	failures, err := contracts.NewFailedPartitionsClient(f.conn).GetFailedPartitions(ctx, &contracts.GetFailedPartitionsRequest{EventStore: string(f.storeName), Namespace: string(store.Namespace()), ObserverId: id})
+	t.Logf("observer %s failed partitions=%v err=%v", id, failures, err)
+	jobs, err := store.Jobs().List(ctx)
+	t.Logf("jobs count=%d err=%v", len(jobs), err)
+	for _, job := range jobs {
+		t.Logf("job id=%s type=%s status=%v changes=%v", job.ID(), job.Type(), job.Status(), job.StatusChanges())
 	}
 }

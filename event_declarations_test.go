@@ -213,6 +213,68 @@ func TestDescriptorMetadataRegistrationContract(t *testing.T) {
 	}
 }
 
+func TestEventTypeVisibilityRegistrationContract(t *testing.T) {
+	type publicEvent struct{ Value string }
+	type previousPublicEvent struct{ OldValue string }
+	type privateEvent struct{ Value string }
+	type undeclaredEvent struct{ Value string }
+	type externalEvent struct{ Value string }
+
+	registry := chronicle.NewRegistry()
+	current, err := chronicle.RegisterEvent[publicEvent](registry, events.WithGeneration(2), events.WithPublic())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := chronicle.RegisterEventGeneration[previousPublicEvent](registry, current, 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := chronicle.RegisterEvent[privateEvent](registry, events.WithPrivate()); err != nil {
+		t.Fatal(err)
+	}
+	if err := registerDeclaration[undeclaredEvent](registry); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := chronicle.RegisterEvent[externalEvent](registry, events.WithSourceStore("producer")); err != nil {
+		t.Fatal(err)
+	}
+	requests := make(chan *eventtypes.RegisterEventTypesRequest, 1)
+	client, _ := testClient(t, &fakeKernel{register: func(request *eventtypes.RegisterEventTypesRequest) {
+		requests <- proto.Clone(request).(*eventtypes.RegisterEventTypesRequest)
+	}}, chronicle.WithRegistry(registry))
+	ctx := testContext(t)
+	if _, err := client.EventStore(ctx, "store"); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]eventtypes.EventTypeVisibility{
+		"publicEvent":     eventtypes.EventTypeVisibility_Public,
+		"privateEvent":    eventtypes.EventTypeVisibility_Private,
+		"undeclaredEvent": eventtypes.EventTypeVisibility_Unspecified,
+		"externalEvent":   eventtypes.EventTypeVisibility_Unspecified,
+	}
+	select {
+	case request := <-requests:
+		for _, registration := range request.GetTypes() {
+			id := registration.GetType().GetId()
+			visibility, ok := want[id]
+			if !ok || registration.GetVisibility() != visibility {
+				t.Errorf("registration %q = %v, want %v (expected ID: %v)", id, registration.GetVisibility(), visibility, ok)
+			}
+			delete(want, id)
+			if id == "publicEvent" {
+				generations := registration.GetGenerations()
+				if registration.GetType().GetGeneration() != 2 || len(generations) != 2 || generations[0].GetGeneration() != 1 || generations[1].GetGeneration() != 2 {
+					t.Errorf("public event must be registered once with both generations: %v", registration)
+				}
+			}
+		}
+		if len(want) != 0 {
+			t.Errorf("missing registrations: %v", want)
+		}
+	case <-ctx.Done():
+		t.Fatal("no event type registration:", ctx.Err())
+	}
+}
+
 type IgnoredDeclaration struct {
 	Secret string `json:"-" chronicle:"subject"`
 }

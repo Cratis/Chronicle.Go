@@ -83,33 +83,47 @@ func (s *Sequence) ID() events.SequenceID { return s.id }
 // OutcomeUnknownError. The SDK never retries writes. Caller-owned event data must
 // not be mutated concurrently with this call.
 func (s *Sequence) Append(ctx context.Context, source events.SourceID, event any, options ...AppendOption) (result AppendResult, err error) {
+	outcome, err := s.appendSingle(ctx, "", source, event, options)
+	return outcome.AppendResult, err
+}
+
+func (s *Sequence) appendSingle(ctx context.Context, key IdempotencyKey, source events.SourceID, event any, options []AppendOption) (AppendOnceResult, error) {
 	if err := ctx.Err(); err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
 	if strings.TrimSpace(string(source)) == "" || s.id == "" {
-		return AppendResult{}, fmt.Errorf("%w: source and sequence are required", faults.ErrInvalidConfiguration)
+		return AppendOnceResult{}, fmt.Errorf("%w: source and sequence are required", faults.ErrInvalidConfiguration)
 	}
 	config, err := singleAppendConfig(options)
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
+	}
+	deferAdmission := key != "" && s.hasDynamicTags(ctx)
+	ctx, err = s.admitAppendOnce(ctx, key, !deferAdmission)
+	if err != nil {
+		return AppendOnceResult{}, err
 	}
 	scopes := singleAppendScopes(source, config)
 	batch, err := s.snapshotBatch(ctx, []Entry{{Source: source, Event: event, Route: config.route, EventSource: config.eventSource, Subject: config.subject, Occurred: config.occurred, Tags: config.tags, NamedTags: config.named}}, batchConfig{correlation: config.correlation, correlationSet: config.correlationSet, scopes: scopes})
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
+	}
+	ctx, err = s.admitAppendOnce(ctx, key, deferAdmission)
+	if err != nil {
+		return AppendOnceResult{}, err
 	}
 	origin, err := s.resolveAppendOrigin(ctx)
 	if err != nil {
-		return AppendResult{Disposition: Rejected}, err
+		return AppendOnceResult{AppendResult: AppendResult{Disposition: Rejected}}, err
 	}
 	ctx = batch.audit.Context(ctx)
 	prepared := batch.request.Events[0]
 	request := singleRequest(batch.request, prepared)
 	request.ConcurrencyScope, err = s.resolveScope(ctx, source, config)
 	if err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
-	return s.dispatchSingle(ctx, request, batch.refs[0], config.route, config.named, origin)
+	return s.dispatchSingle(ctx, singleAppend{request: request, ref: batch.refs[0], route: config.route, named: batch.named[0], origin: origin, key: key})
 }
 
 func singleAppendConfig(options []AppendOption) (appendConfig, error) {
@@ -130,30 +144,47 @@ func singleAppendScopes(source events.SourceID, config appendConfig) []LabeledSc
 	return nil
 }
 
-func (s *Sequence) dispatchSingle(ctx context.Context, request *sequences.AppendRequest, ref events.TypeRef, route Route, named []events.NamedTag, origin Origin) (result AppendResult, err error) {
+type singleAppend struct {
+	request *sequences.AppendRequest
+	ref     events.TypeRef
+	route   Route
+	named   []*sequences.NamedTag
+	origin  Origin
+	key     IdempotencyKey
+}
+
+func (s *Sequence) dispatchSingle(ctx context.Context, write singleAppend) (result AppendOnceResult, err error) {
 	if err = ctx.Err(); err != nil {
-		return AppendResult{}, err
+		return AppendOnceResult{}, err
 	}
-	ctx = metadata.WithCorrelation(ctx, wire.Correlation(request.CorrelationId))
+	request := write.request
+	correlation := wire.Correlation(request.CorrelationId)
+	ctx = metadata.WithCorrelation(ctx, correlation)
 	dispatched := true
 	defer func() {
 		if dispatched {
-			err = joinNotificationError(err, s.notifySingle(origin, events.SourceID(request.EventSourceId), ref, route, wire.Correlation(request.CorrelationId), result, err))
+			err = joinNotificationError(err, s.notifySingle(write.origin, events.SourceID(request.EventSourceId), write.ref, write.route, correlation, result.AppendResult, err))
 		}
 	}()
-	envelope, err := s.sendSingle(ctx, request, named)
-	var sent bool
-	result, sent, err = s.envelopeResult(envelope, err, ref)
-	if !sent {
-		dispatched = false
+	result, dispatched, err = s.invokeSingle(ctx, write)
+	// Replays return the original commit without performing a fresh check.
+	if err == nil && result.Outcome == OutcomeCommitted {
+		err = singleResultError(request, result.AppendResult)
 	}
-	if err != nil {
-		return result, err
-	}
-	return result, singleResultError(request, result)
+	return result, err
 }
 
-func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequest, named []events.NamedTag) (*sequences.CommandResult_AppendResponse, error) {
+func (s *Sequence) invokeSingle(ctx context.Context, write singleAppend) (AppendOnceResult, bool, error) {
+	if write.key != "" {
+		envelope, err := s.sendAppendOnce(ctx, write.request, write.key, write.named)
+		return s.appendOnceResult(envelope, err, write.ref)
+	}
+	envelope, err := s.sendSingle(ctx, write.request, write.named)
+	result, dispatched, err := s.envelopeResult(envelope, err, write.ref)
+	return AppendOnceResult{AppendResult: result}, dispatched, err
+}
+
+func (s *Sequence) sendSingle(ctx context.Context, request *sequences.AppendRequest, named []*sequences.NamedTag) (*sequences.CommandResult_AppendResponse, error) {
 	if len(named) == 0 {
 		return s.service.Append(ctx, request)
 	}
@@ -183,7 +214,7 @@ func (s *Sequence) envelopeResult(envelope *sequences.CommandResult_AppendRespon
 		return singleDispatchFailure(err)
 	}
 	if err = wire.CheckEnvelope(envelope); err != nil {
-		return singleEnvelopeFailure(envelope, err)
+		return singleEnvelopeFailure(wire.Correlation(envelope.GetCorrelationId()), err)
 	}
 	if err = wire.RequireMessage(envelope, "Response"); err != nil {
 		return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
@@ -203,10 +234,10 @@ func singleDispatchFailure(err error) (AppendResult, bool, error) {
 	return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
 }
 
-func singleEnvelopeFailure(envelope *sequences.CommandResult_AppendResponse, err error) (AppendResult, bool, error) {
+func singleEnvelopeFailure(correlation metadata.CorrelationID, err error) (AppendResult, bool, error) {
 	var rejected *wire.EnvelopeError
 	if errors.As(err, &rejected) && len(rejected.ExceptionMessages) == 0 {
-		return AppendResult{Disposition: Rejected, CorrelationID: wire.Correlation(envelope.CorrelationId)}, true, err
+		return AppendResult{Disposition: Rejected, CorrelationID: correlation}, true, err
 	}
 	return AppendResult{}, true, &OutcomeUnknownError{Cause: err}
 }

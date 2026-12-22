@@ -81,7 +81,7 @@ func (e importEncoder) encode(ctx context.Context, entry Entry, index int64) (im
 	}
 	event := importEvent{sourceID: request.EventSourceId, sourceType: request.EventSourceType, eventSource: request.EventSource, streamType: request.EventStreamType, streamID: request.EventStreamId,
 		eventType: &sequences.EventType{Id: request.EventType.GetId(), Generation: request.EventType.GetGeneration()}, content: request.Content, tags: request.Tags,
-		namedTags: namedRequest(request, entry.NamedTags).NamedTags, occurred: request.Occurred.GetValue(), subject: request.Subject, correlation: e.correlation,
+		namedTags: namedTagContracts(entry.NamedTags), occurred: request.Occurred.GetValue(), subject: request.Subject, correlation: e.correlation,
 		causation: request.Causation, causedBy: request.CausedBy, idempotencyKey: string(entry.IdempotencyKey)}
 	if entry.CorrelationID != (metadata.CorrelationID{}) {
 		event.correlation = entry.CorrelationID
