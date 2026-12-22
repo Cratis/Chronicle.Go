@@ -65,6 +65,8 @@ const (
 	EventSequences_SequenceHistogramWithNamedTags_FullMethodName         = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/SequenceHistogramWithNamedTags"
 	EventSequences_TailSequenceNumber_FullMethodName                     = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/TailSequenceNumber"
 	EventSequences_VerifyContent_FullMethodName                          = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/VerifyContent"
+	EventSequences_WindowedSequenceHistogram_FullMethodName              = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/WindowedSequenceHistogram"
+	EventSequences_WindowedSequenceHistogramWithNamedTags_FullMethodName = "/Cratis.Chronicle.Contracts.Sequences.EventSequences/WindowedSequenceHistogramWithNamedTags"
 )
 
 // EventSequencesClient is the client API for EventSequences service.
@@ -117,6 +119,8 @@ type EventSequencesClient interface {
 	SequenceHistogramWithNamedTags(ctx context.Context, in *SequenceHistogramWithNamedTagsRequest, opts ...grpc.CallOption) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error)
 	TailSequenceNumber(ctx context.Context, in *TailSequenceNumberRequest, opts ...grpc.CallOption) (*QueryResult_EventSequenceTailResponse, error)
 	VerifyContent(ctx context.Context, in *VerifyContentRequest, opts ...grpc.CallOption) (*CommandResult_VerifyContentResponse, error)
+	WindowedSequenceHistogram(ctx context.Context, in *WindowedSequenceHistogramRequest, opts ...grpc.CallOption) (*QueryResult_SequenceHistogramWindowResponse, error)
+	WindowedSequenceHistogramWithNamedTags(ctx context.Context, in *WindowedSequenceHistogramWithNamedTagsRequest, opts ...grpc.CallOption) (*QueryResult_SequenceHistogramWindowResponse, error)
 }
 
 type eventSequencesClient struct {
@@ -587,6 +591,26 @@ func (c *eventSequencesClient) VerifyContent(ctx context.Context, in *VerifyCont
 	return out, nil
 }
 
+func (c *eventSequencesClient) WindowedSequenceHistogram(ctx context.Context, in *WindowedSequenceHistogramRequest, opts ...grpc.CallOption) (*QueryResult_SequenceHistogramWindowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_SequenceHistogramWindowResponse)
+	err := c.cc.Invoke(ctx, EventSequences_WindowedSequenceHistogram_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *eventSequencesClient) WindowedSequenceHistogramWithNamedTags(ctx context.Context, in *WindowedSequenceHistogramWithNamedTagsRequest, opts ...grpc.CallOption) (*QueryResult_SequenceHistogramWindowResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QueryResult_SequenceHistogramWindowResponse)
+	err := c.cc.Invoke(ctx, EventSequences_WindowedSequenceHistogramWithNamedTags_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // EventSequencesServer is the server API for EventSequences service.
 // All implementations must embed UnimplementedEventSequencesServer
 // for forward compatibility.
@@ -637,6 +661,8 @@ type EventSequencesServer interface {
 	SequenceHistogramWithNamedTags(context.Context, *SequenceHistogramWithNamedTagsRequest) (*QueryResult_IEnumerable_SequenceHistogramBucketResponse, error)
 	TailSequenceNumber(context.Context, *TailSequenceNumberRequest) (*QueryResult_EventSequenceTailResponse, error)
 	VerifyContent(context.Context, *VerifyContentRequest) (*CommandResult_VerifyContentResponse, error)
+	WindowedSequenceHistogram(context.Context, *WindowedSequenceHistogramRequest) (*QueryResult_SequenceHistogramWindowResponse, error)
+	WindowedSequenceHistogramWithNamedTags(context.Context, *WindowedSequenceHistogramWithNamedTagsRequest) (*QueryResult_SequenceHistogramWindowResponse, error)
 	mustEmbedUnimplementedEventSequencesServer()
 }
 
@@ -784,6 +810,12 @@ func (UnimplementedEventSequencesServer) TailSequenceNumber(context.Context, *Ta
 }
 func (UnimplementedEventSequencesServer) VerifyContent(context.Context, *VerifyContentRequest) (*CommandResult_VerifyContentResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VerifyContent not implemented")
+}
+func (UnimplementedEventSequencesServer) WindowedSequenceHistogram(context.Context, *WindowedSequenceHistogramRequest) (*QueryResult_SequenceHistogramWindowResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WindowedSequenceHistogram not implemented")
+}
+func (UnimplementedEventSequencesServer) WindowedSequenceHistogramWithNamedTags(context.Context, *WindowedSequenceHistogramWithNamedTagsRequest) (*QueryResult_SequenceHistogramWindowResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WindowedSequenceHistogramWithNamedTags not implemented")
 }
 func (UnimplementedEventSequencesServer) mustEmbedUnimplementedEventSequencesServer() {}
 func (UnimplementedEventSequencesServer) testEmbeddedByValue()                        {}
@@ -1634,6 +1666,42 @@ func _EventSequences_VerifyContent_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _EventSequences_WindowedSequenceHistogram_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WindowedSequenceHistogramRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).WindowedSequenceHistogram(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_WindowedSequenceHistogram_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).WindowedSequenceHistogram(ctx, req.(*WindowedSequenceHistogramRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _EventSequences_WindowedSequenceHistogramWithNamedTags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WindowedSequenceHistogramWithNamedTagsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(EventSequencesServer).WindowedSequenceHistogramWithNamedTags(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: EventSequences_WindowedSequenceHistogramWithNamedTags_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(EventSequencesServer).WindowedSequenceHistogramWithNamedTags(ctx, req.(*WindowedSequenceHistogramWithNamedTagsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // EventSequences_ServiceDesc is the grpc.ServiceDesc for EventSequences service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -1824,6 +1892,14 @@ var EventSequences_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VerifyContent",
 			Handler:    _EventSequences_VerifyContent_Handler,
+		},
+		{
+			MethodName: "WindowedSequenceHistogram",
+			Handler:    _EventSequences_WindowedSequenceHistogram_Handler,
+		},
+		{
+			MethodName: "WindowedSequenceHistogramWithNamedTags",
+			Handler:    _EventSequences_WindowedSequenceHistogramWithNamedTags_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

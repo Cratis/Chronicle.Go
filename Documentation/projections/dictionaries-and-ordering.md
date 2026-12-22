@@ -135,7 +135,7 @@ value is unverified; append an empty map to clear the property.
 
 `TestKernelGuidDictionaryProjection` checks the raw stored-event and model
 replies, typed values, replacement, empty maps, and replay against the pinned kernel
-(19.261.2).
+(19.268.0).
 
 ## Projection or reducer?
 

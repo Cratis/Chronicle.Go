@@ -238,7 +238,7 @@ Older kernels preserved binary arrays in event history but their projection
 converter treated each byte array as another collection, so read models lost
 their byte values. That kernel defect is fixed upstream
 ([Chronicle#4595](https://github.com/Cratis/Chronicle/issues/4595)), and the fix
-shipped in kernel 19.116.0. Go pins 19.261.2, and the qualification suite passes against that kernel. Older
+shipped in kernel 19.116.0. Go pins 19.268.0, and the qualification suite passes against that kernel. Older
 kernels are not qualified for `[][]byte` interoperability.
 See [parity and evidence](parity.md#baselines-and-evidence) for the history.
 Go does not repair read models written by older kernels or weaken its base64 decoder. Whole-object

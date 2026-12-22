@@ -1,7 +1,7 @@
 {
   "repository": "Cratis/Chronicle",
-  "version": "19.261.2",
-  "commit": "3bbb50e01b3a02574316b97bb47823b37ef2b8e7",
+  "version": "19.268.0",
+  "commit": "2b2ab8e915bc4cbc79ffcc4cd71bd76b5dab154b",
   "sourcePath": "Source/Kernel/Protobuf",
   "tools": {
     "buf": "1.73.0",
@@ -25,7 +25,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/captures"
     },
     "chronicle.desc": {
-      "sha256": "0c63a4bfffa1ec5dc82cab4cf9c085ea59ce3a9f7151ee16bb571b61d6c1744b"
+      "sha256": "ca59818ef6d74931ba005924b87fe2840950385316cbc263a1e8ce2d66f93628"
     },
     "clients.proto": {
       "sha256": "a177040597f65243db473a6cc96df9a5722b970c5948ecea737b0eaeb78560e9",
@@ -58,7 +58,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/eventstores"
     },
     "eventtypes.proto": {
-      "sha256": "7f59659c6eba0764185f85530f0561e3ae0327d98919f90aa1d8fafe683bd39b",
+      "sha256": "45fc00aeb062791ed5e98b64f72766ff79a223418a759318d7ccd0b689412694",
       "package": "Cratis.Chronicle.Contracts.EventTypes",
       "goPackage": "github.com/cratis/chronicle.go/contracts/eventtypes"
     },
@@ -98,7 +98,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/observation"
     },
     "observation_eventstoresubscriptions.proto": {
-      "sha256": "49f54e07fe427ebab6baab60444a68b87288ce95e4c40be22d8416feb74c96f5",
+      "sha256": "65eff8330ee88cb2fbfe2da233decb0a33d4d875c9d9917e860b29fa48f14a91",
       "package": "Cratis.Chronicle.Contracts.Observation.EventStoreSubscriptions",
       "goPackage": "github.com/cratis/chronicle.go/contracts/observation/eventstoresubscriptions"
     },
@@ -133,7 +133,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/projectioneditor"
     },
     "projections.proto": {
-      "sha256": "f2bd2e07097b66f80c7046f91ec479d391d711b9a832f9912c0d55ce62eb3aff",
+      "sha256": "e34e3f3dbba3262ae53ab0a0ab6d465866063b977af664d5cba3082782c1dcfe",
       "package": "Cratis.Chronicle.Contracts.Projections",
       "goPackage": "github.com/cratis/chronicle.go/contracts/projections"
     },
@@ -143,7 +143,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/bcl"
     },
     "readmodelexplorer.proto": {
-      "sha256": "a2a1b6000a564661bf4fcb93d75c2de1e7da6a6aa1d2a15bba5d2d6490f65eac",
+      "sha256": "e15c23b94f370fd244e02df5e46b5005e737733b7f11bce5f9700d8c0b801858",
       "package": "Cratis.Chronicle.Contracts.ReadModelExplorer",
       "goPackage": "github.com/cratis/chronicle.go/contracts/readmodelexplorer"
     },
@@ -173,7 +173,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/seeding"
     },
     "sequences.proto": {
-      "sha256": "99bd11f8ffa9295ebab3ddd0ddcf94a9b5dcfaa79ab4cfbbf4f08530ee24e1d3",
+      "sha256": "994b8d6a0d893767f36bf9e5b41b28605d20e7d3dfc1e66ae9ff706a4baf05c5",
       "package": "Cratis.Chronicle.Contracts.Sequences",
       "goPackage": "github.com/cratis/chronicle.go/contracts/sequences"
     },
