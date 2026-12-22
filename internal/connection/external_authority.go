@@ -19,7 +19,10 @@ import (
 	"time"
 )
 
-const oauthBodyLimit = 1 << 20
+const (
+	oauthBodyLimit       = 1 << 20
+	externalOAuthTimeout = 5 * time.Second
+)
 
 // ValidExternalOAuthURL checks both configured URLs and discovery results before use.
 func ValidExternalOAuthURL(raw string, authority bool) bool {
@@ -35,11 +38,18 @@ func NewExternalOAuth(endpoint, discovery, scope, id, secret string, testTLS *tl
 	if testTLS != nil && testTLS.RootCAs != nil {
 		config.RootCAs = testTLS.RootCAs.Clone()
 	}
-	transport := &http.Transport{TLSClientConfig: config, Proxy: http.ProxyFromEnvironment}
+	// net/http keeps dialing after a request times out or is canceled, so the dial
+	// and handshake need limits of their own to release a stalled connection.
+	transport := &http.Transport{
+		TLSClientConfig:     config,
+		Proxy:               http.ProxyFromEnvironment,
+		DialContext:         (&net.Dialer{Timeout: externalOAuthTimeout}).DialContext,
+		TLSHandshakeTimeout: externalOAuthTimeout,
+	}
 	return &OAuth{
 		client: &http.Client{
 			Transport: transport,
-			Timeout:   5 * time.Second,
+			Timeout:   externalOAuthTimeout,
 			CheckRedirect: func(*http.Request, []*http.Request) error {
 				return http.ErrUseLastResponse
 			},
@@ -153,6 +163,9 @@ func safeAuthorityTLSCause(err error) error {
 	case x509.SystemRootsError:
 		return x509.SystemRootsError{Err: safeAuthorityCause(cause.Err)}
 	default:
+		if timeout, ok := err.(net.Error); ok && timeout.Timeout() {
+			return context.DeadlineExceeded
+		}
 		return errAuthorityTransport
 	}
 }

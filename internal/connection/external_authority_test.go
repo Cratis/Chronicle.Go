@@ -371,12 +371,49 @@ func TestExternalOAuthResponseErrorsAreRedacted(t *testing.T) {
 				}
 			}
 			if tc.name == "malformed" {
-				var rejected *AuthenticationError
-				if !errors.As(errors.Unwrap(err), &rejected) {
-					t.Fatal("the exchange error must retain its invalid-token classification")
+				if _, ok := err.(*AuthenticationError); !ok {
+					t.Fatal("an unusable token must be reported as an authentication error")
 				}
 			}
 		})
+	}
+}
+
+func TestExternalOAuthReleasesStalledHandshakes(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = listener.Close() })
+	released := make(chan struct{})
+	go func() {
+		peer, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer func() { _ = peer.Close() }()
+		// Never answer the handshake; reading ends only when the client lets go.
+		_, _ = io.Copy(io.Discard, peer)
+		close(released)
+	}()
+	source := NewExternalOAuth("https://"+listener.Addr().String(), "", "", "fixture-id", testAuthoritySecret, nil)
+	t.Cleanup(source.Close)
+	transport := source.client.Transport.(*http.Transport)
+	if transport.TLSHandshakeTimeout <= 0 || transport.DialContext == nil {
+		t.Fatal("the transport does not limit dialing and TLS handshakes")
+	}
+	transport.TLSHandshakeTimeout = 50 * time.Millisecond
+
+	_, err = source.Token(t.Context())
+
+	requireRedactedAuthorityError(t, err, listener.Addr().String())
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Error("redaction lost the timeout category")
+	}
+	select {
+	case <-released:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the stalled connection was not released before the client closed")
 	}
 }
 
