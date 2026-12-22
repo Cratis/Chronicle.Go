@@ -19,31 +19,38 @@ import (
 	"github.com/cratis/chronicle.go/metadata"
 )
 
-// Snapshot owns a correlation-grouped projection state and its contributions.
-// The kernel groups correlation globally: A/B/A produces groups A then B, not
-// three contiguous groups. Neither existence nor last-handled progress is present
-// on this wire; an empty object after removal is indistinguishable from a present
-// empty model. Snapshots are not optimistic-concurrency or decision-read evidence.
+// Snapshot owns a correlation-grouped model state and its contributions.
+// Correlations are grouped globally: A/B/A produces groups A then B, not three
+// contiguous groups. Snapshots are not optimistic-concurrency or decision-read evidence.
 type Snapshot[T any] struct {
-	// Instance is the projected state, not a presence-bearing Instance[T].
+	// Instance is the state after the group. When Removed is true it is the zero
+	// value for a typed reader or {} for a raw service read.
 	Instance T
-	// Events contains raw, server-released contributions with their full context.
-	// Event IDs, original content, revisions and alternate generations are absent
-	// from this RPC and are not fabricated. Unknown event types remain raw.
+	// Events contains raw, server-released contributions with their context.
+	// Reducers use source history. Projection snapshots do not carry event IDs,
+	// original content, revisions or alternate generations. Unknown projection
+	// event types remain raw.
 	Events []events.Appended
 	// Occurred is the first contributing event's timestamp, not commit time.
 	Occurred time.Time
 	// CorrelationID belongs to this group, not the response envelope.
 	CorrelationID metadata.CorrelationID
+	// Removed reports that a local reducer left no model after the group.
+	// It is always false for projections because the kernel does not report removal.
+	Removed bool
 }
 
-// GetSnapshots reads correlation-grouped projection history for a nonblank key.
-// Reducers fail with ErrUnsupported before any RPC: kernel 19.29.4 returns an
-// uninformative empty history for every non-projection. Replay fidelity admission
-// also refuses unknown/defaulted/relationship producers. Classified states are
-// released by the kernel with their original subjects from 19.32.2; older or
-// unverified kernels are refused with ErrUnsupported. Success returns a non-nil
-// slice. Any error or cancellation discards all results. No sessions are created.
+// GetSnapshots reads correlation-grouped model history for a nonblank, specific
+// key. Correlations are grouped globally, so the last snapshot can differ from
+// Get for the same key. Use Get for the current state.
+// Reducers fold source history locally and require a local reducer plan.
+// Reducer contributions with protection or unknown generations are refused
+// with ErrUnsupported because not every representation is guaranteed released.
+// Projection replay refuses unknown/defaulted/relationship producers. Classified
+// projection states are released by the kernel with their original subjects from
+// 19.32.2; older or unverified kernels are refused with ErrUnsupported.
+// Success returns a non-nil slice. Any error or cancellation discards all
+// results. No sessions are created.
 func (s *Service) GetSnapshots(ctx context.Context, model Identifier, key Key) ([]Snapshot[json.RawMessage], error) {
 	d, ok := s.catalog.LookupIdentifier(model)
 	if !ok {
@@ -67,6 +74,9 @@ func (s *Service) getSnapshots(ctx context.Context, d Descriptor, key Key) (resu
 	if err = s.validateSnapshotRead(ctx, d, key); err != nil {
 		return nil, err
 	}
+	if kind, _ := d.Observer(); kind == Reducer {
+		return s.reducerSnapshots(ctx, d, key)
+	}
 	response, err := s.explorer.AllSnapshotsForReadModel(ctx, &contracts.AllSnapshotsForReadModelRequest{
 		EventStore: string(s.store), Namespace: string(s.namespace), ReadModel: string(d.Identifier()),
 		ReadModelKey: string(key), EventSequenceId: string(d.EventSequence()), Grouping: "Correlation",
@@ -88,10 +98,38 @@ func (s *Service) validateSnapshotRead(ctx context.Context, d Descriptor, key Ke
 		return invalid("nonblank read-model key required")
 	}
 	kind, _ := d.Observer()
-	if kind != Projection || key == "*" {
-		return fmt.Errorf("%w: projection snapshot with a specific key required", faults.ErrUnsupported)
+	if key != "*" {
+		switch kind {
+		case Reducer:
+			return nil
+		case Projection:
+			return s.validateProjectionReplay(ctx, d)
+		}
 	}
-	return s.validateProjectionReplay(ctx, d)
+	return fmt.Errorf("%w: snapshots require a projection or reducer and a specific key", faults.ErrUnsupported)
+}
+
+func (s *Service) reducerSnapshots(ctx context.Context, d Descriptor, key Key) ([]Snapshot[json.RawMessage], error) {
+	if s.snapshotReader == nil {
+		return nil, fmt.Errorf("%w: local reducer snapshot reader required", faults.ErrUnsupported)
+	}
+	result, err := s.snapshotReader(ctx, d, key)
+	if err != nil {
+		return nil, err
+	}
+	for i := range result {
+		if result[i].Removed {
+			continue
+		}
+		result[i].Instance, err = releasedDocument(ctx, d, result[i].Instance)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if result == nil {
+		result = []Snapshot[json.RawMessage]{}
+	}
+	return result, nil
 }
 
 func (s *Service) decodeSnapshots(ctx context.Context, d Descriptor, snapshots []*contracts.ReadModelSnapshotResponse) ([]Snapshot[json.RawMessage], error) {
@@ -171,16 +209,24 @@ func (r *Reader[T]) GetSnapshots(ctx context.Context, key Key) ([]Snapshot[T], e
 	if err != nil {
 		return nil, err
 	}
+	return decodeSnapshotStates[T](ctx, d, raw)
+}
+
+func decodeSnapshotStates[T any](ctx context.Context, d Descriptor, raw []Snapshot[json.RawMessage]) ([]Snapshot[T], error) {
 	result := make([]Snapshot[T], len(raw))
 	for i, snapshot := range raw {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
+		result[i] = Snapshot[T]{Events: snapshot.Events, Occurred: snapshot.Occurred, CorrelationID: snapshot.CorrelationID, Removed: snapshot.Removed}
+		if snapshot.Removed {
+			continue
+		}
 		value, err := d.Unmarshal(snapshot.Instance)
 		if err != nil {
 			return nil, readFailure(err)
 		}
-		result[i] = Snapshot[T]{Instance: *value.(*T), Events: snapshot.Events, Occurred: snapshot.Occurred, CorrelationID: snapshot.CorrelationID}
+		result[i].Instance = *value.(*T)
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err

@@ -18,8 +18,10 @@ import (
 	contracts "github.com/cratis/chronicle.go/contracts/observation"
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventsequences"
+	"github.com/cratis/chronicle.go/metadata"
 	"github.com/cratis/chronicle.go/readmodels"
 	"github.com/cratis/chronicle.go/reducers"
+	"github.com/google/uuid"
 )
 
 type ReducedAmountChanged struct {
@@ -165,6 +167,43 @@ func TestKernelReducerMaterializationDeletionAndFailedPartition(t *testing.T) {
 	}
 	if err := store.UnregisterReducer(f.ctx, "go-balance"); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestKernelReducerSnapshotsFoldSourceCorrelations(t *testing.T) {
+	f := newKernelFixture(t)
+	// The kernel combines the store and namespace into MongoDB database names.
+	tag := uuid.NewString()[:8]
+	f.storeName = chronicle.StoreName("gosnap-" + tag)
+	registry, model, _ := reducerIntegrationRegistry(t, false)
+	store, err := f.client(registry).EventStore(f.ctx, f.storeName, chronicle.WithNamespace(chronicle.Namespace("snap-"+tag)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.WaitForRegistration(f.ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	a, b := metadata.CorrelationID(uuid.New()), metadata.CorrelationID(uuid.New())
+	appendSuccessfully(t, metadata.WithCorrelation(f.ctx, a), store, "balance", ReducedAmountChanged{-10})
+	appendSuccessfully(t, metadata.WithCorrelation(f.ctx, a), store, "balance", ReducedAmountChanged{8})
+	appendSuccessfully(t, metadata.WithCorrelation(f.ctx, b), store, "balance", ReducedAccountDeleted{})
+	history, err := readmodels.For(store.ReadModels(), model).GetSnapshots(f.ctx, "balance")
+	if err != nil || len(history) != 2 {
+		t.Fatalf("got %d snapshots, want 2: %v", len(history), err)
+	}
+	type summary struct {
+		correlation metadata.CorrelationID
+		state       ReducedBalance
+		removed     bool
+		eventCount  int
+	}
+	want := []summary{{a, ReducedBalance{ID: "balance", Amount: -6}, false, 2}, {b, ReducedBalance{}, true, 1}}
+	for i, snapshot := range history {
+		got := summary{snapshot.CorrelationID, snapshot.Instance, snapshot.Removed, len(snapshot.Events)}
+		if got != want[i] {
+			t.Fatalf("snapshot %d = %+v, want %+v", i, got, want[i])
+		}
 	}
 }
 

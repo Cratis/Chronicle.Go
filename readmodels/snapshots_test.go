@@ -5,6 +5,7 @@ package readmodels_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"strings"
 	"testing"
@@ -120,14 +121,35 @@ func TestSnapshotsRejectLateFailuresAndEnvelopeFailures(t *testing.T) {
 	}
 }
 
-func TestSnapshotsRefuseReducersBeforeRPCAndReturnOwnedEmpty(t *testing.T) {
+func TestSnapshotsRouteReducerKeysWithoutExplorerRPC(t *testing.T) {
 	model := person(t, readmodels.WithObserver(readmodels.Reducer, "reducer"))
 	service, ctx := serviceFixture(t, &modelKernel{}, model.Descriptor())
 	if result, err := service.GetSnapshots(ctx, model.Identifier(), "source"); result != nil || !errors.Is(err, chronicle.ErrUnsupported) {
 		t.Fatal(result, err)
 	}
+	called := false
+	service, ctx = serviceFixture(t, &modelKernel{options: []readmodels.ServiceOption{
+		readmodels.WithReducerSnapshotReader(func(_ context.Context, _ readmodels.Descriptor, key readmodels.Key) ([]readmodels.Snapshot[json.RawMessage], error) {
+			called = true
+			if key != "source" {
+				return nil, errors.New("unexpected local read key")
+			}
+			return nil, nil
+		}),
+	}}, model.Descriptor())
+	for key, want := range map[readmodels.Key]error{" ": chronicle.ErrInvalidConfiguration, "*": chronicle.ErrUnsupported} {
+		if result, err := service.GetSnapshots(ctx, model.Identifier(), key); called || result != nil || !errors.Is(err, want) {
+			t.Fatalf("key %q: local read %t, result %v, err %v; want %v", key, called, result, err, want)
+		}
+	}
+	if result, err := service.GetSnapshots(ctx, model.Identifier(), "source"); !called || result == nil || len(result) != 0 || err != nil {
+		t.Fatalf("expected an empty local result: called %t, result %v, err %v", called, result, err)
+	}
+}
+
+func TestProjectionSnapshotsReturnOwnedEmpty(t *testing.T) {
 	projection := person(t, readmodels.WithObserver(readmodels.Projection, "projection"))
-	service, ctx = serviceFixture(t, &modelKernel{options: []readmodels.ServiceOption{readmodels.WithProjectionReplayValidator(allowReplay)}, snapshots: func(context.Context, *contracts.AllSnapshotsForReadModelRequest) (*contracts.QueryResult_IEnumerable_ReadModelSnapshotResponse, error) {
+	service, ctx := serviceFixture(t, &modelKernel{options: []readmodels.ServiceOption{readmodels.WithProjectionReplayValidator(allowReplay)}, snapshots: func(context.Context, *contracts.AllSnapshotsForReadModelRequest) (*contracts.QueryResult_IEnumerable_ReadModelSnapshotResponse, error) {
 		return &contracts.QueryResult_IEnumerable_ReadModelSnapshotResponse{IsAuthorized: true}, nil
 	}}, projection.Descriptor())
 	result, err := service.GetSnapshots(ctx, projection.Identifier(), "absent")
