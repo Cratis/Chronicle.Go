@@ -129,6 +129,11 @@ does not say what became of the request: the job carries it out when the
 observer can serve it, so observe the failed partitions or the observer state
 for the effect.
 
+`RetryPartition` also reaches a partition the kernel quarantined because it ran
+out of automatic retries, so fix the cause before you call it. The spent retry
+budget is kept: another failure quarantines the partition again. Clear the
+quarantine instead when you want the automatic retries back.
+
 Supply the observer's declared source sequence for replay and recovery. Go does
 not use C# reactor replay's empty-sequence inference. An invalid replay job ID is
 an error, not C#'s `JobId.NotSet` fallback.
