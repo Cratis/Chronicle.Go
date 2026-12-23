@@ -24,10 +24,16 @@ type propertyDefault struct {
 }
 
 // WithPropertyDefault proposes a non-null default when property is added to an
-// already registered generation. Use dot-separated Go field names, as with
-// migrations. Multiple properties can be declared, each once. The exact field
-// type is encoded at declaration; do not mutate value before registration returns.
-// Defaults are transmitted as plaintext, so protected properties cannot use them.
+// already registered generation. Enable chronicle.WithEventTypeGenerationValidation(true)
+// on the client to register these defaults.
+//
+// Use dot-separated Go field names, including the embedding field for a promoted
+// field (for example, Base.Name). If the parent is also new in the same registration,
+// declare the default for the parent; the kernel ignores the nested default.
+// Multiple properties can be declared, each once. Pass the exact field type,
+// including a typed value for a named type and a non-nil pointer for a pointer
+// field. Do not mutate value before registration returns. Defaults are transmitted
+// as plaintext, so protected properties cannot use them.
 func WithPropertyDefault(property string, value any) TypeOption {
 	return func(c *typeConfig) {
 		c.propertyDefaults = append(c.propertyDefaults, propertyDefaultOption{property, value})

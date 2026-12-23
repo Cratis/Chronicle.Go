@@ -65,6 +65,7 @@ type clientConfig struct {
 	grpcStatsHandler                                stats.Handler
 	grpcStatsHandlerSet                             bool
 	borrowed                                        grpc.ClientConnInterface
+	borrowedSubstitute                              bool
 	tlsSet, tokenSet, borrowedSet, uriSet           bool
 	validateEventTypes                              bool
 	concurrency                                     eventsequences.ConcurrencyPolicy
@@ -198,13 +199,13 @@ func WithSkipCompatibilityCheck() ClientOption {
 // OAuth authority), WithTokenSource, or WithNoAuthentication. Use the latter when
 // the channel already handles authentication. Client lifecycle checks still apply.
 func WithGRPCConnection(conn *grpc.ClientConn) ClientOption {
-	return func(c *clientConfig) { c.borrowed, c.borrowedSet = conn, true }
+	return func(c *clientConfig) { c.borrowed, c.borrowedSet, c.borrowedSubstitute = conn, true, false }
 }
 
-// BorrowConnection is the module-private option seam used by chronicletest.
-// clientConfig is private; external callers still use WithGRPCConnection.
+// BorrowConnection is the module-private seam for chronicletest's in-memory
+// transport. It does not claim to implement kernel schema evolution.
 func (c *clientConfig) BorrowConnection(transport clientoptions.BorrowedTransport) {
-	c.borrowed, c.borrowedSet = transport.Connection, true
+	c.borrowed, c.borrowedSet, c.borrowedSubstitute = transport.Connection, true, true
 }
 
 // WithEventTypeGenerationValidation enables kernel schema and migration-chain

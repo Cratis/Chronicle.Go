@@ -27,16 +27,44 @@ type quoteTerms struct {
 	Currency    string `json:"class./~currency"`
 }
 type quoteIssued struct {
-	Terms    *quoteTerms
-	Status   quoteStatus
-	Amount   quoteAmount
-	At       time.Time
-	QuoteID  uuid.UUID
-	Labels   []string
-	Factors  map[string]int
-	Currency string
+	Terms        *quoteTerms
+	BillingTerms *quoteTerms
+	Amount       quoteAmount
+	At           time.Time
+	QuoteID      uuid.UUID
+	Labels       []string
+	Factors      map[string]int
+	Currency     string
 }
-type quoteIssuedPreviously struct{ Currency string }
+type quoteTermsPreviously struct{ PaymentDays int }
+type quoteIssuedPreviously struct {
+	BillingTerms *quoteTermsPreviously
+	Currency     string
+}
+type quoteStatusChanged struct{ Status quoteStatus }
+
+func TestEventPropertyDefaultsRequireGenerationValidation(t *testing.T) {
+	const value = "default-must-not-appear-in-errors"
+	registry := chronicle.NewRegistry()
+	current, err := chronicle.RegisterEvent[quoteIssued](registry, events.WithID("quote-issued"), events.WithGeneration(2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := chronicle.RegisterEventGeneration[quoteIssuedPreviously](registry, current, 1, events.WithPropertyDefault("Currency", value)); err != nil {
+		t.Fatal(err)
+	}
+	requests := make(chan struct{}, 1)
+	client, _ := testClient(t, &fakeKernel{register: func(*eventtypes.RegisterEventTypesRequest) { requests <- struct{}{} }}, chronicle.WithRegistry(registry))
+	_, err = client.EventStore(testContext(t), "property-defaults")
+	if !errors.Is(err, chronicle.ErrInvalidConfiguration) || !strings.Contains(err.Error(), "quote-issued") || strings.Contains(err.Error(), value) {
+		t.Errorf("expected an identifying configuration error with no default value, got %v", err)
+	}
+	select {
+	case <-requests:
+		t.Fatal("event type registration RPC reached the kernel with validation disabled")
+	default:
+	}
+}
 
 func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 	codecs, err := serialization.NewCodecs(serialization.Enum(serialization.EnumMember[quoteStatus]{Name: "Issued", Value: 2}))
@@ -44,7 +72,8 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 		t.Fatal(err)
 	}
 	value := quoteIssued{
-		Terms: &quoteTerms{PaymentDays: 30, Currency: "NOK"}, Status: 2, Amount: 12.5,
+		Terms:        &quoteTerms{PaymentDays: 30, Currency: "NOK"},
+		BillingTerms: &quoteTerms{PaymentDays: 45, Currency: "SEK"}, Amount: 12.5,
 		At: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC), QuoteID: uuid.MustParse("8d3c2284-c6f7-4225-a2bf-e738e2afba98"),
 		Labels: []string{"new", "online"}, Factors: map[string]int{"z": 2, "a": 1}, Currency: "NOK",
 	}
@@ -53,8 +82,7 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 		value                   any
 	}{
 		{"Terms", "/properties/terms", `{"paymentDays":30,"class./~currency":"NOK"}`, value.Terms},
-		{"Terms.Currency", "/properties/terms/properties/class.~1~0currency", `"NOK"`, value.Terms.Currency},
-		{"Status", "/properties/status", `2`, value.Status},
+		{"BillingTerms.Currency", "/properties/billingTerms/properties/class.~1~0currency", `"SEK"`, value.BillingTerms.Currency},
 		{"Amount", "/properties/amount", `12.5`, value.Amount},
 		{"At", "/properties/at", `"2026-01-02T03:04:05Z"`, value.At},
 		{"QuoteID", "/properties/quoteID", `"8d3c2284-c6f7-4225-a2bf-e738e2afba98"`, value.QuoteID},
@@ -65,7 +93,9 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 	register := func(withDefaults bool) *eventtypes.RegisterEventTypesRequest {
 		t.Helper()
 		registry := chronicle.NewRegistry()
-		options := []events.TypeOption{events.WithGeneration(2), events.WithCodecs(codecs)}
+		options := []events.TypeOption{events.WithGeneration(2)}
+		// Declared enum profiles cannot be used in migrations.
+		statusOptions := []events.TypeOption{events.WithCodecs(codecs)}
 		var previous []events.TypeOption
 		terms := *value.Terms
 		if withDefaults {
@@ -77,18 +107,29 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 				options = append(options, events.WithPropertyDefault(c.property, input))
 			}
 			previous = append(previous, events.WithPropertyDefault("Currency", "SEK"))
+			statusOptions = append(statusOptions, events.WithPropertyDefault("Status", quoteStatus(2)))
 		}
 		current, err := chronicle.RegisterEvent[quoteIssued](registry, options...)
 		if err != nil {
 			t.Fatal(err)
 		}
 		terms.Currency = "changed after declaration"
-		if _, err := chronicle.RegisterEventGeneration[quoteIssuedPreviously](registry, current, 1, previous...); err != nil {
+		prior, err := chronicle.RegisterEventGeneration[quoteIssuedPreviously](registry, current, 1, previous...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := chronicle.RegisterEventMigration(registry, current, prior, events.Migration[quoteIssued, quoteIssuedPreviously]{
+			Upcast:   func(*events.MigrationBuilder[quoteIssued, quoteIssuedPreviously]) {},
+			Downcast: func(*events.MigrationBuilder[quoteIssuedPreviously, quoteIssued]) {},
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := chronicle.RegisterEvent[quoteStatusChanged](registry, statusOptions...); err != nil {
 			t.Fatal(err)
 		}
 		requests := make(chan *eventtypes.RegisterEventTypesRequest, 1)
 		client, _ := testClient(t, &fakeKernel{register: func(request *eventtypes.RegisterEventTypesRequest) { requests <- request }},
-			chronicle.WithRegistry(registry), chronicle.WithNamingPolicy(serialization.CamelCase))
+			chronicle.WithRegistry(registry), chronicle.WithNamingPolicy(serialization.CamelCase), chronicle.WithEventTypeGenerationValidation(true))
 		ctx := testContext(t)
 		if _, err := client.EventStore(ctx, "property-defaults"); err != nil {
 			t.Fatal(err)
@@ -126,8 +167,13 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 			}
 		})
 	}
-	for _, generation := range wire.Generations {
-		generation.PropertyDefaults = nil
+	if got := first.Types[1].Generations[0].PropertyDefaults; !maps.Equal(got, map[string]string{"/properties/status": `2`}) {
+		t.Fatalf("enum defaults: %v", got)
+	}
+	for _, registration := range first.Types {
+		for _, generation := range registration.Generations {
+			generation.PropertyDefaults = nil
+		}
 	}
 	if !proto.Equal(first, plain) {
 		t.Fatal("registration changed beyond the declared generation defaults")

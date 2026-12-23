@@ -8,6 +8,7 @@ package integration_test
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
 	"testing"
 
 	chronicle "github.com/cratis/chronicle.go"
@@ -49,16 +50,13 @@ func verifyPurchasePropertyDefault[T any, V comparable](f *kernelFixture, proper
 	validation := chronicle.WithEventTypeGenerationValidation(true)
 	before := f.client(integrationRegistry[purchaseRecorded](f.t, events.WithID(id)), validation)
 	store, err := before.EventStore(f.ctx, f.storeName)
-	if err != nil {
-		f.t.Fatal(err)
-	}
+	requirePropertyDefaultRegistration(f.t, "initial registration", err)
 	appendSuccessfully(f.t, f.ctx, store, source, purchaseRecorded{Number: number})
 	for _, stage := range []string{"initial evolution", "repeat registration"} {
 		registry := integrationRegistry[T](f.t, events.WithID(id), events.WithPropertyDefault(property, value))
 		client := f.client(registry, validation)
-		if _, err := client.EventStore(f.ctx, f.storeName); err != nil {
-			f.t.Fatalf("%s: %v", stage, err)
-		}
+		_, err := client.EventStore(f.ctx, f.storeName)
+		requirePropertyDefaultRegistration(f.t, stage, err)
 	}
 	history := f.read(source)
 	if len(history) != 1 || history[0].GetContext().GetEventType().GetGeneration() != 1 {
@@ -72,6 +70,18 @@ func verifyPurchasePropertyDefault[T any, V comparable](f *kernelFixture, proper
 	if err := json.Unmarshal(content[property], &got); err != nil || got != value || string(content["Number"]) != `"`+number+`"` {
 		f.t.Fatalf("historical event did not keep its number and gain %s = %v: %s (%v)", property, value, history[0].Content, err)
 	}
+}
+
+func requirePropertyDefaultRegistration(t *testing.T, stage string, err error) {
+	t.Helper()
+	if err == nil {
+		return
+	}
+	var envelope *chronicle.EnvelopeError
+	if errors.As(err, &envelope) {
+		t.Logf("kernel exceptions: %v; validation: %v", envelope.ExceptionMessages, envelope.ValidationResults)
+	}
+	t.Fatalf("%s: %v", stage, err)
 }
 
 func requireRecordedFractionDefaults(f *kernelFixture) {

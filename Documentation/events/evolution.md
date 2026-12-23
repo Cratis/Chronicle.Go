@@ -101,12 +101,14 @@ or object field nullable (for example, `*string`, `*[]Item`, or `*Details`), or
 supply a default with `events.WithPropertyDefault`. For changes that are not
 additive, use a new generation. `omitempty` alone does not make a schema nullable.
 
-Declared defaults require Chronicle 19.268.1 or later and
-`chronicle.WithEventTypeGenerationValidation(true)` on the client. Fractions
-such as `0.1` require `<KERNEL_WITH_7075>` or later ([Chronicle#7075](https://github.com/Cratis/Chronicle/issues/7075)).
-The kernel records the default for the added property, reads earlier events
-with it, and refuses a later change to it. A declaration does not fill in fields
-when the SDK encodes a new append.
+Declared defaults require Chronicle 19.268.1 or later. The client refuses to
+register events with declared defaults unless you enable
+`chronicle.WithEventTypeGenerationValidation(true)`. Fractions such as `0.1`
+require `<KERNEL_WITH_7075>` or later ([Chronicle#7075](https://github.com/Cratis/Chronicle/issues/7075)).
+When the kernel accepts the addition, it records the default, reads earlier
+events with it, and refuses a later change to it. The MongoDB backend in
+19.268.1 rejects this update for Go schemas; see [parity](../parity.md#event-evolution).
+A declaration does not fill in fields when the SDK encodes a new append.
 
 ```go
 type PurchaseRecorded struct {
@@ -123,8 +125,12 @@ if err != nil {
 ```
 
 See the [compiled example](../../events/property_defaults_example_test.go).
-Use Go field names (such as `Terms.Currency` for nested object fields), not JSON
-names, and pass a non-null value of the field's type. A default travels as plain
+Use Go field names, not JSON names. For nested fields use a path such as
+`Terms.Currency`. If `Terms` is also new in the same registration, declare the
+default for `Terms` instead; the kernel ignores the nested default. For a
+promoted field, include the embedding field (`Base.Name`), unlike migration
+paths. Pass a non-null value of the exact field type: use a typed value for a
+named type and a non-nil pointer for a pointer field. A default travels as plain
 JSON metadata; do not use it for personal data, encryption-protected values,
 or objects or collections containing protected members. Use the same option
 with `RegisterEventGeneration` to address a historical generation.

@@ -161,11 +161,9 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		registrations[ref.ID] = registration
 		request.Types = append(request.Types, registration)
 	}
-	for _, descriptor := range descriptors {
-		registration := registrations[descriptor.Ref().ID]
-		registration.Generations = append(registration.Generations, &eventtypes.EventTypeGenerationDefinition{
-			Generation: uint32(descriptor.Ref().Generation), Schema: descriptor.Schema(), PropertyDefaults: descriptor.PropertyDefaults(),
-		})
+	allowDefaults := !request.DisableValidation || s.client.config.borrowedSubstitute
+	if err := addEventTypeGenerations(registrations, descriptors, allowDefaults); err != nil {
+		return err
 	}
 	for _, registration := range request.Types {
 		slices.SortFunc(registration.Generations, func(a, b *eventtypes.EventTypeGenerationDefinition) int {
@@ -184,6 +182,21 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		return err
 	}
 	return wire.CheckEnvelope(result)
+}
+
+func addEventTypeGenerations(registrations map[events.TypeID]*eventtypes.EventTypeRegistration, descriptors []events.Descriptor, allowDefaults bool) error {
+	for _, descriptor := range descriptors {
+		ref := descriptor.Ref()
+		defaults := descriptor.PropertyDefaults()
+		if len(defaults) != 0 && !allowDefaults {
+			return fmt.Errorf("%w: event %q generation %d declares property defaults; enable WithEventTypeGenerationValidation(true)", ErrInvalidConfiguration, ref.ID, ref.Generation)
+		}
+		registration := registrations[ref.ID]
+		registration.Generations = append(registration.Generations, &eventtypes.EventTypeGenerationDefinition{
+			Generation: uint32(ref.Generation), Schema: descriptor.Schema(), PropertyDefaults: defaults,
+		})
+	}
+	return nil
 }
 
 func registrationVisibility(visibility events.Visibility) eventtypes.EventTypeVisibility {
