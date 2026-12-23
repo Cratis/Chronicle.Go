@@ -15,6 +15,7 @@ import (
 	"github.com/cratis/chronicle.go/internal/faults"
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/wire"
+	"google.golang.org/grpc"
 )
 
 // Collection owns present instances and the number of events reported by the
@@ -105,9 +106,12 @@ func (s *Service) getAll(ctx context.Context, d Descriptor, count *events.Count)
 }
 
 func (s *Service) readCollection(ctx context.Context, d Descriptor, count events.Count) (Collection[json.RawMessage], error) {
-	response, err := s.client.GetAllInstances(ctx, &contracts.GetAllInstancesRequest{
+	request := &contracts.GetAllInstancesRequest{
 		EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()),
 		EventSequenceId: string(d.EventSequence()), EventCount: uint64(count),
+	}
+	response, err := retryRead(ctx, s.conn, true, func(options ...grpc.CallOption) (*contracts.GetAllInstancesResponse, error) {
+		return s.client.GetAllInstances(ctx, request, options...)
 	})
 	if err != nil {
 		return Collection[json.RawMessage]{}, wire.RPCError(err)
