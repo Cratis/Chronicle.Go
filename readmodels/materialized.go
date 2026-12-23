@@ -148,7 +148,7 @@ func (m *MaterializedService) GetInstances(ctx context.Context, model Identifier
 	}
 	p := calculatePaging(window)
 	request := &contracts.GetInstancesRequest{EventStore: string(m.service.store), Namespace: string(m.service.namespace), ReadModel: string(model), Page: p.page, PageSize: p.size}
-	response, err := retryRead(ctx, true, func(options ...grpc.CallOption) (*contracts.GetInstancesResponse, error) {
+	response, err := retryRead(ctx, m.service.conn, true, func(options ...grpc.CallOption) (*contracts.GetInstancesResponse, error) {
 		return m.service.materialized.GetInstances(ctx, request, options...)
 	})
 	if err != nil {

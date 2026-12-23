@@ -15,6 +15,7 @@ import (
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/outgoing"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/connectivity"
 )
 
 func joinClose(err, closeError error) error { return errors.Join(err, closeError) }
@@ -82,6 +83,23 @@ func (t *clientTransport) OutgoingConfiguration() outgoing.Config { return t.cli
 
 func (t *clientTransport) AppendOriginResolver() eventsequences.AppendOriginResolver {
 	return t.client.config.appendOriginResolver
+}
+
+// ReadRetryState lets a read wait for admission changes without holding an RPC
+// lease. A generation change can be a reconnect, not a client shutdown.
+func (t *clientTransport) ReadRetryState() (changed <-chan struct{}, stopped bool) {
+	c := t.client
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.closed {
+		return c.changed, true
+	}
+	raw := c.config.borrowed
+	if c.current != nil {
+		raw = c.current.raw
+	}
+	conn, ok := raw.(*grpc.ClientConn)
+	return c.changed, ok && conn.GetState() == connectivity.Shutdown
 }
 
 // KernelCapabilities reports the fixes known to be present in the kernel of the

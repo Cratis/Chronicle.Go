@@ -110,7 +110,7 @@ func (s *Service) readCollection(ctx context.Context, d Descriptor, count events
 		EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()),
 		EventSequenceId: string(d.EventSequence()), EventCount: uint64(count),
 	}
-	response, err := retryRead(ctx, true, func(options ...grpc.CallOption) (*contracts.GetAllInstancesResponse, error) {
+	response, err := retryRead(ctx, s.conn, true, func(options ...grpc.CallOption) (*contracts.GetAllInstancesResponse, error) {
 		return s.client.GetAllInstances(ctx, request, options...)
 	})
 	if err != nil {

@@ -12,6 +12,7 @@ import (
 	"github.com/cratis/chronicle.go/internal/faults"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/connectivity"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
@@ -23,24 +24,35 @@ const (
 
 // retryRead is only for allowlisted, session-free unary reads. Each invocation
 // acquires its own transport lease; no lease is held during backoff.
-func retryRead[T any](ctx context.Context, allowed bool, call func(...grpc.CallOption) (T, error)) (T, error) {
+func retryRead[T any](ctx context.Context, conn grpc.ClientConnInterface, allowed bool, call func(...grpc.CallOption) (T, error)) (T, error) {
 	if !allowed {
 		return call()
 	}
+	return retryUnavailable(ctx, conn, rand.Float64, call)
+}
+
+func retryUnavailable[T any](ctx context.Context, conn grpc.ClientConnInterface, jitter func() float64, call func(...grpc.CallOption) (T, error)) (T, error) {
 	backoff, remaining := time.Second, readWaitBudget
+	var lastUnavailable error
 	for attempt := 1; ; attempt++ {
 		var trailer metadata.MD
 		response, err := call(grpc.Trailer(&trailer))
 		if attempt == readAttempts || !retryableReadFailure(err) {
+			return response, readRetryTerminalError(err, lastUnavailable)
+		}
+		base, factor := readBackoff(backoff, trailer, jitter())
+		delay, fits := boundedReadDelay(ctx, base, remaining, factor)
+		if !fits {
 			return response, err
 		}
-		delay := readRetryDelay(backoff, trailer)
-		if delay > remaining || reachesDeadline(ctx, delay) {
+		stopped := waitForReadRetry(ctx, conn, delay)
+		if ctxErr := readRetryContextError(ctx); ctxErr != nil {
+			return response, status.FromContextError(ctxErr).Err()
+		}
+		if stopped {
 			return response, err
 		}
-		if err := waitForReadRetry(ctx, delay); err != nil {
-			return response, status.FromContextError(err).Err()
-		}
+		lastUnavailable = err
 		remaining -= delay
 		backoff = min(backoff+backoff/2, readWaitBudget)
 	}
@@ -53,20 +65,36 @@ func retryableReadFailure(err error) bool {
 	return status.Code(err) == codes.Unavailable && !errors.As(err, &beforeDispatch)
 }
 
-func reachesDeadline(ctx context.Context, delay time.Duration) bool {
-	deadline, bounded := ctx.Deadline()
-	return bounded && delay >= time.Until(deadline)
+func readRetryTerminalError(err, lastUnavailable error) error {
+	if lastUnavailable != nil && errors.Is(err, faults.ErrClosed) {
+		return lastUnavailable // Close can race with admission.
+	}
+	return err
 }
 
-func readRetryDelay(backoff time.Duration, trailer metadata.MD) time.Duration {
+func boundedReadDelay(ctx context.Context, base, remaining time.Duration, factor float64) (time.Duration, bool) {
+	if base > remaining {
+		return 0, false
+	}
+	if deadline, bounded := ctx.Deadline(); bounded {
+		left := time.Until(deadline)
+		if base >= left {
+			return 0, false
+		}
+		remaining = min(remaining, left)
+	}
+	return min(time.Duration(float64(base)*factor), remaining), true
+}
+
+func readBackoff(backoff time.Duration, trailer metadata.MD, jitter float64) (time.Duration, float64) {
 	after := -time.Second
 	for _, value := range trailer.Get("retry-after") {
 		after = max(after, retryAfter(value))
 	}
 	if after >= 0 {
-		return after + time.Duration(float64(after)*0.2*rand.Float64())
+		return after, 1 + 0.2*jitter
 	}
-	return time.Duration(float64(backoff) * (0.8 + 0.4*rand.Float64()))
+	return backoff, 0.8 + 0.4*jitter
 }
 
 func retryAfter(value string) time.Duration {
@@ -87,12 +115,45 @@ func retryAfter(value string) time.Duration {
 	return seconds * time.Second
 }
 
-func waitForReadRetry(ctx context.Context, delay time.Duration) error {
+func readRetryContextError(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	// A capped timer can fire at the deadline before the context's own timer.
+	if deadline, bounded := ctx.Deadline(); bounded && !time.Now().Before(deadline) {
+		return context.DeadlineExceeded
+	}
+	return nil
+}
+
+func waitForReadRetry(ctx context.Context, conn grpc.ClientConnInterface, delay time.Duration) (stopped bool) {
 	timer := time.NewTimer(delay)
 	defer timer.Stop()
-	select {
-	case <-timer.C:
-	case <-ctx.Done():
+	for {
+		changed, stopped := readRetryState(conn)
+		if stopped {
+			return true
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-changed:
+		case <-timer.C:
+			_, stopped := readRetryState(conn)
+			return stopped
+		}
 	}
-	return ctx.Err()
+}
+
+func readRetryState(conn grpc.ClientConnInterface) (<-chan struct{}, bool) {
+	switch conn := conn.(type) {
+	case interface {
+		ReadRetryState() (<-chan struct{}, bool)
+	}:
+		return conn.ReadRetryState()
+	case *grpc.ClientConn:
+		return nil, conn.GetState() == connectivity.Shutdown
+	default:
+		return nil, false
+	}
 }

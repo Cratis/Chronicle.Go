@@ -198,7 +198,7 @@ func (s *Service) releasePassiveValue(ctx context.Context, d Descriptor, value j
 func (s *Service) getInstance(ctx context.Context, d Descriptor, key Key, session string) (Instance[json.RawMessage], error) {
 	request := &contracts.GetInstanceByKeyRequest{EventStore: string(s.store), Namespace: string(s.namespace), ReadModelIdentifier: string(d.Identifier()), EventSequenceId: string(d.EventSequence()), ReadModelKey: string(key), SessionId: session}
 	// A session read can hydrate state, unlike a session-free read.
-	response, err := retryRead(ctx, session == "", func(options ...grpc.CallOption) (*contracts.GetInstanceByKeyResponse, error) {
+	response, err := retryRead(ctx, s.conn, session == "", func(options ...grpc.CallOption) (*contracts.GetInstanceByKeyResponse, error) {
 		return s.client.GetInstanceByKey(ctx, request, options...)
 	})
 	if err != nil {

@@ -49,7 +49,7 @@ For raw reads, call `store.ReadModels().Get(ctx, model.Identifier(), key)`. It r
 
 Reads require a declaration in the service catalog. A typed reader also requires the exact declaration retained from registration, not a separately constructed equivalent. Unknown/foreign declarations return `ErrNotRegistered`. Materialized reads are eventually consistent; neither `LastHandled` nor a session is a concurrency-protection token.
 
-The Go client retries gRPC `Unavailable` for session-free reads by key, `GetAll` collection reads, and one-shot materialized windows. It makes at most five attempts, honoring a valid `retry-after` trailer or using jittered backoff. The waits total at most ten seconds, and the client returns the last `Unavailable` without waiting if the next delay would reach the caller's deadline or exceed the wait budget. Cancellation interrupts the wait. Session reads, streams, and writes are not retried by this policy.
+The Go client retries gRPC `Unavailable` for session-free reads by key, `GetAll` collection reads, and one-shot materialized windows. It makes at most five attempts, honoring a valid `retry-after` trailer or using jittered backoff. Retry waits add at most ten seconds: an unreachable server can also return `Unavailable`, so a read can spend up to about ten seconds waiting between attempts before it fails. If the next delay before jitter would reach the caller's deadline or exceed the wait budget, the client returns the last `Unavailable` without waiting. Otherwise it caps the jittered wait to the time left. Caller cancellation interrupts the wait; closing or shutting down the Chronicle client interrupts it and preserves the last `Unavailable`. Session reads, streams, and writes are not retried.
 
 ## Registration reference
 

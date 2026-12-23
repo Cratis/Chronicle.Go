@@ -20,7 +20,7 @@ func TestAppendDoesNotRetryUnavailable(t *testing.T) {
 	sequence, calls := sequenceFixture(t, map[string]rpcHandler{"Append": func(context.Context, any) (any, error) {
 		return nil, status.Error(codes.Unavailable, "append reply lost")
 	}})
-	result, err := sequence.Append(testContext(t), "A", opened{})
+	result, err := sequence.Append(testContext(t), "A", opened{}, eventsequences.WithScope(eventsequences.Scope{Expectation: eventsequences.NoCheck()}))
 	if calls.Load() != 1 || result.Disposition != eventsequences.Unknown || status.Code(err) != codes.Unavailable {
 		t.Fatalf("calls=%d disposition=%v error=%v", calls.Load(), result.Disposition, err)
 	}

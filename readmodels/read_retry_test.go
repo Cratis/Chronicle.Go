@@ -15,6 +15,7 @@ import (
 	"github.com/cratis/chronicle.go/readmodels"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
@@ -39,7 +40,12 @@ func withRetryAfter(value string, opts []grpc.CallOption) {
 	}
 }
 
-func retryReader(t *testing.T, conn retryTransport) *readmodels.Reader[Person] {
+func retryReader(t *testing.T, call retryTransport) *readmodels.Reader[Person] {
+	t.Helper()
+	return retryReaderOnConnection(t, call)
+}
+
+func retryReaderOnConnection(t *testing.T, conn grpc.ClientConnInterface) *readmodels.Reader[Person] {
 	t.Helper()
 	model := watchedPerson(t)
 	catalog, err := readmodels.NewCatalog(model.Descriptor())
@@ -189,6 +195,34 @@ func TestReadModelCancellationWhileWaiting(t *testing.T) {
 		err := <-done
 		if !errors.Is(err, context.Canceled) || status.Code(err) != codes.Canceled || attempts != 1 || time.Since(start) != 0 {
 			t.Fatalf("attempts = %d, elapsed = %v, error = %v", attempts, time.Since(start), err)
+		}
+	})
+}
+
+func TestReadDoesNotRetryOnClosedGRPCConnection(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		unavailable := status.Error(codes.Unavailable, "read not ready")
+		attempts := 0
+		conn, err := grpc.NewClient("passthrough:///memory", grpc.WithTransportCredentials(insecure.NewCredentials()),
+			grpc.WithUnaryInterceptor(func(context.Context, string, any, any, *grpc.ClientConn, grpc.UnaryInvoker, ...grpc.CallOption) error {
+				attempts++
+				return unavailable
+			}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		reader := retryReaderOnConnection(t, conn)
+		done := make(chan error, 1)
+		go func() {
+			_, err := reader.Get(t.Context(), "person")
+			done <- err
+		}()
+		synctest.Wait()
+		if err := conn.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if err := <-done; !errors.Is(err, unavailable) || status.Code(err) != codes.Unavailable || attempts != 1 {
+			t.Fatalf("attempts = %d, error = %v", attempts, err)
 		}
 	})
 }
