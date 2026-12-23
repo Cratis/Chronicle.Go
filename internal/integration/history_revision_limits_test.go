@@ -116,10 +116,16 @@ func TestKernelProtectedRevisionIsProtectedWithOriginalSubject(t *testing.T) {
 	}
 	assertRevisionRequestsProtected()
 	history, err = store.EventLog().ReadSource(f.ctx, source, eventsequences.SourceFilter{})
-	if err != nil || len(history) != 1 || len(history[0].Revisions) != 1 {
+	if err != nil || len(history) != 1 {
 		t.Fatalf("history after erasure: %+v %v", history, err)
 	}
-	for _, content := range [][]byte{history[0].Content, history[0].OriginalContent, history[0].Revisions[0].Content} {
+	// Chronicle 19.269.0 and later withhold the revision history of an erased
+	// event; earlier kernels return it with the personal values shredded.
+	contents := [][]byte{history[0].Content, history[0].OriginalContent}
+	for _, revision := range history[0].Revisions {
+		contents = append(contents, revision.Content)
+	}
+	for _, content := range contents {
 		if strings.Contains(string(content), "synthetic-revision-pii") || strings.Contains(string(content), "synthetic-original-pii") {
 			t.Fatalf("erased subject's PII survives in history: %s", content)
 		}
