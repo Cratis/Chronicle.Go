@@ -96,6 +96,12 @@ registered generation, and both JSON transformations for every link. No empty
 placeholder schema replaces a historical codec. Kernel validation also protects
 persisted schemas from incompatible same-generation changes.
 
+Go does not send defaults for fields added in place to a registered generation.
+Where the kernel supports in-place additions, a new string, list, or object
+field must be nullable in its schema (for example, use `*string`, `*[]Item`, or
+`*Details`). Otherwise, use a new generation. `omitempty` alone does not make
+its schema nullable.
+
 Validation remains disabled by default for C# compatibility. That permits a
 current generation above one without a chain, but does not excuse malformed
 migration declarations. Enable validation for upgrades; disabling it can overwrite
@@ -110,6 +116,13 @@ go run ./examples/evolution
 It prints `customer-registered: 1 -> 2 (upcast and downcast)` without connecting.
 The integration suite exercises registration, historical backfill, upcast,
 downcast, and observers subscribed to each generation against the kernel.
+The [two-generation C# capture](../../serialization/testdata/evolution-witness/README.md)
+records the 19.268.1 client's event registration and both payloads. The unit
+test compares the outgoing registration and pins the missing in-place default
+metadata as a known difference. The Go kernel test replays the captured request
+with generation validation enabled in both registration orders, reads both
+representations of each write, checks historical reactor delivery, and checks
+that replay rebuilds the same projection. It does not run a C# consumer.
 
 ## Decode reads and observe historical shapes
 

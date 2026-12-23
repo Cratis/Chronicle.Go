@@ -38,7 +38,7 @@ import (
 )
 
 const (
-	restartAddress   = "localhost:35000"
+	restartAddress   = "localhost:15000"
 	restartEndpoint  = "chronicle://" + restartAddress
 	restartHealthURL = "https://" + restartAddress + "/health"
 	restartMarker    = "disposable-service-v1"
@@ -111,7 +111,7 @@ func TestKernelRestartFixtureGuard(t *testing.T) {
 		{name: "self-hosted runner", key: "RUNNER_ENVIRONMENT", value: "self-hosted"},
 		{name: "missing marker", key: "CHRONICLE_RESTART_FIXTURE"},
 		{name: "missing endpoint", key: "CHRONICLE_INTEGRATION_CONNECTION_STRING"},
-		{name: "endpoint alias", key: "CHRONICLE_INTEGRATION_CONNECTION_STRING", value: "chronicle://127.0.0.1:35000"},
+		{name: "endpoint alias", key: "CHRONICLE_INTEGRATION_CONNECTION_STRING", value: "chronicle://127.0.0.1:15000"},
 		{name: "endpoint options", key: "CHRONICLE_INTEGRATION_CONNECTION_STRING", value: restartEndpoint + "?disableTls=true"},
 		{name: "missing container", key: "CHRONICLE_RESTART_SERVICE_ID"},
 		{name: "short container", key: "CHRONICLE_RESTART_SERVICE_ID", value: id[:12]},
