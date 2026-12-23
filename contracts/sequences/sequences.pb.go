@@ -3890,6 +3890,7 @@ type AppendedEventResponse struct {
 	GenerationalContent []*KeyValuePair_Int32_String `protobuf:"bytes,6,rep,name=GenerationalContent,proto3" json:"GenerationalContent,omitempty"`
 	RevisedGeneration   uint32                       `protobuf:"varint,7,opt,name=RevisedGeneration,proto3" json:"RevisedGeneration,omitempty"`
 	ErasedProperties    []string                     `protobuf:"bytes,8,rep,name=ErasedProperties,proto3" json:"ErasedProperties,omitempty"`
+	HistoryWithheld     bool                         `protobuf:"varint,9,opt,name=HistoryWithheld,proto3" json:"HistoryWithheld,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -3978,6 +3979,13 @@ func (x *AppendedEventResponse) GetErasedProperties() []string {
 		return x.ErasedProperties
 	}
 	return nil
+}
+
+func (x *AppendedEventResponse) GetHistoryWithheld() bool {
+	if x != nil {
+		return x.HistoryWithheld
+	}
+	return false
 }
 
 type AppendedEventsRequest struct {
@@ -12969,7 +12977,7 @@ const file_sequences_proto_rawDesc = "" +
 	"\x10ConcurrencyScope\x18\x11 \x01(\v26.Cratis.Chronicle.Contracts.Sequences.ConcurrencyScopeR\x10ConcurrencyScope\x12 \n" +
 	"\vEventSource\x18\x12 \x01(\tR\vEventSource\x12Y\n" +
 	"\rEffectReceipt\x18\x13 \x01(\v23.Cratis.Chronicle.Contracts.Sequences.EffectReceiptR\rEffectReceipt\x12;\n" +
-	"\x13ExpectedIncarnation\x18\x14 \x01(\v2\t.bcl.GuidR\x13ExpectedIncarnation\"\xd9\x03\n" +
+	"\x13ExpectedIncarnation\x18\x14 \x01(\v2\t.bcl.GuidR\x13ExpectedIncarnation\"\x83\x04\n" +
 	"\x15AppendedEventResponse\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12L\n" +
 	"\aContext\x18\x02 \x01(\v22.Cratis.Chronicle.Contracts.Sequences.EventContextR\aContext\x12\x18\n" +
@@ -12978,7 +12986,8 @@ const file_sequences_proto_rawDesc = "" +
 	"\tRevisions\x18\x05 \x03(\v23.Cratis.Chronicle.Contracts.Sequences.EventRevisionR\tRevisions\x12q\n" +
 	"\x13GenerationalContent\x18\x06 \x03(\v2?.Cratis.Chronicle.Contracts.Sequences.KeyValuePair_Int32_StringR\x13GenerationalContent\x12,\n" +
 	"\x11RevisedGeneration\x18\a \x01(\rR\x11RevisedGeneration\x12*\n" +
-	"\x10ErasedProperties\x18\b \x03(\tR\x10ErasedProperties\"\xa5\x01\n" +
+	"\x10ErasedProperties\x18\b \x03(\tR\x10ErasedProperties\x12(\n" +
+	"\x0fHistoryWithheld\x18\t \x01(\bR\x0fHistoryWithheld\"\xa5\x01\n" +
 	"\x15AppendedEventsRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x02 \x01(\tR\n" +
