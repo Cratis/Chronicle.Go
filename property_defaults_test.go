@@ -170,6 +170,16 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 	if got := first.Types[1].Generations[0].PropertyDefaults; !maps.Equal(got, map[string]string{"/properties/status": `2`}) {
 		t.Fatalf("enum defaults: %v", got)
 	}
+	if plain.GetDisableValidation() {
+		t.Fatal("expected generation validation enabled without property default options")
+	}
+	for _, registration := range plain.Types {
+		for _, generation := range registration.Generations {
+			if len(generation.GetPropertyDefaults()) != 0 {
+				t.Fatalf("event %s generation %d sent undeclared defaults", registration.GetType().GetId(), generation.GetGeneration())
+			}
+		}
+	}
 	for _, registration := range first.Types {
 		for _, generation := range registration.Generations {
 			generation.PropertyDefaults = nil

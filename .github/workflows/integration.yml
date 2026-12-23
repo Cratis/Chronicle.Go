@@ -17,7 +17,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.268.1-development
+        image: cratis/chronicle:19.270.0-development
         ports:
           - 15000:35000
     steps:
@@ -69,7 +69,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.268.1-development
+        image: cratis/chronicle:19.270.0-development
         ports:
           - 15000:35000
         options: --label org.cratis.go-kernel-restart=${{ github.run_id }}-${{ github.run_attempt }}
@@ -116,7 +116,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.268.1-development
+        image: cratis/chronicle:19.270.0-development
         env:
           Cratis__Chronicle__Storage__Type: sqlite
           Cratis__Chronicle__Storage__ConnectionDetails: 'Data Source=/data/chronicle.db'
@@ -161,7 +161,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.268.1-development
+        image: cratis/chronicle:19.270.0-development
         env:
           Cratis__Chronicle__Storage__Type: inmemory
         ports:

@@ -104,7 +104,7 @@ additive, use a new generation. `omitempty` alone does not make a schema nullabl
 Declared defaults require Chronicle 19.269.0 or later. The client refuses to
 register events with declared defaults unless you enable
 `chronicle.WithEventTypeGenerationValidation(true)`. Fractions such as `0.1`
-require `<KERNEL_WITH_7075>` or later ([Chronicle#7075](https://github.com/Cratis/Chronicle/issues/7075)).
+require Chronicle 19.270.0 or later ([Chronicle#7075](https://github.com/Cratis/Chronicle/issues/7075)).
 When the kernel accepts the addition, it records the default, reads earlier
 events with it, and refuses a later change to it. With MongoDB storage, Chronicle
 19.268.1 and earlier refuse the addition for Go schemas.
