@@ -37,39 +37,51 @@ func retryUnavailable[T any](ctx context.Context, conn grpc.ClientConnInterface,
 	for attempt := 1; ; attempt++ {
 		var trailer metadata.MD
 		response, err := call(grpc.Trailer(&trailer))
-		if attempt == readAttempts || !retryableReadFailure(err) {
-			return response, readRetryTerminalError(err, lastUnavailable)
+		result, retry := readRetryOutcome(ctx, err, lastUnavailable)
+		if attempt == readAttempts || !retry {
+			return response, result
 		}
+		lastUnavailable = result
 		base, factor := readBackoff(backoff, trailer, jitter())
 		delay, fits := boundedReadDelay(ctx, base, remaining, factor)
 		if !fits {
-			return response, err
+			return response, lastUnavailable
 		}
 		stopped := waitForReadRetry(ctx, conn, delay)
 		if ctxErr := readRetryContextError(ctx); ctxErr != nil {
 			return response, status.FromContextError(ctxErr).Err()
 		}
 		if stopped {
-			return response, err
+			return response, lastUnavailable
 		}
-		lastUnavailable = err
 		remaining -= delay
 		backoff = min(backoff+backoff/2, readWaitBudget)
 	}
 }
 
-func retryableReadFailure(err error) bool {
-	// Registration and credential failures can carry a status too, but
-	// are not responses to the read and must not retry those operations.
-	var beforeDispatch *faults.BeforeDispatch
-	return status.Code(err) == codes.Unavailable && !errors.As(err, &beforeDispatch)
-}
-
-func readRetryTerminalError(err, lastUnavailable error) error {
-	if lastUnavailable != nil && errors.Is(err, faults.ErrClosed) {
-		return lastUnavailable // Close can race with admission.
+func readRetryOutcome(ctx context.Context, err, lastUnavailable error) (error, bool) {
+	if err == nil {
+		return nil, false
 	}
-	return err
+	if lastUnavailable != nil {
+		if ctxErr := readRetryContextError(ctx); ctxErr != nil {
+			return status.FromContextError(ctxErr).Err(), false
+		}
+	}
+	if lastUnavailable != nil && errors.Is(err, faults.ErrClosed) {
+		return lastUnavailable, false // Close can race with admission.
+	}
+	var beforeDispatch *faults.BeforeDispatch
+	if !errors.As(err, &beforeDispatch) {
+		return err, status.Code(err) == codes.Unavailable
+	}
+	if beforeDispatch.Reconnecting && lastUnavailable != nil {
+		// A missed admission consumes an attempt, but produced no reply
+		// or trailer to replace the last Unavailable or the normal backoff.
+		return lastUnavailable, true
+	}
+	// Registration and credential failures are not read replies.
+	return err, false
 }
 
 func boundedReadDelay(ctx context.Context, base, remaining time.Duration, factor float64) (time.Duration, bool) {
