@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Every job publishes the kernel on host port 15000. Linux takes ports for outgoing connections from 32768 and up,
+# so the default port 35000 can be in use when Docker binds it, at the start or after a restart.
 jobs:
   integration:
     runs-on: ubuntu-latest
@@ -17,7 +19,7 @@ jobs:
       chronicle:
         image: cratis/chronicle:19.268.1-development
         ports:
-          - 35000:35000
+          - 15000:35000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,10 +33,10 @@ jobs:
           CHRONICLE_SERVICE_ID: ${{ job.services.chronicle.id }}
         run: bash scripts/configure-compliance-integration.sh "$CHRONICLE_SERVICE_ID"
       - name: Wait for the kernel
-        run: timeout 180 bash -c 'until curl -skf https://localhost:35000/health > /dev/null; do sleep 2; done'
+        run: timeout 180 bash -c 'until curl -skf https://localhost:15000/health > /dev/null; do sleep 2; done'
       - name: Register, append and read back
         env:
-          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
+          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:15000
           CHRONICLE_INTEGRATION_CONTAINER: ${{ job.services.chronicle.id }}
         # Since kernel 19.240.0 the suite can take longer than 6 minutes: the client
         # now waits for projection registrations the kernel applies in the
@@ -69,7 +71,7 @@ jobs:
       chronicle:
         image: cratis/chronicle:19.268.1-development
         ports:
-          - 35000:35000
+          - 15000:35000
         options: --label org.cratis.go-kernel-restart=${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -84,7 +86,7 @@ jobs:
           CHRONICLE_RESTART_SERVICE_ID: ${{ job.services.chronicle.id }}
         run: bash scripts/configure-compliance-integration.sh "$CHRONICLE_RESTART_SERVICE_ID"
       - name: Wait for the kernel
-        run: timeout 180 bash -c 'until curl -skf --noproxy "*" --max-time 3 https://localhost:35000/health > /dev/null; do sleep 2; done'
+        run: timeout 180 bash -c 'until curl -skf --noproxy "*" --max-time 3 https://localhost:15000/health > /dev/null; do sleep 2; done'
       - name: Require both restart tests to be selected
         shell: bash
         run: |
@@ -93,7 +95,7 @@ jobs:
           grep -Fxq TestKernelRestartAutomaticallyReattachesReactor <<< "$listed"
       - name: Witness automatic reactor attachment after kernel restart
         env:
-          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
+          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:15000
           CHRONICLE_RESTART_FIXTURE: disposable-service-v1
           CHRONICLE_RESTART_SERVICE_ID: ${{ job.services.chronicle.id }}
         run: go test -tags=integration,kernelrestart -count=1 -timeout=6m -v -run '^(TestKernelRestartFixtureGuard|TestKernelRestartAutomaticallyReattachesReactor)$' ./internal/integration
@@ -119,7 +121,7 @@ jobs:
           Cratis__Chronicle__Storage__Type: sqlite
           Cratis__Chronicle__Storage__ConnectionDetails: 'Data Source=/data/chronicle.db'
         ports:
-          - 35000:35000
+          - 15000:35000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -133,10 +135,10 @@ jobs:
           CHRONICLE_SERVICE_ID: ${{ job.services.chronicle.id }}
         run: bash scripts/configure-compliance-integration.sh "$CHRONICLE_SERVICE_ID"
       - name: Wait for the kernel
-        run: timeout 180 bash -c 'until curl -skf https://localhost:35000/health > /dev/null; do sleep 2; done'
+        run: timeout 180 bash -c 'until curl -skf https://localhost:15000/health > /dev/null; do sleep 2; done'
       - name: Witness backend materialization
         env:
-          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
+          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:15000
           CHRONICLE_INTEGRATION_SINK: SQL
         run: |
           set +e
@@ -163,7 +165,7 @@ jobs:
         env:
           Cratis__Chronicle__Storage__Type: inmemory
         ports:
-          - 35000:35000
+          - 15000:35000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -177,10 +179,10 @@ jobs:
           CHRONICLE_SERVICE_ID: ${{ job.services.chronicle.id }}
         run: bash scripts/configure-compliance-integration.sh "$CHRONICLE_SERVICE_ID"
       - name: Wait for the kernel
-        run: timeout 180 bash -c 'until curl -skf https://localhost:35000/health > /dev/null; do sleep 2; done'
+        run: timeout 180 bash -c 'until curl -skf https://localhost:15000/health > /dev/null; do sleep 2; done'
       - name: Witness backend materialization
         env:
-          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:35000
+          CHRONICLE_INTEGRATION_CONNECTION_STRING: chronicle://localhost:15000
           CHRONICLE_INTEGRATION_SINK: InMemory
         run: |
           set +e
