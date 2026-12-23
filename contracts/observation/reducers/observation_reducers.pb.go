@@ -1270,6 +1270,7 @@ type ReduceOperationMessage struct {
 	Partitions                []*ReducerPartition    `protobuf:"bytes,7,rep,name=Partitions,proto3" json:"Partitions,omitempty"`
 	Origin                    ObservationOrigin      `protobuf:"varint,8,opt,name=Origin,proto3,enum=Cratis.Chronicle.Contracts.Observation.Reducers.ObservationOrigin" json:"Origin,omitempty"`
 	InitialStateUnchanged     bool                   `protobuf:"varint,9,opt,name=InitialStateUnchanged,proto3" json:"InitialStateUnchanged,omitempty"`
+	TraceParent               string                 `protobuf:"bytes,10,opt,name=TraceParent,proto3" json:"TraceParent,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -1365,6 +1366,13 @@ func (x *ReduceOperationMessage) GetInitialStateUnchanged() bool {
 		return x.InitialStateUnchanged
 	}
 	return false
+}
+
+func (x *ReduceOperationMessage) GetTraceParent() string {
+	if x != nil {
+		return x.TraceParent
+	}
+	return ""
 }
 
 type ReducerDefinition struct {
@@ -1968,7 +1976,7 @@ const file_observation_reducers_proto_rawDesc = "" +
 	"\x11ExceptionMessages\x18\x04 \x03(\tR\x11ExceptionMessages\x120\n" +
 	"\x13ExceptionStackTrace\x18\x05 \x01(\tR\x13ExceptionStackTrace\x126\n" +
 	"\x16RetryAfterMilliseconds\x18\x06 \x01(\x04R\x16RetryAfterMilliseconds\x12&\n" +
-	"\x0eReadModelState\x18\a \x01(\tR\x0eReadModelState\"\xe5\x04\n" +
+	"\x0eReadModelState\x18\a \x01(\tR\x0eReadModelState\"\x87\x05\n" +
 	"\x16ReduceOperationMessage\x12\x1c\n" +
 	"\tPartition\x18\x01 \x01(\tR\tPartition\x12\"\n" +
 	"\fInitialState\x18\x02 \x01(\tR\fInitialState\x12V\n" +
@@ -1982,7 +1990,9 @@ const file_observation_reducers_proto_rawDesc = "" +
 	"Partitions\x18\a \x03(\v2A.Cratis.Chronicle.Contracts.Observation.Reducers.ReducerPartitionR\n" +
 	"Partitions\x12Z\n" +
 	"\x06Origin\x18\b \x01(\x0e2B.Cratis.Chronicle.Contracts.Observation.Reducers.ObservationOriginR\x06Origin\x124\n" +
-	"\x15InitialStateUnchanged\x18\t \x01(\bR\x15InitialStateUnchanged\"\x80\x04\n" +
+	"\x15InitialStateUnchanged\x18\t \x01(\bR\x15InitialStateUnchanged\x12 \n" +
+	"\vTraceParent\x18\n" +
+	" \x01(\tR\vTraceParent\"\x80\x04\n" +
 	"\x11ReducerDefinition\x12\x1c\n" +
 	"\tReducerId\x18\x01 \x01(\tR\tReducerId\x12(\n" +
 	"\x0fEventSequenceId\x18\x02 \x01(\tR\x0fEventSequenceId\x12k\n" +

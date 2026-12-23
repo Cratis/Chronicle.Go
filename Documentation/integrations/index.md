@@ -134,7 +134,7 @@ the persisted ID and display name. `externalservices.Define` plus
   `WithDescriptorSetFile(path)` with the output of `protoc --descriptor_set_out --include_imports`.
   The kernel then never asks the server for its types, and what the client registers is what
   it reads with, so register again when the service changes. `WithReflection()` goes back to the
-  default. It needs a kernel with gRPC external services (descriptor sets: Chronicle 19.271).
+  default. It needs a kernel with gRPC external services (descriptor sets: Chronicle 19.273).
 - `MSSQL(Database{...})` and `PostgreSQL(Database{...})` select database endpoints.
   `Database` carries `Host`, `Port`, `Name`, `Username`, `Password` and copied
   `Options`. Port zero leaves the provider default; otherwise use 1–65535.
