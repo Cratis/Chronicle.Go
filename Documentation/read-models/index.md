@@ -49,6 +49,14 @@ For raw reads, call `store.ReadModels().Get(ctx, model.Identifier(), key)`. It r
 
 Reads require a declaration in the service catalog. A typed reader also requires the exact declaration retained from registration, not a separately constructed equivalent. Unknown/foreign declarations return `ErrNotRegistered`. Materialized reads are eventually consistent; neither `LastHandled` nor a session is a concurrency-protection token.
 
+The Go client retries gRPC `Unavailable` for session-free reads by key, `GetAll` collection reads, and one-shot materialized windows. Session reads, streams, and writes are not retried by the SDK.
+
+The SDK makes up to five attempts. It uses a valid `retry-after` trailer or waits with increasing, jittered delays. If the delay before jitter would reach the caller's deadline or exceed the remaining wait budget, the SDK stops. Otherwise it caps the jittered delay to the time left. An unreachable server can also return `Unavailable`, so a read can spend up to ten seconds waiting between attempts, in addition to time spent in the calls themselves.
+
+If the connection drops after a read returns `Unavailable`, a retry that finds the client still reconnecting uses one attempt without sending another request. If retries run out, the SDK returns the last `Unavailable`. Terminal connection errors still surface, and caller cancellation interrupts the wait. Closing or shutting down the Chronicle client stops retries and preserves the last `Unavailable`.
+
+If you supply a borrowed gRPC connection with its own retry policy, that policy can add attempts beyond the SDK's limit.
+
 ## Registration reference
 
 `RegisterReadModel[T](registry, options...)` returns `(readmodels.Model[T], error)`. `T` must be a named, non-pointer struct supported by the shared [serialization contract](../events/event-types.md). Unsupported shapes and conflicting protection tags fail before network I/O.

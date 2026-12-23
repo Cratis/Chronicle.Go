@@ -15,13 +15,19 @@ import (
 	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/internal/outgoing"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/connectivity"
 )
 
 func joinClose(err, closeError error) error { return errors.Join(err, closeError) }
 
-// acquire pins a generation before releasing the admission lock. Retirement
-// removes it under that lock before joining, so Add cannot race with Wait.
 func (c *Client) acquire(ctx context.Context) (*generation, context.Context, func(), error) {
+	g, ctx, done, err := c.acquireForRPC(ctx)
+	return g, ctx, done, connectionAdmissionCause(err)
+}
+
+// acquireForRPC pins a generation before releasing the admission lock. Retirement
+// removes it under that lock before joining, so Add cannot race with Wait.
+func (c *Client) acquireForRPC(ctx context.Context) (*generation, context.Context, func(), error) {
 	c.mu.Lock()
 	if c.closed {
 		c.mu.Unlock()
@@ -52,10 +58,23 @@ func (c *Client) liveGenerationLocked() (*generation, error) {
 	if g := c.current; g != nil && g.ctx.Err() == nil {
 		return g, nil
 	}
-	if c.connectionError != nil {
-		return nil, c.connectionError
+	err := c.connectionError
+	if err == nil {
+		err = errors.New("chronicle: connection unavailable")
 	}
-	return nil, errors.New("chronicle: connection unavailable")
+	if c.supervisor != nil && !terminalConnectionError(err) {
+		return nil, &faults.BeforeDispatch{Cause: err, Reconnecting: true}
+	}
+	return nil, err
+}
+
+// Only unary Invoke carries the admission marker to its caller. The readiness,
+// capability, decision and stream paths keep the original error unchanged.
+func connectionAdmissionCause(err error) error {
+	if failure, ok := err.(*faults.BeforeDispatch); ok && failure.Reconnecting {
+		return failure.Cause
+	}
+	return err
 }
 
 // selectRegistrationGeneration does not take an RPC lease: registration can
@@ -84,6 +103,23 @@ func (t *clientTransport) AppendOriginResolver() eventsequences.AppendOriginReso
 	return t.client.config.appendOriginResolver
 }
 
+// ReadRetryState lets a read wait for admission changes without holding an RPC
+// lease. A generation change can be a reconnect, not a client shutdown.
+func (t *clientTransport) ReadRetryState() (changed <-chan struct{}, stopped bool) {
+	c := t.client
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.closed {
+		return c.changed, true
+	}
+	raw := c.config.borrowed
+	if c.current != nil {
+		raw = c.current.raw
+	}
+	conn, ok := raw.(*grpc.ClientConn)
+	return c.changed, ok && conn.GetState() == connectivity.Shutdown
+}
+
 // KernelCapabilities reports the fixes known to be present in the kernel of the
 // current generation. It serves only fast pre-checks: a reconnect can change the
 // kernel before dispatch, so gated operations also track their needs in the call
@@ -99,8 +135,13 @@ func (t *clientTransport) KernelCapabilities(ctx context.Context) (kernelcapabil
 }
 
 func (t *clientTransport) acquire(ctx context.Context) (*generation, context.Context, func(), error) {
+	g, ctx, done, err := t.acquireForRPC(ctx)
+	return g, ctx, done, connectionAdmissionCause(err)
+}
+
+func (t *clientTransport) acquireForRPC(ctx context.Context) (*generation, context.Context, func(), error) {
 	if t.store == nil {
-		return t.client.acquire(ctx)
+		return t.client.acquireForRPC(ctx)
 	}
 	for {
 		g, err := t.client.selectRegistrationGeneration(ctx)
@@ -113,7 +154,7 @@ func (t *clientTransport) acquire(ctx context.Context) (*generation, context.Con
 			}
 			return nil, nil, nil, fmt.Errorf("chronicle: registration: %w", err)
 		}
-		pinned, attemptCtx, done, err := t.client.acquire(ctx)
+		pinned, attemptCtx, done, err := t.client.acquireForRPC(ctx)
 		if err != nil {
 			return nil, nil, nil, err
 		}
@@ -125,10 +166,17 @@ func (t *clientTransport) acquire(ctx context.Context) (*generation, context.Con
 	}
 }
 
+func connectionDispatchError(err error) error {
+	if failure, ok := err.(*faults.BeforeDispatch); ok && failure.Reconnecting {
+		return failure
+	}
+	return &faults.BeforeDispatch{Cause: err}
+}
+
 func (t *clientTransport) Invoke(ctx context.Context, method string, args, reply any, options ...grpc.CallOption) error {
-	g, ctx, done, err := t.acquire(ctx)
+	g, ctx, done, err := t.acquireForRPC(ctx)
 	if err != nil {
-		return &faults.BeforeDispatch{Cause: err}
+		return connectionDispatchError(err)
 	}
 	defer done()
 	err = g.transport.Invoke(ctx, method, args, reply, options...)
