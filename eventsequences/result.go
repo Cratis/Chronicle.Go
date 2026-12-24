@@ -40,6 +40,12 @@ type AppendError string
 // Kernels from 19.126 refuse governed appends for the whole rebuild.
 const ConstraintIndexUnavailable AppendError = "ConstraintIndexUnavailable"
 
+// EncryptionKeyFenceUnavailable means the kernel refused an append that protects
+// personal data because the store holding encryption key erasure records was
+// temporarily unavailable. Nothing in the append or batch was stored, so the result
+// is Rejected, and retrying the unchanged append after a delay is safe.
+const EncryptionKeyFenceUnavailable AppendError = "EncryptionKeyFenceUnavailable"
+
 // SchedulesRefused means a scheduled append the append carried was refused (an invalid key,
 // an unregistered event type, personal or protected data). Nothing was appended or
 // scheduled; Errors beside it say why.
@@ -73,7 +79,7 @@ func refusedWithoutStoring(errs []AppendError) bool {
 
 func knownAppendRefusal(err AppendError) bool {
 	switch err {
-	case ConstraintIndexUnavailable, SchedulesRefused, SchedulesDelivering, SchedulesNotSupported,
+	case ConstraintIndexUnavailable, EncryptionKeyFenceUnavailable, SchedulesRefused, SchedulesDelivering, SchedulesNotSupported,
 		PrivateEventTypeCannotBeAppendedToOutbox, PublicEventTypeCannotBeAppendedToEventLog:
 		return true
 	default:
