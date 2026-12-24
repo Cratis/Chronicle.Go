@@ -9,13 +9,16 @@ description: Learn the module allow-list grammar, how the independent Go gates a
 Keep optional tooling and ecosystem dependencies out of the Chronicle runtime.
 The checked-in [module manifest](https://github.com/Cratis/Chronicle.Go/blob/main/.github/go-modules.json) lists
 `github.com/cratis/chronicle.go` and two unpublished modules: `recipes` and
-`tools`. The [OpenTelemetry gRPC recipe](../recipes/otelgrpc/README.md) and
-[Chronicle vet preview](#try-the-chronicle-vet-preview) both pin published SDK
-`v0.21.0`. The recipe keeps OpenTelemetry dependencies out of the runtime;
-the vet tool does the same for `golang.org/x/tools`. Neither needs a replacement,
-`go.work`, or a local SDK checkout. The module CI matrix runs their build, vet,
-tests, race checks, formatting, tidy, and lint gates. Contract and kernel
-integration checks remain root-only.
+`tools`. The `recipes` module holds the
+[OpenTelemetry gRPC recipe](../recipes/otelgrpc/README.md) and the
+[development kernel fixture](../recipes/kernelfixture/README.md), and pins published
+SDK `v0.48.1`. The [Chronicle vet preview](#try-the-chronicle-vet-preview) in `tools`
+pins `v0.21.0`. The recipes keep OpenTelemetry and Testcontainers dependencies out of
+the runtime; the vet tool does the same for `golang.org/x/tools`. Neither module needs
+a replacement, `go.work`, or a local SDK checkout. The module CI matrix runs their
+build, vet, tests, race checks, formatting, tidy, and lint gates without Docker.
+Contract and kernel integration profiles remain root-only; a separate job in the
+kernel integration workflow runs the fixture's tagged Docker tests.
 
 ## Manifest grammar
 
