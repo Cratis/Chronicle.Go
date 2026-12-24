@@ -23,7 +23,7 @@ import (
 
 const (
 	// DefaultImage is the kernel this repository's integration workflow verifies.
-	DefaultImage = "cratis/chronicle:19.274.2-development"
+	DefaultImage = "cratis/chronicle:19.275.0-development"
 	// DefaultStartupTimeout bounds a whole Start, including an image pull.
 	DefaultStartupTimeout = 4 * time.Minute
 
