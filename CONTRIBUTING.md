@@ -64,7 +64,7 @@ python3 scripts/generate-contracts.py --check
 
 The check also detects stale or unexpected generated files; it does not require .NET, protoc, a sibling checkout or a running kernel. Builds consume checked-in output and do not generate on demand. Review source pins, managed package mappings and generated diffs together when upgrading contracts. Never generate duplicate BCL/protocol packages in downstream clients.
 
-Run the real-kernel tests against the development image matching the contract release:
+Run the real-kernel tests against the pinned development image:
 
 ```sh
 docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.274.2-development

@@ -712,10 +712,22 @@ Wire definitions use the pinned 19.32.3 protobuf contracts. See the
 | Observer generation delivery / `ReactorDefinition` field 8, `ReducerDefinition` field 10, `EventGenerationDelivery`; kernel PR #4747 | **Implemented** client mapping: additive `WithGenerationDelivery(events.Pinned)`; default `events.Compatibility` retains local alternate selection | `TestGenerationDeliveryRegistrationDefaultsAndLastWins`, `TestGenerationDeliveryDecodesAndPreservesAppendMetadata`: frozen plans, both serialized registrations, direct Pinned content, unchanged delivered generation and lossless original `AppendedGeneration` (zero remains unknown). `TestKernelPinnedAndCompatibilityGenerationDelivery` covers unprotected migrated events with historical/current reactors and a current reducer; targets 19.153.0-development. Kernel execution remains required to establish server behavior. Protected-generation refusals remain unchanged |
 | Protected generations / kernel `Core/EventSequences/Migrations`, `Core/Events/EventCompliance.cs` at `v19.240.0` | **Partial**: migrations of PII/encrypted events register and transform plaintext (Chronicle#4456, fixed in 19.32.2); since 19.181.3 every generation is released on reads ([Chronicle#4623](https://github.com/Cratis/Chronicle/issues/4623)) | `TestKernelProtectedEventGenerationMigrationProfile`: historical upcast, current append, projection replay and erasure are correct, and the raw `GenerationalContent` of other generations is released before erasure and has its personal data emptied after it. The SDK accepts protected alternates from reads with verified release evidence only; historical protected observers also require a verified kernel and inline registration; documented in the [evolution guide](events/evolution.md#protected-events-across-generations) |
 
-Go does not send defaults for fields added in place to a registered generation
-([#246](https://github.com/Cratis/Chronicle.Go/issues/246)). Where the kernel supports in-place additions, a new string, list,
-or object field must have a nullable schema; otherwise, use a new generation.
-See the [evolution guide](events/evolution.md).
+**Partial** — In-place defaults for unprotected properties: `events.WithPropertyDefault`
+requires generation validation and Chronicle 19.269.0 or later. C# reference:
+[`Source/Clients/DotNET/Schemas/JsonSchemaGenerator.EventDefaults.cs`](https://github.com/Cratis/Chronicle/blob/876858e31031188cd90c86857b2e3c179db85f9c/Source/Clients/DotNET/Schemas/JsonSchemaGenerator.EventDefaults.cs)
+at Chronicle `v19.268.1` (`876858e31031188cd90c86857b2e3c179db85f9c`). C# infers
+values from constructors and initializers and sends `PropertiesRequiringDefaults`.
+Go has no equivalent constructor or initializer metadata: callers declare values
+explicitly and Go leaves `PropertiesRequiringDefaults` unset, relying on the
+kernel's schema comparison to identify required additions.
+
+`TestDeclaredEventPropertyDefaultsOnTheWire` checks per-generation encoding and
+unchanged registrations without defaults; `TestEventPropertyDefaultsRequireGenerationValidation`
+checks refusal before the registration RPC. `TestKernelInPlaceEventPropertyDefaults`
+covers historical reads and repeated registration. Chronicle 19.268.1 and earlier
+refuse the addition with MongoDB storage: the schema update reads Go's leading
+`$schema` key as a query operator. Fractions such as `0.1` require a later kernel; see the
+[evolution guide](events/evolution.md).
 
 Migrations are immutable declaration output, not local payload callbacks. No
 assembly scanning or separate client-side migration engine is introduced. The

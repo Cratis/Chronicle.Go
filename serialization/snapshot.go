@@ -60,13 +60,30 @@ func (p *Plan) RebindJSON(data []byte, next *Plan) ([]byte, error) {
 	if p == nil || next == nil || p.typ != next.typ {
 		return nil, unsupported(nil, "matching snapshot plans required")
 	}
-	if err := rebindEnumProfiles(p.root, next.root); err != nil {
+	return rebindSnapshot(data, p.root, next.root)
+}
+
+// RebindJSON renames a serialized field value into the matching field of another
+// plan, without invoking any codecs or callbacks. Both fields must have the same
+// declared type. Dictionary keys and scalar values are preserved.
+func (f Field) RebindJSON(data []byte, next Field) ([]byte, error) {
+	if f.plan == nil || next.plan == nil {
+		return nil, unsupported(nil, "matching snapshot fields required")
+	}
+	return rebindSnapshot(data, f.plan, next.plan)
+}
+
+func rebindSnapshot(data []byte, before, after *node) ([]byte, error) {
+	if before.typ != after.typ {
+		return nil, unsupported(nil, "matching snapshot types required")
+	}
+	if err := rebindEnumProfiles(before, after); err != nil {
 		return nil, err
 	}
 	if err := jsonstructure.Validate(data); err != nil {
 		return nil, &UnmarshalError{cause: err}
 	}
-	bound, err := rebindJSON(data, p.root, next.root, 0)
+	bound, err := rebindJSON(data, before, after, 0)
 	if err != nil {
 		return nil, err
 	}

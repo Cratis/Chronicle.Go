@@ -69,6 +69,21 @@ func TestEventScenarioUsesProductionNamingAndIsolatedStorage(t *testing.T) {
 		})
 	}
 }
+func TestEventScenarioSupportsDeclaredPropertyDefaults(t *testing.T) {
+	registry := chronicle.NewRegistry()
+	if _, err := chronicle.RegisterEvent[AccountOpened](registry, events.WithPropertyDefault("Name", "Ada")); err != nil {
+		t.Fatal(err)
+	}
+	s := chronicletest.NewEventScenario(t, chronicletest.Config{Registry: registry})
+	if err := s.Given(t.Context(), "one", AccountOpened{Name: "Grace"}); err != nil {
+		t.Fatal(err)
+	}
+	history, err := s.EventLog().ReadSource(t.Context(), "one", eventsequences.SourceFilter{})
+	if err != nil || len(history) != 1 || !strings.Contains(string(history[0].Content), `"Name":"Grace"`) {
+		t.Fatalf("history: %v %v", history, err)
+	}
+}
+
 func TestEventScenarioSeedsRepeatedSourcesWithoutInventingConcurrencyChecks(t *testing.T) {
 	s := chronicletest.NewEventScenario(t, chronicletest.Config{Registry: eventRegistry(t)})
 	if err := s.Given(t.Context(), "one", AccountOpened{Name: "Ada"}, AccountOpened{Name: "Grace"}); err != nil {

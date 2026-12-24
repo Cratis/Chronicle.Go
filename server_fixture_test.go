@@ -4,6 +4,7 @@
 package chronicle_test
 
 import (
+	"cmp"
 	"context"
 	"net"
 	"sync/atomic"
@@ -33,6 +34,7 @@ type fakeKernel struct {
 	sequences.UnimplementedEventSequencesServer
 	constraintcontracts.UnimplementedConstraintsServer
 	incompatible     bool
+	version          string
 	registrations    atomic.Int32
 	failRegistration atomic.Bool
 	appendCalls      atomic.Int32
@@ -50,7 +52,7 @@ func (s *fakeKernel) CheckCompatibility(ctx context.Context, request *clients.Co
 	if s.compatibility != nil {
 		s.compatibility(ctx, request)
 	}
-	return &clients.CompatibilityResponse{IsCompatible: !s.incompatible, ServerVersion: "test-kernel"}, nil
+	return &clients.CompatibilityResponse{IsCompatible: !s.incompatible, ServerVersion: cmp.Or(s.version, "test-kernel")}, nil
 }
 func (s *fakeKernel) Connect(request *clients.ConnectRequest, stream grpc.ServerStreamingServer[clients.ConnectionKeepAlive]) error {
 	s.connectCalls.Add(1)

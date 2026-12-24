@@ -15,6 +15,7 @@ import (
 // does not mutate this descriptor, its handles, or any existing catalog. Provider
 // classifications are frozen by Go member identity for subsequent rebinding.
 func (d Descriptor) WithNamingPolicy(policy serialization.NamingPolicy) (Descriptor, error) {
+	before := d
 	plan, err := d.plan.WithNamingPolicy(policy)
 	if err != nil {
 		return Descriptor{}, err
@@ -37,5 +38,8 @@ func (d Descriptor) WithNamingPolicy(policy serialization.NamingPolicy) (Descrip
 		d, compileErr = d.compileDeclarations()
 		return compileErr
 	})
+	if err == nil && len(before.propertyDefaults) != 0 {
+		d.propertyDefaults, err = d.rebindPropertyDefaults(before)
+	}
 	return d, err
 }

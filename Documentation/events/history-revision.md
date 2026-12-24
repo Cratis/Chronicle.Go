@@ -83,6 +83,11 @@ Reads expose current `Content`, `OriginalContent`, ordered `Revisions` and
 request a registered generation. Registering a new generation and migration alone
 is [event evolution](evolution.md), not a correction to one occurrence.
 
+Erasing a subject's personal data also affects this history. From Chronicle
+19.269.0, reading an erased event returns an empty `Revisions` and no
+`OriginalContent`. Earlier kernels return the revisions with the personal values
+removed.
+
 A reactor or reducer's `Context.AppendedGeneration` identifies the original
 append generation even when revision changes the delivered representation;
 zero means unknown for older persisted events. It is distinct from

@@ -7,7 +7,7 @@ The maintained Go example below registers a typed customer event, appends it and
 
 ## Start a development kernel
 
-Use Go 1.26 or newer and Docker. Start the integration kernel matching the contract release:
+Use Go 1.26 or newer and Docker. Start the pinned integration kernel:
 
 ```sh
 docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.274.2-development

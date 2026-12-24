@@ -161,9 +161,15 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		registrations[ref.ID] = registration
 		request.Types = append(request.Types, registration)
 	}
-	for _, descriptor := range descriptors {
-		registration := registrations[descriptor.Ref().ID]
-		registration.Generations = append(registration.Generations, &eventtypes.EventTypeGenerationDefinition{Generation: uint32(descriptor.Ref().Generation), Schema: descriptor.Schema()})
+	allowDefaults := !request.DisableValidation || s.client.config.borrowedSubstitute
+	if err := addEventTypeGenerations(registrations, descriptors, allowDefaults); err != nil {
+		return err
+	}
+	if !s.client.config.borrowedSubstitute {
+		var err error
+		if ctx, err = propertyDefaultsAdmission(ctx, g, descriptors); err != nil {
+			return err
+		}
 	}
 	for _, registration := range request.Types {
 		slices.SortFunc(registration.Generations, func(a, b *eventtypes.EventTypeGenerationDefinition) int {
@@ -182,6 +188,36 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 		return err
 	}
 	return wire.CheckEnvelope(result)
+}
+
+func addEventTypeGenerations(registrations map[events.TypeID]*eventtypes.EventTypeRegistration, descriptors []events.Descriptor, allowDefaults bool) error {
+	for _, descriptor := range descriptors {
+		ref := descriptor.Ref()
+		defaults := descriptor.PropertyDefaults()
+		if len(defaults) != 0 && !allowDefaults {
+			return fmt.Errorf("%w: event %q generation %d declares property defaults; enable WithEventTypeGenerationValidation(true)", ErrInvalidConfiguration, ref.ID, ref.Generation)
+		}
+		registration := registrations[ref.ID]
+		registration.Generations = append(registration.Generations, &eventtypes.EventTypeGenerationDefinition{
+			Generation: uint32(ref.Generation), Schema: descriptor.Schema(), PropertyDefaults: defaults,
+		})
+	}
+	return nil
+}
+
+// An older kernel ignores declared defaults and can store the addition without
+// them, which a later kernel upgrade does not repair. Refuse registration, before
+// any RPC, unless the kernel of the generation being registered on supports them;
+// the returned context makes its transport re-check that generation at dispatch.
+func propertyDefaultsAdmission(ctx context.Context, g *generation, descriptors []events.Descriptor) (context.Context, error) {
+	if !slices.ContainsFunc(descriptors, func(d events.Descriptor) bool { return len(d.PropertyDefaults()) != 0 }) {
+		return ctx, nil
+	}
+	need := kernelcapability.NeedEventPropertyDefaults
+	if !need.Satisfied(g.capabilities) {
+		return ctx, need.Refusal()
+	}
+	return kernelcapability.With(ctx, need), nil
 }
 
 func registrationVisibility(visibility events.Visibility) eventtypes.EventTypeVisibility {
