@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"maps"
 	"net/url"
+	"os"
+	"strconv"
 	"strings"
 
 	contracts "github.com/cratis/chronicle.go/contracts/externalservices"
@@ -58,11 +60,14 @@ type configuration struct {
 	http     *contracts.HttpEndpointConfiguration
 	database *contracts.DatabaseEndpointConfiguration
 	invalid  bool
+	// descriptorSet describes the messages of a gRPC endpoint; nil leaves it to the server's reflection.
+	descriptorSet    []byte
+	descriptorSetErr error
 }
 
 // endpointTypeGrpc is the kernel's gRPC endpoint type. The pinned contracts predate it, and protobuf keeps an enum
 // value it does not name, so it is spelled here until they are regenerated and name it as ExternalServiceEndpointType_Grpc.
-const endpointTypeGrpc = contracts.ExternalServiceEndpointType(3)
+const endpointTypeGrpc = contracts.ExternalServiceEndpointType_Grpc
 
 // HTTP selects an HTTP endpoint. URLs must be absolute HTTP(S) without userinfo.
 func HTTP(target string) Option {
@@ -75,8 +80,8 @@ func HTTP(target string) Option {
 // GRPC selects a gRPC endpoint a capture can call a method on. URLs must be absolute HTTP(S) without userinfo.
 // Authorization and headers (WithHeader, WithBasicAuth, WithBearerToken, WithOAuth) apply as for an HTTP endpoint, the
 // headers being sent as call metadata. A capture on it names the method to call as its route, package.Service/Method,
-// and the kernel reads the method's types from the server's reflection, so the server must have it enabled.
-// Needs a kernel with gRPC external services.
+// and the kernel reads the method's types from the server's reflection, so the server must have it enabled, unless
+// WithDescriptorSet or WithDescriptorSetFile describes them. Needs a kernel with gRPC external services.
 func GRPC(target string) Option {
 	return func(c *configuration) {
 		c.endpoint.Type = endpointTypeGrpc
@@ -129,6 +134,42 @@ func WithBasicAuth(username, password string) Option {
 	}
 }
 
+// WithDescriptorSet describes the messages of a gRPC endpoint with a protobuf descriptor set, so the kernel never asks
+// the server for them and the server needs no gRPC reflection. descriptorSet is a serialized
+// google.protobuf.FileDescriptorSet of the service and every file it imports, as
+// `protoc --descriptor_set_out=spectrum.desc --include_imports spectrum.proto` writes it. It is a snapshot of the .proto
+// the client has: what is registered is what the kernel reads with, so register again when the service changes (a
+// client does on every connection). The bytes are copied. Last wins, and WithReflection undoes it. It is invalid on an
+// endpoint that is not gRPC, and when empty.
+func WithDescriptorSet(descriptorSet []byte) Option {
+	descriptorSet = append([]byte(nil), descriptorSet...)
+	return func(c *configuration) {
+		c.descriptorSet, c.descriptorSetErr = descriptorSet, nil
+		if len(descriptorSet) == 0 {
+			c.descriptorSetErr = invalid("gRPC descriptor set must not be empty")
+		}
+	}
+}
+
+// WithDescriptorSetFile is WithDescriptorSet with the set read from a file when the option is applied. A file that
+// cannot be read makes Define fail, naming the path and not the contents.
+func WithDescriptorSetFile(path string) Option {
+	return func(c *configuration) {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			c.descriptorSet, c.descriptorSetErr = nil, invalid("cannot read gRPC descriptor set file "+strconv.Quote(path))
+			return
+		}
+		WithDescriptorSet(data)(c)
+	}
+}
+
+// WithReflection has the kernel ask the gRPC server for its messages through server reflection. That is the default;
+// this undoes WithDescriptorSet.
+func WithReflection() Option {
+	return func(c *configuration) { c.descriptorSet, c.descriptorSetErr = nil, nil }
+}
+
 // WithBearerToken selects bearer authorization, replacing previous authorization.
 func WithBearerToken(token string) Option {
 	return func(c *configuration) {
@@ -157,6 +198,12 @@ func Define(name string, options ...Option) (Definition, error) {
 		}
 		option(&c)
 	}
+	if c.descriptorSetErr != nil {
+		return Definition{}, c.descriptorSetErr
+	}
+	if c.descriptorSet != nil && c.endpoint.Type != endpointTypeGrpc {
+		return Definition{}, invalid("a gRPC descriptor set needs a gRPC endpoint")
+	}
 	if c.endpoint.Type == contracts.ExternalServiceEndpointType_Http || c.endpoint.Type == endpointTypeGrpc {
 		u, err := url.Parse(c.http.Url)
 		if err != nil || u.Host == "" || (u.Scheme != "https" && u.Scheme != "http") || u.User != nil {
@@ -168,6 +215,9 @@ func Define(name string, options ...Option) (Definition, error) {
 			}
 		}
 		c.endpoint.Http = c.http
+		if c.descriptorSet != nil {
+			c.endpoint.Schema = &contracts.GrpcSchema{Source: contracts.GrpcSchemaSource_Descriptor, FileDescriptorSet: c.descriptorSet}
+		}
 	} else {
 		if c.invalid {
 			return Definition{}, invalid("invalid database port")

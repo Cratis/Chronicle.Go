@@ -38,6 +38,8 @@ func TestAppendFailureDispositionAndErrorIdentity(t *testing.T) {
 			}{
 				{name: "index rebuilding", diagnostics: []string{"ConstraintIndexUnavailable"}, refused: true},
 				{name: "index rebuilding with another code", diagnostics: []string{"ConstraintIndexUnavailable", "FutureCode"}},
+				{name: "key fence unavailable", diagnostics: []string{"EncryptionKeyFenceUnavailable"}, refused: true},
+				{name: "key fence unavailable with another code", diagnostics: []string{"EncryptionKeyFenceUnavailable", "FutureCode"}},
 				{name: "public on event log", diagnostics: []string{"PublicEventTypeCannotBeAppendedToEventLog"}, refused: true},
 				{name: "private on outbox", diagnostics: []string{"PrivateEventTypeCannotBeAppendedToOutbox"}, refused: true},
 				{name: "public on event log with another code", diagnostics: []string{"PublicEventTypeCannotBeAppendedToEventLog", "FutureCode"}},

@@ -129,6 +129,10 @@ if err := store.Compliance().ErasePII(ctx, subject); err != nil {
 }
 ```
 
+After erasure, Chronicle 19.269.0 and later withhold the event's original content,
+earlier revisions and other generations from reads. An empty `Revisions` therefore
+does not show that an erased event was never revised.
+
 `DeleteEncryptionKeyFor` is the C#-named equivalent. Erasure reaches **every event
 store in this handle's namespace**, including stores holding copies of the key.
 Other namespaces are untouched. Repeat explicitly per tenant when the request
@@ -191,7 +195,7 @@ nor erasure removes copies exported outside Chronicle, including logs and backup
 The [compiling example](https://github.com/Cratis/Chronicle.Go/blob/main/examples/compliance/main.go) creates a unique store and
 random subject, erases synthetic personal data, verifies confidentiality survives,
 checks write refusal and explicitly reauthorizes. It prints no values or keys.
-Use a disposable 19.268.1 development kernel with an encryption certificate.
+Use a disposable 19.274.2 development kernel with an encryption certificate.
 `scripts/configure-compliance-integration.sh CONTAINER` creates an ephemeral test
 certificate inside a **fresh disposable** container and restarts it. Never use
 that script on an existing data store or production deployment.

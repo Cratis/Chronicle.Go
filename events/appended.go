@@ -26,7 +26,8 @@ type Appended struct {
 	Content json.RawMessage
 	// OriginalContent is the original JSON, or nil when absent on the wire.
 	OriginalContent json.RawMessage
-	// Revisions is the ordered revision history returned by the kernel.
+	// Revisions is the ordered revision history returned by the kernel. Chronicle
+	// 19.269.0 and later return none for a redacted or erased event.
 	Revisions []Revision
 	// GenerationalContent holds the available representations keyed by generation.
 	GenerationalContent map[Generation]json.RawMessage

@@ -227,9 +227,8 @@ canonical fold shape, model identity, event generations and observer settings.
 Equivalent explicit and discovered signatures produce the same default hash.
 **Bump the version when method bodies, helpers or captured rules change.** Go
 cannot hash executable IL like C#: the deterministic default detects shape
-changes, not implementation-only changes. Automatic versioning
-of changed bodies is still open in
-[#31](https://github.com/Cratis/Chronicle.Go/issues/31).
+changes, not implementation-only changes. The optional registration generator can
+[derive the version from source](registration-generation.md#automatic-reducer-versions).
 
 `WithEventTagFilter` accepts any matching appended tag; `WithEventSourceType` and
 `WithEventStreamType` filter appended metadata. `WithTags` labels the reducer and

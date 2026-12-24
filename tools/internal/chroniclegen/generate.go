@@ -57,7 +57,7 @@ func Generate(ctx context.Context, config Config) error {
 	if err != nil {
 		return fmt.Errorf("load selected packages: %w", err)
 	}
-	if err := analyzePackages(loaded, outputs, config.Stderr); err != nil {
+	if err := analyzePackages(load, loaded, outputs, config.Stderr); err != nil {
 		return err
 	}
 	if anyPackageErrors(loaded) {
@@ -135,9 +135,10 @@ func sourcePackageName(pkg *packages.Package, generated string) (string, error) 
 	return "", fmt.Errorf("%s: could not determine package name", generated)
 }
 
-func analyzePackages(loaded []*packages.Package, outputs map[string]*output, stderr io.Writer) error {
+func analyzePackages(load *packages.Config, loaded []*packages.Package, outputs map[string]*output, stderr io.Writer) error {
 	var diagnostics []diagnostic
 	var renderErrors error
+	sources := newSourceIndex(load, loaded)
 	for _, pkg := range loaded {
 		out, ok := outputs[pkg.Dir]
 		if !ok {
@@ -146,6 +147,14 @@ func analyzePackages(loaded []*packages.Package, outputs map[string]*output, std
 		artifacts, issues := analyzeArtifacts(pkg)
 		diagnostics = append(diagnostics, issues...)
 		if len(artifacts) == 0 || len(issues) != 0 {
+			continue
+		}
+		issues, err := sources.resolveAutomaticVersions(pkg, artifacts)
+		if err != nil {
+			return err
+		}
+		if len(issues) != 0 {
+			diagnostics = append(diagnostics, issues...)
 			continue
 		}
 		generated, err := render(pkg, artifacts)

@@ -50,6 +50,7 @@ func TestKernelCaptureAuthorizationSubmissionBoundary(t *testing.T) {
 		result.Data[0].Status != contracts.CaptureStatus_Stopped || result.Data[0].Declaration != unprotected.Declaration() {
 		t.Fatal("unprotected webhook was not persisted as stopped")
 	}
+	//nolint:staticcheck // The deprecated option is the subject of this refusal test.
 	protected, err := builder.From(captures.Webhook("/synthetic-capture", captures.WithBearerToken("synthetic-token"))).
 		Build("SyntheticProtectedCapture")
 	if err != nil {

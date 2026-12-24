@@ -111,9 +111,9 @@ The SDK sends explicit false fields to preserve C# protobuf defaults.
 Historical limitation: in 19.32.3-development, MongoDB's webhook conversion lost
 `IsActive=false` on read-back, including C#-equivalent requests
 ([Chronicle#4394](https://github.com/Cratis/Chronicle/issues/4394)). Do not rely on
-inactive webhook behavior on that kernel. Current Chronicle source round-trips
-`IsActive`, but inactive webhook behavior on the kernel this client pins has not
-been verified here. Definition management is tested; HTTP delivery/authentication
+inactive webhook behavior on that kernel. The kernel this client pins returns
+`IsActive=false` correctly; that it also stops delivery has not been verified
+here. Definition management is tested; HTTP delivery/authentication
 and webhook updates are not end-to-end verified here. On 19.32.3-development,
 authorization events could also fail to append when their internal event schema
 was absent; command acceptance alone is not authentication evidence.
@@ -130,7 +130,11 @@ the persisted ID and display name. `externalservices.Define` plus
   authorization and headers as HTTP (the headers are sent as call metadata). A capture
   names the method as its route, `package.Service/Method`, and the kernel reads the
   method's types through the server's reflection, so the server must have gRPC server
-  reflection enabled. It needs a kernel with gRPC external services.
+  reflection enabled, unless a descriptor set describes them: `WithDescriptorSet(bytes)` or
+  `WithDescriptorSetFile(path)` with the output of `protoc --descriptor_set_out --include_imports`.
+  The kernel then never asks the server for its types, and what the client registers is what
+  it reads with, so register again when the service changes. `WithReflection()` goes back to the
+  default. It needs a kernel with gRPC external services (descriptor sets: Chronicle 19.273).
 - `MSSQL(Database{...})` and `PostgreSQL(Database{...})` select database endpoints.
   `Database` carries `Host`, `Port`, `Name`, `Username`, `Password` and copied
   `Options`. Port zero leaves the provider default; otherwise use 1–65535.

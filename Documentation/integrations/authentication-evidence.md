@@ -57,9 +57,10 @@ fields, no typed authorization-bearing capture submission RPC is exposed, and
 the pinned kernel refuses non-API capture runtime sources. Go retains authored
 credentials on source/definition copies, but `Validate` and `Save` refuse them
 with `chronicle.ErrUnsupported` before dispatch, including with canceled or
-expired contexts. [Chronicle#4591: capture authorization transport and kernel
-boundary](https://github.com/Cratis/Chronicle/issues/4591) tracks the contracts,
-kernel authorization handling and converter None fallback. No authenticated
+expired contexts. Chronicle does not support this authorization and marked the
+C# builder methods obsolete in 19.128.0
+([Chronicle#4591](https://github.com/Cratis/Chronicle/issues/4591)); the Go
+options are deprecated too. No authenticated
 capture submission, credential storage, OAuth acquisition or delivery claim is
 made.
 

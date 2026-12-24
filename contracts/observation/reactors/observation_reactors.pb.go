@@ -876,6 +876,7 @@ type EventsToObserve struct {
 	DeliverWithinMilliseconds uint64                 `protobuf:"varint,5,opt,name=DeliverWithinMilliseconds,proto3" json:"DeliverWithinMilliseconds,omitempty"`
 	Partitions                []*PartitionEvents     `protobuf:"bytes,6,rep,name=Partitions,proto3" json:"Partitions,omitempty"`
 	Origin                    ObservationOrigin      `protobuf:"varint,7,opt,name=Origin,proto3,enum=Cratis.Chronicle.Contracts.Observation.Reactors.ObservationOrigin" json:"Origin,omitempty"`
+	TraceParent               string                 `protobuf:"bytes,8,opt,name=TraceParent,proto3" json:"TraceParent,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -957,6 +958,13 @@ func (x *EventsToObserve) GetOrigin() ObservationOrigin {
 		return x.Origin
 	}
 	return ObservationOrigin_Unknown
+}
+
+func (x *EventsToObserve) GetTraceParent() string {
+	if x != nil {
+		return x.TraceParent
+	}
+	return ""
 }
 
 type HasReactorRequest struct {
@@ -1956,7 +1964,7 @@ const file_observation_reactors_proto_rawDesc = "" +
 	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\x88\x01\n" +
 	"\x1aEventTypeWithKeyExpression\x12X\n" +
 	"\tEventType\x18\x01 \x01(\v2:.Cratis.Chronicle.Contracts.Observation.Reactors.EventTypeR\tEventType\x12\x10\n" +
-	"\x03Key\x18\x02 \x01(\tR\x03Key\"\x83\x04\n" +
+	"\x03Key\x18\x02 \x01(\tR\x03Key\"\xa5\x04\n" +
 	"\x0fEventsToObserve\x12\x1c\n" +
 	"\tPartition\x18\x01 \x01(\tR\tPartition\x12V\n" +
 	"\x06Events\x18\x02 \x03(\v2>.Cratis.Chronicle.Contracts.Observation.Reactors.AppendedEventR\x06Events\x12^\n" +
@@ -1968,7 +1976,8 @@ const file_observation_reactors_proto_rawDesc = "" +
 	"\n" +
 	"Partitions\x18\x06 \x03(\v2@.Cratis.Chronicle.Contracts.Observation.Reactors.PartitionEventsR\n" +
 	"Partitions\x12Z\n" +
-	"\x06Origin\x18\a \x01(\x0e2B.Cratis.Chronicle.Contracts.Observation.Reactors.ObservationOriginR\x06Origin\"o\n" +
+	"\x06Origin\x18\a \x01(\x0e2B.Cratis.Chronicle.Contracts.Observation.Reactors.ObservationOriginR\x06Origin\x12 \n" +
+	"\vTraceParent\x18\b \x01(\tR\vTraceParent\"o\n" +
 	"\x11HasReactorRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
