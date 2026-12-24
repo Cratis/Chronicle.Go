@@ -25,7 +25,11 @@ type propertyDefault struct {
 
 // WithPropertyDefault proposes a non-null default when property is added to an
 // already registered generation. Enable chronicle.WithEventTypeGenerationValidation(true)
-// on the client to register these defaults.
+// on the client to register these defaults. They require Chronicle 19.269.0 or later;
+// registration on an older or unknown kernel is refused.
+//
+// A default only applies to a property the kernel has not stored yet. The kernel
+// ignores a default declared for a property that is already registered without one.
 //
 // Use dot-separated Go field names, including the embedding field for a promoted
 // field (for example, Base.Name). If the parent is also new in the same registration,

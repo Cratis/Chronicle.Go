@@ -101,9 +101,12 @@ or object field nullable (for example, `*string`, `*[]Item`, or `*Details`), or
 supply a default with `events.WithPropertyDefault`. For changes that are not
 additive, use a new generation. `omitempty` alone does not make a schema nullable.
 
-Declared defaults require Chronicle 19.269.0 or later. The client refuses to
-register events with declared defaults unless you enable
-`chronicle.WithEventTypeGenerationValidation(true)`. Fractions such as `0.1`
+Declared defaults require Chronicle 19.269.0 or later. Registration fails with
+`chronicle.ErrUnsupported` on an older kernel, or when its version is unknown.
+The client also refuses to register events with declared defaults unless you enable
+`chronicle.WithEventTypeGenerationValidation(true)`. Declare the default together
+with the new property: the kernel ignores a default for a property that is already
+registered without one. Fractions such as `0.1`
 require Chronicle 19.270.0 or later ([Chronicle#7075](https://github.com/Cratis/Chronicle/issues/7075)).
 When the kernel accepts the addition, it records the default, reads earlier
 events with it, and refuses a later change to it. With MongoDB storage, Chronicle

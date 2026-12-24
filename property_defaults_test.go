@@ -8,6 +8,7 @@ import (
 	"errors"
 	"maps"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/cratis/chronicle.go/compliance"
 	"github.com/cratis/chronicle.go/contracts/eventtypes"
 	"github.com/cratis/chronicle.go/events"
+	"github.com/cratis/chronicle.go/internal/kernelcapability"
 	"github.com/cratis/chronicle.go/serialization"
 	"github.com/google/uuid"
 	"google.golang.org/protobuf/proto"
@@ -63,6 +65,48 @@ func TestEventPropertyDefaultsRequireGenerationValidation(t *testing.T) {
 	case <-requests:
 		t.Fatal("event type registration RPC reached the kernel with validation disabled")
 	default:
+	}
+}
+
+// A kernel that ignores declared defaults would store the addition without them,
+// and a later upgrade would not repair it; registration refuses before any RPC.
+func TestEventPropertyDefaultsRequireASupportingKernel(t *testing.T) {
+	for _, tc := range []struct {
+		name, version string
+		declared      bool
+		admitted      bool
+	}{
+		{"declared on 19.268.1", "19.268.1", true, false},
+		{"declared on unknown", "test-kernel", true, false},
+		{"declared on 19.269.0", "19.269.0", true, true},
+		{"none declared on 19.268.1", "19.268.1", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var options []events.TypeOption
+			if tc.declared {
+				options = append(options, events.WithPropertyDefault("Currency", "NOK"))
+			}
+			registry := chronicle.NewRegistry()
+			if _, err := chronicle.RegisterEvent[quoteIssued](registry, options...); err != nil {
+				t.Fatal(err)
+			}
+			var registrations atomic.Int32
+			client, _ := testClient(t, &fakeKernel{version: tc.version, register: func(*eventtypes.RegisterEventTypesRequest) { registrations.Add(1) }},
+				chronicle.WithRegistry(registry), chronicle.WithEventTypeGenerationValidation(true))
+			_, err := client.EventStore(testContext(t), "property-defaults")
+			if tc.admitted {
+				if err != nil || registrations.Load() == 0 {
+					t.Fatalf("registration: %v, %d requests", err, registrations.Load())
+				}
+				return
+			}
+			if !errors.Is(err, chronicle.ErrUnsupported) || !strings.Contains(err.Error(), "event property defaults requires Chronicle 19.269.0 or later") {
+				t.Fatalf("defaults registered on %s: %v", tc.version, err)
+			}
+			if registrations.Load() != 0 {
+				t.Fatal("refused registration reached the kernel")
+			}
+		})
 	}
 }
 
@@ -128,7 +172,7 @@ func TestDeclaredEventPropertyDefaultsOnTheWire(t *testing.T) {
 			t.Fatal(err)
 		}
 		requests := make(chan *eventtypes.RegisterEventTypesRequest, 1)
-		client, _ := testClient(t, &fakeKernel{register: func(request *eventtypes.RegisterEventTypesRequest) { requests <- request }},
+		client, _ := testClient(t, &fakeKernel{version: kernelcapability.EventPropertyDefaultsVersion, register: func(request *eventtypes.RegisterEventTypesRequest) { requests <- request }},
 			chronicle.WithRegistry(registry), chronicle.WithNamingPolicy(serialization.CamelCase), chronicle.WithEventTypeGenerationValidation(true))
 		ctx := testContext(t)
 		if _, err := client.EventStore(ctx, "property-defaults"); err != nil {

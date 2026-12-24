@@ -38,6 +38,9 @@ type Capabilities struct {
 	// AppendWithSchedules means an append can carry scheduled appends that the kernel
 	// commits with its events or not at all (Chronicle 19.245.0).
 	AppendWithSchedules bool
+	// EventPropertyDefaults means the kernel records declared event property defaults
+	// and reads earlier events with them (Chronicle 19.269.0).
+	EventPropertyDefaults bool
 }
 
 // IdempotentAppends is the kernel's capability advertisement for keyed appends.
@@ -55,6 +58,8 @@ const (
 	ScheduledAppendsVersion = "19.244.0"
 	// AppendWithSchedulesVersion is the first release that commits scheduled appends with an append.
 	AppendWithSchedulesVersion = "19.245.0"
+	// EventPropertyDefaultsVersion is the first supported release with event property defaults.
+	EventPropertyDefaultsVersion = "19.269.0"
 )
 
 // FromVersion derives capabilities from a reported kernel version. Unknown or
@@ -67,7 +72,8 @@ func FromVersion(version string) Capabilities {
 		ProtectedGenerations: atLeast(version, ProtectedGenerationsVersion),
 		ScheduledAppends:     atLeast(version, ScheduledAppendsVersion),
 
-		AppendWithSchedules: atLeast(version, AppendWithSchedulesVersion),
+		AppendWithSchedules:   atLeast(version, AppendWithSchedulesVersion),
+		EventPropertyDefaults: atLeast(version, EventPropertyDefaultsVersion),
 	}
 }
 
@@ -179,6 +185,7 @@ var (
 	NeedMixedAllReplay             = Need{"mixed all-event projection replay", MixedAllReplayVersion, func(c Capabilities) bool { return c.MixedAllReplay }}
 	NeedScheduledAppends           = Need{"scheduled appends", ScheduledAppendsVersion, func(c Capabilities) bool { return c.ScheduledAppends }}
 	NeedAppendWithSchedules        = Need{"scheduled appends committed with an append", AppendWithSchedulesVersion, func(c Capabilities) bool { return c.AppendWithSchedules }}
+	NeedEventPropertyDefaults      = Need{"event property defaults", EventPropertyDefaultsVersion, func(c Capabilities) bool { return c.EventPropertyDefaults }}
 	NeedProtectedGenerations       = Need{"protected event generation release", ProtectedGenerationsVersion, func(c Capabilities) bool { return c.ProtectedGenerations }}
 	NeedProtectedRevision          = Need{"protected revision", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}
 	NeedProtectedProjectionRead    = Need{"protected projection replay release", ProtectedReleaseVersion, func(c Capabilities) bool { return c.ProtectedRelease }}

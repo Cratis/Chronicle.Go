@@ -165,6 +165,12 @@ func (s *EventStore) registerEventTypes(ctx context.Context, g *generation) erro
 	if err := addEventTypeGenerations(registrations, descriptors, allowDefaults); err != nil {
 		return err
 	}
+	if !s.client.config.borrowedSubstitute {
+		var err error
+		if ctx, err = propertyDefaultsAdmission(ctx, g, descriptors); err != nil {
+			return err
+		}
+	}
 	for _, registration := range request.Types {
 		slices.SortFunc(registration.Generations, func(a, b *eventtypes.EventTypeGenerationDefinition) int {
 			return cmp.Compare(a.Generation, b.Generation)
@@ -197,6 +203,21 @@ func addEventTypeGenerations(registrations map[events.TypeID]*eventtypes.EventTy
 		})
 	}
 	return nil
+}
+
+// An older kernel ignores declared defaults and can store the addition without
+// them, which a later kernel upgrade does not repair. Refuse registration, before
+// any RPC, unless the kernel of the generation being registered on supports them;
+// the returned context makes its transport re-check that generation at dispatch.
+func propertyDefaultsAdmission(ctx context.Context, g *generation, descriptors []events.Descriptor) (context.Context, error) {
+	if !slices.ContainsFunc(descriptors, func(d events.Descriptor) bool { return len(d.PropertyDefaults()) != 0 }) {
+		return ctx, nil
+	}
+	need := kernelcapability.NeedEventPropertyDefaults
+	if !need.Satisfied(g.capabilities) {
+		return ctx, need.Refusal()
+	}
+	return kernelcapability.With(ctx, need), nil
 }
 
 func registrationVisibility(visibility events.Visibility) eventtypes.EventTypeVisibility {
