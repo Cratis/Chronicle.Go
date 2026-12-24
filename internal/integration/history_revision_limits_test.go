@@ -116,13 +116,17 @@ func TestKernelProtectedRevisionIsProtectedWithOriginalSubject(t *testing.T) {
 	}
 	assertRevisionRequestsProtected()
 	history, err = store.EventLog().ReadSource(f.ctx, source, eventsequences.SourceFilter{})
-	if err != nil || len(history) != 1 || len(history[0].Revisions) != 1 {
+	if err != nil || len(history) != 1 {
 		t.Fatalf("history after erasure: %+v %v", history, err)
 	}
-	for _, content := range [][]byte{history[0].Content, history[0].OriginalContent, history[0].Revisions[0].Content} {
-		if strings.Contains(string(content), "synthetic-revision-pii") || strings.Contains(string(content), "synthetic-original-pii") {
-			t.Fatalf("erased subject's PII survives in history: %s", content)
-		}
+	// Chronicle#5725 (19.269.0): a read of an erased event withholds its original
+	// content, earlier revisions and other generations.
+	original := string(history[0].OriginalContent)
+	if (original != "" && original != "null") || len(history[0].Revisions) != 0 || len(history[0].GenerationalContent) != 0 {
+		t.Fatal("history of an erased event must be withheld")
+	}
+	if content := string(history[0].Content); strings.Contains(content, "synthetic-revision-pii") || strings.Contains(content, "synthetic-original-pii") {
+		t.Fatal("erased subject's PII survives in the current content")
 	}
 	erased, err := events.Decode[ProtectedRevisionRecorded](store.EventTypes(), history[0])
 	if err != nil || erased.Personal != "" || erased.NamespaceSecret != revised.NamespaceSecret || erased.GlobalSecret != revised.GlobalSecret {
