@@ -124,6 +124,9 @@ func TestKernelWebhookInactiveCSharpWireReadback(t *testing.T) {
 		if definition.IsReplayable() {
 			t.Fatal("explicit false replay flag was lost")
 		}
+		if definition.IsActive() {
+			t.Fatal("explicit false active flag was lost")
+		}
 	}
 	for _, id := range []webhooks.ID{"go", "csharp"} {
 		if err = store.Webhooks().Remove(f.ctx, id); err != nil {
@@ -131,14 +134,6 @@ func TestKernelWebhookInactiveCSharpWireReadback(t *testing.T) {
 		}
 	}
 	awaitWebhookCount(t, f.ctx, store.Webhooks(), 0)
-	if definitions[0].IsActive() && definitions[1].IsActive() {
-		t.Skip("https://github.com/Cratis/Chronicle/issues/4394: inactive webhook readback is true for Go and C#-equivalent wire; MongoDB WebhookDefinitionConverters.ToKernel omits IsActive")
-	}
-	for _, definition := range definitions {
-		if definition.IsActive() {
-			t.Fatal("Go and C#-equivalent wire disagree on activity")
-		}
-	}
 }
 
 func awaitWebhookCount(t *testing.T, ctx context.Context, service *webhooks.Service, count int) []webhooks.Definition {
