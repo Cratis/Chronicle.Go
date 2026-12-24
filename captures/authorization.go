@@ -128,7 +128,12 @@ func (c *webhookConfiguration) set(a SourceAuthorization) {
 }
 
 // WithBasicAuth authors inbound username/password authorization. Values are
-// preserved verbatim; blank values fail at Build. It cannot yet be submitted.
+// preserved verbatim; blank values fail at Build. It cannot be submitted.
+//
+// Deprecated: webhook capture sources do not support authorization. The kernel
+// does not receive, store or enforce it, and Validate and Save refuse it. To
+// authenticate an API capture, configure authorization on the external service
+// it references.
 func WithBasicAuth(username, password string) WebhookOption {
 	authorization := SourceAuthorization{kind: AuthorizationBasic, secret: newAuthorizationSecret(username, password, "")}
 	return func(c *webhookConfiguration) {
@@ -137,7 +142,12 @@ func WithBasicAuth(username, password string) WebhookOption {
 }
 
 // WithBearerToken authors inbound bearer authorization. A blank token fails at
-// Build. It cannot yet be submitted to the CDL-only capture transport.
+// Build. It cannot be submitted to the CDL-only capture transport.
+//
+// Deprecated: webhook capture sources do not support authorization. The kernel
+// does not receive, store or enforce it, and Validate and Save refuse it. To
+// authenticate an API capture, configure authorization on the external service
+// it references.
 func WithBearerToken(token string) WebhookOption {
 	authorization := SourceAuthorization{kind: AuthorizationBearer, secret: newAuthorizationSecret(token, "", "")}
 	return func(c *webhookConfiguration) {
@@ -146,7 +156,12 @@ func WithBearerToken(token string) WebhookOption {
 }
 
 // WithOAuth authors inbound authority/client credentials authorization, without
-// contacting an authority. Blank values fail at Build. It cannot yet be submitted.
+// contacting an authority. Blank values fail at Build. It cannot be submitted.
+//
+// Deprecated: webhook capture sources do not support authorization. The kernel
+// does not receive, store or enforce it, and Validate and Save refuse it. To
+// authenticate an API capture, configure authorization on the external service
+// it references.
 func WithOAuth(authority, clientID, clientSecret string) WebhookOption {
 	authorization := SourceAuthorization{kind: AuthorizationOAuth, secret: newAuthorizationSecret(authority, clientID, clientSecret)}
 	return func(c *webhookConfiguration) {

@@ -111,9 +111,9 @@ The SDK sends explicit false fields to preserve C# protobuf defaults.
 Historical limitation: in 19.32.3-development, MongoDB's webhook conversion lost
 `IsActive=false` on read-back, including C#-equivalent requests
 ([Chronicle#4394](https://github.com/Cratis/Chronicle/issues/4394)). Do not rely on
-inactive webhook behavior on that kernel. Current Chronicle source round-trips
-`IsActive`, but inactive webhook behavior on the kernel this client pins has not
-been verified here. Definition management is tested; HTTP delivery/authentication
+inactive webhook behavior on that kernel. The kernel this client pins returns
+`IsActive=false` correctly; that it also stops delivery has not been verified
+here. Definition management is tested; HTTP delivery/authentication
 and webhook updates are not end-to-end verified here. On 19.32.3-development,
 authorization events could also fail to append when their internal event schema
 was absent; command acceptance alone is not authentication evidence.

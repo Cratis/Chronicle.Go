@@ -59,10 +59,12 @@ For a definition with source authorization, both `Validate` and `Save` return
 `chronicle.ErrUnsupported` before any RPC, even if the context is canceled or its
 deadline has expired. No authorized definition is persisted. CDL has no credential
 fields; the capture contracts carry CDL only and cannot retain source
-authorization. [Chronicle#4591: capture authorization transport and kernel
-boundary](https://github.com/Cratis/Chronicle/issues/4591) tracks the missing
-submission/enforcement path and unsafe converter fallback. Do not remove
-credentials to make submission succeed.
+authorization. This is permanent: Chronicle does not support authorization on
+webhook capture sources
+([Chronicle#4591](https://github.com/Cratis/Chronicle/issues/4591)). Removing the
+credentials makes the definition submittable, but does not protect the source. To
+authenticate an API capture, configure authorization on the external service it
+references, for example with `externalservices.WithBearerToken`.
 
 For a definition without source authorization, behavior is unchanged. On a
 registered store, first register the referenced external service and events,
@@ -87,7 +89,7 @@ logging every field. Transport and command-envelope failures remain inspectable.
 | --- | --- |
 | `API(service, route, poll)` | External HTTP service name, optional route and poll interval; kernel units are `s`, `m`, `h`, `d` |
 | `Webhook(path, options...)`, `MessageTopic(topic)` | Source declarations; not runnable on the pinned kernel |
-| `WithBasicAuth(username, password)`, `WithBearerToken(token)`, `WithOAuth(authority, clientID, clientSecret)` | Inbound webhook authorization authoring only; authorized definitions cannot be submitted |
+| `WithBasicAuth(username, password)`, `WithBearerToken(token)`, `WithOAuth(authority, clientID, clientSecret)` | **Deprecated.** Inbound webhook authorization authoring only; authorized definitions cannot be submitted |
 | `Key(path)` | Stable identity property used for diffing |
 | `PropertyChanges(path)`, `AnyOf(paths...)`, `AllOf(paths...)` | Property-change conditions |
 | `Transition(path, from, to)` | Transition between string literal values |
@@ -113,6 +115,10 @@ Translation targets are unquoted, nonempty CDL word tokens, such as `open` or
 identifiers beginning with a lowercase ASCII letter or underscore.
 
 ## Author inbound webhook authorization
+
+`WithBasicAuth`, `WithBearerToken` and `WithOAuth` are deprecated, as in the C#
+client from Chronicle 19.128.0, because the kernel does not receive, store or
+enforce webhook source authorization. Do not use them in new code.
 
 You can retain inbound Basic, Bearer or OAuth authorization on an immutable source
 and definition, but **you cannot submit an authorized capture**. Authoring does not
