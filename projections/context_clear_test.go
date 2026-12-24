@@ -341,7 +341,20 @@ func TestContextCollectionNamingTypedPathsAndFrozenCallback(t *testing.T) {
 
 func TestComplexContextRefusalAndScalarOnlyKeys(t *testing.T) {
 	event := mustEvent[AuditStamped](t)
-	for _, path := range []string{"CausedBy", "causedBy", "EventType", "eventType", "NamedTags", "namedTags", "Causation", "causation", "invented", "Tags.value", "Tags[0]", "Tags()"} {
+	known := map[string]bool{}
+	for _, path := range []string{
+		"CausedBy", "causedBy", "EventType", "eventType", "NamedTags", "namedTags", "Causation", "causation",
+		"Branch", "branch", "ErasedProperties", "erasedProperties", "CompensationFor", "compensationFor",
+		"AppendedGeneration", "appendedGeneration", "EventSource", "eventSource", "Rehearsal", "rehearsal",
+		"SubjectIsEventSourceId", "subjectIsEventSourceId",
+	} {
+		known[path] = true
+	}
+	paths := []string{"invented", "Tags.value", "Tags[0]", "Tags()", "occurred.Week()"}
+	for path := range known {
+		paths = append(paths, path)
+	}
+	for _, path := range paths {
 		t.Run(path, func(t *testing.T) {
 			b := projections.NewBuilder("unsupported", mustModel[FluentAudit](t))
 			projections.From(b, event, func(f *projections.FromBuilder[FluentAudit, AuditStamped]) {
@@ -352,8 +365,7 @@ func TestComplexContextRefusalAndScalarOnlyKeys(t *testing.T) {
 			if !errors.As(err, &located) || located.Path != "labels" || located.Directive != "context" {
 				t.Fatalf("unlocated failure: %v", err)
 			}
-			known := path == "CausedBy" || path == "causedBy" || path == "EventType" || path == "eventType" || path == "NamedTags" || path == "namedTags" || path == "Causation" || path == "causation"
-			if known && !errors.Is(err, chronicle.ErrUnsupported) || !known && !errors.Is(err, chronicle.ErrInvalidConfiguration) {
+			if known[path] && !errors.Is(err, chronicle.ErrUnsupported) || !known[path] && !errors.Is(err, chronicle.ErrInvalidConfiguration) {
 				t.Fatalf("wrong identity: %v", err)
 			}
 		})
