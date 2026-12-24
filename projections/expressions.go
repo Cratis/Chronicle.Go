@@ -531,12 +531,29 @@ func resolveContext(path string) (serialization.Field, error) {
 		field.Type, field.Scalar = reflect.TypeFor[int64](), serialization.Integer
 	case "Tags", "tags":
 		field.Type, field.Scalar = reflect.TypeFor[[]events.Tag](), serialization.NotScalar
-	case "CausedBy", "causedBy", "EventType", "eventType", "NamedTags", "namedTags", "Causation", "causation":
-		return serialization.Field{}, fmt.Errorf("%w: complex context property is not supported", faults.ErrUnsupported)
 	default:
+		if knownUnsupportedContext(path) {
+			return serialization.Field{}, fmt.Errorf("%w: context property is known but cannot be projected by this SDK", faults.ErrUnsupported)
+		}
 		return serialization.Field{}, invalid("unknown or not yet supported scalar context property")
 	}
 	return field, nil
+}
+
+// knownUnsupportedContext separates members the kernel's EventContext has, but
+// this SDK has not qualified, from misspelled paths. Optional members need a
+// proven absent value and objects need proven member names before admission.
+func knownUnsupportedContext(path string) bool {
+	switch path {
+	case "CausedBy", "causedBy", "EventType", "eventType", "NamedTags", "namedTags", "Causation", "causation",
+		"Branch", "branch", "ErasedProperties", "erasedProperties",
+		"CompensationFor", "compensationFor", "AppendedGeneration", "appendedGeneration",
+		"EventSource", "eventSource", "Rehearsal", "rehearsal",
+		"SubjectIsEventSourceId", "subjectIsEventSourceId":
+		return true
+	default:
+		return false
+	}
 }
 
 func validateContext(path string, target serialization.Field) error {

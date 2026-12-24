@@ -195,9 +195,18 @@ The equivalent fluent write inside an `AuditStamped` subscription is
 The model and event must already be registered. `no-auto` and `not-projected`
 exclude AutoMap only; explicit context and payload assignments still work.
 Every/All context mappings use the same validation. Context keys remain scalar-only.
-Other complex properties (`CausedBy`, `EventType`, `NamedTags`, `Causation`) fail
-with a located `ErrUnsupported`; unknown paths and incompatible types remain
-configuration errors. Paths are not arbitrary functions, indexes or expressions.
+
+| Context path | Result |
+| --- | --- |
+| `occurred`, `correlationId`, `eventSourceId`, `eventSourceType`, `eventStreamType`, `eventStreamId`, `eventStore`, `namespace`, `subject`, `hash`, `sequenceNumber`, `observationState`, `eventType.id`, `eventType.generation` | Maps to a scalar field; also usable as a key |
+| `Tags` / `tags` | Maps to a string slice; not usable as a key |
+| `causedBy`, `eventType`, `causation`, `namedTags`, `branch`, `erasedProperties` (whole values) | `ErrUnsupported` |
+| `compensationFor`, `appendedGeneration`, `eventSource`, `rehearsal`, `subjectIsEventSourceId` | `ErrUnsupported` |
+
+An `ErrUnsupported` failure names the target field. Unknown paths, incompatible
+types, indexes and functions such as `occurred.Week()` are configuration errors.
+For the subject, name or user name of the identity that caused an event, use
+[`CausedBy`](dictionaries-and-ordering.md).
 
 Startup projections admit `clear`/`Clear` and
 `value(...,value=null)`/`Value(...,nil)` on direct compiled pointers to slices and
