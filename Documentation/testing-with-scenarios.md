@@ -71,7 +71,9 @@ local tests of those plans, and a kernel event scenario for actual observers.
 Set `Engine: chronicletest.Kernel`, `ConnectionString` to your test server, and
 `Development: true` only for its self-signed development certificate. Tests use
 `cratis/chronicle:19.274.2-development`. The fixture does not start Docker or silently
-fall back to a fake.
+fall back to a fake. To start a disposable kernel from Go, copy the
+[development kernel fixture](../recipes/kernelfixture/README.md) recipe; it lives in a
+separate, unpublished module, so `chronicletest` needs no Docker dependency.
 
 ```go
 scenario := chronicletest.NewEventScenario(t, chronicletest.Config{
