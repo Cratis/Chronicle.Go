@@ -38,26 +38,48 @@ func (e *EnvelopeError) Error() string { return "chronicle: kernel command/query
 // CheckEnvelope uses protobuf reflection because each upstream package defines
 // a distinct envelope type with the same field contract. It never treats absence as success.
 func CheckEnvelope(value proto.Message) error {
+	envelope, fatal, err := readEnvelope(value)
+	if err != nil {
+		return err
+	}
+	if fatal {
+		return envelope
+	}
+	return nil
+}
+
+// CheckQueryEnvelope checks a query answer as .NET QueryResult.IsSuccess does: any validation result, also a
+// warning or information, means the data must not be read. CheckEnvelope accepts those two severities.
+func CheckQueryEnvelope(value proto.Message) error {
+	envelope, fatal, err := readEnvelope(value)
+	if err != nil {
+		return err
+	}
+	if fatal || len(envelope.ValidationResults) != 0 {
+		return envelope
+	}
+	return nil
+}
+
+// readEnvelope decodes the envelope and says whether it reports a fatal failure.
+func readEnvelope(value proto.Message) (envelope *EnvelopeError, fatal bool, _ error) {
 	if value == nil || !value.ProtoReflect().IsValid() {
-		return faults.ErrProtocol
+		return nil, false, faults.ErrProtocol
 	}
 	m := value.ProtoReflect()
 	fields := m.Descriptor().Fields()
 	authorized := fields.ByName("IsAuthorized")
 	validation, exceptions := fields.ByName("ValidationResults"), fields.ByName("ExceptionMessages")
 	if authorized == nil || validation == nil || exceptions == nil {
-		return fmt.Errorf("%w: expected command/query envelope", faults.ErrProtocol)
+		return nil, false, fmt.Errorf("%w: expected command/query envelope", faults.ErrProtocol)
 	}
-	err := &EnvelopeError{Authorized: m.Get(authorized).Bool()}
+	envelope = &EnvelopeError{Authorized: m.Get(authorized).Bool()}
 	if reason := fields.ByName("AuthorizationFailureReason"); reason != nil {
-		err.AuthorizationFailureReason = m.Get(reason).String()
+		envelope.AuthorizationFailureReason = m.Get(reason).String()
 	}
-	failure := err.readValidation(m.Get(validation).List(), !err.Authorized)
-	err.readExceptions(m.Get(exceptions).List())
-	if failure || len(err.ExceptionMessages) != 0 {
-		return err
-	}
-	return nil
+	fatal = envelope.readValidation(m.Get(validation).List(), !envelope.Authorized)
+	envelope.readExceptions(m.Get(exceptions).List())
+	return envelope, fatal || len(envelope.ExceptionMessages) != 0, nil
 }
 
 func (e *EnvelopeError) readExceptions(list protoreflect.List) {
