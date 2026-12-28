@@ -84,10 +84,15 @@ func (g grpcImports) get(ctx context.Context, id ImportID) (importSnapshot, bool
 	if err = wire.CheckEnvelope(result); err != nil {
 		return importSnapshot{}, false, err
 	}
-	if result.Data == nil {
+	if !importExists(result.Data) {
 		return importSnapshot{}, false, nil
 	}
 	return importSnapshotOf(result.Data), true, nil
+}
+
+// importExists says whether the kernel holds the import. Its answer for a missing import has no data or an empty ID.
+func importExists(data *imports.ImportProgressResponse) bool {
+	return data != nil && ImportID(wire.Correlation(data.ImportId)) != ImportID{}
 }
 
 func (g grpcImports) observe(ctx context.Context, id ImportID, yield func(importSnapshot) bool) error {
@@ -106,7 +111,7 @@ func (g grpcImports) observe(ctx context.Context, id ImportID, yield func(import
 		if err = wire.CheckEnvelope(result); err != nil {
 			return err
 		}
-		if result.Data != nil && !yield(importSnapshotOf(result.Data)) {
+		if importExists(result.Data) && !yield(importSnapshotOf(result.Data)) {
 			return nil
 		}
 	}

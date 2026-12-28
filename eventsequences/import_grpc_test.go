@@ -7,10 +7,12 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"slices"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/cratis/chronicle.go/contracts/imports"
 	"github.com/cratis/chronicle.go/events"
@@ -32,6 +34,7 @@ type importsServer struct {
 	complete        *imports.CompleteImportRequest
 	rejectionReason string
 	denyRead        bool
+	missing         *imports.QueryResult_ImportProgressResponse
 }
 
 func (s *importsServer) BeginImport(_ context.Context, request *imports.BeginImportRequest) (*imports.CommandResult_BeginImportResponse, error) {
@@ -70,6 +73,9 @@ func (s *importsServer) GetImport(context.Context, *imports.GetImportRequest) (*
 	defer s.mu.Unlock()
 	if s.denyRead {
 		return &imports.QueryResult_ImportProgressResponse{IsAuthorized: false}, nil
+	}
+	if s.missing != nil {
+		return s.missing, nil
 	}
 	return &imports.QueryResult_ImportProgressResponse{IsAuthorized: true, Data: s.progress()}, nil
 }
@@ -160,6 +166,36 @@ func TestImportKeepsTheCompletionReplyWhenGRPCReadIsDenied(t *testing.T) {
 		t.Fatalf("Complete error = %v, want the completion reply as a result", err)
 	}
 	assertImportResultWithoutCounts(t, result, server.id, ImportValidating, "")
+}
+
+func TestCompleteReportsAMissingImportAsFailedOverGRPC(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data *imports.ImportProgressResponse
+	}{
+		{name: "absent data"},
+		{name: "absent import id", data: &imports.ImportProgressResponse{}},
+		{name: "empty import id", data: &imports.ImportProgressResponse{ImportId: wire.Guid(metadata.CorrelationID{})}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, server := grpcImportFixture(t, true)
+			server.mu.Lock()
+			server.missing = &imports.QueryResult_ImportProgressResponse{IsAuthorized: true, Data: tc.data}
+			server.mu.Unlock()
+			session, err := sequence.BeginImport(t.Context(), WithImportID(server.id), fastImports)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// The deadline bounds the test if Complete keeps polling a missing import.
+			ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+			defer cancel()
+			result, err := session.Complete(ctx)
+			if err != nil {
+				t.Fatalf("Complete error = %v, want a failed import result", err)
+			}
+			assertImportResultWithoutCounts(t, result, server.id, ImportFailed, fmt.Sprintf("Import '%s' does not exist.", server.id))
+		})
+	}
 }
 
 func TestImportMergesNamedTagsOverGRPC(t *testing.T) {
