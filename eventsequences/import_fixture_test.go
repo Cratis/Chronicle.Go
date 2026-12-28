@@ -33,6 +33,8 @@ type fakeImports struct {
 	completed      [][2]int64
 	completeReply  importStatus
 	abandoned      int
+	abandonReply   importStatus
+	readErrors     []error
 	snapshot       *importSnapshot
 	pending        int // get calls that report a non-terminal state first
 	updates        []importSnapshot
@@ -46,7 +48,7 @@ func newFakeImports(t *testing.T) *fakeImports {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &fakeImports{id: id, staged: map[int32]importChunk{}}
+	return &fakeImports{id: id, staged: map[int32]importChunk{}, abandonReply: importStatus{state: ImportAbandoned}}
 }
 
 func (f *fakeImports) begin(_ context.Context, id ImportID, onInvalid OnInvalidEvent) (importOpened, error) {
@@ -99,12 +101,17 @@ func (f *fakeImports) abandon(context.Context, ImportID) (importStatus, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.abandoned++
-	return importStatus{state: ImportAbandoned}, nil
+	return f.abandonReply, nil
 }
 
 func (f *fakeImports) get(context.Context, ImportID) (importSnapshot, bool, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if len(f.readErrors) > 0 {
+		err := f.readErrors[0]
+		f.readErrors = f.readErrors[1:]
+		return importSnapshot{}, false, err
+	}
 	if f.snapshot == nil {
 		return importSnapshot{}, false, nil
 	}

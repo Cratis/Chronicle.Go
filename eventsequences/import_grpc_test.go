@@ -31,6 +31,7 @@ type importsServer struct {
 	chunks          []*imports.AddImportChunkRequest
 	complete        *imports.CompleteImportRequest
 	rejectionReason string
+	denyRead        bool
 }
 
 func (s *importsServer) BeginImport(_ context.Context, request *imports.BeginImportRequest) (*imports.CommandResult_BeginImportResponse, error) {
@@ -65,6 +66,11 @@ func (s *importsServer) progress() *imports.ImportProgressResponse {
 }
 
 func (s *importsServer) GetImport(context.Context, *imports.GetImportRequest) (*imports.QueryResult_ImportProgressResponse, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.denyRead {
+		return &imports.QueryResult_ImportProgressResponse{IsAuthorized: false}, nil
+	}
 	return &imports.QueryResult_ImportProgressResponse{IsAuthorized: true, Data: s.progress()}, nil
 }
 
@@ -138,6 +144,22 @@ func TestImportOverTheImportsService(t *testing.T) {
 	}
 	assertImportChunkRequests(t, server)
 	assertImportedSourceEvent(t, server.chunks[0].Events[0], correlation)
+}
+
+func TestImportKeepsTheCompletionReplyWhenGRPCReadIsDenied(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	server.mu.Lock()
+	server.denyRead = true
+	server.mu.Unlock()
+	session, err := sequence.BeginImport(t.Context(), WithImportID(server.id), WithoutWaitingForCommit())
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := session.Complete(t.Context())
+	if err != nil {
+		t.Fatalf("Complete error = %v, want the completion reply as a result", err)
+	}
+	assertImportResultWithoutCounts(t, result, server.id, ImportValidating, "")
 }
 
 func TestImportMergesNamedTagsOverGRPC(t *testing.T) {

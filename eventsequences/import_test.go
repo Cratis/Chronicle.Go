@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"iter"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -16,6 +17,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/identities"
 	"github.com/cratis/chronicle.go/internal/faults"
+	"github.com/cratis/chronicle.go/internal/wire"
 	"github.com/cratis/chronicle.go/metadata"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -391,6 +393,132 @@ func TestImportWaitsForTheCommitUnlessToldNotTo(t *testing.T) {
 	result, err = sequence.Import(t.Context(), ImportEntries(entries(1)), fastImports, WithoutWaitingForCommit())
 	if err != nil || result.State != ImportCommitting || fake.pending != 2 {
 		t.Fatalf("not waiting: result %+v err %v pending %d", result, err, fake.pending)
+	}
+}
+
+func TestCompleteRetriesARefusedReadWhileWaiting(t *testing.T) {
+	sequence, fake := importFixture(t)
+	refused := &wire.EnvelopeError{Authorized: true, ExceptionMessages: []string{"storage unavailable"}}
+	fake.readErrors = []error{fmt.Errorf("read import: %w", refused)}
+	fake.snapshot.result.EventsCommitted = 1
+	session, err := sequence.BeginImport(t.Context(), fastImports)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := session.Complete(t.Context())
+	if err != nil {
+		t.Fatalf("Complete error = %v, want nil after retry", err)
+	}
+	if result.ImportID != fake.id || result.State != ImportCompleted || result.EventsCommitted != 1 {
+		t.Fatalf("result = %+v, want completed import %v with one committed event", result, fake.id)
+	}
+}
+
+func TestCompleteReturnsAReadDenialWhileWaiting(t *testing.T) {
+	sequence, fake := importFixture(t)
+	denied := &wire.EnvelopeError{Authorized: false}
+	fake.readErrors = []error{denied}
+	session, err := sequence.BeginImport(t.Context(), fastImports)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.Complete(t.Context()); !errors.Is(err, denied) {
+		t.Fatalf("Complete error = %v, want the read denial", err)
+	}
+}
+
+func TestCompleteReportsAMissingImportAsFailedWhileWaiting(t *testing.T) {
+	sequence, fake := importFixture(t)
+	fake.snapshot = nil
+	session, err := sequence.BeginImport(t.Context(), fastImports)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The deadline bounds the test if Complete keeps polling a missing import.
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+	defer cancel()
+	result, err := session.Complete(ctx)
+	if err != nil {
+		t.Fatalf("Complete error = %v, want a failed import result", err)
+	}
+	assertImportResultWithoutCounts(t, result, fake.id, ImportFailed, fmt.Sprintf("Import '%s' does not exist.", fake.id))
+}
+
+func TestImportKeepsTheCommandReplyWhenTheReadIsRefused(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		noWait    bool
+		finish    func(*ImportSession, context.Context) (ImportResult, error)
+		reply     importStatus
+		readError *wire.EnvelopeError
+	}{
+		{
+			name: "complete without waiting and temporary refusal", noWait: true, finish: (*ImportSession).Complete,
+			reply:     importStatus{state: ImportValidating},
+			readError: &wire.EnvelopeError{Authorized: true, ExceptionMessages: []string{"storage unavailable"}},
+		},
+		{
+			name: "complete without waiting and read denied", noWait: true, finish: (*ImportSession).Complete,
+			reply: importStatus{state: ImportValidating}, readError: &wire.EnvelopeError{Authorized: false},
+		},
+		{
+			name: "completion reports failure and read denied", finish: (*ImportSession).Complete,
+			reply: importStatus{state: ImportFailed, err: "staging is incomplete"}, readError: &wire.EnvelopeError{Authorized: false},
+		},
+		{
+			name: "abandon and read denied", finish: (*ImportSession).Abandon,
+			reply: importStatus{state: ImportAbandoned, err: "import was superseded"}, readError: &wire.EnvelopeError{Authorized: false},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, fake := importFixture(t)
+			fake.completeReply, fake.abandonReply = tc.reply, tc.reply
+			fake.readErrors = []error{tc.readError}
+			options := []ImportOption{fastImports}
+			if tc.noWait {
+				options = append(options, WithoutWaitingForCommit())
+			}
+			session, err := sequence.BeginImport(t.Context(), options...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := tc.finish(session, t.Context())
+			if err != nil {
+				t.Fatalf("error = %v, want the command reply as a result", err)
+			}
+			assertImportResultWithoutCounts(t, result, fake.id, tc.reply.state, tc.reply.err)
+		})
+	}
+}
+
+func TestImportReturnsReadTransportErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		finish func(*ImportSession, context.Context) (ImportResult, error)
+	}{
+		{name: "while waiting for the commit", finish: (*ImportSession).Complete},
+		{name: "after abandon", finish: (*ImportSession).Abandon},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sequence, fake := importFixture(t)
+			fake.readErrors = []error{status.Error(codes.Unavailable, "connection lost")}
+			session, err := sequence.BeginImport(t.Context(), fastImports)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := tc.finish(session, t.Context()); status.Code(err) != codes.Unavailable {
+				t.Fatalf("error = %v, want gRPC Unavailable", err)
+			}
+		})
+	}
+}
+
+func assertImportResultWithoutCounts(t *testing.T, result ImportResult, id ImportID, state ImportState, reason string) {
+	t.Helper()
+	want := ImportResult{ImportID: id, State: state, FailureReason: reason,
+		FirstSequenceNumber: events.Unavailable, LastSequenceNumber: events.Unavailable}
+	if !reflect.DeepEqual(result, want) {
+		t.Fatalf("result = %+v, want %+v", result, want)
 	}
 }
 
