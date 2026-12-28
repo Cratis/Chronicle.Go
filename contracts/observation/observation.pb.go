@@ -2386,6 +2386,7 @@ type ObserverInformation struct {
 	TailEventSequenceNumber        uint64                      `protobuf:"varint,11,opt,name=TailEventSequenceNumber,proto3" json:"TailEventSequenceNumber,omitempty"`
 	HandledEventCount              uint64                      `protobuf:"varint,12,opt,name=HandledEventCount,proto3" json:"HandledEventCount,omitempty"`
 	RunningStateChangedAt          *SerializableDateTimeOffset `protobuf:"bytes,13,opt,name=RunningStateChangedAt,proto3" json:"RunningStateChangedAt,omitempty"`
+	IsReplayWaiting                bool                        `protobuf:"varint,14,opt,name=IsReplayWaiting,proto3" json:"IsReplayWaiting,omitempty"`
 	unknownFields                  protoimpl.UnknownFields
 	sizeCache                      protoimpl.SizeCache
 }
@@ -2509,6 +2510,13 @@ func (x *ObserverInformation) GetRunningStateChangedAt() *SerializableDateTimeOf
 		return x.RunningStateChangedAt
 	}
 	return nil
+}
+
+func (x *ObserverInformation) GetIsReplayWaiting() bool {
+	if x != nil {
+		return x.IsReplayWaiting
+	}
+	return false
 }
 
 type ObserverLagResponse struct {
@@ -4034,7 +4042,7 @@ const file_observation_proto_rawDesc = "" +
 	"\x1bIEnumerable_FailedPartition\x12M\n" +
 	"\x05items\x18\x01 \x03(\v27.Cratis.Chronicle.Contracts.Observation.FailedPartitionR\x05items\"t\n" +
 	"\x1fIEnumerable_ObserverInformation\x12Q\n" +
-	"\x05items\x18\x01 \x03(\v2;.Cratis.Chronicle.Contracts.Observation.ObserverInformationR\x05items\"\xc7\x06\n" +
+	"\x05items\x18\x01 \x03(\v2;.Cratis.Chronicle.Contracts.Observation.ObserverInformationR\x05items\"\xf1\x06\n" +
 	"\x13ObserverInformation\x12\x0e\n" +
 	"\x02Id\x18\x01 \x01(\tR\x02Id\x12(\n" +
 	"\x0fEventSequenceId\x18\x02 \x01(\tR\x0fEventSequenceId\x12H\n" +
@@ -4051,7 +4059,8 @@ const file_observation_proto_rawDesc = "" +
 	" \x01(\bR\fIsReplayable\x128\n" +
 	"\x17TailEventSequenceNumber\x18\v \x01(\x04R\x17TailEventSequenceNumber\x12,\n" +
 	"\x11HandledEventCount\x18\f \x01(\x04R\x11HandledEventCount\x12x\n" +
-	"\x15RunningStateChangedAt\x18\r \x01(\v2B.Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffsetR\x15RunningStateChangedAt\"\xc5\b\n" +
+	"\x15RunningStateChangedAt\x18\r \x01(\v2B.Cratis.Chronicle.Contracts.Observation.SerializableDateTimeOffsetR\x15RunningStateChangedAt\x12(\n" +
+	"\x0fIsReplayWaiting\x18\x0e \x01(\bR\x0fIsReplayWaiting\"\xc5\b\n" +
 	"\x13ObserverLagResponse\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +

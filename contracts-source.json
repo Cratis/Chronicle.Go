@@ -25,7 +25,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/captures"
     },
     "chronicle.desc": {
-      "sha256": "7dea6ac440c97e7e8d4d789d4dd97660aea4bdd0d4b01ceba004f0d9ac6de6ea"
+      "sha256": "859c83e6acce9eae3a4507b38e2998026e02485a386afd7f5a617a52cac07422"
     },
     "clients.proto": {
       "sha256": "a177040597f65243db473a6cc96df9a5722b970c5948ecea737b0eaeb78560e9",
@@ -63,7 +63,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/eventtypes"
     },
     "externalservices.proto": {
-      "sha256": "764f204364f338ad496819bfc8e13f139c4fed9185ca149b361e7254af90d7b1",
+      "sha256": "6870e82b8a7b991cdede246a92c7939b50bbd2c83676237497cb38f91db52540",
       "package": "Cratis.Chronicle.Contracts.ExternalServices",
       "goPackage": "github.com/cratis/chronicle.go/contracts/externalservices"
     },
@@ -93,7 +93,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/namespaces"
     },
     "observation.proto": {
-      "sha256": "d634002bfb026166e3e60c18f2ad06de70d232debf116277acd3995a3b172c64",
+      "sha256": "c3679b9e9524d1f0eefcc50f2b2afc99fe6839434e4f7bef9212db2621dc8376",
       "package": "Cratis.Chronicle.Contracts.Observation",
       "goPackage": "github.com/cratis/chronicle.go/contracts/observation"
     },
@@ -133,7 +133,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/projectioneditor"
     },
     "projections.proto": {
-      "sha256": "e34e3f3dbba3262ae53ab0a0ab6d465866063b977af664d5cba3082782c1dcfe",
+      "sha256": "6408cb4f1b9df50a5a7ee95676a5d730c53c7a0bb7a00ac6605b5bece40d783f",
       "package": "Cratis.Chronicle.Contracts.Projections",
       "goPackage": "github.com/cratis/chronicle.go/contracts/projections"
     },
@@ -153,7 +153,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/readmodellookups"
     },
     "readmodels.proto": {
-      "sha256": "72c76a3fd0fcc1f6a7980847b4245374c08394b2c2c116273a7a41f08d81ad42",
+      "sha256": "e8ac7e38bf288cd39477f49c3fcabce53a6243cc8105fe889cd28abab390252f",
       "package": "Cratis.Chronicle.Contracts.ReadModels",
       "goPackage": "github.com/cratis/chronicle.go/contracts/readmodels"
     },
