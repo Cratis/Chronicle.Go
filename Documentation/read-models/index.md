@@ -93,7 +93,7 @@ The store registers definitions after event types and before returning a ready h
 
 Pass `chronicle.WithDefaultSinkType(readmodels.SQL)` to `NewClient` to select
 SQL for models without `readmodels.WithSink`. Omitted means MongoDB; MongoDB,
-SQL and InMemory are the accepted materialized providers. `NoSink` selects the
+SQL and InMemory are the accepted materialized providers; an external service sink is chosen per model only. `NoSink` selects the
 kernel's `None` sink for supported source-keyed projections. Scalars are last-wins;
 unknown types and an empty type fail with `ErrInvalidConfiguration` before
 factory preparation or network I/O. The option applies to the default
@@ -147,6 +147,13 @@ MongoDB materialization, including a MongoDB model overriding a SQL client
 default. The separate `sqlite-sink` and `inmemory-sink` CI jobs check materialized projection and
 reducer reads and projection `Watch` on SQLite (SQL) and InMemory; they do not
 cover PostgreSQL or SQL Server.
+
+## Store a model in an external service
+
+`readmodels.WithExternalServiceSink` makes an external HTTP or gRPC service the storage of a
+model: nothing is materialized in Chronicle. `Get` by key still works; collection reads, `Watch` and
+materialized windows return `ErrUnsupported`. See
+[Store a read model in an external service](../integrations/external-service-sinks.md).
 
 ## Watch changes
 
