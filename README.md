@@ -24,7 +24,7 @@ Contracts are pinned to Chronicle **19.280.0**; real-kernel tests use **19.280.0
 Start the development kernel and wait for `https://localhost:35000/health` to report `Healthy`. Health establishes process health, not feature compatibility; read the [getting-started environment notes](https://github.com/Cratis/Chronicle.Go/blob/main/Documentation/clients/go/getting-started.md) before relying on a feature:
 
 ```sh
-docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.280.0
+docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.280.0-development
 ```
 
 ### Normal-client append example

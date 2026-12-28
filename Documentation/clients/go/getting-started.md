@@ -10,7 +10,7 @@ The maintained Go example below registers a typed customer event, appends it and
 Use Go 1.26 or newer and Docker. Start the pinned integration kernel:
 
 ```sh
-docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.280.0
+docker run --rm --name chronicle-go -p 127.0.0.1:35000:35000 cratis/chronicle:19.280.0-development
 ```
 
 Wait until `curl -skf https://localhost:35000/health` returns `Healthy`; that establishes process health, not feature compatibility. The development image includes MongoDB and a self-signed certificate. Never expose its built-in credentials on a production endpoint.

@@ -67,6 +67,14 @@ func registerLedger(ctx context.Context, store *chronicle.EventStore) error {
 
 // external-services-register-grpc:end
 
+// Example_registerExternalServices compiles the registration snippets against a
+// live store. It has no Output comment, so it is built and vetted but not run.
+func Example_registerExternalServices() {
+	var store *chronicle.EventStore // connected with chronicle.Connect in an application
+	ctx := context.Background()
+	fmt.Println(registerCustomersApi(ctx, store, "token"), registerLedger(ctx, store))
+}
+
 // external-service-declare-sink:start
 func declareCustomerSink(registry *chronicle.Registry) error {
 	_, err := chronicle.RegisterReadModel[customerRecord](registry,

@@ -1585,7 +1585,7 @@ drives the production observer runtime with protocol messages, not a kernel.
 
 References below are `Source/Clients/Testing/` and `Testing.Specs/` at Chronicle
 `2e31b0dfba489159b3db323238f16d0f277056b4`. Kernel sibling cases use
-`cratis/chronicle:19.280.0`. The Go fixture package is
+`cratis/chronicle:19.280.0-development`. The Go fixture package is
 [`chronicletest`](testing-with-scenarios.md); these rows do not claim that a Go
 substitute executes C# kernel code. Root admission remains explicit; all registered
 conventions use the production compilation pipeline.
