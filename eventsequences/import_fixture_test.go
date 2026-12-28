@@ -35,6 +35,7 @@ type fakeImports struct {
 	abandoned      int
 	abandonReply   importStatus
 	readErrors     []error
+	onRead         func()
 	snapshot       *importSnapshot
 	pending        int // get calls that report a non-terminal state first
 	updates        []importSnapshot
@@ -107,6 +108,9 @@ func (f *fakeImports) abandon(context.Context, ImportID) (importStatus, error) {
 func (f *fakeImports) get(context.Context, ImportID) (importSnapshot, bool, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.onRead != nil {
+		f.onRead()
+	}
 	if len(f.readErrors) > 0 {
 		err := f.readErrors[0]
 		f.readErrors = f.readErrors[1:]

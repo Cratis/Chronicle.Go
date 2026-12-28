@@ -35,6 +35,8 @@ type importsServer struct {
 	rejectionReason string
 	denyRead        bool
 	missing         *imports.QueryResult_ImportProgressResponse
+	// reads and updates replace the default answers of GetImport, one per call, and the frames of ObserveImport.
+	reads, updates []*imports.QueryResult_ImportProgressResponse
 }
 
 func (s *importsServer) BeginImport(_ context.Context, request *imports.BeginImportRequest) (*imports.CommandResult_BeginImportResponse, error) {
@@ -71,6 +73,11 @@ func (s *importsServer) progress() *imports.ImportProgressResponse {
 func (s *importsServer) GetImport(context.Context, *imports.GetImportRequest) (*imports.QueryResult_ImportProgressResponse, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if len(s.reads) > 0 {
+		read := s.reads[0]
+		s.reads = s.reads[1:]
+		return read, nil
+	}
 	if s.denyRead {
 		return &imports.QueryResult_ImportProgressResponse{IsAuthorized: false}, nil
 	}
@@ -83,8 +90,12 @@ func (s *importsServer) GetImport(context.Context, *imports.GetImportRequest) (*
 func (s *importsServer) ObserveImport(_ *imports.ObserveImportRequest, stream grpc.ServerStreamingServer[imports.QueryResult_ImportProgressResponse]) error {
 	staging := s.progress()
 	staging.State, staging.EventsCommitted = imports.ImportState_Staging, 0
-	for _, data := range []*imports.ImportProgressResponse{staging, s.progress()} {
-		if err := stream.Send(&imports.QueryResult_ImportProgressResponse{IsAuthorized: true, Data: data}); err != nil {
+	updates := s.updates
+	if updates == nil {
+		updates = []*imports.QueryResult_ImportProgressResponse{{IsAuthorized: true, Data: staging}, {IsAuthorized: true, Data: s.progress()}}
+	}
+	for _, update := range updates {
+		if err := stream.Send(update); err != nil {
 			return err
 		}
 	}
@@ -195,6 +206,87 @@ func TestCompleteReportsAMissingImportAsFailedOverGRPC(t *testing.T) {
 			}
 			assertImportResultWithoutCounts(t, result, server.id, ImportFailed, fmt.Sprintf("Import '%s' does not exist.", server.id))
 		})
+	}
+}
+
+// withWarning is an authorized answer the kernel qualified. .NET counts any validation entry on a query as a refusal.
+func withWarning(data *imports.ImportProgressResponse) *imports.QueryResult_ImportProgressResponse {
+	return &imports.QueryResult_ImportProgressResponse{IsAuthorized: true, Data: data,
+		ValidationResults: []*imports.ValidationResult{{Severity: imports.ValidationResultSeverity_Warning, Message: "storage is catching up"}}}
+}
+
+func TestCompleteReadsAgainAfterAWarningOverGRPC(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	server.reads = []*imports.QueryResult_ImportProgressResponse{withWarning(nil)}
+	session, err := sequence.BeginImport(t.Context(), WithImportID(server.id), fastImports)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := session.Complete(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertSuccessfulImport(t, result, server.id)
+}
+
+func TestImportKeepsTheCompletionReplyWhenTheReadHasAWarningOverGRPC(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	server.reads = []*imports.QueryResult_ImportProgressResponse{withWarning(server.progress())}
+	session, err := sequence.BeginImport(t.Context(), WithImportID(server.id), WithoutWaitingForCommit())
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := session.Complete(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertImportResultWithoutCounts(t, result, server.id, ImportValidating, "")
+}
+
+func TestObserveProgressStopsOnAWarningOverGRPC(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	server.updates = []*imports.QueryResult_ImportProgressResponse{withWarning(server.progress())}
+	session, err := sequence.BeginImport(t.Context(), WithImportID(server.id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var refusal *wire.EnvelopeError
+	err = session.ObserveProgress(t.Context(), func(progress ImportProgress) { t.Errorf("unexpected progress %+v", progress) })
+	if !errors.As(err, &refusal) || len(refusal.ValidationResults) != 1 {
+		t.Fatalf("ObserveProgress error = %v, want the refusal with its validation result", err)
+	}
+}
+
+func TestObserveProgressSkipsAnUpdateWithoutAnImportOverGRPC(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	empty := &imports.ImportProgressResponse{ImportId: wire.Guid(metadata.CorrelationID{})}
+	server.updates = []*imports.QueryResult_ImportProgressResponse{{IsAuthorized: true, Data: empty}, {IsAuthorized: true, Data: server.progress()}}
+	session, err := sequence.BeginImport(t.Context(), WithImportID(server.id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []ImportID
+	if err := session.ObserveProgress(t.Context(), func(progress ImportProgress) { ids = append(ids, progress.ImportID) }); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(ids, []ImportID{server.id}) {
+		t.Fatalf("progress for imports %v, want only %v", ids, server.id)
+	}
+}
+
+func TestReadsReportAnEmptyImportIDAsNotFoundOverGRPC(t *testing.T) {
+	sequence, server := grpcImportFixture(t, true)
+	server.missing = &imports.QueryResult_ImportProgressResponse{IsAuthorized: true,
+		Data: &imports.ImportProgressResponse{ImportId: wire.Guid(metadata.CorrelationID{})}}
+	session, err := sequence.BeginImport(t.Context(), WithImportID(server.id))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := session.Progress(t.Context()); !errors.Is(err, ErrImportNotFound) {
+		t.Errorf("Progress error = %v, want ErrImportNotFound", err)
+	}
+	if _, err := sequence.ReattachImport(t.Context(), server.id); !errors.Is(err, ErrImportNotFound) {
+		t.Errorf("ReattachImport error = %v, want ErrImportNotFound", err)
 	}
 }
 

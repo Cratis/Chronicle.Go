@@ -444,6 +444,27 @@ func TestCompleteReportsAMissingImportAsFailedWhileWaiting(t *testing.T) {
 	assertImportResultWithoutCounts(t, result, fake.id, ImportFailed, fmt.Sprintf("Import '%s' does not exist.", fake.id))
 }
 
+func TestCompleteDoesNotReadAgainOnceCancelled(t *testing.T) {
+	// With no poll interval the timer and the cancellation are ready together, so repeat to let either be picked.
+	for range 100 {
+		sequence, fake := importFixture(t)
+		fake.pending = 10
+		ctx, cancel := context.WithCancel(t.Context())
+		reads := 0
+		fake.onRead = func() { reads++; cancel() }
+		session, err := sequence.BeginImport(t.Context(), func(c *importConfig) { c.pollInterval = 0 })
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := session.Complete(ctx); !errors.Is(err, context.Canceled) {
+			t.Fatalf("Complete error = %v, want context.Canceled", err)
+		}
+		if reads != 1 {
+			t.Fatalf("read the import %d times, want no read after the cancellation", reads)
+		}
+	}
+}
+
 func TestImportKeepsTheCommandReplyWhenTheReadIsRefused(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
