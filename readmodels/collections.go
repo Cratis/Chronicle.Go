@@ -60,6 +60,9 @@ func (s *Service) getAll(ctx context.Context, d Descriptor, count *events.Count)
 	if err = ctx.Err(); err != nil {
 		return result, err
 	}
+	if err = d.refuseListing("reading a collection"); err != nil {
+		return result, err
+	}
 	limit := events.UnlimitedCount
 	if count != nil {
 		limit = *count

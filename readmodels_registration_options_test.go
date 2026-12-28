@@ -30,3 +30,48 @@ func TestReadModelRegistrationOverrides(t *testing.T) {
 		t.Fatalf("overrides: %+v", actual)
 	}
 }
+
+func TestExternalServiceSinkIsRegisteredWithItsServiceOperationsAndReplay(t *testing.T) {
+	for name, tc := range map[string]struct {
+		options []readmodels.ModelOption
+		remove  string
+		replay  contracts.ExternalServiceReplay
+	}{
+		"allowed":    {[]readmodels.ModelOption{readmodels.WithExternalServiceSink("Customers", "PutCustomer", "GetCustomer")}, "", contracts.ExternalServiceReplay_Allowed},
+		"disallowed": {[]readmodels.ModelOption{readmodels.WithExternalServiceSink("Customers", "PutCustomer", "GetCustomer", readmodels.WithRemoveOperation("DeleteCustomer"), readmodels.DisallowReplay())}, "DeleteCustomer", contracts.ExternalServiceReplay_Disallowed},
+	} {
+		t.Run(name, func(t *testing.T) {
+			registry := NewRegistry()
+			if _, err := RegisterReadModel[Person](registry, append(tc.options, readmodels.WithObserver(readmodels.Reducer, "person-reducer"))...); err != nil {
+				t.Fatal(err)
+			}
+			requests := make(chan *contracts.RegisterManyRequest, 1)
+			kernel := &supervisedKernel{readModels: &readModelKernel{register: func(_ context.Context, r *contracts.RegisterManyRequest) error { requests <- r; return nil }}}
+			client, ctx := supervisionClient(t, kernel, WithRegistry(registry))
+			if _, err := client.EventStore(ctx, "store"); err != nil {
+				t.Fatal(err)
+			}
+			sink := (<-requests).ReadModels[0].Sink
+			external := sink.GetExternalService()
+			if sink.TypeId != "ExternalService" || external.GetService() != "Customers" || external.GetUpsert() != "PutCustomer" || external.GetRead() != "GetCustomer" || external.GetRemove() != tc.remove || external.GetReplay() != tc.replay {
+				t.Fatalf("sink: %+v", sink)
+			}
+		})
+	}
+}
+
+func TestOtherSinksCarryNoExternalServiceConfiguration(t *testing.T) {
+	registry := NewRegistry()
+	if _, err := RegisterReadModel[Person](registry); err != nil {
+		t.Fatal(err)
+	}
+	requests := make(chan *contracts.RegisterManyRequest, 1)
+	kernel := &supervisedKernel{readModels: &readModelKernel{register: func(_ context.Context, r *contracts.RegisterManyRequest) error { requests <- r; return nil }}}
+	client, ctx := supervisionClient(t, kernel, WithRegistry(registry))
+	if _, err := client.EventStore(ctx, "store"); err != nil {
+		t.Fatal(err)
+	}
+	if sink := (<-requests).ReadModels[0].Sink; sink.TypeId != "MongoDB" || sink.ExternalService != nil {
+		t.Fatalf("sink: %+v", sink)
+	}
+}

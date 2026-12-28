@@ -1,0 +1,116 @@
+// Copyright (c) Cratis. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+package readmodels
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/cratis/chronicle.go/internal/faults"
+)
+
+// ExternalService selects an external HTTP or gRPC service as the storage of a
+// read model or reducer. Nothing is materialized in Chronicle: the kernel reads the
+// state back through the service's read operation, writes it through the upsert
+// and remove operations, and the model has the shape the service expects.
+// Declare the service and its operations with the externalservices package.
+const ExternalService SinkType = "ExternalService"
+
+// ExternalServiceReplay says whether the kernel may replay an observer whose
+// read model is stored in an external service.
+type ExternalServiceReplay uint8
+
+const (
+	// ReplayAllowed lets the kernel replay the observer. Every write is sent again with the same idempotency key.
+	ReplayAllowed ExternalServiceReplay = iota
+	// ReplayDisallowed makes the observer non-replayable, for projections and reducers alike.
+	ReplayDisallowed
+)
+
+// ExternalServiceSink names the external service and the operations that store a model.
+// It is a plain value: copying it detaches it.
+type ExternalServiceSink struct {
+	// Service is the name of a registered external service.
+	Service string
+	// Upsert names the operation that writes the state. Required.
+	Upsert string
+	// Remove names the operation that removes the state. Empty means removals are refused.
+	Remove string
+	// Read names the operation that reads the previous state back. Required.
+	Read string
+	// Replay says whether the observer can be replayed. The zero value allows it.
+	Replay ExternalServiceReplay
+}
+
+// ExternalServiceSinkOption configures an ExternalServiceSink. Nil options are invalid.
+type ExternalServiceSinkOption func(*ExternalServiceSink)
+
+// WithRemoveOperation names the operation that removes the state. Without it a removal fails the partition with an explicit reason.
+func WithRemoveOperation(name string) ExternalServiceSinkOption {
+	return func(s *ExternalServiceSink) { s.Remove = name }
+}
+
+// DisallowReplay makes the observer non-replayable. Replay stays allowed without it.
+func DisallowReplay() ExternalServiceSinkOption {
+	return func(s *ExternalServiceSink) { s.Replay = ReplayDisallowed }
+}
+
+// WithExternalServiceSink stores the model in a registered external service, naming the
+// operations by their names on the service. The upsert and read operations are required, and
+// the read operation is how a stateful read model or reducer gets its previous state. Compliance-bearing
+// models are refused, as are passive models and models that also list a Chronicle sink.
+// Reading a whole collection, watching and materialized windows are unavailable for these models.
+func WithExternalServiceSink(service, upsert, read string, options ...ExternalServiceSinkOption) ModelOption {
+	sink := ExternalServiceSink{Service: service, Upsert: upsert, Read: read}
+	failed := false
+	for _, option := range options {
+		if option == nil {
+			failed = true
+			continue
+		}
+		option(&sink)
+	}
+	return func(c *modelConfig) {
+		c.sink, c.sinkExplicit = Sink{Type: ExternalService, ExternalService: sink}, true
+		c.externalOptionInvalid = failed
+	}
+}
+
+func (s ExternalServiceSink) validate() error {
+	switch {
+	case blank(s.Service):
+		return invalid("external service sink requires a service name")
+	case blank(s.Upsert):
+		return invalid("external service sink requires an upsert operation")
+	case blank(s.Read):
+		return invalid("external service sink requires a read operation, the service is the storage")
+	case s.Replay != ReplayAllowed && s.Replay != ReplayDisallowed:
+		return invalid("unknown external service replay setting")
+	}
+	return nil
+}
+
+func blank(value string) bool { return strings.TrimSpace(value) == "" }
+
+// ExternalServiceSink returns the external service of the model's sink, and whether the model is stored in one.
+func (d Descriptor) ExternalServiceSink() (ExternalServiceSink, bool) {
+	if d.definition == nil || d.definition.config.sink.Type != ExternalService {
+		return ExternalServiceSink{}, false
+	}
+	return d.definition.config.sink.ExternalService, true
+}
+
+// Replayable reports whether the kernel may replay the observer of this model.
+// It is false only for a model stored in an external service that disallows replay.
+func (d Descriptor) Replayable() bool {
+	sink, external := d.ExternalServiceSink()
+	return !external || sink.Replay == ReplayAllowed
+}
+
+func (d Descriptor) refuseListing(what string) error {
+	if d.Sink().Type == ExternalService {
+		return fmt.Errorf("%w: %s is unavailable for a model stored in an external service", faults.ErrUnsupported, what)
+	}
+	return nil
+}

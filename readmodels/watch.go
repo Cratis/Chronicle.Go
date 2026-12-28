@@ -85,6 +85,9 @@ func watchRoute(d Descriptor) (local bool, err error) {
 	if d.Sink().Type == NoSink {
 		return false, fmt.Errorf("%w: None-sink model has no change feed; use Get or GetAll for on-demand reads", faults.ErrUnsupported)
 	}
+	if err := d.refuseListing("watching"); err != nil {
+		return false, err
+	}
 	kind, id := d.Observer()
 	switch kind {
 	case Reducer:
