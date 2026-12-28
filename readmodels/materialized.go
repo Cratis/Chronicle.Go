@@ -70,6 +70,9 @@ func materializedDescriptor(s *Service, model Identifier) (Descriptor, error) {
 	if d.Sink().Type == NoSink {
 		return Descriptor{}, fmt.Errorf("%w: passive models have no materialized window", faults.ErrUnsupported)
 	}
+	if err := d.refuseListing("a materialized window"); err != nil {
+		return Descriptor{}, err
+	}
 	if err := materializedReleaseProfile(d); err != nil {
 		return Descriptor{}, err
 	}

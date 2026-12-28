@@ -1,0 +1,211 @@
+// Copyright (c) Cratis. All rights reserved.
+// Licensed under the MIT license. See LICENSE file in the project root for full license information.
+
+package externalservices
+
+import (
+	"fmt"
+	"maps"
+	"net/http"
+	"slices"
+	"strings"
+
+	contracts "github.com/cratis/chronicle.go/contracts/externalservices"
+)
+
+// keyPlaceholder is where an HTTP route carries the key of the instance.
+const keyPlaceholder = "{key}"
+
+// operationKind records which shape of operation was declared, so Define can refuse the other one.
+type operationKind uint8
+
+const (
+	httpOperation operationKind = iota + 1
+	grpcOperation
+)
+
+type declaredOperation struct {
+	name      string
+	kind      operationKind
+	operation *contracts.ExternalServiceOperation
+}
+
+// HTTPOperationOption configures an HTTP operation. Nil options are invalid.
+type HTTPOperationOption func(*contracts.ExternalServiceOperation)
+
+// GRPCOperationOption configures a gRPC operation. Nil options are invalid.
+type GRPCOperationOption func(*contracts.ExternalServiceOperation)
+
+// WithOperationHeader adds or replaces a header sent with an HTTP operation, on top of the service's own headers.
+func WithOperationHeader(key, value string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		if o.Headers == nil {
+			o.Headers = map[string]string{}
+		}
+		o.Headers[key] = value
+	}
+}
+
+// WithoutBody sends an HTTP operation without a request body, as a DELETE or a GET has none.
+// Without it the read model is the JSON body of the request.
+func WithoutBody() HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) { o.Body = contracts.ExternalServiceOperationBody_Empty }
+}
+
+// WithBodyField puts the read model in this field of the gRPC request message instead of making it the request
+// message itself.
+func WithBodyField(field string) GRPCOperationOption {
+	return func(o *contracts.ExternalServiceOperation) { o.BodyField = field }
+}
+
+// AllowWrites gives the kernel permission to write to this service. Without it a read model cannot name the service
+// as its sink. Read operations declared on the service are valid without it.
+func AllowWrites() Option {
+	return func(c *configuration) { c.allowWrites = true }
+}
+
+// HTTPUpsert declares the operation that writes a read model to an HTTP service, for example
+// HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"). route is relative to the service's address and
+// carries {key} where the key of the instance goes. The read model is the JSON body unless WithoutBody is given.
+func HTTPUpsert(name, method, route string, options ...HTTPOperationOption) Option {
+	return httpOperationOption(name, contracts.ExternalServiceOperationRole_Upsert, method, route, options)
+}
+
+// HTTPRemove declares the operation that removes a read model from an HTTP service, for example
+// HTTPRemove("DeleteCustomer", http.MethodDelete, "/customers/{key}", externalservices.WithoutBody()).
+// Without one a removal fails the partition with an explicit reason.
+func HTTPRemove(name, method, route string, options ...HTTPOperationOption) Option {
+	return httpOperationOption(name, contracts.ExternalServiceOperationRole_Remove, method, route, options)
+}
+
+// HTTPRead declares the operation that reads a read model back from an HTTP service. The kernel needs it to compare
+// the computed state with the stored state, and to get the previous state of a reducer. A 404 means there is no state.
+func HTTPRead(name, method, route string, options ...HTTPOperationOption) Option {
+	return httpOperationOption(name, contracts.ExternalServiceOperationRole_Read, method, route, options)
+}
+
+func httpOperationOption(name string, role contracts.ExternalServiceOperationRole, method, route string, options []HTTPOperationOption) Option {
+	operation := &contracts.ExternalServiceOperation{Role: role, Method: strings.ToUpper(strings.TrimSpace(method)), Route: route}
+	failed := false
+	for _, option := range options {
+		if option == nil {
+			failed = true
+			continue
+		}
+		option(operation)
+	}
+	return func(c *configuration) {
+		if failed {
+			c.writeErrs = append(c.writeErrs, "nil operation option on "+name)
+		}
+		c.operations = append(c.operations, declaredOperation{name, httpOperation, operation})
+	}
+}
+
+// GRPCUpsert declares the unary method that writes a read model to a gRPC service. method is
+// package.Service/Method, keyField is the field of the request message that carries the key of the instance. The read
+// model is the request message, or the field WithBodyField names.
+func GRPCUpsert(name, method, keyField string, options ...GRPCOperationOption) Option {
+	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Upsert, method, keyField, options)
+}
+
+// GRPCRemove declares the unary method that removes a read model from a gRPC service. Without one a removal fails the
+// partition with an explicit reason.
+func GRPCRemove(name, method, keyField string, options ...GRPCOperationOption) Option {
+	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Remove, method, keyField, options)
+}
+
+// GRPCRead declares the unary method that reads a read model back from a gRPC service. The kernel needs it to compare
+// the computed state with the stored state, and to get the previous state of a reducer. NotFound means there is no state.
+func GRPCRead(name, method, keyField string, options ...GRPCOperationOption) Option {
+	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Read, method, keyField, options)
+}
+
+func grpcOperationOption(name string, role contracts.ExternalServiceOperationRole, method, keyField string, options []GRPCOperationOption) Option {
+	operation := &contracts.ExternalServiceOperation{Role: role, Method: strings.TrimSpace(method), KeyField: keyField}
+	failed := false
+	for _, option := range options {
+		if option == nil {
+			failed = true
+			continue
+		}
+		option(operation)
+	}
+	return func(c *configuration) {
+		if failed {
+			c.writeErrs = append(c.writeErrs, "nil operation option on "+name)
+		}
+		c.operations = append(c.operations, declaredOperation{name, grpcOperation, operation})
+	}
+}
+
+var httpMethods = []string{http.MethodGet, http.MethodPut, http.MethodPost, http.MethodPatch, http.MethodDelete}
+
+// writes builds the write part for the final endpoint kind, or nil when none was declared.
+// Every rule mirrors what the kernel refuses at registration, so a mistake fails here and not there.
+func (c *configuration) writes() (*contracts.ExternalServiceWrites, error) {
+	if !c.allowWrites && len(c.operations) == 0 && len(c.writeErrs) == 0 {
+		return nil, nil
+	}
+	if len(c.writeErrs) > 0 {
+		return nil, invalid(c.writeErrs[0])
+	}
+	kind := httpOperation
+	switch c.endpoint.Type {
+	case contracts.ExternalServiceEndpointType_Http:
+	case endpointTypeGrpc:
+		kind = grpcOperation
+	default:
+		return nil, invalid("only an HTTP or gRPC external service can be written to")
+	}
+	writes := &contracts.ExternalServiceWrites{AllowWrites: c.allowWrites, Operations: map[string]*contracts.ExternalServiceOperation{}}
+	for _, declared := range c.operations {
+		if err := declared.validate(kind); err != nil {
+			return nil, err
+		}
+		if _, duplicate := writes.Operations[declared.name]; duplicate {
+			return nil, invalid(fmt.Sprintf("operation %q is declared twice", declared.name))
+		}
+		writes.Operations[declared.name] = declared.operation
+	}
+	return writes, nil
+}
+
+func (d declaredOperation) validate(endpoint operationKind) error {
+	if strings.TrimSpace(d.name) == "" {
+		return invalid("an operation needs a name")
+	}
+	if d.kind != endpoint {
+		if endpoint == httpOperation {
+			return invalid(fmt.Sprintf("operation %q is a gRPC operation on an HTTP service", d.name))
+		}
+		return invalid(fmt.Sprintf("operation %q is an HTTP operation on a gRPC service", d.name))
+	}
+	o := d.operation
+	if d.kind == grpcOperation {
+		slash := strings.Index(o.Method, "/")
+		if slash <= 0 || slash == len(o.Method)-1 || strings.Contains(o.Method[slash+1:], "/") {
+			return invalid(fmt.Sprintf("the method of operation %q must be package.Service/Method", d.name))
+		}
+		if strings.TrimSpace(o.KeyField) == "" {
+			return invalid(fmt.Sprintf("operation %q needs the request field the key of the instance goes in", d.name))
+		}
+		return nil
+	}
+	if !slices.Contains(httpMethods, o.Method) {
+		return invalid(fmt.Sprintf("the method of operation %q must be GET, PUT, POST, PATCH or DELETE", d.name))
+	}
+	if !strings.Contains(o.Route, keyPlaceholder) {
+		return invalid(fmt.Sprintf("the route of operation %q must contain %s where the key of the instance goes", d.name, keyPlaceholder))
+	}
+	if strings.Contains(o.Route, "://") || strings.HasPrefix(o.Route, "//") {
+		return invalid(fmt.Sprintf("the route of operation %q must be relative to the address of the service", d.name))
+	}
+	for key, value := range o.Headers {
+		if strings.TrimSpace(key) == "" || strings.ContainsAny(key+value, "\r\n") {
+			return invalid(fmt.Sprintf("operation %q has an invalid header", d.name))
+		}
+	}
+	o.Headers = maps.Clone(o.Headers)
+	return nil
+}

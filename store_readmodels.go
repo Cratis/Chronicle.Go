@@ -140,8 +140,18 @@ func readModelDefinitionFor(d readmodels.Descriptor) *contracts.ReadModelDefinit
 	configuration, _ := metadata.ParseCorrelationID(sink.ConfigurationID)
 	kind, observer := d.Observer()
 	definition := &contracts.ReadModelDefinition{Type: &contracts.ReadModelType{Identifier: string(d.Identifier()), Generation: uint32(d.Generation())}, ContainerName: d.ContainerName(), DisplayName: d.DisplayName(), Schema: d.Schema(), Sink: &contracts.SinkDefinition{ConfigurationId: wire.Guid(configuration), TypeId: string(sink.Type)}, ObserverType: contracts.ReadModelObserverType(kind), ObserverIdentifier: observer}
+	if external, ok := d.ExternalServiceSink(); ok {
+		definition.Sink.ExternalService = &contracts.ExternalServiceSinkConfiguration{Service: external.Service, Upsert: external.Upsert, Remove: external.Remove, Read: external.Read, Replay: externalServiceReplay(external.Replay)}
+	}
 	for _, path := range d.Indexes() {
 		definition.Indexes = append(definition.Indexes, &contracts.IndexDefinition{PropertyPath: path})
 	}
 	return definition
+}
+
+func externalServiceReplay(replay readmodels.ExternalServiceReplay) contracts.ExternalServiceReplay {
+	if replay == readmodels.ReplayDisallowed {
+		return contracts.ExternalServiceReplay_Disallowed
+	}
+	return contracts.ExternalServiceReplay_Allowed
 }

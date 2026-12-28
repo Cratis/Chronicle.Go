@@ -1,0 +1,136 @@
+---
+title: Store a read model in an external service
+description: Declare write operations on an external HTTP or gRPC service and use it as the sink of a read model or reducer from Go, with replay, echo safety and the limits of the first cut.
+---
+
+An external service can be the **storage** of a read model or a reducer. Nothing is
+materialized in Chronicle: the kernel computes the state, writes it to your service
+through named operations, and reads it back through another one. The read model has the
+shape your service expects. This is not a forwarder, and it is not a capture: a capture
+turns changes in external data into events, a sink turns events into external state.
+
+You declare two things: the **service** with its operations, and the **read model** that
+names the service and the operations it uses. Both are plain declarations. The Go SDK
+installs no HTTP client and no gRPC stub; the kernel makes the calls.
+
+## Declare the service and its operations
+
+Operations are part of the external service definition. Each has a name, a role (`upsert`,
+`remove` or `read`) and the call to make. HTTP and gRPC have separate shapes, and the
+compiler of the options refuses a mix, so a mistake fails in `Define` rather than at the kernel.
+
+### HTTP
+
+```go
+err := store.ExternalServices().Register(ctx, "CustomersApi",
+    externalservices.HTTP("https://customers.example.com"),
+    externalservices.WithBearerToken(token),
+    externalservices.AllowWrites(),
+    externalservices.HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"),
+    externalservices.HTTPRemove("DeleteCustomer", http.MethodDelete, "/customers/{key}", externalservices.WithoutBody()),
+    externalservices.HTTPRead("GetCustomer", http.MethodGet, "/customers/{key}", externalservices.WithoutBody()))
+```
+
+- The method is `GET`, `PUT`, `POST`, `PATCH` or `DELETE`.
+- The route is relative to the address of the service and must contain `{key}` where the key of the
+  instance goes. The kernel URI-escapes the key. An absolute route is refused.
+- The read model is the JSON request body unless `WithoutBody()` is given.
+- `WithOperationHeader(key, value)` adds a header to one operation, on top of the headers of the service.
+- On a read, `404` means there is no state yet. On a remove, `404` means the state is already gone.
+
+### gRPC
+
+```go
+err := store.ExternalServices().Register(ctx, "Ledger",
+    externalservices.GRPC("https://ledger.example.com"),
+    externalservices.AllowWrites(),
+    externalservices.GRPCUpsert("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.WithBodyField("account")),
+    externalservices.GRPCRemove("DeleteAccount", "ledger.Accounts/Delete", "accountId"),
+    externalservices.GRPCRead("GetAccount", "ledger.Accounts/Get", "accountId"))
+```
+
+- The method is a **unary** method, `package.Service/Method`. Streaming methods are not supported.
+- The key field is required on every operation, `upsert` included: it names the field of the request
+  message that carries the key.
+- Without `WithBodyField` the read model is the request message. With it, the read model goes in that field.
+- The kernel reads the message types through server reflection, or from a descriptor set you give the
+  service (`WithDescriptorSet`, `WithDescriptorSetFile`).
+- On a read, gRPC `NotFound` means there is no state yet.
+
+### Permission
+
+`AllowWrites()` is the per-service write permission. Without it the kernel refuses a read model
+that names the service as its sink. The kernel's external-services destination policy applies to
+writes as it does to reads. Operations on a service that is not HTTP or gRPC (a database service) are refused.
+
+## Name the service as a sink
+
+```go
+model, err := chronicle.RegisterReadModel[Customer](registry,
+    readmodels.WithExternalServiceSink("CustomersApi", "PutCustomer", "GetCustomer",
+        readmodels.WithRemoveOperation("DeleteCustomer")))
+```
+
+`WithExternalServiceSink(service, upsert, read, options...)` takes the names of the operations. Attach the
+model to a projection or a reducer as usual; the sink works for both.
+
+- **`read` is required.** The kernel compares the computed state with the state it reads back, and
+  a reducer gets its previous state the same way. Registration is refused without it.
+- **`WithRemoveOperation`** names the operation that removes state. Without it, a removal fails the
+  partition with an explicit reason instead of leaving stale state.
+- The sink type is `readmodels.ExternalService`. `Descriptor.ExternalServiceSink()` returns the service and operation names.
+- Passive models, models that carry personal or protected data, and models that set a sink
+  configuration are refused when declared, with `chronicle.ErrInvalidConfiguration`. The kernel
+  refuses compliance-bearing read models too.
+- `WithDefaultSinkType` never replaces an explicit external service sink.
+
+## Replay
+
+Replay is configured on the sink.
+
+| Setting | Meaning |
+| --- | --- |
+| Default (`ReplayAllowed`) | The kernel may replay the observer. Every write is sent again with the **same idempotency key**, so a service that honours the key can ignore the repeat. While it replays, the state is folded from empty state and not read from the service. |
+| `readmodels.DisallowReplay()` | The observer is **non-replayable**, for projections and reducers alike. The kernel refuses to begin or resume a replay of it. `Descriptor.Replayable()` reports `false`. |
+
+Choose `DisallowReplay()` when the service cannot tolerate re-sent writes, or when its
+state must never be rebuilt from history.
+
+## What every write carries
+
+- `Idempotency-Key` (HTTP) or `idempotency-key` metadata (gRPC): a hash of the store, namespace,
+  observer, key and input sequence number. It is identical on redelivery and on replay and distinct for each input event.
+- `X-Correlation-Id` or `x-correlation-id` metadata: the correlation id of the event being processed.
+
+## Echo safety
+
+When the same service is also captured, a write can come back as an event. Three things end that loop:
+
+1. The kernel writes **only when the computed state differs** from the state it reads back
+   (read model properties only, normalized), so a change that returns through a capture converges and stops.
+2. The causation of a polled capture names the external service and the route (`externalService`, `route`).
+3. A circuit breaker parks the partition after 5 writes of one service and key within 5
+   minutes, all caused by a capture of that same service.
+
+A service that is both captured and written to also gets an informational diagnostic from Screenplay's binder.
+
+## Reading these models from Go
+
+`Get` of one instance by key goes to the kernel as for any model. Reading a collection (`GetAll`),
+`Watch` and materialized windows are **not available** for a model stored in an external service: the Go SDK
+returns `chronicle.ErrUnsupported` before it calls the kernel, and the kernel does not list or observe
+instances of an external service in this first cut.
+
+## Limits of the first cut
+
+- No bulk or batched writes.
+- No listing or observing of instances.
+- No ETag or other optimistic concurrency on the service.
+- Echo-breaker state is in memory per kernel silo.
+
+## See also
+
+- [Declare external services](index.md#declare-external-services)
+- [Capture declarations](captures.md), the read side of external services
+- [Read models](../read-models/index.md) and the [client default sink](../read-models/index.md#client-default-sink)
+- [Reducers](../reducers.md) and [Projections](../projections/index.md)

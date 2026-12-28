@@ -134,16 +134,20 @@ the persisted ID and display name. `externalservices.Define` plus
   `WithDescriptorSetFile(path)` with the output of `protoc --descriptor_set_out --include_imports`.
   The kernel then never asks the server for its types, and what the client registers is what
   it reads with, so register again when the service changes. `WithReflection()` goes back to the
-  default. It needs a kernel with gRPC external services (descriptor sets: Chronicle 19.273).
+  default. It needs a kernel with gRPC external services (descriptor sets: Chronicle 19.280).
 - `MSSQL(Database{...})` and `PostgreSQL(Database{...})` select database endpoints.
   `Database` carries `Host`, `Port`, `Name`, `Username`, `Password` and copied
   `Options`. Port zero leaves the provider default; otherwise use 1–65535.
 - `WithOption(key, value)` adds a database provider setting.
+- `AllowWrites()` and the `HTTPUpsert`, `HTTPRemove`, `HTTPRead`, `GRPCUpsert`, `GRPCRemove` and
+  `GRPCRead` operations make an HTTP or gRPC service the storage of a read model or reducer.
+  See [Store a read model in an external service](external-service-sinks.md).
 
 Only the final selected endpoint kind is serialized. HTTP authentication does
 not configure database credentials. A successful registration does not test
 connectivity or install a Go database driver. C# `IExternalServices` exposes
 registration only; administrative list/remove contracts are not wrapped here.
+Without write operations an external service is read-only: captures poll it and nothing writes to it.
 
 ## Errors and sensitive values
 

@@ -48,6 +48,8 @@ type Sink struct {
 	Type SinkType
 	// ConfigurationID selects a server-managed connection configuration.
 	ConfigurationID string
+	// ExternalService names the service and operations of an ExternalService sink. Zero for every other type.
+	ExternalService ExternalServiceSink
 }
 
 // ObserverType identifies the definition that produces this model.
@@ -145,17 +147,19 @@ type modelConfig struct {
 	container, display string
 	sink               Sink
 	sinkExplicit       bool
-	observer           ObserverType
-	observerExplicit   bool
-	passive            bool
-	observerID         string
-	observerInactive   bool
-	sequence           events.SequenceID
-	sequenceExplicit   bool
-	indexes            []string
-	pii                []string
-	protection         []compliance.Declaration
-	subject            string
+	// externalOptionInvalid records a nil external service sink option.
+	externalOptionInvalid bool
+	observer              ObserverType
+	observerExplicit      bool
+	passive               bool
+	observerID            string
+	observerInactive      bool
+	sequence              events.SequenceID
+	sequenceExplicit      bool
+	indexes               []string
+	pii                   []string
+	protection            []compliance.Declaration
+	subject               string
 }
 
 // WithCodecs selects an immutable explicit derived codec set. The last option
@@ -301,6 +305,9 @@ func (config *modelConfig) normalizeSink() error {
 	if config.sink.ConfigurationID == "" {
 		config.sink.ConfigurationID = uuid.Nil.String()
 	}
+	if err := config.normalizeExternalSink(); err != nil {
+		return err
+	}
 	if !canonicalSinkConfiguration(config.sink.ConfigurationID) {
 		return invalid("sink configuration requires a canonical UUID")
 	}
@@ -312,7 +319,7 @@ func (config *modelConfig) normalizeSink() error {
 
 func supportedSink(kind SinkType) bool {
 	switch kind {
-	case MongoDB, SQL, InMemory, NoSink:
+	case MongoDB, SQL, InMemory, NoSink, ExternalService:
 		return true
 	default:
 		return false
@@ -354,9 +361,31 @@ func compileModelDefinition(typ reflect.Type, config modelConfig) (*definition, 
 	if err != nil {
 		return nil, err
 	}
+	if config.sink.Type == ExternalService && len(protected) != 0 {
+		return nil, invalid("a model with personal or protected data cannot be stored in an external service")
+	}
 	return &definition{typ: typ, plan: plan, origin: plan, config: config, schema: schema, protected: protected}, nil
 }
 
 func invalid(message string) error {
 	return fmt.Errorf("%w: %s", faults.ErrInvalidConfiguration, message)
+}
+
+func (config modelConfig) normalizeExternalSink() error {
+	if config.sink.Type != ExternalService {
+		if config.sink.ExternalService != (ExternalServiceSink{}) {
+			return invalid("only an external service sink names a service")
+		}
+		return nil
+	}
+	if config.externalOptionInvalid {
+		return invalid("nil external service sink option")
+	}
+	if config.passive {
+		return invalid("a passive model has no sink, so it cannot be stored in an external service")
+	}
+	if config.sink.ConfigurationID != uuid.Nil.String() {
+		return invalid("an external service sink has no sink configuration")
+	}
+	return config.sink.ExternalService.validate()
 }

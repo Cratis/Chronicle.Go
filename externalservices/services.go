@@ -63,6 +63,10 @@ type configuration struct {
 	// descriptorSet describes the messages of a gRPC endpoint; nil leaves it to the server's reflection.
 	descriptorSet    []byte
 	descriptorSetErr error
+	// allowWrites, operations and writeErrs hold the write part until Define knows the endpoint kind.
+	allowWrites bool
+	operations  []declaredOperation
+	writeErrs   []string
 }
 
 // endpointTypeGrpc is the kernel's gRPC endpoint type. The pinned contracts predate it, and protobuf keeps an enum
@@ -227,6 +231,11 @@ func Define(name string, options ...Option) (Definition, error) {
 		}
 		c.endpoint.Database = c.database
 	}
+	writes, err := c.writes()
+	if err != nil {
+		return Definition{}, err
+	}
+	c.endpoint.Writes = writes
 	return Definition{&contracts.ExternalServiceDefinition{Id: name, Name: name, Endpoint: c.endpoint}}, nil
 }
 

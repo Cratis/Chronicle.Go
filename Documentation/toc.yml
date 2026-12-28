@@ -86,6 +86,8 @@
       href: integrations/index.md
     - name: Capture declarations
       href: integrations/captures.md
+    - name: Store a read model in an external service
+      href: integrations/external-service-sinks.md
     - name: Webhook authentication evidence
       href: integrations/authentication-evidence.md
 - name: Rehearsals and branches
