@@ -5,6 +5,7 @@ package eventsequences
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"iter"
 	"math"
@@ -135,8 +136,18 @@ func (i *ImportSession) read(ctx context.Context, entries iter.Seq2[Entry, error
 // Complete flushes buffered events, waits for every chunk to be acknowledged,
 // closes staging with the expected chunk and event counts and, unless
 // WithoutWaitingForCommit was given, polls until the import reaches a terminal
-// state. A failed or rejected import is a result with State ImportFailed, not an
-// error; errors are local, transport or protocol failures.
+// state. A failed or rejected import is a result with State ImportFailed, not an error.
+//
+// While waiting, Complete returns an error if the caller is not permitted to
+// read the import. It retries other read refusals until the import ends or the
+// context is done. A read refusal does not stop the commit. If the import is
+// missing, Complete returns ImportFailed; that does not tell whether any events
+// were committed.
+//
+// When not waiting or when the completion reply gives a failure reason, a refused
+// or missing read returns the completion's state and reason without counts.
+// A refusal of the completion call itself returns an error, as do transport,
+// protocol, and context errors from the read.
 func (i *ImportSession) Complete(ctx context.Context) (ImportResult, error) {
 	if err := i.enter(ctx); err != nil {
 		return ImportResult{ImportID: i.id}, err
@@ -170,6 +181,11 @@ func (i *ImportSession) Complete(ctx context.Context) (ImportResult, error) {
 // once it begins, an Add in progress stops at the iterator's next event, and
 // chunks already handed to the kernel settle first, so none is staged after the
 // import is abandoned. Later Add and Complete calls return ErrImportAbandoned.
+//
+// If the kernel refuses the follow-up read, including when the caller is not
+// permitted to read, or the import is missing, Abandon returns the abandon
+// reply's state and reason without counts. A refusal of the abandon call itself
+// returns an error, as do transport, protocol, and context errors from the read.
 func (i *ImportSession) Abandon(ctx context.Context) (ImportResult, error) {
 	i.mu.Lock()
 	i.abandoned = true
@@ -353,10 +369,14 @@ func (i *ImportSession) fail(err error) {
 func (i *ImportSession) waitForCommit(ctx context.Context) (ImportResult, error) {
 	for {
 		snapshot, found, err := i.service.get(ctx, i.id)
-		if err != nil {
-			return ImportResult{ImportID: i.id}, wire.RPCError(err)
-		}
-		if found && snapshot.result.State.IsTerminal() {
+		switch {
+		case err != nil:
+			if !isRetryableImportReadError(err) {
+				return ImportResult{ImportID: i.id}, wire.RPCError(err)
+			}
+		case !found:
+			return i.resultFromStatus(importStatus{state: ImportFailed, err: fmt.Sprintf("Import '%s' does not exist.", i.id)}), nil
+		case snapshot.result.State.IsTerminal():
 			return snapshot.result.clone(), nil
 		}
 		timer := time.NewTimer(i.config.pollInterval)
@@ -364,20 +384,35 @@ func (i *ImportSession) waitForCommit(ctx context.Context) (ImportResult, error)
 		case <-timer.C:
 		case <-ctx.Done():
 			timer.Stop()
+		}
+		// The select may pick the timer when both are ready, so a cancelled wait is checked before reading again.
+		if ctx.Err() != nil {
 			return ImportResult{ImportID: i.id}, ctx.Err()
 		}
 	}
 }
 
-// read2 reads the result after a status reply, falling back to the reply.
+func isRetryableImportReadError(err error) bool {
+	var refusal *wire.EnvelopeError
+	return errors.As(err, &refusal) && refusal.Authorized
+}
+
+// resultAfter reads the import, falling back to the status reply if the read is refused or the import is missing.
 func (i *ImportSession) resultAfter(ctx context.Context, reply importStatus) (ImportResult, error) {
 	snapshot, found, err := i.service.get(ctx, i.id)
 	if err != nil {
-		return ImportResult{ImportID: i.id, State: reply.state, FailureReason: reply.err}, wire.RPCError(err)
+		var refusal *wire.EnvelopeError
+		if !errors.As(err, &refusal) {
+			return ImportResult{ImportID: i.id, State: reply.state, FailureReason: reply.err}, wire.RPCError(err)
+		}
 	}
-	if !found {
-		return ImportResult{ImportID: i.id, State: reply.state, FailureReason: reply.err,
-			FirstSequenceNumber: events.Unavailable, LastSequenceNumber: events.Unavailable}, nil
+	if err != nil || !found {
+		return i.resultFromStatus(reply), nil
 	}
 	return snapshot.result.clone(), nil
+}
+
+func (i *ImportSession) resultFromStatus(reply importStatus) ImportResult {
+	return ImportResult{ImportID: i.id, State: reply.state, FailureReason: reply.err,
+		FirstSequenceNumber: events.Unavailable, LastSequenceNumber: events.Unavailable}
 }
