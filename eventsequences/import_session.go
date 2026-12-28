@@ -384,6 +384,9 @@ func (i *ImportSession) waitForCommit(ctx context.Context) (ImportResult, error)
 		case <-timer.C:
 		case <-ctx.Done():
 			timer.Stop()
+		}
+		// The select may pick the timer when both are ready, so a cancelled wait is checked before reading again.
+		if ctx.Err() != nil {
 			return ImportResult{ImportID: i.id}, ctx.Err()
 		}
 	}

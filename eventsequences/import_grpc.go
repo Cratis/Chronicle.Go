@@ -81,7 +81,7 @@ func (g grpcImports) get(ctx context.Context, id ImportID) (importSnapshot, bool
 	if err != nil {
 		return importSnapshot{}, false, err
 	}
-	if err = wire.CheckEnvelope(result); err != nil {
+	if err = wire.CheckQueryEnvelope(result); err != nil {
 		return importSnapshot{}, false, err
 	}
 	if !importExists(result.Data) {
@@ -108,7 +108,7 @@ func (g grpcImports) observe(ctx context.Context, id ImportID, yield func(import
 		if err != nil {
 			return err
 		}
-		if err = wire.CheckEnvelope(result); err != nil {
+		if err = wire.CheckQueryEnvelope(result); err != nil {
 			return err
 		}
 		if importExists(result.Data) && !yield(importSnapshotOf(result.Data)) {
