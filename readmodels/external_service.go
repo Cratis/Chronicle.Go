@@ -5,6 +5,7 @@ package readmodels
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/cratis/chronicle.go/internal/faults"
@@ -43,6 +44,18 @@ type ExternalServiceSink struct {
 	Replay ExternalServiceReplay
 }
 
+// ExternalServiceTarget names a further external service a model is written to, and the operations to use on it.
+type ExternalServiceTarget struct {
+	// Service is the name of a registered external service.
+	Service string
+	// Upsert names the operation that writes the state. Required.
+	Upsert string
+	// Read names the operation that reads the previous state back. Required.
+	Read string
+	// Remove names the operation that removes the state. Empty means removals are refused.
+	Remove string
+}
+
 // ExternalServiceSinkOption configures an ExternalServiceSink. Nil options are invalid.
 type ExternalServiceSinkOption func(*ExternalServiceSink)
 
@@ -54,6 +67,14 @@ func WithRemoveOperation(name string) ExternalServiceSinkOption {
 // DisallowReplay makes the observer non-replayable. Replay stays allowed without it.
 func DisallowReplay() ExternalServiceSinkOption {
 	return func(s *ExternalServiceSink) { s.Replay = ReplayDisallowed }
+}
+
+// ThenWriteToExternalService also writes the state of a model that WithExternalServiceSink stores to a further external
+// service, after the services already named. Give it once per service, in the order they are to be written; a removal
+// goes in the reverse order, so a resource that depends on another is removed before the one it depends on. Every
+// service needs a read operation and a service can be named only once.
+func ThenWriteToExternalService(target ExternalServiceTarget) ModelOption {
+	return func(c *modelConfig) { c.externalThen = append(c.externalThen, target) }
 }
 
 // WithExternalServiceSink stores the model in a registered external service, naming the
@@ -89,6 +110,33 @@ func (s ExternalServiceSink) validate() error {
 		return invalid("unknown external service replay setting")
 	}
 	return nil
+}
+
+func validateFurtherServices(first string, then []ExternalServiceTarget) error {
+	names := map[string]bool{strings.TrimSpace(first): true}
+	for _, target := range then {
+		switch {
+		case blank(target.Service):
+			return invalid("a further external service of the sink requires a service name")
+		case blank(target.Upsert):
+			return invalid("a further external service of the sink requires an upsert operation")
+		case blank(target.Read):
+			return invalid("a further external service of the sink requires a read operation")
+		case names[strings.TrimSpace(target.Service)]:
+			return invalid("an external service sink names the same service more than once")
+		}
+		names[strings.TrimSpace(target.Service)] = true
+	}
+	return nil
+}
+
+// ExternalServiceTargets returns the further external services the model is written to, in order after the first,
+// or nil when there are none. It is a copy.
+func (d Descriptor) ExternalServiceTargets() []ExternalServiceTarget {
+	if d.definition == nil || d.definition.config.sink.Type != ExternalService {
+		return nil
+	}
+	return slices.Clone(d.definition.config.externalThen)
 }
 
 func blank(value string) bool { return strings.TrimSpace(value) == "" }

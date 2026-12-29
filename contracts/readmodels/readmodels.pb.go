@@ -502,12 +502,13 @@ func (x *EventType) GetTombstone() bool {
 }
 
 type ExternalServiceSinkConfiguration struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Service       string                 `protobuf:"bytes,1,opt,name=Service,proto3" json:"Service,omitempty"`
-	Upsert        string                 `protobuf:"bytes,2,opt,name=Upsert,proto3" json:"Upsert,omitempty"`
-	Remove        string                 `protobuf:"bytes,3,opt,name=Remove,proto3" json:"Remove,omitempty"`
-	Read          string                 `protobuf:"bytes,4,opt,name=Read,proto3" json:"Read,omitempty"`
-	Replay        ExternalServiceReplay  `protobuf:"varint,5,opt,name=Replay,proto3,enum=Cratis.Chronicle.Contracts.ReadModels.ExternalServiceReplay" json:"Replay,omitempty"`
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Service       string                       `protobuf:"bytes,1,opt,name=Service,proto3" json:"Service,omitempty"`
+	Upsert        string                       `protobuf:"bytes,2,opt,name=Upsert,proto3" json:"Upsert,omitempty"`
+	Remove        string                       `protobuf:"bytes,3,opt,name=Remove,proto3" json:"Remove,omitempty"`
+	Read          string                       `protobuf:"bytes,4,opt,name=Read,proto3" json:"Read,omitempty"`
+	Replay        ExternalServiceReplay        `protobuf:"varint,5,opt,name=Replay,proto3,enum=Cratis.Chronicle.Contracts.ReadModels.ExternalServiceReplay" json:"Replay,omitempty"`
+	Then          []*ExternalServiceSinkTarget `protobuf:"bytes,6,rep,name=Then,proto3" json:"Then,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -577,6 +578,81 @@ func (x *ExternalServiceSinkConfiguration) GetReplay() ExternalServiceReplay {
 	return ExternalServiceReplay_Allowed
 }
 
+func (x *ExternalServiceSinkConfiguration) GetThen() []*ExternalServiceSinkTarget {
+	if x != nil {
+		return x.Then
+	}
+	return nil
+}
+
+type ExternalServiceSinkTarget struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       string                 `protobuf:"bytes,1,opt,name=Service,proto3" json:"Service,omitempty"`
+	Upsert        string                 `protobuf:"bytes,2,opt,name=Upsert,proto3" json:"Upsert,omitempty"`
+	Remove        string                 `protobuf:"bytes,3,opt,name=Remove,proto3" json:"Remove,omitempty"`
+	Read          string                 `protobuf:"bytes,4,opt,name=Read,proto3" json:"Read,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExternalServiceSinkTarget) Reset() {
+	*x = ExternalServiceSinkTarget{}
+	mi := &file_readmodels_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExternalServiceSinkTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExternalServiceSinkTarget) ProtoMessage() {}
+
+func (x *ExternalServiceSinkTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_readmodels_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExternalServiceSinkTarget.ProtoReflect.Descriptor instead.
+func (*ExternalServiceSinkTarget) Descriptor() ([]byte, []int) {
+	return file_readmodels_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ExternalServiceSinkTarget) GetService() string {
+	if x != nil {
+		return x.Service
+	}
+	return ""
+}
+
+func (x *ExternalServiceSinkTarget) GetUpsert() string {
+	if x != nil {
+		return x.Upsert
+	}
+	return ""
+}
+
+func (x *ExternalServiceSinkTarget) GetRemove() string {
+	if x != nil {
+		return x.Remove
+	}
+	return ""
+}
+
+func (x *ExternalServiceSinkTarget) GetRead() string {
+	if x != nil {
+		return x.Read
+	}
+	return ""
+}
+
 type GetAllInstancesRequest struct {
 	state               protoimpl.MessageState `protogen:"open.v1"`
 	EventStore          string                 `protobuf:"bytes,1,opt,name=EventStore,proto3" json:"EventStore,omitempty"`
@@ -590,7 +666,7 @@ type GetAllInstancesRequest struct {
 
 func (x *GetAllInstancesRequest) Reset() {
 	*x = GetAllInstancesRequest{}
-	mi := &file_readmodels_proto_msgTypes[4]
+	mi := &file_readmodels_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -602,7 +678,7 @@ func (x *GetAllInstancesRequest) String() string {
 func (*GetAllInstancesRequest) ProtoMessage() {}
 
 func (x *GetAllInstancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[4]
+	mi := &file_readmodels_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -615,7 +691,7 @@ func (x *GetAllInstancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAllInstancesRequest.ProtoReflect.Descriptor instead.
 func (*GetAllInstancesRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{4}
+	return file_readmodels_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetAllInstancesRequest) GetEventStore() string {
@@ -663,7 +739,7 @@ type GetAllInstancesResponse struct {
 
 func (x *GetAllInstancesResponse) Reset() {
 	*x = GetAllInstancesResponse{}
-	mi := &file_readmodels_proto_msgTypes[5]
+	mi := &file_readmodels_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -675,7 +751,7 @@ func (x *GetAllInstancesResponse) String() string {
 func (*GetAllInstancesResponse) ProtoMessage() {}
 
 func (x *GetAllInstancesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[5]
+	mi := &file_readmodels_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -688,7 +764,7 @@ func (x *GetAllInstancesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAllInstancesResponse.ProtoReflect.Descriptor instead.
 func (*GetAllInstancesResponse) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{5}
+	return file_readmodels_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetAllInstancesResponse) GetInstances() []string {
@@ -714,7 +790,7 @@ type GetDefinitionsRequest struct {
 
 func (x *GetDefinitionsRequest) Reset() {
 	*x = GetDefinitionsRequest{}
-	mi := &file_readmodels_proto_msgTypes[6]
+	mi := &file_readmodels_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -726,7 +802,7 @@ func (x *GetDefinitionsRequest) String() string {
 func (*GetDefinitionsRequest) ProtoMessage() {}
 
 func (x *GetDefinitionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[6]
+	mi := &file_readmodels_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -739,7 +815,7 @@ func (x *GetDefinitionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDefinitionsRequest.ProtoReflect.Descriptor instead.
 func (*GetDefinitionsRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{6}
+	return file_readmodels_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetDefinitionsRequest) GetEventStore() string {
@@ -758,7 +834,7 @@ type GetDefinitionsResponse struct {
 
 func (x *GetDefinitionsResponse) Reset() {
 	*x = GetDefinitionsResponse{}
-	mi := &file_readmodels_proto_msgTypes[7]
+	mi := &file_readmodels_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -770,7 +846,7 @@ func (x *GetDefinitionsResponse) String() string {
 func (*GetDefinitionsResponse) ProtoMessage() {}
 
 func (x *GetDefinitionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[7]
+	mi := &file_readmodels_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -783,7 +859,7 @@ func (x *GetDefinitionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDefinitionsResponse.ProtoReflect.Descriptor instead.
 func (*GetDefinitionsResponse) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{7}
+	return file_readmodels_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetDefinitionsResponse) GetReadModels() []*ReadModelDefinition {
@@ -811,7 +887,7 @@ type GetInstanceByKeyRequest struct {
 
 func (x *GetInstanceByKeyRequest) Reset() {
 	*x = GetInstanceByKeyRequest{}
-	mi := &file_readmodels_proto_msgTypes[8]
+	mi := &file_readmodels_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -823,7 +899,7 @@ func (x *GetInstanceByKeyRequest) String() string {
 func (*GetInstanceByKeyRequest) ProtoMessage() {}
 
 func (x *GetInstanceByKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[8]
+	mi := &file_readmodels_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -836,7 +912,7 @@ func (x *GetInstanceByKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstanceByKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetInstanceByKeyRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{8}
+	return file_readmodels_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetInstanceByKeyRequest) GetEventStore() string {
@@ -921,7 +997,7 @@ type GetInstanceByKeyResponse struct {
 
 func (x *GetInstanceByKeyResponse) Reset() {
 	*x = GetInstanceByKeyResponse{}
-	mi := &file_readmodels_proto_msgTypes[9]
+	mi := &file_readmodels_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -933,7 +1009,7 @@ func (x *GetInstanceByKeyResponse) String() string {
 func (*GetInstanceByKeyResponse) ProtoMessage() {}
 
 func (x *GetInstanceByKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[9]
+	mi := &file_readmodels_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -946,7 +1022,7 @@ func (x *GetInstanceByKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstanceByKeyResponse.ProtoReflect.Descriptor instead.
 func (*GetInstanceByKeyResponse) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{9}
+	return file_readmodels_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *GetInstanceByKeyResponse) GetReadModel() string {
@@ -991,7 +1067,7 @@ type GetInstancesRequest struct {
 
 func (x *GetInstancesRequest) Reset() {
 	*x = GetInstancesRequest{}
-	mi := &file_readmodels_proto_msgTypes[10]
+	mi := &file_readmodels_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1003,7 +1079,7 @@ func (x *GetInstancesRequest) String() string {
 func (*GetInstancesRequest) ProtoMessage() {}
 
 func (x *GetInstancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[10]
+	mi := &file_readmodels_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1016,7 +1092,7 @@ func (x *GetInstancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstancesRequest.ProtoReflect.Descriptor instead.
 func (*GetInstancesRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{10}
+	return file_readmodels_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetInstancesRequest) GetEventStore() string {
@@ -1073,7 +1149,7 @@ type GetInstancesResponse struct {
 
 func (x *GetInstancesResponse) Reset() {
 	*x = GetInstancesResponse{}
-	mi := &file_readmodels_proto_msgTypes[11]
+	mi := &file_readmodels_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1085,7 +1161,7 @@ func (x *GetInstancesResponse) String() string {
 func (*GetInstancesResponse) ProtoMessage() {}
 
 func (x *GetInstancesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[11]
+	mi := &file_readmodels_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1098,7 +1174,7 @@ func (x *GetInstancesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetInstancesResponse.ProtoReflect.Descriptor instead.
 func (*GetInstancesResponse) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{11}
+	return file_readmodels_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetInstancesResponse) GetInstances() []string {
@@ -1140,7 +1216,7 @@ type GetOccurrencesRequest struct {
 
 func (x *GetOccurrencesRequest) Reset() {
 	*x = GetOccurrencesRequest{}
-	mi := &file_readmodels_proto_msgTypes[12]
+	mi := &file_readmodels_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1152,7 +1228,7 @@ func (x *GetOccurrencesRequest) String() string {
 func (*GetOccurrencesRequest) ProtoMessage() {}
 
 func (x *GetOccurrencesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[12]
+	mi := &file_readmodels_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1165,7 +1241,7 @@ func (x *GetOccurrencesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOccurrencesRequest.ProtoReflect.Descriptor instead.
 func (*GetOccurrencesRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{12}
+	return file_readmodels_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetOccurrencesRequest) GetEventStore() string {
@@ -1198,7 +1274,7 @@ type GetOccurrencesResponse struct {
 
 func (x *GetOccurrencesResponse) Reset() {
 	*x = GetOccurrencesResponse{}
-	mi := &file_readmodels_proto_msgTypes[13]
+	mi := &file_readmodels_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1210,7 +1286,7 @@ func (x *GetOccurrencesResponse) String() string {
 func (*GetOccurrencesResponse) ProtoMessage() {}
 
 func (x *GetOccurrencesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[13]
+	mi := &file_readmodels_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1223,7 +1299,7 @@ func (x *GetOccurrencesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOccurrencesResponse.ProtoReflect.Descriptor instead.
 func (*GetOccurrencesResponse) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{13}
+	return file_readmodels_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GetOccurrencesResponse) GetOccurrences() []*ReadModelOccurrence {
@@ -1243,7 +1319,7 @@ type IndexDefinition struct {
 
 func (x *IndexDefinition) Reset() {
 	*x = IndexDefinition{}
-	mi := &file_readmodels_proto_msgTypes[14]
+	mi := &file_readmodels_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1255,7 +1331,7 @@ func (x *IndexDefinition) String() string {
 func (*IndexDefinition) ProtoMessage() {}
 
 func (x *IndexDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[14]
+	mi := &file_readmodels_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1268,7 +1344,7 @@ func (x *IndexDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IndexDefinition.ProtoReflect.Descriptor instead.
 func (*IndexDefinition) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{14}
+	return file_readmodels_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *IndexDefinition) GetPropertyPath() string {
@@ -1295,7 +1371,7 @@ type IndexProperty struct {
 
 func (x *IndexProperty) Reset() {
 	*x = IndexProperty{}
-	mi := &file_readmodels_proto_msgTypes[15]
+	mi := &file_readmodels_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1307,7 +1383,7 @@ func (x *IndexProperty) String() string {
 func (*IndexProperty) ProtoMessage() {}
 
 func (x *IndexProperty) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[15]
+	mi := &file_readmodels_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1320,7 +1396,7 @@ func (x *IndexProperty) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IndexProperty.ProtoReflect.Descriptor instead.
 func (*IndexProperty) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{15}
+	return file_readmodels_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *IndexProperty) GetPath() string {
@@ -1351,7 +1427,7 @@ type ObserveInstancesRequest struct {
 
 func (x *ObserveInstancesRequest) Reset() {
 	*x = ObserveInstancesRequest{}
-	mi := &file_readmodels_proto_msgTypes[16]
+	mi := &file_readmodels_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1363,7 +1439,7 @@ func (x *ObserveInstancesRequest) String() string {
 func (*ObserveInstancesRequest) ProtoMessage() {}
 
 func (x *ObserveInstancesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[16]
+	mi := &file_readmodels_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1376,7 +1452,7 @@ func (x *ObserveInstancesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserveInstancesRequest.ProtoReflect.Descriptor instead.
 func (*ObserveInstancesRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{16}
+	return file_readmodels_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ObserveInstancesRequest) GetEventStore() string {
@@ -1433,7 +1509,7 @@ type ObserveInstancesResponse struct {
 
 func (x *ObserveInstancesResponse) Reset() {
 	*x = ObserveInstancesResponse{}
-	mi := &file_readmodels_proto_msgTypes[17]
+	mi := &file_readmodels_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1445,7 +1521,7 @@ func (x *ObserveInstancesResponse) String() string {
 func (*ObserveInstancesResponse) ProtoMessage() {}
 
 func (x *ObserveInstancesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[17]
+	mi := &file_readmodels_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1458,7 +1534,7 @@ func (x *ObserveInstancesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ObserveInstancesResponse.ProtoReflect.Descriptor instead.
 func (*ObserveInstancesResponse) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{17}
+	return file_readmodels_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ObserveInstancesResponse) GetInstances() []string {
@@ -1506,7 +1582,7 @@ type ReadModelChangeset struct {
 
 func (x *ReadModelChangeset) Reset() {
 	*x = ReadModelChangeset{}
-	mi := &file_readmodels_proto_msgTypes[18]
+	mi := &file_readmodels_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1518,7 +1594,7 @@ func (x *ReadModelChangeset) String() string {
 func (*ReadModelChangeset) ProtoMessage() {}
 
 func (x *ReadModelChangeset) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[18]
+	mi := &file_readmodels_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1531,7 +1607,7 @@ func (x *ReadModelChangeset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadModelChangeset.ProtoReflect.Descriptor instead.
 func (*ReadModelChangeset) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{18}
+	return file_readmodels_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ReadModelChangeset) GetNamespace() string {
@@ -1615,7 +1691,7 @@ type ReadModelDefinition struct {
 
 func (x *ReadModelDefinition) Reset() {
 	*x = ReadModelDefinition{}
-	mi := &file_readmodels_proto_msgTypes[19]
+	mi := &file_readmodels_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1627,7 +1703,7 @@ func (x *ReadModelDefinition) String() string {
 func (*ReadModelDefinition) ProtoMessage() {}
 
 func (x *ReadModelDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[19]
+	mi := &file_readmodels_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1640,7 +1716,7 @@ func (x *ReadModelDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadModelDefinition.ProtoReflect.Descriptor instead.
 func (*ReadModelDefinition) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{19}
+	return file_readmodels_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ReadModelDefinition) GetType() *ReadModelType {
@@ -1726,7 +1802,7 @@ type ReadModelOccurrence struct {
 
 func (x *ReadModelOccurrence) Reset() {
 	*x = ReadModelOccurrence{}
-	mi := &file_readmodels_proto_msgTypes[20]
+	mi := &file_readmodels_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1738,7 +1814,7 @@ func (x *ReadModelOccurrence) String() string {
 func (*ReadModelOccurrence) ProtoMessage() {}
 
 func (x *ReadModelOccurrence) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[20]
+	mi := &file_readmodels_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1751,7 +1827,7 @@ func (x *ReadModelOccurrence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadModelOccurrence.ProtoReflect.Descriptor instead.
 func (*ReadModelOccurrence) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{20}
+	return file_readmodels_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ReadModelOccurrence) GetObserverId() string {
@@ -1799,7 +1875,7 @@ type ReadModelType struct {
 
 func (x *ReadModelType) Reset() {
 	*x = ReadModelType{}
-	mi := &file_readmodels_proto_msgTypes[21]
+	mi := &file_readmodels_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1811,7 +1887,7 @@ func (x *ReadModelType) String() string {
 func (*ReadModelType) ProtoMessage() {}
 
 func (x *ReadModelType) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[21]
+	mi := &file_readmodels_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1824,7 +1900,7 @@ func (x *ReadModelType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadModelType.ProtoReflect.Descriptor instead.
 func (*ReadModelType) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{21}
+	return file_readmodels_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ReadModelType) GetIdentifier() string {
@@ -1853,7 +1929,7 @@ type RegisterManyRequest struct {
 
 func (x *RegisterManyRequest) Reset() {
 	*x = RegisterManyRequest{}
-	mi := &file_readmodels_proto_msgTypes[22]
+	mi := &file_readmodels_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1865,7 +1941,7 @@ func (x *RegisterManyRequest) String() string {
 func (*RegisterManyRequest) ProtoMessage() {}
 
 func (x *RegisterManyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[22]
+	mi := &file_readmodels_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1878,7 +1954,7 @@ func (x *RegisterManyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterManyRequest.ProtoReflect.Descriptor instead.
 func (*RegisterManyRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{22}
+	return file_readmodels_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *RegisterManyRequest) GetEventStore() string {
@@ -1921,7 +1997,7 @@ type RegisterSingleRequest struct {
 
 func (x *RegisterSingleRequest) Reset() {
 	*x = RegisterSingleRequest{}
-	mi := &file_readmodels_proto_msgTypes[23]
+	mi := &file_readmodels_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1933,7 +2009,7 @@ func (x *RegisterSingleRequest) String() string {
 func (*RegisterSingleRequest) ProtoMessage() {}
 
 func (x *RegisterSingleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[23]
+	mi := &file_readmodels_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1946,7 +2022,7 @@ func (x *RegisterSingleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterSingleRequest.ProtoReflect.Descriptor instead.
 func (*RegisterSingleRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{23}
+	return file_readmodels_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *RegisterSingleRequest) GetEventStore() string {
@@ -1987,7 +2063,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_readmodels_proto_msgTypes[24]
+	mi := &file_readmodels_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1999,7 +2075,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[24]
+	mi := &file_readmodels_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2012,7 +2088,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{24}
+	return file_readmodels_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -2035,7 +2111,7 @@ type SinkDefinition struct {
 
 func (x *SinkDefinition) Reset() {
 	*x = SinkDefinition{}
-	mi := &file_readmodels_proto_msgTypes[25]
+	mi := &file_readmodels_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2047,7 +2123,7 @@ func (x *SinkDefinition) String() string {
 func (*SinkDefinition) ProtoMessage() {}
 
 func (x *SinkDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[25]
+	mi := &file_readmodels_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2060,7 +2136,7 @@ func (x *SinkDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SinkDefinition.ProtoReflect.Descriptor instead.
 func (*SinkDefinition) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{25}
+	return file_readmodels_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SinkDefinition) GetConfigurationId() *bcl.Guid {
@@ -2109,7 +2185,7 @@ type UpdateDefinitionRequest struct {
 
 func (x *UpdateDefinitionRequest) Reset() {
 	*x = UpdateDefinitionRequest{}
-	mi := &file_readmodels_proto_msgTypes[26]
+	mi := &file_readmodels_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2121,7 +2197,7 @@ func (x *UpdateDefinitionRequest) String() string {
 func (*UpdateDefinitionRequest) ProtoMessage() {}
 
 func (x *UpdateDefinitionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[26]
+	mi := &file_readmodels_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2134,7 +2210,7 @@ func (x *UpdateDefinitionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDefinitionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDefinitionRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{26}
+	return file_readmodels_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UpdateDefinitionRequest) GetEventStore() string {
@@ -2170,7 +2246,7 @@ type WatchRequest struct {
 
 func (x *WatchRequest) Reset() {
 	*x = WatchRequest{}
-	mi := &file_readmodels_proto_msgTypes[27]
+	mi := &file_readmodels_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2182,7 +2258,7 @@ func (x *WatchRequest) String() string {
 func (*WatchRequest) ProtoMessage() {}
 
 func (x *WatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_readmodels_proto_msgTypes[27]
+	mi := &file_readmodels_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2195,7 +2271,7 @@ func (x *WatchRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchRequest.ProtoReflect.Descriptor instead.
 func (*WatchRequest) Descriptor() ([]byte, []int) {
-	return file_readmodels_proto_rawDescGZIP(), []int{27}
+	return file_readmodels_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *WatchRequest) GetEventStore() string {
@@ -2254,13 +2330,19 @@ const file_readmodels_proto_rawDesc = "" +
 	"\n" +
 	"Generation\x18\x02 \x01(\rR\n" +
 	"Generation\x12\x1c\n" +
-	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\xd6\x01\n" +
+	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\xac\x02\n" +
 	" ExternalServiceSinkConfiguration\x12\x18\n" +
 	"\aService\x18\x01 \x01(\tR\aService\x12\x16\n" +
 	"\x06Upsert\x18\x02 \x01(\tR\x06Upsert\x12\x16\n" +
 	"\x06Remove\x18\x03 \x01(\tR\x06Remove\x12\x12\n" +
 	"\x04Read\x18\x04 \x01(\tR\x04Read\x12T\n" +
-	"\x06Replay\x18\x05 \x01(\x0e2<.Cratis.Chronicle.Contracts.ReadModels.ExternalServiceReplayR\x06Replay\"\xd2\x01\n" +
+	"\x06Replay\x18\x05 \x01(\x0e2<.Cratis.Chronicle.Contracts.ReadModels.ExternalServiceReplayR\x06Replay\x12T\n" +
+	"\x04Then\x18\x06 \x03(\v2@.Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkTargetR\x04Then\"y\n" +
+	"\x19ExternalServiceSinkTarget\x12\x18\n" +
+	"\aService\x18\x01 \x01(\tR\aService\x12\x16\n" +
+	"\x06Upsert\x18\x02 \x01(\tR\x06Upsert\x12\x16\n" +
+	"\x06Remove\x18\x03 \x01(\tR\x06Remove\x12\x12\n" +
+	"\x04Read\x18\x04 \x01(\tR\x04Read\"\xd2\x01\n" +
 	"\x16GetAllInstancesRequest\x12\x1e\n" +
 	"\n" +
 	"EventStore\x18\x01 \x01(\tR\n" +
@@ -2487,7 +2569,7 @@ func file_readmodels_proto_rawDescGZIP() []byte {
 }
 
 var file_readmodels_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_readmodels_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_readmodels_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_readmodels_proto_goTypes = []any{
 	(ExternalServiceReplay)(0),               // 0: Cratis.Chronicle.Contracts.ReadModels.ExternalServiceReplay
 	(ReadModelChangeType)(0),                 // 1: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeType
@@ -2498,90 +2580,92 @@ var file_readmodels_proto_goTypes = []any{
 	(*EventSequenceSinkConfiguration)(nil),   // 6: Cratis.Chronicle.Contracts.ReadModels.EventSequenceSinkConfiguration
 	(*EventType)(nil),                        // 7: Cratis.Chronicle.Contracts.ReadModels.EventType
 	(*ExternalServiceSinkConfiguration)(nil), // 8: Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkConfiguration
-	(*GetAllInstancesRequest)(nil),           // 9: Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesRequest
-	(*GetAllInstancesResponse)(nil),          // 10: Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesResponse
-	(*GetDefinitionsRequest)(nil),            // 11: Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsRequest
-	(*GetDefinitionsResponse)(nil),           // 12: Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsResponse
-	(*GetInstanceByKeyRequest)(nil),          // 13: Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyRequest
-	(*GetInstanceByKeyResponse)(nil),         // 14: Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyResponse
-	(*GetInstancesRequest)(nil),              // 15: Cratis.Chronicle.Contracts.ReadModels.GetInstancesRequest
-	(*GetInstancesResponse)(nil),             // 16: Cratis.Chronicle.Contracts.ReadModels.GetInstancesResponse
-	(*GetOccurrencesRequest)(nil),            // 17: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesRequest
-	(*GetOccurrencesResponse)(nil),           // 18: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesResponse
-	(*IndexDefinition)(nil),                  // 19: Cratis.Chronicle.Contracts.ReadModels.IndexDefinition
-	(*IndexProperty)(nil),                    // 20: Cratis.Chronicle.Contracts.ReadModels.IndexProperty
-	(*ObserveInstancesRequest)(nil),          // 21: Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesRequest
-	(*ObserveInstancesResponse)(nil),         // 22: Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesResponse
-	(*ReadModelChangeset)(nil),               // 23: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset
-	(*ReadModelDefinition)(nil),              // 24: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
-	(*ReadModelOccurrence)(nil),              // 25: Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence
-	(*ReadModelType)(nil),                    // 26: Cratis.Chronicle.Contracts.ReadModels.ReadModelType
-	(*RegisterManyRequest)(nil),              // 27: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest
-	(*RegisterSingleRequest)(nil),            // 28: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest
-	(*SerializableDateTimeOffset)(nil),       // 29: Cratis.Chronicle.Contracts.ReadModels.SerializableDateTimeOffset
-	(*SinkDefinition)(nil),                   // 30: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition
-	(*UpdateDefinitionRequest)(nil),          // 31: Cratis.Chronicle.Contracts.ReadModels.UpdateDefinitionRequest
-	(*WatchRequest)(nil),                     // 32: Cratis.Chronicle.Contracts.ReadModels.WatchRequest
-	(*bcl.Guid)(nil),                         // 33: bcl.Guid
-	(*emptypb.Empty)(nil),                    // 34: google.protobuf.Empty
+	(*ExternalServiceSinkTarget)(nil),        // 9: Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkTarget
+	(*GetAllInstancesRequest)(nil),           // 10: Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesRequest
+	(*GetAllInstancesResponse)(nil),          // 11: Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesResponse
+	(*GetDefinitionsRequest)(nil),            // 12: Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsRequest
+	(*GetDefinitionsResponse)(nil),           // 13: Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsResponse
+	(*GetInstanceByKeyRequest)(nil),          // 14: Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyRequest
+	(*GetInstanceByKeyResponse)(nil),         // 15: Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyResponse
+	(*GetInstancesRequest)(nil),              // 16: Cratis.Chronicle.Contracts.ReadModels.GetInstancesRequest
+	(*GetInstancesResponse)(nil),             // 17: Cratis.Chronicle.Contracts.ReadModels.GetInstancesResponse
+	(*GetOccurrencesRequest)(nil),            // 18: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesRequest
+	(*GetOccurrencesResponse)(nil),           // 19: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesResponse
+	(*IndexDefinition)(nil),                  // 20: Cratis.Chronicle.Contracts.ReadModels.IndexDefinition
+	(*IndexProperty)(nil),                    // 21: Cratis.Chronicle.Contracts.ReadModels.IndexProperty
+	(*ObserveInstancesRequest)(nil),          // 22: Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesRequest
+	(*ObserveInstancesResponse)(nil),         // 23: Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesResponse
+	(*ReadModelChangeset)(nil),               // 24: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset
+	(*ReadModelDefinition)(nil),              // 25: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
+	(*ReadModelOccurrence)(nil),              // 26: Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence
+	(*ReadModelType)(nil),                    // 27: Cratis.Chronicle.Contracts.ReadModels.ReadModelType
+	(*RegisterManyRequest)(nil),              // 28: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest
+	(*RegisterSingleRequest)(nil),            // 29: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest
+	(*SerializableDateTimeOffset)(nil),       // 30: Cratis.Chronicle.Contracts.ReadModels.SerializableDateTimeOffset
+	(*SinkDefinition)(nil),                   // 31: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition
+	(*UpdateDefinitionRequest)(nil),          // 32: Cratis.Chronicle.Contracts.ReadModels.UpdateDefinitionRequest
+	(*WatchRequest)(nil),                     // 33: Cratis.Chronicle.Contracts.ReadModels.WatchRequest
+	(*bcl.Guid)(nil),                         // 34: bcl.Guid
+	(*emptypb.Empty)(nil),                    // 35: google.protobuf.Empty
 }
 var file_readmodels_proto_depIdxs = []int32{
 	7,  // 0: Cratis.Chronicle.Contracts.ReadModels.EventSequenceSinkConfiguration.EventType:type_name -> Cratis.Chronicle.Contracts.ReadModels.EventType
 	0,  // 1: Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkConfiguration.Replay:type_name -> Cratis.Chronicle.Contracts.ReadModels.ExternalServiceReplay
-	24, // 2: Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsResponse.ReadModels:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
-	26, // 3: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesRequest.Type:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelType
-	25, // 4: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesResponse.Occurrences:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence
-	20, // 5: Cratis.Chronicle.Contracts.ReadModels.IndexDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.ReadModels.IndexProperty
-	1,  // 6: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset.ChangeType:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeType
-	29, // 7: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset.Occurred:type_name -> Cratis.Chronicle.Contracts.ReadModels.SerializableDateTimeOffset
-	33, // 8: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset.CorrelationId:type_name -> bcl.Guid
-	26, // 9: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Type:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelType
-	30, // 10: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Sink:type_name -> Cratis.Chronicle.Contracts.ReadModels.SinkDefinition
-	19, // 11: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Indexes:type_name -> Cratis.Chronicle.Contracts.ReadModels.IndexDefinition
-	2,  // 12: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.ObserverType:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelObserverType
-	3,  // 13: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Owner:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOwner
-	4,  // 14: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Source:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelSource
-	29, // 15: Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence.Occurred:type_name -> Cratis.Chronicle.Contracts.ReadModels.SerializableDateTimeOffset
-	26, // 16: Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence.Type:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelType
-	3,  // 17: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest.Owner:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOwner
-	24, // 18: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest.ReadModels:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
-	4,  // 19: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest.Source:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelSource
-	3,  // 20: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest.Owner:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOwner
-	24, // 21: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest.ReadModel:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
-	4,  // 22: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest.Source:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelSource
-	33, // 23: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition.ConfigurationId:type_name -> bcl.Guid
-	6,  // 24: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition.EventSequence:type_name -> Cratis.Chronicle.Contracts.ReadModels.EventSequenceSinkConfiguration
-	8,  // 25: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition.ExternalService:type_name -> Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkConfiguration
-	24, // 26: Cratis.Chronicle.Contracts.ReadModels.UpdateDefinitionRequest.ReadModel:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
-	15, // 27: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.GetInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesRequest
-	21, // 28: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.ObserveInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesRequest
-	5,  // 29: Cratis.Chronicle.Contracts.ReadModels.ReadModels.DehydrateSession:input_type -> Cratis.Chronicle.Contracts.ReadModels.DehydrateSessionRequest
-	9,  // 30: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetAllInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesRequest
-	11, // 31: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetDefinitions:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsRequest
-	13, // 32: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstanceByKey:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyRequest
-	15, // 33: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesRequest
-	17, // 34: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetOccurrences:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesRequest
-	27, // 35: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterMany:input_type -> Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest
-	28, // 36: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterSingle:input_type -> Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest
-	31, // 37: Cratis.Chronicle.Contracts.ReadModels.ReadModels.UpdateDefinition:input_type -> Cratis.Chronicle.Contracts.ReadModels.UpdateDefinitionRequest
-	32, // 38: Cratis.Chronicle.Contracts.ReadModels.ReadModels.Watch:input_type -> Cratis.Chronicle.Contracts.ReadModels.WatchRequest
-	16, // 39: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.GetInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesResponse
-	22, // 40: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.ObserveInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesResponse
-	34, // 41: Cratis.Chronicle.Contracts.ReadModels.ReadModels.DehydrateSession:output_type -> google.protobuf.Empty
-	10, // 42: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetAllInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesResponse
-	12, // 43: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetDefinitions:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsResponse
-	14, // 44: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstanceByKey:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyResponse
-	16, // 45: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesResponse
-	18, // 46: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetOccurrences:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesResponse
-	34, // 47: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterMany:output_type -> google.protobuf.Empty
-	34, // 48: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterSingle:output_type -> google.protobuf.Empty
-	34, // 49: Cratis.Chronicle.Contracts.ReadModels.ReadModels.UpdateDefinition:output_type -> google.protobuf.Empty
-	23, // 50: Cratis.Chronicle.Contracts.ReadModels.ReadModels.Watch:output_type -> Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset
-	39, // [39:51] is the sub-list for method output_type
-	27, // [27:39] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	9,  // 2: Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkConfiguration.Then:type_name -> Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkTarget
+	25, // 3: Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsResponse.ReadModels:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
+	27, // 4: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesRequest.Type:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelType
+	26, // 5: Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesResponse.Occurrences:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence
+	21, // 6: Cratis.Chronicle.Contracts.ReadModels.IndexDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.ReadModels.IndexProperty
+	1,  // 7: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset.ChangeType:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeType
+	30, // 8: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset.Occurred:type_name -> Cratis.Chronicle.Contracts.ReadModels.SerializableDateTimeOffset
+	34, // 9: Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset.CorrelationId:type_name -> bcl.Guid
+	27, // 10: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Type:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelType
+	31, // 11: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Sink:type_name -> Cratis.Chronicle.Contracts.ReadModels.SinkDefinition
+	20, // 12: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Indexes:type_name -> Cratis.Chronicle.Contracts.ReadModels.IndexDefinition
+	2,  // 13: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.ObserverType:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelObserverType
+	3,  // 14: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Owner:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOwner
+	4,  // 15: Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition.Source:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelSource
+	30, // 16: Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence.Occurred:type_name -> Cratis.Chronicle.Contracts.ReadModels.SerializableDateTimeOffset
+	27, // 17: Cratis.Chronicle.Contracts.ReadModels.ReadModelOccurrence.Type:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelType
+	3,  // 18: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest.Owner:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOwner
+	25, // 19: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest.ReadModels:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
+	4,  // 20: Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest.Source:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelSource
+	3,  // 21: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest.Owner:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelOwner
+	25, // 22: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest.ReadModel:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
+	4,  // 23: Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest.Source:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelSource
+	34, // 24: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition.ConfigurationId:type_name -> bcl.Guid
+	6,  // 25: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition.EventSequence:type_name -> Cratis.Chronicle.Contracts.ReadModels.EventSequenceSinkConfiguration
+	8,  // 26: Cratis.Chronicle.Contracts.ReadModels.SinkDefinition.ExternalService:type_name -> Cratis.Chronicle.Contracts.ReadModels.ExternalServiceSinkConfiguration
+	25, // 27: Cratis.Chronicle.Contracts.ReadModels.UpdateDefinitionRequest.ReadModel:type_name -> Cratis.Chronicle.Contracts.ReadModels.ReadModelDefinition
+	16, // 28: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.GetInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesRequest
+	22, // 29: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.ObserveInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesRequest
+	5,  // 30: Cratis.Chronicle.Contracts.ReadModels.ReadModels.DehydrateSession:input_type -> Cratis.Chronicle.Contracts.ReadModels.DehydrateSessionRequest
+	10, // 31: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetAllInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesRequest
+	12, // 32: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetDefinitions:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsRequest
+	14, // 33: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstanceByKey:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyRequest
+	16, // 34: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstances:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesRequest
+	18, // 35: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetOccurrences:input_type -> Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesRequest
+	28, // 36: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterMany:input_type -> Cratis.Chronicle.Contracts.ReadModels.RegisterManyRequest
+	29, // 37: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterSingle:input_type -> Cratis.Chronicle.Contracts.ReadModels.RegisterSingleRequest
+	32, // 38: Cratis.Chronicle.Contracts.ReadModels.ReadModels.UpdateDefinition:input_type -> Cratis.Chronicle.Contracts.ReadModels.UpdateDefinitionRequest
+	33, // 39: Cratis.Chronicle.Contracts.ReadModels.ReadModels.Watch:input_type -> Cratis.Chronicle.Contracts.ReadModels.WatchRequest
+	17, // 40: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.GetInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesResponse
+	23, // 41: Cratis.Chronicle.Contracts.ReadModels.MaterializedReadModels.ObserveInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.ObserveInstancesResponse
+	35, // 42: Cratis.Chronicle.Contracts.ReadModels.ReadModels.DehydrateSession:output_type -> google.protobuf.Empty
+	11, // 43: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetAllInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetAllInstancesResponse
+	13, // 44: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetDefinitions:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetDefinitionsResponse
+	15, // 45: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstanceByKey:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstanceByKeyResponse
+	17, // 46: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetInstances:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetInstancesResponse
+	19, // 47: Cratis.Chronicle.Contracts.ReadModels.ReadModels.GetOccurrences:output_type -> Cratis.Chronicle.Contracts.ReadModels.GetOccurrencesResponse
+	35, // 48: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterMany:output_type -> google.protobuf.Empty
+	35, // 49: Cratis.Chronicle.Contracts.ReadModels.ReadModels.RegisterSingle:output_type -> google.protobuf.Empty
+	35, // 50: Cratis.Chronicle.Contracts.ReadModels.ReadModels.UpdateDefinition:output_type -> google.protobuf.Empty
+	24, // 51: Cratis.Chronicle.Contracts.ReadModels.ReadModels.Watch:output_type -> Cratis.Chronicle.Contracts.ReadModels.ReadModelChangeset
+	40, // [40:52] is the sub-list for method output_type
+	28, // [28:40] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_readmodels_proto_init() }
@@ -2595,7 +2679,7 @@ func file_readmodels_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_readmodels_proto_rawDesc), len(file_readmodels_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   28,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
