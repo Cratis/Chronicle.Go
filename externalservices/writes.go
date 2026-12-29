@@ -7,14 +7,18 @@ import (
 	"fmt"
 	"maps"
 	"net/http"
+	"regexp"
 	"slices"
 	"strings"
 
 	contracts "github.com/cratis/chronicle.go/contracts/externalservices"
 )
 
-// keyPlaceholder is where an HTTP route carries the key of the instance.
+// keyPlaceholder is where an HTTP route carries the key of the instance. A route can also carry a placeholder for a
+// part of a composite key, such as {group}; it needs at least one of either.
 const keyPlaceholder = "{key}"
+
+var routePlaceholder = regexp.MustCompile(`\{[A-Za-z_][A-Za-z0-9_.\-]*\}`)
 
 // operationKind records which shape of operation was declared, so Define can refuse the other one.
 type operationKind uint8
@@ -52,6 +56,68 @@ func WithoutBody() HTTPOperationOption {
 	return func(o *contracts.ExternalServiceOperation) { o.Body = contracts.ExternalServiceOperationBody_Empty }
 }
 
+// WithPatchBody sends a JSON Patch (RFC 6902) of what differs between the state the service holds and the desired
+// state instead of the read model. Only the top level properties are compared. Use it with a verb such as PATCH.
+func WithPatchBody() HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) { o.Body = contracts.ExternalServiceOperationBody_Patch }
+}
+
+// WithMergePatchBody sends a JSON Merge Patch (RFC 7386) of what differs between the state the service holds and the
+// desired state instead of the read model.
+func WithMergePatchBody() HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		o.Body = contracts.ExternalServiceOperationBody_MergePatch
+	}
+}
+
+// WithRenamedProperty sends the read model property readModelProperty under the name serviceName in the request body.
+func WithRenamedProperty(serviceName, readModelProperty string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		if o.BodyMap == nil {
+			o.BodyMap = map[string]string{}
+		}
+		o.BodyMap[serviceName] = readModelProperty
+	}
+}
+
+// WithOmittedProperty leaves a read model property out of the request body, such as one the service owns.
+func WithOmittedProperty(readModelProperty string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) { o.BodyOmit = append(o.BodyOmit, readModelProperty) }
+}
+
+// WithBodyValue adds a property with a fixed value to the request body.
+func WithBodyValue(serviceName, value string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		if o.BodyValues == nil {
+			o.BodyValues = map[string]string{}
+		}
+		o.BodyValues[serviceName] = value
+	}
+}
+
+// WithEnvironmentValue adds a property to the request body whose value the kernel reads from its own environment
+// variable when the request is built, so a secret is neither stored in the registration nor recorded in an event.
+func WithEnvironmentValue(serviceName, environmentVariable string) HTTPOperationOption {
+	return WithBodyValue(serviceName, "{env:"+environmentVariable+"}")
+}
+
+// WithResponsePath says where in the response the instance is, or the list that holds it, as a dot separated path
+// such as "items".
+func WithResponsePath(path string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) { o.ResponsePath = path }
+}
+
+// WithResponseMatch picks the instance out of a list in the response: the item whose property equals the value. The
+// value is text or a placeholder such as {member} for a part of the key. When no item matches the instance is absent.
+func WithResponseMatch(responseProperty, valueOrPlaceholder string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		if o.ResponseMatch == nil {
+			o.ResponseMatch = map[string]string{}
+		}
+		o.ResponseMatch[responseProperty] = valueOrPlaceholder
+	}
+}
+
 // WithBodyField puts the read model in this field of the gRPC request message instead of making it the request
 // message itself.
 func WithBodyField(field string) GRPCOperationOption {
@@ -66,7 +132,8 @@ func AllowWrites() Option {
 
 // HTTPUpsert declares the operation that writes a read model to an HTTP service, for example
 // HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"). route is relative to the service's address and
-// carries {key} where the key of the instance goes. The read model is the JSON body unless WithoutBody is given.
+// carries {key}, or a placeholder for a part of a composite key such as {group}, where the key of the instance goes, in
+// the path or the query string. The read model is the JSON body unless WithoutBody or a patch body is given.
 func HTTPUpsert(name, method, route string, options ...HTTPOperationOption) Option {
 	return httpOperationOption(name, contracts.ExternalServiceOperationRole_Upsert, method, route, options)
 }
@@ -195,8 +262,8 @@ func (d declaredOperation) validate(endpoint operationKind) error {
 	if !slices.Contains(httpMethods, o.Method) {
 		return invalid(fmt.Sprintf("the method of operation %q must be GET, PUT, POST, PATCH or DELETE", d.name))
 	}
-	if !strings.Contains(o.Route, keyPlaceholder) {
-		return invalid(fmt.Sprintf("the route of operation %q must contain %s where the key of the instance goes", d.name, keyPlaceholder))
+	if !routePlaceholder.MatchString(o.Route) {
+		return invalid(fmt.Sprintf("the route of operation %q must contain %s, or a placeholder such as {group} for a part of the key, where the instance goes", d.name, keyPlaceholder))
 	}
 	if strings.Contains(o.Route, "://") || strings.HasPrefix(o.Route, "//") {
 		return invalid(fmt.Sprintf("the route of operation %q must be relative to the address of the service", d.name))

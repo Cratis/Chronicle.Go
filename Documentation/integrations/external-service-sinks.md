@@ -32,11 +32,43 @@ err := store.ExternalServices().Register(ctx, "CustomersApi",
 ```
 
 - The method is `GET`, `PUT`, `POST`, `PATCH` or `DELETE`.
-- The route is relative to the address of the service and must contain `{key}` where the key of the
-  instance goes. The kernel URI-escapes the key. An absolute route is refused.
+- The route is relative to the address of the service and must contain `{key}`, or a placeholder for a part of
+  a composite key such as `{group}`, where the instance goes. The kernel URI-escapes the values. An absolute
+  route is refused.
 - The read model is the JSON request body unless `WithoutBody()` is given.
 - `WithOperationHeader(key, value)` adds a header to one operation, on top of the headers of the service.
 - On a read, `404` means there is no state yet. On a remove, `404` means the state is already gone.
+
+#### Composite keys and several parts in a route
+
+A resource addressed by several values uses a placeholder for each part of the composite key, in the path and in
+the query string:
+
+```go
+externalservices.HTTPRead("GetMember", http.MethodGet, "/groups/{group}/members/{member}"),
+externalservices.HTTPRemove("DeleteMember", http.MethodDelete, "/groups/{group}/members/{member}?force=true", externalservices.WithoutBody()),
+```
+
+#### Shaping the request and finding the instance
+
+An operation can rename or leave out read model properties, add values, send a patch instead of the read model,
+and say where in the response the instance is:
+
+```go
+externalservices.HTTPUpsert("PatchMember", http.MethodPatch, "/groups/{group}/members/{member}",
+    externalservices.WithPatchBody(),
+    externalservices.WithRenamedProperty("display_name", "DisplayName"),
+    externalservices.WithOmittedProperty("Id"),
+    externalservices.WithEnvironmentValue("password", "MEMBER_PASSWORD")),
+externalservices.HTTPRead("ListMembers", http.MethodGet, "/groups/{group}/members",
+    externalservices.WithResponsePath("items"),
+    externalservices.WithResponseMatch("id", "{member}")),
+```
+
+`WithMergePatchBody()` sends a JSON Merge Patch and `WithBodyValue` adds a fixed value. `WithEnvironmentValue` names
+an environment variable of the Chronicle server that the value is read from when the request is built, so a secret
+is never stored in the registration or an event. A patch is computed from what differs between the state the
+service holds and the desired state, over the top level properties.
 
 ### gRPC
 
@@ -95,6 +127,20 @@ Replay is configured on the sink.
 
 Choose `DisallowReplay()` when the service cannot tolerate re-sent writes, or when its
 state must never be rebuilt from history.
+
+## Several services, in order
+
+A model can be written to more than one service in a declared order, for a resource that depends on another.
+Give `readmodels.ThenWriteToExternalService` once per further service, in the order they are written. A removal
+goes the other way, the last service first, so the dependent resource is gone before the one it depends on. Every
+service needs a read operation and can be named once. `Descriptor.ExternalServiceTargets()` reports them.
+
+```go
+readmodels.WithExternalServiceSink("Directory", "PutUser", "GetUser", readmodels.WithRemoveOperation("DeleteUser")),
+readmodels.ThenWriteToExternalService(readmodels.ExternalServiceTarget{
+    Service: "Groups", Upsert: "PutMembership", Read: "GetMembership", Remove: "DeleteMembership",
+}),
+```
 
 ## What every write carries
 

@@ -1,7 +1,7 @@
 {
   "repository": "Cratis/Chronicle",
-  "version": "19.280.0",
-  "commit": "4ecf8a26a6dfe9370d4a3286b9d6f74a58e0cbb5",
+  "version": "19.281.0",
+  "commit": "d79fc1ed45a5945a3c38c9a2db7e4ae1c08eab2b",
   "sourcePath": "Source/Kernel/Protobuf",
   "tools": {
     "buf": "1.73.0",
@@ -25,7 +25,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/captures"
     },
     "chronicle.desc": {
-      "sha256": "859c83e6acce9eae3a4507b38e2998026e02485a386afd7f5a617a52cac07422"
+      "sha256": "a0cdae24d7199a18f02624f8a37644061964ac3a07eb9548dcbc89fb56a97b7f"
     },
     "clients.proto": {
       "sha256": "a177040597f65243db473a6cc96df9a5722b970c5948ecea737b0eaeb78560e9",
@@ -63,7 +63,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/eventtypes"
     },
     "externalservices.proto": {
-      "sha256": "6870e82b8a7b991cdede246a92c7939b50bbd2c83676237497cb38f91db52540",
+      "sha256": "0ed75f8190f8d3aff73cf5ed8a4a9d3fea7c9b83615cdbe053f019adbcd70ffe",
       "package": "Cratis.Chronicle.Contracts.ExternalServices",
       "goPackage": "github.com/cratis/chronicle.go/contracts/externalservices"
     },
@@ -133,7 +133,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/projectioneditor"
     },
     "projections.proto": {
-      "sha256": "6408cb4f1b9df50a5a7ee95676a5d730c53c7a0bb7a00ac6605b5bece40d783f",
+      "sha256": "19ef9c93f9712e5b7fab85d1a1ed226d7dca9c0eba5307ab7085d7cda6d19214",
       "package": "Cratis.Chronicle.Contracts.Projections",
       "goPackage": "github.com/cratis/chronicle.go/contracts/projections"
     },
@@ -153,7 +153,7 @@
       "goPackage": "github.com/cratis/chronicle.go/contracts/readmodellookups"
     },
     "readmodels.proto": {
-      "sha256": "e8ac7e38bf288cd39477f49c3fcabce53a6243cc8105fe889cd28abab390252f",
+      "sha256": "99387240f7d361aa9a8478cfb75dff99404918618bf7951d616af65b607c2b8d",
       "package": "Cratis.Chronicle.Contracts.ReadModels",
       "goPackage": "github.com/cratis/chronicle.go/contracts/readmodels"
     },

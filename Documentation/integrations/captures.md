@@ -46,7 +46,8 @@ definition, err := new(captures.Builder).
 
 Handle `err`. `Build` requires a name, source, key and a condition for each append.
 It creates a UUID and freezes the declaration. Calling `Build` again creates a
-new capture identity; retain the definition to update the same saved capture.
+new capture identity; retain the definition, or pin the identity with
+`WithID`, to update the same saved capture.
 The mutable builder belongs to one authoring operation, not concurrent callers.
 
 `captures.Capturer` is the explicit equivalent of C# `ICapturer`: implement
@@ -78,6 +79,45 @@ envelope succeeded. Retain `definition.ID()` when correcting or administratively
 removing that definition. A successful save is not evidence of activation or
 successful polling. Kernel administration through the existing capture contracts
 or operator tooling remains separate.
+
+## Register, start and manage
+
+`store.Captures().Register(ctx, definition, start)` is the call to make on every
+start-up. It makes the kernel hold the definition under its UUID and, when `start`
+is set, run it. It is safe to repeat: a capture the kernel already holds with the
+same declaration is left alone, and started if it should run and is not. The
+kernel refuses to change a started capture, so one whose declaration changed is
+stopped, saved and started again. `Register` is not atomic: a failure after the
+stop leaves the capture stopped, and calling it again finishes the job.
+
+`Build` assigns a random UUID, so a definition built on every start-up would be a
+new capture each time. Give it a stable identity with `definition.WithID(id)`:
+
+```go
+definition, err := definition.WithID(uuid.MustParse("5d9c3a54-3e1e-4b8f-a0c8-1f6c2b9d7e10"))
+if err != nil {
+    return err
+}
+if err = store.Captures().Register(ctx, definition, true); err != nil {
+    return err
+}
+```
+
+The rest of the surface works on the UUID:
+
+| Method | Does |
+| --- | --- |
+| `List(ctx)` | Every capture the store holds, running or not |
+| `Observe(ctx, handle)` | Delivers the full set on every change until `ctx` is done |
+| `Start(ctx, id)` | Starts it appending; a rejection is a `*captures.ValidationError` |
+| `Stop(ctx, id)` | Stops it. It stays saved |
+| `Delete(ctx, id)` | Removes it entirely. Events it appended stay where they are |
+| `CapturedEvents(ctx, name, namespace, maxEvents)` | The events it appended, most recent first; zero `maxEvents` leaves the limit to the kernel, which returns 200 |
+
+Go has no discovery, so unlike the .NET, TypeScript, Python, Kotlin and Elixir
+clients nothing registers a capture for you: call `Register` from your own
+start-up. `CapturedEvents` content can hold captured personal data; treat it as
+sensitive.
 
 `ValidationError.Error()` is deliberately generic. Its `Messages` may include
 mapping literals or other sensitive input; inspect them intentionally rather than

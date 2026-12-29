@@ -142,6 +142,9 @@ func readModelDefinitionFor(d readmodels.Descriptor) *contracts.ReadModelDefinit
 	definition := &contracts.ReadModelDefinition{Type: &contracts.ReadModelType{Identifier: string(d.Identifier()), Generation: uint32(d.Generation())}, ContainerName: d.ContainerName(), DisplayName: d.DisplayName(), Schema: d.Schema(), Sink: &contracts.SinkDefinition{ConfigurationId: wire.Guid(configuration), TypeId: string(sink.Type)}, ObserverType: contracts.ReadModelObserverType(kind), ObserverIdentifier: observer}
 	if external, ok := d.ExternalServiceSink(); ok {
 		definition.Sink.ExternalService = &contracts.ExternalServiceSinkConfiguration{Service: external.Service, Upsert: external.Upsert, Remove: external.Remove, Read: external.Read, Replay: externalServiceReplay(external.Replay)}
+		for _, target := range d.ExternalServiceTargets() {
+			definition.Sink.ExternalService.Then = append(definition.Sink.ExternalService.Then, &contracts.ExternalServiceSinkTarget{Service: target.Service, Upsert: target.Upsert, Remove: target.Remove, Read: target.Read})
+		}
 	}
 	for _, path := range d.Indexes() {
 		definition.Indexes = append(definition.Indexes, &contracts.IndexDefinition{PropertyPath: path})

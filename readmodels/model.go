@@ -149,17 +149,19 @@ type modelConfig struct {
 	sinkExplicit       bool
 	// externalOptionInvalid records a nil external service sink option.
 	externalOptionInvalid bool
-	observer              ObserverType
-	observerExplicit      bool
-	passive               bool
-	observerID            string
-	observerInactive      bool
-	sequence              events.SequenceID
-	sequenceExplicit      bool
-	indexes               []string
-	pii                   []string
-	protection            []compliance.Declaration
-	subject               string
+	// externalThen holds the further external services the state is written to, in order after the first.
+	externalThen     []ExternalServiceTarget
+	observer         ObserverType
+	observerExplicit bool
+	passive          bool
+	observerID       string
+	observerInactive bool
+	sequence         events.SequenceID
+	sequenceExplicit bool
+	indexes          []string
+	pii              []string
+	protection       []compliance.Declaration
+	subject          string
 }
 
 // WithCodecs selects an immutable explicit derived codec set. The last option
@@ -373,7 +375,7 @@ func invalid(message string) error {
 
 func (config modelConfig) normalizeExternalSink() error {
 	if config.sink.Type != ExternalService {
-		if config.sink.ExternalService != (ExternalServiceSink{}) {
+		if config.sink.ExternalService != (ExternalServiceSink{}) || len(config.externalThen) > 0 {
 			return invalid("only an external service sink names a service")
 		}
 		return nil
@@ -387,5 +389,8 @@ func (config modelConfig) normalizeExternalSink() error {
 	if config.sink.ConfigurationID != uuid.Nil.String() {
 		return invalid("an external service sink has no sink configuration")
 	}
-	return config.sink.ExternalService.validate()
+	if err := config.sink.ExternalService.validate(); err != nil {
+		return err
+	}
+	return validateFurtherServices(config.sink.ExternalService.Service, config.externalThen)
 }
