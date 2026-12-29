@@ -78,6 +78,17 @@ This mirrors the package list and timeout of the CI integration job.
 
 The tests create isolated random stores, validate registration and schema preservation, exercise numeric/nullable/dictionary round trips and concurrency bounds, and read persisted events through public contracts. Compliance tests also need the disposable encryption certificate from `scripts/configure-compliance-integration.sh chronicle-go`, and they inspect what the kernel stored by running `mongosh` inside the container named by `CHRONICLE_INTEGRATION_CONTAINER`. Stop your test container afterwards. A missing endpoint or container fails rather than silently skipping integration tests.
 
+### External service sink specs
+
+`internal/integration/external_service_sink_test.go` and `external_service_grpc_sink_test.go` start an HTTP server and a
+unary gRPC server (messages from a descriptor set, no generated code) on the host and register them with the kernel as an
+external service, then assert upserts (with `Idempotency-Key` and `X-Correlation-Id`), removals, read-back without a
+redundant write and non-replayable observers for projections and reducers. The kernel must reach the host: it uses
+`host.docker.internal` (Docker Desktop; on Linux add `--add-host=host.docker.internal:host-gateway`) or
+`CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The specs skip unless `CHRONICLE_INTEGRATION_EXTERNAL_SINKS=1`, because kernels up
+to 19.280.3 refuse such read models (see [the sink guide](Documentation/integrations/external-service-sinks.md#kernel-requirement));
+enable the variable and the `--add-host` option of the CI service once the pinned image contains the fix.
+
 ### Pinned capture parser checks
 
 The optional capture AST test uses the real Screenplay 4.16.0 parser to check
