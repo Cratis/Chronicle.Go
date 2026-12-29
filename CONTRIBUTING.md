@@ -67,7 +67,7 @@ The check also detects stale or unexpected generated files; it does not require 
 Run the real-kernel tests against the pinned development image:
 
 ```sh
-docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.280.0-development
+docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.281.0-development
 # In another terminal, after https://localhost:35000/health reports Healthy:
 CHRONICLE_INTEGRATION_CONNECTION_STRING=chronicle://localhost:35000 \
 CHRONICLE_INTEGRATION_CONTAINER=chronicle-go \
@@ -77,6 +77,16 @@ CHRONICLE_INTEGRATION_CONTAINER=chronicle-go \
 This mirrors the package list and timeout of the CI integration job.
 
 The tests create isolated random stores, validate registration and schema preservation, exercise numeric/nullable/dictionary round trips and concurrency bounds, and read persisted events through public contracts. Compliance tests also need the disposable encryption certificate from `scripts/configure-compliance-integration.sh chronicle-go`, and they inspect what the kernel stored by running `mongosh` inside the container named by `CHRONICLE_INTEGRATION_CONTAINER`. Stop your test container afterwards. A missing endpoint or container fails rather than silently skipping integration tests.
+
+### External service sink specs
+
+`internal/integration/external_service_sink_test.go` and `external_service_grpc_sink_test.go` start an HTTP server and a
+unary gRPC server (messages from a descriptor set, no generated code) on the host and register them with the kernel as an
+external service, then assert upserts (with `Idempotency-Key` and `X-Correlation-Id`), removals, read-back without a
+redundant write and non-replayable observers for projections and reducers. The kernel must reach the host: it uses
+`host.docker.internal` (Docker Desktop; on Linux add `--add-host=host.docker.internal:host-gateway`) or
+`CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The CI integration service sets `--add-host=host.docker.internal:host-gateway`; the specs need kernel 19.281.0 or later
+(see [the sink guide](Documentation/integrations/external-service-sinks.md#kernel-requirement)).
 
 ### Pinned capture parser checks
 

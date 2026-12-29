@@ -162,10 +162,19 @@ A service that is both captured and written to also gets an informational diagno
 
 ## Reading these models from Go
 
-`Get` of one instance by key goes to the kernel as for any model. Reading a collection (`GetAll`),
+`Get` of one instance by key goes to the kernel as for any model, but a kernel that holds no instances of the model
+may refuse it (the Go SDK then reports `chronicle: read-model read failed`): read the state from the service. Reading a collection (`GetAll`),
 `Watch` and materialized windows are **not available** for a model stored in an external service: the Go SDK
 returns `chronicle.ErrUnsupported` before it calls the kernel, and the kernel does not list or observe
 instances of an external service in this first cut.
+
+## Kernel requirement
+
+Registering a read model that names an external service as its sink needs Chronicle 19.281.0 or later. Chronicle
+19.281.0 to 19.280.3 refuse the registration with `PermissionDenied` ("Access to the System event store requires
+administrator privileges"), because they applied the database provenance check to the external service. The Go
+client's live specs (`internal/integration/external_service*_test.go`) run in the normal integration job against the
+pinned 19.281.0 kernel.
 
 ## Limits of the first cut
 
