@@ -29,18 +29,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// requireExternalServiceSinks gates the external service sink specs on a kernel that admits the registration of such
-// a read model. Kernel releases up to 19.280.3 refuse it with "Access to the System event store requires administrator
-// privileges" (the read-model provenance check treats the external service as a database), so against them the specs
-// cannot pass. Set CHRONICLE_INTEGRATION_EXTERNAL_SINKS=1 against a kernel with the fix. The kernel must also reach the
-// test's HTTP/gRPC listener: host.docker.internal by default, CHRONICLE_INTEGRATION_EXTERNAL_HOST to override.
-func requireExternalServiceSinks(t *testing.T) {
-	t.Helper()
-	if os.Getenv("CHRONICLE_INTEGRATION_EXTERNAL_SINKS") != "1" {
-		t.Skip("set CHRONICLE_INTEGRATION_EXTERNAL_SINKS=1 against a kernel that admits external service sinks (later than 19.280.3)")
-	}
-}
-
 type ExternalCustomerRegistered struct {
 	Name string `json:"name"`
 }
@@ -219,7 +207,6 @@ func (externalCustomerReducer) Closed(ExternalCustomerClosed, *ExternalCustomer)
 func TestKernelExternalServiceSinkWritesRemovesAndReadsBack(t *testing.T) {
 	for _, kind := range []string{"projection", "reducer"} {
 		t.Run(kind, func(t *testing.T) {
-			requireExternalServiceSinks(t)
 			f := newKernelFixture(t)
 			service := newExternalCustomerService(t)
 			registerExternalCustomerService(t, f, service.url)
@@ -304,7 +291,6 @@ func TestKernelExternalServiceSinkDisallowReplayIsNonReplayable(t *testing.T) {
 				name = tc.kind + "-disallowed"
 			}
 			t.Run(name, func(t *testing.T) {
-				requireExternalServiceSinks(t)
 				f := newKernelFixture(t)
 				service := newExternalCustomerService(t)
 				registerExternalCustomerService(t, f, service.url)

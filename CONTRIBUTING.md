@@ -67,7 +67,7 @@ The check also detects stale or unexpected generated files; it does not require 
 Run the real-kernel tests against the pinned development image:
 
 ```sh
-docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.280.0-development
+docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.281.0-development
 # In another terminal, after https://localhost:35000/health reports Healthy:
 CHRONICLE_INTEGRATION_CONNECTION_STRING=chronicle://localhost:35000 \
 CHRONICLE_INTEGRATION_CONTAINER=chronicle-go \
@@ -85,9 +85,8 @@ unary gRPC server (messages from a descriptor set, no generated code) on the hos
 external service, then assert upserts (with `Idempotency-Key` and `X-Correlation-Id`), removals, read-back without a
 redundant write and non-replayable observers for projections and reducers. The kernel must reach the host: it uses
 `host.docker.internal` (Docker Desktop; on Linux add `--add-host=host.docker.internal:host-gateway`) or
-`CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The specs skip unless `CHRONICLE_INTEGRATION_EXTERNAL_SINKS=1`, because kernels up
-to 19.280.3 refuse such read models (see [the sink guide](Documentation/integrations/external-service-sinks.md#kernel-requirement));
-enable the variable and the `--add-host` option of the CI service once the pinned image contains the fix.
+`CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The CI integration service sets `--add-host=host.docker.internal:host-gateway`; the specs need kernel 19.281.0 or later
+(see [the sink guide](Documentation/integrations/external-service-sinks.md#kernel-requirement)).
 
 ### Pinned capture parser checks
 

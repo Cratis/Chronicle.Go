@@ -170,11 +170,11 @@ instances of an external service in this first cut.
 
 ## Kernel requirement
 
-Registering a read model that names an external service as its sink needs a kernel that does not apply the
-database provenance check to it. Chronicle 19.280.0 to 19.280.3 refuse the registration with `PermissionDenied`
-("Access to the System event store requires administrator privileges"), whoever the caller is. The Go client's live
-specs (`internal/integration/external_service*_test.go`) therefore run only with `CHRONICLE_INTEGRATION_EXTERNAL_SINKS=1`
-against a kernel with the fix.
+Registering a read model that names an external service as its sink needs Chronicle 19.281.0 or later. Chronicle
+19.281.0 to 19.280.3 refuse the registration with `PermissionDenied` ("Access to the System event store requires
+administrator privileges"), because they applied the database provenance check to the external service. The Go
+client's live specs (`internal/integration/external_service*_test.go`) run in the normal integration job against the
+pinned 19.281.0 kernel.
 
 ## Limits of the first cut
 

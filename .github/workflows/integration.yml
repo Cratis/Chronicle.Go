@@ -17,9 +17,11 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.280.0-development
+        image: cratis/chronicle:19.281.0-development
         ports:
           - 15000:35000
+        # The external service sink specs run a listener on the runner that the kernel reaches as host.docker.internal.
+        options: --add-host=host.docker.internal:host-gateway
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,7 +71,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.280.0-development
+        image: cratis/chronicle:19.281.0-development
         ports:
           - 15000:35000
         options: --label org.cratis.go-kernel-restart=${{ github.run_id }}-${{ github.run_attempt }}
@@ -116,7 +118,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.280.0-development
+        image: cratis/chronicle:19.281.0-development
         env:
           Cratis__Chronicle__Storage__Type: sqlite
           Cratis__Chronicle__Storage__ConnectionDetails: 'Data Source=/data/chronicle.db'
@@ -161,7 +163,7 @@ jobs:
       GOTOOLCHAIN: local
     services:
       chronicle:
-        image: cratis/chronicle:19.280.0-development
+        image: cratis/chronicle:19.281.0-development
         env:
           Cratis__Chronicle__Storage__Type: inmemory
         ports:

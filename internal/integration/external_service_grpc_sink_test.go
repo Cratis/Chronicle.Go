@@ -201,7 +201,6 @@ func (l *grpcLedger) await(t *testing.T, what string, condition func() bool) {
 }
 
 func TestKernelGrpcExternalServiceSinkWritesRemovesAndReadsBack(t *testing.T) {
-	requireExternalServiceSinks(t)
 	f := newKernelFixture(t)
 	ledger := newGrpcLedger(t)
 	descriptors, err := proto.Marshal(ledger.files)
