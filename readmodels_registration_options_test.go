@@ -75,3 +75,26 @@ func TestOtherSinksCarryNoExternalServiceConfiguration(t *testing.T) {
 		t.Fatalf("sink: %+v", sink)
 	}
 }
+
+func TestFurtherExternalServicesAreRegisteredInOrder(t *testing.T) {
+	registry := NewRegistry()
+	options := []readmodels.ModelOption{
+		readmodels.WithExternalServiceSink("Directory", "PutUser", "GetUser"),
+		readmodels.ThenWriteToExternalService(readmodels.ExternalServiceTarget{Service: "Mailbox", Upsert: "PutMailbox", Read: "GetMailbox"}),
+		readmodels.ThenWriteToExternalService(readmodels.ExternalServiceTarget{Service: "Groups", Upsert: "PutMembership", Read: "GetMembership", Remove: "DeleteMembership"}),
+		readmodels.WithObserver(readmodels.Reducer, "person-reducer"),
+	}
+	if _, err := RegisterReadModel[Person](registry, options...); err != nil {
+		t.Fatal(err)
+	}
+	requests := make(chan *contracts.RegisterManyRequest, 1)
+	kernel := &supervisedKernel{readModels: &readModelKernel{register: func(_ context.Context, r *contracts.RegisterManyRequest) error { requests <- r; return nil }}}
+	client, ctx := supervisionClient(t, kernel, WithRegistry(registry))
+	if _, err := client.EventStore(ctx, "store"); err != nil {
+		t.Fatal(err)
+	}
+	then := (<-requests).ReadModels[0].Sink.GetExternalService().GetThen()
+	if len(then) != 2 || then[0].GetService() != "Mailbox" || then[1].GetService() != "Groups" || then[1].GetRemove() != "DeleteMembership" {
+		t.Fatalf("then: %+v", then)
+	}
+}

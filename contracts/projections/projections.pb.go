@@ -891,12 +891,13 @@ func (x *EventType) GetTombstone() bool {
 }
 
 type ExternalServiceSinkConfiguration struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Service       string                 `protobuf:"bytes,1,opt,name=Service,proto3" json:"Service,omitempty"`
-	Upsert        string                 `protobuf:"bytes,2,opt,name=Upsert,proto3" json:"Upsert,omitempty"`
-	Remove        string                 `protobuf:"bytes,3,opt,name=Remove,proto3" json:"Remove,omitempty"`
-	Read          string                 `protobuf:"bytes,4,opt,name=Read,proto3" json:"Read,omitempty"`
-	Replay        ExternalServiceReplay  `protobuf:"varint,5,opt,name=Replay,proto3,enum=Cratis.Chronicle.Contracts.Projections.ExternalServiceReplay" json:"Replay,omitempty"`
+	state         protoimpl.MessageState       `protogen:"open.v1"`
+	Service       string                       `protobuf:"bytes,1,opt,name=Service,proto3" json:"Service,omitempty"`
+	Upsert        string                       `protobuf:"bytes,2,opt,name=Upsert,proto3" json:"Upsert,omitempty"`
+	Remove        string                       `protobuf:"bytes,3,opt,name=Remove,proto3" json:"Remove,omitempty"`
+	Read          string                       `protobuf:"bytes,4,opt,name=Read,proto3" json:"Read,omitempty"`
+	Replay        ExternalServiceReplay        `protobuf:"varint,5,opt,name=Replay,proto3,enum=Cratis.Chronicle.Contracts.Projections.ExternalServiceReplay" json:"Replay,omitempty"`
+	Then          []*ExternalServiceSinkTarget `protobuf:"bytes,6,rep,name=Then,proto3" json:"Then,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -966,6 +967,81 @@ func (x *ExternalServiceSinkConfiguration) GetReplay() ExternalServiceReplay {
 	return ExternalServiceReplay_Allowed
 }
 
+func (x *ExternalServiceSinkConfiguration) GetThen() []*ExternalServiceSinkTarget {
+	if x != nil {
+		return x.Then
+	}
+	return nil
+}
+
+type ExternalServiceSinkTarget struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Service       string                 `protobuf:"bytes,1,opt,name=Service,proto3" json:"Service,omitempty"`
+	Upsert        string                 `protobuf:"bytes,2,opt,name=Upsert,proto3" json:"Upsert,omitempty"`
+	Remove        string                 `protobuf:"bytes,3,opt,name=Remove,proto3" json:"Remove,omitempty"`
+	Read          string                 `protobuf:"bytes,4,opt,name=Read,proto3" json:"Read,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExternalServiceSinkTarget) Reset() {
+	*x = ExternalServiceSinkTarget{}
+	mi := &file_projections_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExternalServiceSinkTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExternalServiceSinkTarget) ProtoMessage() {}
+
+func (x *ExternalServiceSinkTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_projections_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExternalServiceSinkTarget.ProtoReflect.Descriptor instead.
+func (*ExternalServiceSinkTarget) Descriptor() ([]byte, []int) {
+	return file_projections_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ExternalServiceSinkTarget) GetService() string {
+	if x != nil {
+		return x.Service
+	}
+	return ""
+}
+
+func (x *ExternalServiceSinkTarget) GetUpsert() string {
+	if x != nil {
+		return x.Upsert
+	}
+	return ""
+}
+
+func (x *ExternalServiceSinkTarget) GetRemove() string {
+	if x != nil {
+		return x.Remove
+	}
+	return ""
+}
+
+func (x *ExternalServiceSinkTarget) GetRead() string {
+	if x != nil {
+		return x.Read
+	}
+	return ""
+}
+
 type FromDefinition struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Properties    map[string]string      `protobuf:"bytes,1,rep,name=Properties,proto3" json:"Properties,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
@@ -978,7 +1054,7 @@ type FromDefinition struct {
 
 func (x *FromDefinition) Reset() {
 	*x = FromDefinition{}
-	mi := &file_projections_proto_msgTypes[6]
+	mi := &file_projections_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -990,7 +1066,7 @@ func (x *FromDefinition) String() string {
 func (*FromDefinition) ProtoMessage() {}
 
 func (x *FromDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[6]
+	mi := &file_projections_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1003,7 +1079,7 @@ func (x *FromDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FromDefinition.ProtoReflect.Descriptor instead.
 func (*FromDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{6}
+	return file_projections_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *FromDefinition) GetProperties() map[string]string {
@@ -1044,7 +1120,7 @@ type FromDerivativesDefinition struct {
 
 func (x *FromDerivativesDefinition) Reset() {
 	*x = FromDerivativesDefinition{}
-	mi := &file_projections_proto_msgTypes[7]
+	mi := &file_projections_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1056,7 +1132,7 @@ func (x *FromDerivativesDefinition) String() string {
 func (*FromDerivativesDefinition) ProtoMessage() {}
 
 func (x *FromDerivativesDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[7]
+	mi := &file_projections_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1069,7 +1145,7 @@ func (x *FromDerivativesDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FromDerivativesDefinition.ProtoReflect.Descriptor instead.
 func (*FromDerivativesDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{7}
+	return file_projections_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *FromDerivativesDefinition) GetEventTypes() []*EventType {
@@ -1096,7 +1172,7 @@ type FromEventPropertyDefinition struct {
 
 func (x *FromEventPropertyDefinition) Reset() {
 	*x = FromEventPropertyDefinition{}
-	mi := &file_projections_proto_msgTypes[8]
+	mi := &file_projections_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1108,7 +1184,7 @@ func (x *FromEventPropertyDefinition) String() string {
 func (*FromEventPropertyDefinition) ProtoMessage() {}
 
 func (x *FromEventPropertyDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[8]
+	mi := &file_projections_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1121,7 +1197,7 @@ func (x *FromEventPropertyDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FromEventPropertyDefinition.ProtoReflect.Descriptor instead.
 func (*FromEventPropertyDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{8}
+	return file_projections_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *FromEventPropertyDefinition) GetEvent() *EventType {
@@ -1151,7 +1227,7 @@ type FromEveryDefinition struct {
 
 func (x *FromEveryDefinition) Reset() {
 	*x = FromEveryDefinition{}
-	mi := &file_projections_proto_msgTypes[9]
+	mi := &file_projections_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1163,7 +1239,7 @@ func (x *FromEveryDefinition) String() string {
 func (*FromEveryDefinition) ProtoMessage() {}
 
 func (x *FromEveryDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[9]
+	mi := &file_projections_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1176,7 +1252,7 @@ func (x *FromEveryDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FromEveryDefinition.ProtoReflect.Descriptor instead.
 func (*FromEveryDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{9}
+	return file_projections_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *FromEveryDefinition) GetProperties() map[string]string {
@@ -1223,7 +1299,7 @@ type GetAllDeclarationsRequest struct {
 
 func (x *GetAllDeclarationsRequest) Reset() {
 	*x = GetAllDeclarationsRequest{}
-	mi := &file_projections_proto_msgTypes[10]
+	mi := &file_projections_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1235,7 +1311,7 @@ func (x *GetAllDeclarationsRequest) String() string {
 func (*GetAllDeclarationsRequest) ProtoMessage() {}
 
 func (x *GetAllDeclarationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[10]
+	mi := &file_projections_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1248,7 +1324,7 @@ func (x *GetAllDeclarationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAllDeclarationsRequest.ProtoReflect.Descriptor instead.
 func (*GetAllDeclarationsRequest) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{10}
+	return file_projections_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetAllDeclarationsRequest) GetEventStore() string {
@@ -1267,7 +1343,7 @@ type GetAllDefinitionsRequest struct {
 
 func (x *GetAllDefinitionsRequest) Reset() {
 	*x = GetAllDefinitionsRequest{}
-	mi := &file_projections_proto_msgTypes[11]
+	mi := &file_projections_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +1355,7 @@ func (x *GetAllDefinitionsRequest) String() string {
 func (*GetAllDefinitionsRequest) ProtoMessage() {}
 
 func (x *GetAllDefinitionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[11]
+	mi := &file_projections_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1292,7 +1368,7 @@ func (x *GetAllDefinitionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAllDefinitionsRequest.ProtoReflect.Descriptor instead.
 func (*GetAllDefinitionsRequest) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{11}
+	return file_projections_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *GetAllDefinitionsRequest) GetEventStore() string {
@@ -1312,7 +1388,7 @@ type GetRegistrationStatusRequest struct {
 
 func (x *GetRegistrationStatusRequest) Reset() {
 	*x = GetRegistrationStatusRequest{}
-	mi := &file_projections_proto_msgTypes[12]
+	mi := &file_projections_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1324,7 +1400,7 @@ func (x *GetRegistrationStatusRequest) String() string {
 func (*GetRegistrationStatusRequest) ProtoMessage() {}
 
 func (x *GetRegistrationStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[12]
+	mi := &file_projections_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1337,7 +1413,7 @@ func (x *GetRegistrationStatusRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRegistrationStatusRequest.ProtoReflect.Descriptor instead.
 func (*GetRegistrationStatusRequest) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{12}
+	return file_projections_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *GetRegistrationStatusRequest) GetEventStore() string {
@@ -1367,7 +1443,7 @@ type GraphEdgeFromDefinition struct {
 
 func (x *GraphEdgeFromDefinition) Reset() {
 	*x = GraphEdgeFromDefinition{}
-	mi := &file_projections_proto_msgTypes[13]
+	mi := &file_projections_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1379,7 +1455,7 @@ func (x *GraphEdgeFromDefinition) String() string {
 func (*GraphEdgeFromDefinition) ProtoMessage() {}
 
 func (x *GraphEdgeFromDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[13]
+	mi := &file_projections_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1392,7 +1468,7 @@ func (x *GraphEdgeFromDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphEdgeFromDefinition.ProtoReflect.Descriptor instead.
 func (*GraphEdgeFromDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{13}
+	return file_projections_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GraphEdgeFromDefinition) GetSourceKey() string {
@@ -1440,7 +1516,7 @@ type GraphEdgeProjectionDefinition struct {
 
 func (x *GraphEdgeProjectionDefinition) Reset() {
 	*x = GraphEdgeProjectionDefinition{}
-	mi := &file_projections_proto_msgTypes[14]
+	mi := &file_projections_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1452,7 +1528,7 @@ func (x *GraphEdgeProjectionDefinition) String() string {
 func (*GraphEdgeProjectionDefinition) ProtoMessage() {}
 
 func (x *GraphEdgeProjectionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[14]
+	mi := &file_projections_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1465,7 +1541,7 @@ func (x *GraphEdgeProjectionDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphEdgeProjectionDefinition.ProtoReflect.Descriptor instead.
 func (*GraphEdgeProjectionDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{14}
+	return file_projections_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *GraphEdgeProjectionDefinition) GetFrom() map[string]*GraphEdgeFromDefinition {
@@ -1494,7 +1570,7 @@ type GraphEdgeRemovedWithDefinition struct {
 
 func (x *GraphEdgeRemovedWithDefinition) Reset() {
 	*x = GraphEdgeRemovedWithDefinition{}
-	mi := &file_projections_proto_msgTypes[15]
+	mi := &file_projections_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1506,7 +1582,7 @@ func (x *GraphEdgeRemovedWithDefinition) String() string {
 func (*GraphEdgeRemovedWithDefinition) ProtoMessage() {}
 
 func (x *GraphEdgeRemovedWithDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[15]
+	mi := &file_projections_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1519,7 +1595,7 @@ func (x *GraphEdgeRemovedWithDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphEdgeRemovedWithDefinition.ProtoReflect.Descriptor instead.
 func (*GraphEdgeRemovedWithDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{15}
+	return file_projections_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *GraphEdgeRemovedWithDefinition) GetSourceKey() string {
@@ -1562,7 +1638,7 @@ type GraphNodeFromDefinition struct {
 
 func (x *GraphNodeFromDefinition) Reset() {
 	*x = GraphNodeFromDefinition{}
-	mi := &file_projections_proto_msgTypes[16]
+	mi := &file_projections_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1574,7 +1650,7 @@ func (x *GraphNodeFromDefinition) String() string {
 func (*GraphNodeFromDefinition) ProtoMessage() {}
 
 func (x *GraphNodeFromDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[16]
+	mi := &file_projections_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1587,7 +1663,7 @@ func (x *GraphNodeFromDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphNodeFromDefinition.ProtoReflect.Descriptor instead.
 func (*GraphNodeFromDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{16}
+	return file_projections_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *GraphNodeFromDefinition) GetKey() string {
@@ -1628,7 +1704,7 @@ type GraphNodeProjectionDefinition struct {
 
 func (x *GraphNodeProjectionDefinition) Reset() {
 	*x = GraphNodeProjectionDefinition{}
-	mi := &file_projections_proto_msgTypes[17]
+	mi := &file_projections_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1640,7 +1716,7 @@ func (x *GraphNodeProjectionDefinition) String() string {
 func (*GraphNodeProjectionDefinition) ProtoMessage() {}
 
 func (x *GraphNodeProjectionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[17]
+	mi := &file_projections_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1653,7 +1729,7 @@ func (x *GraphNodeProjectionDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphNodeProjectionDefinition.ProtoReflect.Descriptor instead.
 func (*GraphNodeProjectionDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{17}
+	return file_projections_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *GraphNodeProjectionDefinition) GetFrom() map[string]*GraphNodeFromDefinition {
@@ -1681,7 +1757,7 @@ type GraphNodeRemovedWithDefinition struct {
 
 func (x *GraphNodeRemovedWithDefinition) Reset() {
 	*x = GraphNodeRemovedWithDefinition{}
-	mi := &file_projections_proto_msgTypes[18]
+	mi := &file_projections_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1693,7 +1769,7 @@ func (x *GraphNodeRemovedWithDefinition) String() string {
 func (*GraphNodeRemovedWithDefinition) ProtoMessage() {}
 
 func (x *GraphNodeRemovedWithDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[18]
+	mi := &file_projections_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1706,7 +1782,7 @@ func (x *GraphNodeRemovedWithDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphNodeRemovedWithDefinition.ProtoReflect.Descriptor instead.
 func (*GraphNodeRemovedWithDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{18}
+	return file_projections_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GraphNodeRemovedWithDefinition) GetKey() string {
@@ -1740,7 +1816,7 @@ type GraphProjectionDefinition struct {
 
 func (x *GraphProjectionDefinition) Reset() {
 	*x = GraphProjectionDefinition{}
-	mi := &file_projections_proto_msgTypes[19]
+	mi := &file_projections_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1752,7 +1828,7 @@ func (x *GraphProjectionDefinition) String() string {
 func (*GraphProjectionDefinition) ProtoMessage() {}
 
 func (x *GraphProjectionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[19]
+	mi := &file_projections_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1765,7 +1841,7 @@ func (x *GraphProjectionDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GraphProjectionDefinition.ProtoReflect.Descriptor instead.
 func (*GraphProjectionDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{19}
+	return file_projections_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *GraphProjectionDefinition) GetNodes() map[string]*GraphNodeProjectionDefinition {
@@ -1791,7 +1867,7 @@ type IEnumerable_ProjectionDefinition struct {
 
 func (x *IEnumerable_ProjectionDefinition) Reset() {
 	*x = IEnumerable_ProjectionDefinition{}
-	mi := &file_projections_proto_msgTypes[20]
+	mi := &file_projections_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1803,7 +1879,7 @@ func (x *IEnumerable_ProjectionDefinition) String() string {
 func (*IEnumerable_ProjectionDefinition) ProtoMessage() {}
 
 func (x *IEnumerable_ProjectionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[20]
+	mi := &file_projections_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1816,7 +1892,7 @@ func (x *IEnumerable_ProjectionDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IEnumerable_ProjectionDefinition.ProtoReflect.Descriptor instead.
 func (*IEnumerable_ProjectionDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{20}
+	return file_projections_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *IEnumerable_ProjectionDefinition) GetItems() []*ProjectionDefinition {
@@ -1835,7 +1911,7 @@ type IEnumerable_ProjectionWithDeclaration struct {
 
 func (x *IEnumerable_ProjectionWithDeclaration) Reset() {
 	*x = IEnumerable_ProjectionWithDeclaration{}
-	mi := &file_projections_proto_msgTypes[21]
+	mi := &file_projections_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1847,7 +1923,7 @@ func (x *IEnumerable_ProjectionWithDeclaration) String() string {
 func (*IEnumerable_ProjectionWithDeclaration) ProtoMessage() {}
 
 func (x *IEnumerable_ProjectionWithDeclaration) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[21]
+	mi := &file_projections_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1860,7 +1936,7 @@ func (x *IEnumerable_ProjectionWithDeclaration) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use IEnumerable_ProjectionWithDeclaration.ProtoReflect.Descriptor instead.
 func (*IEnumerable_ProjectionWithDeclaration) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{21}
+	return file_projections_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *IEnumerable_ProjectionWithDeclaration) GetItems() []*ProjectionWithDeclaration {
@@ -1880,7 +1956,7 @@ type IndexDefinition struct {
 
 func (x *IndexDefinition) Reset() {
 	*x = IndexDefinition{}
-	mi := &file_projections_proto_msgTypes[22]
+	mi := &file_projections_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1892,7 +1968,7 @@ func (x *IndexDefinition) String() string {
 func (*IndexDefinition) ProtoMessage() {}
 
 func (x *IndexDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[22]
+	mi := &file_projections_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1905,7 +1981,7 @@ func (x *IndexDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IndexDefinition.ProtoReflect.Descriptor instead.
 func (*IndexDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{22}
+	return file_projections_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *IndexDefinition) GetPropertyPath() string {
@@ -1932,7 +2008,7 @@ type IndexProperty struct {
 
 func (x *IndexProperty) Reset() {
 	*x = IndexProperty{}
-	mi := &file_projections_proto_msgTypes[23]
+	mi := &file_projections_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1944,7 +2020,7 @@ func (x *IndexProperty) String() string {
 func (*IndexProperty) ProtoMessage() {}
 
 func (x *IndexProperty) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[23]
+	mi := &file_projections_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1957,7 +2033,7 @@ func (x *IndexProperty) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IndexProperty.ProtoReflect.Descriptor instead.
 func (*IndexProperty) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{23}
+	return file_projections_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *IndexProperty) GetPath() string {
@@ -1986,7 +2062,7 @@ type JoinDefinition struct {
 
 func (x *JoinDefinition) Reset() {
 	*x = JoinDefinition{}
-	mi := &file_projections_proto_msgTypes[24]
+	mi := &file_projections_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1998,7 +2074,7 @@ func (x *JoinDefinition) String() string {
 func (*JoinDefinition) ProtoMessage() {}
 
 func (x *JoinDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[24]
+	mi := &file_projections_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2011,7 +2087,7 @@ func (x *JoinDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JoinDefinition.ProtoReflect.Descriptor instead.
 func (*JoinDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{24}
+	return file_projections_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *JoinDefinition) GetOn() string {
@@ -2052,7 +2128,7 @@ type KeyValuePair_EventType_FromDefinition struct {
 
 func (x *KeyValuePair_EventType_FromDefinition) Reset() {
 	*x = KeyValuePair_EventType_FromDefinition{}
-	mi := &file_projections_proto_msgTypes[25]
+	mi := &file_projections_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2140,7 @@ func (x *KeyValuePair_EventType_FromDefinition) String() string {
 func (*KeyValuePair_EventType_FromDefinition) ProtoMessage() {}
 
 func (x *KeyValuePair_EventType_FromDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[25]
+	mi := &file_projections_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2153,7 @@ func (x *KeyValuePair_EventType_FromDefinition) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KeyValuePair_EventType_FromDefinition.ProtoReflect.Descriptor instead.
 func (*KeyValuePair_EventType_FromDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{25}
+	return file_projections_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *KeyValuePair_EventType_FromDefinition) GetKey() *EventType {
@@ -2104,7 +2180,7 @@ type KeyValuePair_EventType_JoinDefinition struct {
 
 func (x *KeyValuePair_EventType_JoinDefinition) Reset() {
 	*x = KeyValuePair_EventType_JoinDefinition{}
-	mi := &file_projections_proto_msgTypes[26]
+	mi := &file_projections_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2116,7 +2192,7 @@ func (x *KeyValuePair_EventType_JoinDefinition) String() string {
 func (*KeyValuePair_EventType_JoinDefinition) ProtoMessage() {}
 
 func (x *KeyValuePair_EventType_JoinDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[26]
+	mi := &file_projections_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2129,7 +2205,7 @@ func (x *KeyValuePair_EventType_JoinDefinition) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use KeyValuePair_EventType_JoinDefinition.ProtoReflect.Descriptor instead.
 func (*KeyValuePair_EventType_JoinDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{26}
+	return file_projections_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *KeyValuePair_EventType_JoinDefinition) GetKey() *EventType {
@@ -2156,7 +2232,7 @@ type KeyValuePair_EventType_RemovedWithDefinition struct {
 
 func (x *KeyValuePair_EventType_RemovedWithDefinition) Reset() {
 	*x = KeyValuePair_EventType_RemovedWithDefinition{}
-	mi := &file_projections_proto_msgTypes[27]
+	mi := &file_projections_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2168,7 +2244,7 @@ func (x *KeyValuePair_EventType_RemovedWithDefinition) String() string {
 func (*KeyValuePair_EventType_RemovedWithDefinition) ProtoMessage() {}
 
 func (x *KeyValuePair_EventType_RemovedWithDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[27]
+	mi := &file_projections_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2181,7 +2257,7 @@ func (x *KeyValuePair_EventType_RemovedWithDefinition) ProtoReflect() protorefle
 
 // Deprecated: Use KeyValuePair_EventType_RemovedWithDefinition.ProtoReflect.Descriptor instead.
 func (*KeyValuePair_EventType_RemovedWithDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{27}
+	return file_projections_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *KeyValuePair_EventType_RemovedWithDefinition) GetKey() *EventType {
@@ -2208,7 +2284,7 @@ type KeyValuePair_EventType_RemovedWithJoinDefinition struct {
 
 func (x *KeyValuePair_EventType_RemovedWithJoinDefinition) Reset() {
 	*x = KeyValuePair_EventType_RemovedWithJoinDefinition{}
-	mi := &file_projections_proto_msgTypes[28]
+	mi := &file_projections_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2220,7 +2296,7 @@ func (x *KeyValuePair_EventType_RemovedWithJoinDefinition) String() string {
 func (*KeyValuePair_EventType_RemovedWithJoinDefinition) ProtoMessage() {}
 
 func (x *KeyValuePair_EventType_RemovedWithJoinDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[28]
+	mi := &file_projections_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2233,7 +2309,7 @@ func (x *KeyValuePair_EventType_RemovedWithJoinDefinition) ProtoReflect() protor
 
 // Deprecated: Use KeyValuePair_EventType_RemovedWithJoinDefinition.ProtoReflect.Descriptor instead.
 func (*KeyValuePair_EventType_RemovedWithJoinDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{28}
+	return file_projections_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *KeyValuePair_EventType_RemovedWithJoinDefinition) GetKey() *EventType {
@@ -2260,7 +2336,7 @@ type OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors struct {
 
 func (x *OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) Reset() {
 	*x = OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors{}
-	mi := &file_projections_proto_msgTypes[29]
+	mi := &file_projections_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2272,7 +2348,7 @@ func (x *OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) String() st
 func (*OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) ProtoMessage() {}
 
 func (x *OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[29]
+	mi := &file_projections_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2285,7 +2361,7 @@ func (x *OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) ProtoReflec
 
 // Deprecated: Use OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors.ProtoReflect.Descriptor instead.
 func (*OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{29}
+	return file_projections_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors) GetValue0() *ProjectionPreview {
@@ -2315,7 +2391,7 @@ type PreviewProjectionRequest struct {
 
 func (x *PreviewProjectionRequest) Reset() {
 	*x = PreviewProjectionRequest{}
-	mi := &file_projections_proto_msgTypes[30]
+	mi := &file_projections_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2327,7 +2403,7 @@ func (x *PreviewProjectionRequest) String() string {
 func (*PreviewProjectionRequest) ProtoMessage() {}
 
 func (x *PreviewProjectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[30]
+	mi := &file_projections_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2340,7 +2416,7 @@ func (x *PreviewProjectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewProjectionRequest.ProtoReflect.Descriptor instead.
 func (*PreviewProjectionRequest) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{30}
+	return file_projections_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *PreviewProjectionRequest) GetEventStore() string {
@@ -2387,7 +2463,7 @@ type ProjectionDeclarationParsingErrors struct {
 
 func (x *ProjectionDeclarationParsingErrors) Reset() {
 	*x = ProjectionDeclarationParsingErrors{}
-	mi := &file_projections_proto_msgTypes[31]
+	mi := &file_projections_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2399,7 +2475,7 @@ func (x *ProjectionDeclarationParsingErrors) String() string {
 func (*ProjectionDeclarationParsingErrors) ProtoMessage() {}
 
 func (x *ProjectionDeclarationParsingErrors) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[31]
+	mi := &file_projections_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2412,7 +2488,7 @@ func (x *ProjectionDeclarationParsingErrors) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use ProjectionDeclarationParsingErrors.ProtoReflect.Descriptor instead.
 func (*ProjectionDeclarationParsingErrors) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{31}
+	return file_projections_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ProjectionDeclarationParsingErrors) GetErrors() []*ProjectionDeclarationSyntaxError {
@@ -2433,7 +2509,7 @@ type ProjectionDeclarationSyntaxError struct {
 
 func (x *ProjectionDeclarationSyntaxError) Reset() {
 	*x = ProjectionDeclarationSyntaxError{}
-	mi := &file_projections_proto_msgTypes[32]
+	mi := &file_projections_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2445,7 +2521,7 @@ func (x *ProjectionDeclarationSyntaxError) String() string {
 func (*ProjectionDeclarationSyntaxError) ProtoMessage() {}
 
 func (x *ProjectionDeclarationSyntaxError) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[32]
+	mi := &file_projections_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2458,7 +2534,7 @@ func (x *ProjectionDeclarationSyntaxError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectionDeclarationSyntaxError.ProtoReflect.Descriptor instead.
 func (*ProjectionDeclarationSyntaxError) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{32}
+	return file_projections_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ProjectionDeclarationSyntaxError) GetMessage() string {
@@ -2512,7 +2588,7 @@ type ProjectionDefinition struct {
 
 func (x *ProjectionDefinition) Reset() {
 	*x = ProjectionDefinition{}
-	mi := &file_projections_proto_msgTypes[33]
+	mi := &file_projections_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2524,7 +2600,7 @@ func (x *ProjectionDefinition) String() string {
 func (*ProjectionDefinition) ProtoMessage() {}
 
 func (x *ProjectionDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[33]
+	mi := &file_projections_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2537,7 +2613,7 @@ func (x *ProjectionDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectionDefinition.ProtoReflect.Descriptor instead.
 func (*ProjectionDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{33}
+	return file_projections_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ProjectionDefinition) GetEventSequenceId() string {
@@ -2704,7 +2780,7 @@ type ProjectionPreview struct {
 
 func (x *ProjectionPreview) Reset() {
 	*x = ProjectionPreview{}
-	mi := &file_projections_proto_msgTypes[34]
+	mi := &file_projections_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2716,7 +2792,7 @@ func (x *ProjectionPreview) String() string {
 func (*ProjectionPreview) ProtoMessage() {}
 
 func (x *ProjectionPreview) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[34]
+	mi := &file_projections_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2729,7 +2805,7 @@ func (x *ProjectionPreview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectionPreview.ProtoReflect.Descriptor instead.
 func (*ProjectionPreview) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{34}
+	return file_projections_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ProjectionPreview) GetReadModelEntries() []string {
@@ -2758,7 +2834,7 @@ type ProjectionWithDeclaration struct {
 
 func (x *ProjectionWithDeclaration) Reset() {
 	*x = ProjectionWithDeclaration{}
-	mi := &file_projections_proto_msgTypes[35]
+	mi := &file_projections_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2770,7 +2846,7 @@ func (x *ProjectionWithDeclaration) String() string {
 func (*ProjectionWithDeclaration) ProtoMessage() {}
 
 func (x *ProjectionWithDeclaration) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[35]
+	mi := &file_projections_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2783,7 +2859,7 @@ func (x *ProjectionWithDeclaration) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProjectionWithDeclaration.ProtoReflect.Descriptor instead.
 func (*ProjectionWithDeclaration) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{35}
+	return file_projections_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ProjectionWithDeclaration) GetIdentifier() string {
@@ -2832,7 +2908,7 @@ type ReadModelDefinition struct {
 
 func (x *ReadModelDefinition) Reset() {
 	*x = ReadModelDefinition{}
-	mi := &file_projections_proto_msgTypes[36]
+	mi := &file_projections_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2844,7 +2920,7 @@ func (x *ReadModelDefinition) String() string {
 func (*ReadModelDefinition) ProtoMessage() {}
 
 func (x *ReadModelDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[36]
+	mi := &file_projections_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2857,7 +2933,7 @@ func (x *ReadModelDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadModelDefinition.ProtoReflect.Descriptor instead.
 func (*ReadModelDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{36}
+	return file_projections_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ReadModelDefinition) GetType() *ReadModelType {
@@ -2940,7 +3016,7 @@ type ReadModelType struct {
 
 func (x *ReadModelType) Reset() {
 	*x = ReadModelType{}
-	mi := &file_projections_proto_msgTypes[37]
+	mi := &file_projections_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2952,7 +3028,7 @@ func (x *ReadModelType) String() string {
 func (*ReadModelType) ProtoMessage() {}
 
 func (x *ReadModelType) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[37]
+	mi := &file_projections_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2965,7 +3041,7 @@ func (x *ReadModelType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadModelType.ProtoReflect.Descriptor instead.
 func (*ReadModelType) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{37}
+	return file_projections_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ReadModelType) GetIdentifier() string {
@@ -2997,7 +3073,7 @@ type RegisterRequest struct {
 
 func (x *RegisterRequest) Reset() {
 	*x = RegisterRequest{}
-	mi := &file_projections_proto_msgTypes[38]
+	mi := &file_projections_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3009,7 +3085,7 @@ func (x *RegisterRequest) String() string {
 func (*RegisterRequest) ProtoMessage() {}
 
 func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[38]
+	mi := &file_projections_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3022,7 +3098,7 @@ func (x *RegisterRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegisterRequest.ProtoReflect.Descriptor instead.
 func (*RegisterRequest) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{38}
+	return file_projections_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *RegisterRequest) GetEventStore() string {
@@ -3086,7 +3162,7 @@ type RegistrationStatus struct {
 
 func (x *RegistrationStatus) Reset() {
 	*x = RegistrationStatus{}
-	mi := &file_projections_proto_msgTypes[39]
+	mi := &file_projections_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3098,7 +3174,7 @@ func (x *RegistrationStatus) String() string {
 func (*RegistrationStatus) ProtoMessage() {}
 
 func (x *RegistrationStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[39]
+	mi := &file_projections_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3111,7 +3187,7 @@ func (x *RegistrationStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RegistrationStatus.ProtoReflect.Descriptor instead.
 func (*RegistrationStatus) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{39}
+	return file_projections_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *RegistrationStatus) GetState() RegistrationState {
@@ -3152,7 +3228,7 @@ type RemovedWithDefinition struct {
 
 func (x *RemovedWithDefinition) Reset() {
 	*x = RemovedWithDefinition{}
-	mi := &file_projections_proto_msgTypes[40]
+	mi := &file_projections_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3164,7 +3240,7 @@ func (x *RemovedWithDefinition) String() string {
 func (*RemovedWithDefinition) ProtoMessage() {}
 
 func (x *RemovedWithDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[40]
+	mi := &file_projections_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3177,7 +3253,7 @@ func (x *RemovedWithDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemovedWithDefinition.ProtoReflect.Descriptor instead.
 func (*RemovedWithDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{40}
+	return file_projections_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *RemovedWithDefinition) GetKey() string {
@@ -3203,7 +3279,7 @@ type RemovedWithJoinDefinition struct {
 
 func (x *RemovedWithJoinDefinition) Reset() {
 	*x = RemovedWithJoinDefinition{}
-	mi := &file_projections_proto_msgTypes[41]
+	mi := &file_projections_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3215,7 +3291,7 @@ func (x *RemovedWithJoinDefinition) String() string {
 func (*RemovedWithJoinDefinition) ProtoMessage() {}
 
 func (x *RemovedWithJoinDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[41]
+	mi := &file_projections_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3228,7 +3304,7 @@ func (x *RemovedWithJoinDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemovedWithJoinDefinition.ProtoReflect.Descriptor instead.
 func (*RemovedWithJoinDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{41}
+	return file_projections_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *RemovedWithJoinDefinition) GetKey() string {
@@ -3252,7 +3328,7 @@ type SaveProjectionRequest struct {
 
 func (x *SaveProjectionRequest) Reset() {
 	*x = SaveProjectionRequest{}
-	mi := &file_projections_proto_msgTypes[42]
+	mi := &file_projections_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3264,7 +3340,7 @@ func (x *SaveProjectionRequest) String() string {
 func (*SaveProjectionRequest) ProtoMessage() {}
 
 func (x *SaveProjectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[42]
+	mi := &file_projections_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3277,7 +3353,7 @@ func (x *SaveProjectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveProjectionRequest.ProtoReflect.Descriptor instead.
 func (*SaveProjectionRequest) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{42}
+	return file_projections_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *SaveProjectionRequest) GetEventStore() string {
@@ -3331,7 +3407,7 @@ type SaveProjectionResult struct {
 
 func (x *SaveProjectionResult) Reset() {
 	*x = SaveProjectionResult{}
-	mi := &file_projections_proto_msgTypes[43]
+	mi := &file_projections_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3343,7 +3419,7 @@ func (x *SaveProjectionResult) String() string {
 func (*SaveProjectionResult) ProtoMessage() {}
 
 func (x *SaveProjectionResult) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[43]
+	mi := &file_projections_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3356,7 +3432,7 @@ func (x *SaveProjectionResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveProjectionResult.ProtoReflect.Descriptor instead.
 func (*SaveProjectionResult) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{43}
+	return file_projections_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SaveProjectionResult) GetErrors() []*ProjectionDeclarationSyntaxError {
@@ -3376,7 +3452,7 @@ type SerializableDateTimeOffset struct {
 
 func (x *SerializableDateTimeOffset) Reset() {
 	*x = SerializableDateTimeOffset{}
-	mi := &file_projections_proto_msgTypes[44]
+	mi := &file_projections_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3388,7 +3464,7 @@ func (x *SerializableDateTimeOffset) String() string {
 func (*SerializableDateTimeOffset) ProtoMessage() {}
 
 func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[44]
+	mi := &file_projections_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3401,7 +3477,7 @@ func (x *SerializableDateTimeOffset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SerializableDateTimeOffset.ProtoReflect.Descriptor instead.
 func (*SerializableDateTimeOffset) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{44}
+	return file_projections_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SerializableDateTimeOffset) GetValue() string {
@@ -3424,7 +3500,7 @@ type SinkDefinition struct {
 
 func (x *SinkDefinition) Reset() {
 	*x = SinkDefinition{}
-	mi := &file_projections_proto_msgTypes[45]
+	mi := &file_projections_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3436,7 +3512,7 @@ func (x *SinkDefinition) String() string {
 func (*SinkDefinition) ProtoMessage() {}
 
 func (x *SinkDefinition) ProtoReflect() protoreflect.Message {
-	mi := &file_projections_proto_msgTypes[45]
+	mi := &file_projections_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3449,7 +3525,7 @@ func (x *SinkDefinition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SinkDefinition.ProtoReflect.Descriptor instead.
 func (*SinkDefinition) Descriptor() ([]byte, []int) {
-	return file_projections_proto_rawDescGZIP(), []int{45}
+	return file_projections_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *SinkDefinition) GetConfigurationId() *bcl.Guid {
@@ -3533,13 +3609,19 @@ const file_projections_proto_rawDesc = "" +
 	"\n" +
 	"Generation\x18\x02 \x01(\rR\n" +
 	"Generation\x12\x1c\n" +
-	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\xd7\x01\n" +
+	"\tTombstone\x18\x03 \x01(\bR\tTombstone\"\xae\x02\n" +
 	" ExternalServiceSinkConfiguration\x12\x18\n" +
 	"\aService\x18\x01 \x01(\tR\aService\x12\x16\n" +
 	"\x06Upsert\x18\x02 \x01(\tR\x06Upsert\x12\x16\n" +
 	"\x06Remove\x18\x03 \x01(\tR\x06Remove\x12\x12\n" +
 	"\x04Read\x18\x04 \x01(\tR\x04Read\x12U\n" +
-	"\x06Replay\x18\x05 \x01(\x0e2=.Cratis.Chronicle.Contracts.Projections.ExternalServiceReplayR\x06Replay\"\x87\x02\n" +
+	"\x06Replay\x18\x05 \x01(\x0e2=.Cratis.Chronicle.Contracts.Projections.ExternalServiceReplayR\x06Replay\x12U\n" +
+	"\x04Then\x18\x06 \x03(\v2A.Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkTargetR\x04Then\"y\n" +
+	"\x19ExternalServiceSinkTarget\x12\x18\n" +
+	"\aService\x18\x01 \x01(\tR\aService\x12\x16\n" +
+	"\x06Upsert\x18\x02 \x01(\tR\x06Upsert\x12\x16\n" +
+	"\x06Remove\x18\x03 \x01(\tR\x06Remove\x12\x12\n" +
+	"\x04Read\x18\x04 \x01(\tR\x04Read\"\x87\x02\n" +
 	"\x0eFromDefinition\x12f\n" +
 	"\n" +
 	"Properties\x18\x01 \x03(\v2F.Cratis.Chronicle.Contracts.Projections.FromDefinition.PropertiesEntryR\n" +
@@ -3873,7 +3955,7 @@ func file_projections_proto_rawDescGZIP() []byte {
 }
 
 var file_projections_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_projections_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
+var file_projections_proto_msgTypes = make([]protoimpl.MessageInfo, 62)
 var file_projections_proto_goTypes = []any{
 	(AutoMap)(0),                                                       // 0: Cratis.Chronicle.Contracts.Projections.AutoMap
 	(ChildrenPlacement)(0),                                             // 1: Cratis.Chronicle.Contracts.Projections.ChildrenPlacement
@@ -3891,166 +3973,168 @@ var file_projections_proto_goTypes = []any{
 	(*EventSequenceSinkConfiguration)(nil),                             // 13: Cratis.Chronicle.Contracts.Projections.EventSequenceSinkConfiguration
 	(*EventType)(nil),                                                  // 14: Cratis.Chronicle.Contracts.Projections.EventType
 	(*ExternalServiceSinkConfiguration)(nil),                           // 15: Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkConfiguration
-	(*FromDefinition)(nil),                                             // 16: Cratis.Chronicle.Contracts.Projections.FromDefinition
-	(*FromDerivativesDefinition)(nil),                                  // 17: Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition
-	(*FromEventPropertyDefinition)(nil),                                // 18: Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition
-	(*FromEveryDefinition)(nil),                                        // 19: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition
-	(*GetAllDeclarationsRequest)(nil),                                  // 20: Cratis.Chronicle.Contracts.Projections.GetAllDeclarationsRequest
-	(*GetAllDefinitionsRequest)(nil),                                   // 21: Cratis.Chronicle.Contracts.Projections.GetAllDefinitionsRequest
-	(*GetRegistrationStatusRequest)(nil),                               // 22: Cratis.Chronicle.Contracts.Projections.GetRegistrationStatusRequest
-	(*GraphEdgeFromDefinition)(nil),                                    // 23: Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition
-	(*GraphEdgeProjectionDefinition)(nil),                              // 24: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition
-	(*GraphEdgeRemovedWithDefinition)(nil),                             // 25: Cratis.Chronicle.Contracts.Projections.GraphEdgeRemovedWithDefinition
-	(*GraphNodeFromDefinition)(nil),                                    // 26: Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition
-	(*GraphNodeProjectionDefinition)(nil),                              // 27: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition
-	(*GraphNodeRemovedWithDefinition)(nil),                             // 28: Cratis.Chronicle.Contracts.Projections.GraphNodeRemovedWithDefinition
-	(*GraphProjectionDefinition)(nil),                                  // 29: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition
-	(*IEnumerable_ProjectionDefinition)(nil),                           // 30: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionDefinition
-	(*IEnumerable_ProjectionWithDeclaration)(nil),                      // 31: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionWithDeclaration
-	(*IndexDefinition)(nil),                                            // 32: Cratis.Chronicle.Contracts.Projections.IndexDefinition
-	(*IndexProperty)(nil),                                              // 33: Cratis.Chronicle.Contracts.Projections.IndexProperty
-	(*JoinDefinition)(nil),                                             // 34: Cratis.Chronicle.Contracts.Projections.JoinDefinition
-	(*KeyValuePair_EventType_FromDefinition)(nil),                      // 35: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition
-	(*KeyValuePair_EventType_JoinDefinition)(nil),                      // 36: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition
-	(*KeyValuePair_EventType_RemovedWithDefinition)(nil),               // 37: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition
-	(*KeyValuePair_EventType_RemovedWithJoinDefinition)(nil),           // 38: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition
-	(*OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors)(nil), // 39: Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors
-	(*PreviewProjectionRequest)(nil),                                   // 40: Cratis.Chronicle.Contracts.Projections.PreviewProjectionRequest
-	(*ProjectionDeclarationParsingErrors)(nil),                         // 41: Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationParsingErrors
-	(*ProjectionDeclarationSyntaxError)(nil),                           // 42: Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationSyntaxError
-	(*ProjectionDefinition)(nil),                                       // 43: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition
-	(*ProjectionPreview)(nil),                                          // 44: Cratis.Chronicle.Contracts.Projections.ProjectionPreview
-	(*ProjectionWithDeclaration)(nil),                                  // 45: Cratis.Chronicle.Contracts.Projections.ProjectionWithDeclaration
-	(*ReadModelDefinition)(nil),                                        // 46: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition
-	(*ReadModelType)(nil),                                              // 47: Cratis.Chronicle.Contracts.Projections.ReadModelType
-	(*RegisterRequest)(nil),                                            // 48: Cratis.Chronicle.Contracts.Projections.RegisterRequest
-	(*RegistrationStatus)(nil),                                         // 49: Cratis.Chronicle.Contracts.Projections.RegistrationStatus
-	(*RemovedWithDefinition)(nil),                                      // 50: Cratis.Chronicle.Contracts.Projections.RemovedWithDefinition
-	(*RemovedWithJoinDefinition)(nil),                                  // 51: Cratis.Chronicle.Contracts.Projections.RemovedWithJoinDefinition
-	(*SaveProjectionRequest)(nil),                                      // 52: Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest
-	(*SaveProjectionResult)(nil),                                       // 53: Cratis.Chronicle.Contracts.Projections.SaveProjectionResult
-	(*SerializableDateTimeOffset)(nil),                                 // 54: Cratis.Chronicle.Contracts.Projections.SerializableDateTimeOffset
-	(*SinkDefinition)(nil),                                             // 55: Cratis.Chronicle.Contracts.Projections.SinkDefinition
-	nil,                                                                // 56: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.ChildrenEntry
-	nil,                                                                // 57: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.NestedEntry
-	nil,                                                                // 58: Cratis.Chronicle.Contracts.Projections.FromDefinition.PropertiesEntry
-	nil,                                                                // 59: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.PropertiesEntry
-	nil,                                                                // 60: Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition.PropertiesEntry
-	nil,                                                                // 61: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.FromEntry
-	nil,                                                                // 62: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWithEntry
-	nil,                                                                // 63: Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition.PropertiesEntry
-	nil,                                                                // 64: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.FromEntry
-	nil,                                                                // 65: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWithEntry
-	nil,                                                                // 66: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.NodesEntry
-	nil,                                                                // 67: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.EdgesEntry
-	nil,                                                                // 68: Cratis.Chronicle.Contracts.Projections.JoinDefinition.PropertiesEntry
-	nil,                                                                // 69: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.ChildrenEntry
-	nil,                                                                // 70: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.NestedEntry
-	(*bcl.Guid)(nil),                                                   // 71: bcl.Guid
-	(*emptypb.Empty)(nil),                                              // 72: google.protobuf.Empty
+	(*ExternalServiceSinkTarget)(nil),                                  // 16: Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkTarget
+	(*FromDefinition)(nil),                                             // 17: Cratis.Chronicle.Contracts.Projections.FromDefinition
+	(*FromDerivativesDefinition)(nil),                                  // 18: Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition
+	(*FromEventPropertyDefinition)(nil),                                // 19: Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition
+	(*FromEveryDefinition)(nil),                                        // 20: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition
+	(*GetAllDeclarationsRequest)(nil),                                  // 21: Cratis.Chronicle.Contracts.Projections.GetAllDeclarationsRequest
+	(*GetAllDefinitionsRequest)(nil),                                   // 22: Cratis.Chronicle.Contracts.Projections.GetAllDefinitionsRequest
+	(*GetRegistrationStatusRequest)(nil),                               // 23: Cratis.Chronicle.Contracts.Projections.GetRegistrationStatusRequest
+	(*GraphEdgeFromDefinition)(nil),                                    // 24: Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition
+	(*GraphEdgeProjectionDefinition)(nil),                              // 25: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition
+	(*GraphEdgeRemovedWithDefinition)(nil),                             // 26: Cratis.Chronicle.Contracts.Projections.GraphEdgeRemovedWithDefinition
+	(*GraphNodeFromDefinition)(nil),                                    // 27: Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition
+	(*GraphNodeProjectionDefinition)(nil),                              // 28: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition
+	(*GraphNodeRemovedWithDefinition)(nil),                             // 29: Cratis.Chronicle.Contracts.Projections.GraphNodeRemovedWithDefinition
+	(*GraphProjectionDefinition)(nil),                                  // 30: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition
+	(*IEnumerable_ProjectionDefinition)(nil),                           // 31: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionDefinition
+	(*IEnumerable_ProjectionWithDeclaration)(nil),                      // 32: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionWithDeclaration
+	(*IndexDefinition)(nil),                                            // 33: Cratis.Chronicle.Contracts.Projections.IndexDefinition
+	(*IndexProperty)(nil),                                              // 34: Cratis.Chronicle.Contracts.Projections.IndexProperty
+	(*JoinDefinition)(nil),                                             // 35: Cratis.Chronicle.Contracts.Projections.JoinDefinition
+	(*KeyValuePair_EventType_FromDefinition)(nil),                      // 36: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition
+	(*KeyValuePair_EventType_JoinDefinition)(nil),                      // 37: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition
+	(*KeyValuePair_EventType_RemovedWithDefinition)(nil),               // 38: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition
+	(*KeyValuePair_EventType_RemovedWithJoinDefinition)(nil),           // 39: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition
+	(*OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors)(nil), // 40: Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors
+	(*PreviewProjectionRequest)(nil),                                   // 41: Cratis.Chronicle.Contracts.Projections.PreviewProjectionRequest
+	(*ProjectionDeclarationParsingErrors)(nil),                         // 42: Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationParsingErrors
+	(*ProjectionDeclarationSyntaxError)(nil),                           // 43: Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationSyntaxError
+	(*ProjectionDefinition)(nil),                                       // 44: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition
+	(*ProjectionPreview)(nil),                                          // 45: Cratis.Chronicle.Contracts.Projections.ProjectionPreview
+	(*ProjectionWithDeclaration)(nil),                                  // 46: Cratis.Chronicle.Contracts.Projections.ProjectionWithDeclaration
+	(*ReadModelDefinition)(nil),                                        // 47: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition
+	(*ReadModelType)(nil),                                              // 48: Cratis.Chronicle.Contracts.Projections.ReadModelType
+	(*RegisterRequest)(nil),                                            // 49: Cratis.Chronicle.Contracts.Projections.RegisterRequest
+	(*RegistrationStatus)(nil),                                         // 50: Cratis.Chronicle.Contracts.Projections.RegistrationStatus
+	(*RemovedWithDefinition)(nil),                                      // 51: Cratis.Chronicle.Contracts.Projections.RemovedWithDefinition
+	(*RemovedWithJoinDefinition)(nil),                                  // 52: Cratis.Chronicle.Contracts.Projections.RemovedWithJoinDefinition
+	(*SaveProjectionRequest)(nil),                                      // 53: Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest
+	(*SaveProjectionResult)(nil),                                       // 54: Cratis.Chronicle.Contracts.Projections.SaveProjectionResult
+	(*SerializableDateTimeOffset)(nil),                                 // 55: Cratis.Chronicle.Contracts.Projections.SerializableDateTimeOffset
+	(*SinkDefinition)(nil),                                             // 56: Cratis.Chronicle.Contracts.Projections.SinkDefinition
+	nil,                                                                // 57: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.ChildrenEntry
+	nil,                                                                // 58: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.NestedEntry
+	nil,                                                                // 59: Cratis.Chronicle.Contracts.Projections.FromDefinition.PropertiesEntry
+	nil,                                                                // 60: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.PropertiesEntry
+	nil,                                                                // 61: Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition.PropertiesEntry
+	nil,                                                                // 62: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.FromEntry
+	nil,                                                                // 63: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWithEntry
+	nil,                                                                // 64: Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition.PropertiesEntry
+	nil,                                                                // 65: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.FromEntry
+	nil,                                                                // 66: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWithEntry
+	nil,                                                                // 67: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.NodesEntry
+	nil,                                                                // 68: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.EdgesEntry
+	nil,                                                                // 69: Cratis.Chronicle.Contracts.Projections.JoinDefinition.PropertiesEntry
+	nil,                                                                // 70: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.ChildrenEntry
+	nil,                                                                // 71: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.NestedEntry
+	(*bcl.Guid)(nil),                                                   // 72: bcl.Guid
+	(*emptypb.Empty)(nil),                                              // 73: google.protobuf.Empty
 }
 var file_projections_proto_depIdxs = []int32{
-	35, // 0: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition
-	36, // 1: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Join:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition
-	56, // 2: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Children:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.ChildrenEntry
-	19, // 3: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.All:type_name -> Cratis.Chronicle.Contracts.Projections.FromEveryDefinition
-	18, // 4: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.FromEventProperty:type_name -> Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition
-	37, // 5: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition
-	38, // 6: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.RemovedWithJoin:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition
+	36, // 0: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition
+	37, // 1: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Join:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition
+	57, // 2: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Children:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.ChildrenEntry
+	20, // 3: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.All:type_name -> Cratis.Chronicle.Contracts.Projections.FromEveryDefinition
+	19, // 4: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.FromEventProperty:type_name -> Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition
+	38, // 5: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition
+	39, // 6: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.RemovedWithJoin:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition
 	0,  // 7: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
-	57, // 8: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Nested:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.NestedEntry
+	58, // 8: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Nested:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.NestedEntry
 	11, // 9: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.Ordering:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenOrderingDefinition
 	1,  // 10: Cratis.Chronicle.Contracts.Projections.ChildrenOrderingDefinition.Placement:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenPlacement
 	9,  // 11: Cratis.Chronicle.Contracts.Projections.ChildrenOrderingDefinition.Direction:type_name -> Cratis.Chronicle.Contracts.Projections.SortDirection
 	14, // 12: Cratis.Chronicle.Contracts.Projections.EventSequenceSinkConfiguration.EventType:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
 	3,  // 13: Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkConfiguration.Replay:type_name -> Cratis.Chronicle.Contracts.Projections.ExternalServiceReplay
-	58, // 14: Cratis.Chronicle.Contracts.Projections.FromDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.FromDefinition.PropertiesEntry
-	14, // 15: Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
-	16, // 16: Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.FromDefinition
-	14, // 17: Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition.Event:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
-	59, // 18: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.PropertiesEntry
-	0,  // 19: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
-	60, // 20: Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition.PropertiesEntry
-	61, // 21: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.FromEntry
-	62, // 22: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWithEntry
-	63, // 23: Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition.PropertiesEntry
-	64, // 24: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.FromEntry
-	65, // 25: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWithEntry
-	66, // 26: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.Nodes:type_name -> Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.NodesEntry
-	67, // 27: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.Edges:type_name -> Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.EdgesEntry
-	43, // 28: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionDefinition.items:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition
-	45, // 29: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionWithDeclaration.items:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionWithDeclaration
-	33, // 30: Cratis.Chronicle.Contracts.Projections.IndexDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.IndexProperty
-	68, // 31: Cratis.Chronicle.Contracts.Projections.JoinDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.JoinDefinition.PropertiesEntry
-	0,  // 32: Cratis.Chronicle.Contracts.Projections.JoinDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
-	14, // 33: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
-	16, // 34: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.FromDefinition
-	14, // 35: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
-	34, // 36: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.JoinDefinition
-	14, // 37: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
-	50, // 38: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.RemovedWithDefinition
-	14, // 39: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
-	51, // 40: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.RemovedWithJoinDefinition
-	44, // 41: Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors.Value0:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionPreview
-	41, // 42: Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors.Value1:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationParsingErrors
-	12, // 43: Cratis.Chronicle.Contracts.Projections.PreviewProjectionRequest.DraftReadModel:type_name -> Cratis.Chronicle.Contracts.Projections.DraftReadModelDefinition
-	42, // 44: Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationParsingErrors.Errors:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationSyntaxError
-	35, // 45: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition
-	36, // 46: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Join:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition
-	69, // 47: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Children:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.ChildrenEntry
-	17, // 48: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.FromEvery:type_name -> Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition
-	19, // 49: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.All:type_name -> Cratis.Chronicle.Contracts.Projections.FromEveryDefinition
-	18, // 50: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.FromEventProperty:type_name -> Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition
-	37, // 51: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition
-	38, // 52: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.RemovedWithJoin:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition
-	54, // 53: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.LastUpdated:type_name -> Cratis.Chronicle.Contracts.Projections.SerializableDateTimeOffset
-	0,  // 54: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
-	70, // 55: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Nested:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.NestedEntry
-	2,  // 56: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Projections.EventGenerationDelivery
-	29, // 57: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Graph:type_name -> Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition
-	46, // 58: Cratis.Chronicle.Contracts.Projections.ProjectionPreview.ReadModel:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelDefinition
-	47, // 59: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Type:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelType
-	55, // 60: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Sink:type_name -> Cratis.Chronicle.Contracts.Projections.SinkDefinition
-	32, // 61: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Indexes:type_name -> Cratis.Chronicle.Contracts.Projections.IndexDefinition
-	5,  // 62: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.ObserverType:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelObserverType
-	6,  // 63: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Owner:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelOwner
-	7,  // 64: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Source:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelSource
-	4,  // 65: Cratis.Chronicle.Contracts.Projections.RegisterRequest.Owner:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionOwner
-	43, // 66: Cratis.Chronicle.Contracts.Projections.RegisterRequest.Projections:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition
-	8,  // 67: Cratis.Chronicle.Contracts.Projections.RegistrationStatus.State:type_name -> Cratis.Chronicle.Contracts.Projections.RegistrationState
-	12, // 68: Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest.DraftReadModel:type_name -> Cratis.Chronicle.Contracts.Projections.DraftReadModelDefinition
-	2,  // 69: Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Projections.EventGenerationDelivery
-	42, // 70: Cratis.Chronicle.Contracts.Projections.SaveProjectionResult.Errors:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationSyntaxError
-	71, // 71: Cratis.Chronicle.Contracts.Projections.SinkDefinition.ConfigurationId:type_name -> bcl.Guid
-	13, // 72: Cratis.Chronicle.Contracts.Projections.SinkDefinition.EventSequence:type_name -> Cratis.Chronicle.Contracts.Projections.EventSequenceSinkConfiguration
-	15, // 73: Cratis.Chronicle.Contracts.Projections.SinkDefinition.ExternalService:type_name -> Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkConfiguration
-	10, // 74: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.ChildrenEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
-	10, // 75: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.NestedEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
-	23, // 76: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.FromEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition
-	25, // 77: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWithEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeRemovedWithDefinition
-	26, // 78: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.FromEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition
-	28, // 79: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWithEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeRemovedWithDefinition
-	27, // 80: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.NodesEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition
-	24, // 81: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.EdgesEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition
-	10, // 82: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.ChildrenEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
-	10, // 83: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.NestedEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
-	20, // 84: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDeclarations:input_type -> Cratis.Chronicle.Contracts.Projections.GetAllDeclarationsRequest
-	21, // 85: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDefinitions:input_type -> Cratis.Chronicle.Contracts.Projections.GetAllDefinitionsRequest
-	22, // 86: Cratis.Chronicle.Contracts.Projections.Projections.GetRegistrationStatus:input_type -> Cratis.Chronicle.Contracts.Projections.GetRegistrationStatusRequest
-	40, // 87: Cratis.Chronicle.Contracts.Projections.Projections.Preview:input_type -> Cratis.Chronicle.Contracts.Projections.PreviewProjectionRequest
-	48, // 88: Cratis.Chronicle.Contracts.Projections.Projections.Register:input_type -> Cratis.Chronicle.Contracts.Projections.RegisterRequest
-	52, // 89: Cratis.Chronicle.Contracts.Projections.Projections.Save:input_type -> Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest
-	31, // 90: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDeclarations:output_type -> Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionWithDeclaration
-	30, // 91: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDefinitions:output_type -> Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionDefinition
-	49, // 92: Cratis.Chronicle.Contracts.Projections.Projections.GetRegistrationStatus:output_type -> Cratis.Chronicle.Contracts.Projections.RegistrationStatus
-	39, // 93: Cratis.Chronicle.Contracts.Projections.Projections.Preview:output_type -> Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors
-	72, // 94: Cratis.Chronicle.Contracts.Projections.Projections.Register:output_type -> google.protobuf.Empty
-	53, // 95: Cratis.Chronicle.Contracts.Projections.Projections.Save:output_type -> Cratis.Chronicle.Contracts.Projections.SaveProjectionResult
-	90, // [90:96] is the sub-list for method output_type
-	84, // [84:90] is the sub-list for method input_type
-	84, // [84:84] is the sub-list for extension type_name
-	84, // [84:84] is the sub-list for extension extendee
-	0,  // [0:84] is the sub-list for field type_name
+	16, // 14: Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkConfiguration.Then:type_name -> Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkTarget
+	59, // 15: Cratis.Chronicle.Contracts.Projections.FromDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.FromDefinition.PropertiesEntry
+	14, // 16: Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition.EventTypes:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
+	17, // 17: Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.FromDefinition
+	14, // 18: Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition.Event:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
+	60, // 19: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.PropertiesEntry
+	0,  // 20: Cratis.Chronicle.Contracts.Projections.FromEveryDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
+	61, // 21: Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition.PropertiesEntry
+	62, // 22: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.FromEntry
+	63, // 23: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWithEntry
+	64, // 24: Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition.PropertiesEntry
+	65, // 25: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.FromEntry
+	66, // 26: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWithEntry
+	67, // 27: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.Nodes:type_name -> Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.NodesEntry
+	68, // 28: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.Edges:type_name -> Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.EdgesEntry
+	44, // 29: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionDefinition.items:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition
+	46, // 30: Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionWithDeclaration.items:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionWithDeclaration
+	34, // 31: Cratis.Chronicle.Contracts.Projections.IndexDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.IndexProperty
+	69, // 32: Cratis.Chronicle.Contracts.Projections.JoinDefinition.Properties:type_name -> Cratis.Chronicle.Contracts.Projections.JoinDefinition.PropertiesEntry
+	0,  // 33: Cratis.Chronicle.Contracts.Projections.JoinDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
+	14, // 34: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
+	17, // 35: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.FromDefinition
+	14, // 36: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
+	35, // 37: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.JoinDefinition
+	14, // 38: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
+	51, // 39: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.RemovedWithDefinition
+	14, // 40: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition.Key:type_name -> Cratis.Chronicle.Contracts.Projections.EventType
+	52, // 41: Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition.Value:type_name -> Cratis.Chronicle.Contracts.Projections.RemovedWithJoinDefinition
+	45, // 42: Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors.Value0:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionPreview
+	42, // 43: Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors.Value1:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationParsingErrors
+	12, // 44: Cratis.Chronicle.Contracts.Projections.PreviewProjectionRequest.DraftReadModel:type_name -> Cratis.Chronicle.Contracts.Projections.DraftReadModelDefinition
+	43, // 45: Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationParsingErrors.Errors:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationSyntaxError
+	36, // 46: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.From:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_FromDefinition
+	37, // 47: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Join:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_JoinDefinition
+	70, // 48: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Children:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.ChildrenEntry
+	18, // 49: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.FromEvery:type_name -> Cratis.Chronicle.Contracts.Projections.FromDerivativesDefinition
+	20, // 50: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.All:type_name -> Cratis.Chronicle.Contracts.Projections.FromEveryDefinition
+	19, // 51: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.FromEventProperty:type_name -> Cratis.Chronicle.Contracts.Projections.FromEventPropertyDefinition
+	38, // 52: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.RemovedWith:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithDefinition
+	39, // 53: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.RemovedWithJoin:type_name -> Cratis.Chronicle.Contracts.Projections.KeyValuePair_EventType_RemovedWithJoinDefinition
+	55, // 54: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.LastUpdated:type_name -> Cratis.Chronicle.Contracts.Projections.SerializableDateTimeOffset
+	0,  // 55: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.AutoMap:type_name -> Cratis.Chronicle.Contracts.Projections.AutoMap
+	71, // 56: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Nested:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.NestedEntry
+	2,  // 57: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Projections.EventGenerationDelivery
+	30, // 58: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.Graph:type_name -> Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition
+	47, // 59: Cratis.Chronicle.Contracts.Projections.ProjectionPreview.ReadModel:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelDefinition
+	48, // 60: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Type:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelType
+	56, // 61: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Sink:type_name -> Cratis.Chronicle.Contracts.Projections.SinkDefinition
+	33, // 62: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Indexes:type_name -> Cratis.Chronicle.Contracts.Projections.IndexDefinition
+	5,  // 63: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.ObserverType:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelObserverType
+	6,  // 64: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Owner:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelOwner
+	7,  // 65: Cratis.Chronicle.Contracts.Projections.ReadModelDefinition.Source:type_name -> Cratis.Chronicle.Contracts.Projections.ReadModelSource
+	4,  // 66: Cratis.Chronicle.Contracts.Projections.RegisterRequest.Owner:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionOwner
+	44, // 67: Cratis.Chronicle.Contracts.Projections.RegisterRequest.Projections:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDefinition
+	8,  // 68: Cratis.Chronicle.Contracts.Projections.RegistrationStatus.State:type_name -> Cratis.Chronicle.Contracts.Projections.RegistrationState
+	12, // 69: Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest.DraftReadModel:type_name -> Cratis.Chronicle.Contracts.Projections.DraftReadModelDefinition
+	2,  // 70: Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest.GenerationDelivery:type_name -> Cratis.Chronicle.Contracts.Projections.EventGenerationDelivery
+	43, // 71: Cratis.Chronicle.Contracts.Projections.SaveProjectionResult.Errors:type_name -> Cratis.Chronicle.Contracts.Projections.ProjectionDeclarationSyntaxError
+	72, // 72: Cratis.Chronicle.Contracts.Projections.SinkDefinition.ConfigurationId:type_name -> bcl.Guid
+	13, // 73: Cratis.Chronicle.Contracts.Projections.SinkDefinition.EventSequence:type_name -> Cratis.Chronicle.Contracts.Projections.EventSequenceSinkConfiguration
+	15, // 74: Cratis.Chronicle.Contracts.Projections.SinkDefinition.ExternalService:type_name -> Cratis.Chronicle.Contracts.Projections.ExternalServiceSinkConfiguration
+	10, // 75: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.ChildrenEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
+	10, // 76: Cratis.Chronicle.Contracts.Projections.ChildrenDefinition.NestedEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
+	24, // 77: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.FromEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeFromDefinition
+	26, // 78: Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition.RemovedWithEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeRemovedWithDefinition
+	27, // 79: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.FromEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeFromDefinition
+	29, // 80: Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition.RemovedWithEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeRemovedWithDefinition
+	28, // 81: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.NodesEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphNodeProjectionDefinition
+	25, // 82: Cratis.Chronicle.Contracts.Projections.GraphProjectionDefinition.EdgesEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.GraphEdgeProjectionDefinition
+	10, // 83: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.ChildrenEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
+	10, // 84: Cratis.Chronicle.Contracts.Projections.ProjectionDefinition.NestedEntry.value:type_name -> Cratis.Chronicle.Contracts.Projections.ChildrenDefinition
+	21, // 85: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDeclarations:input_type -> Cratis.Chronicle.Contracts.Projections.GetAllDeclarationsRequest
+	22, // 86: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDefinitions:input_type -> Cratis.Chronicle.Contracts.Projections.GetAllDefinitionsRequest
+	23, // 87: Cratis.Chronicle.Contracts.Projections.Projections.GetRegistrationStatus:input_type -> Cratis.Chronicle.Contracts.Projections.GetRegistrationStatusRequest
+	41, // 88: Cratis.Chronicle.Contracts.Projections.Projections.Preview:input_type -> Cratis.Chronicle.Contracts.Projections.PreviewProjectionRequest
+	49, // 89: Cratis.Chronicle.Contracts.Projections.Projections.Register:input_type -> Cratis.Chronicle.Contracts.Projections.RegisterRequest
+	53, // 90: Cratis.Chronicle.Contracts.Projections.Projections.Save:input_type -> Cratis.Chronicle.Contracts.Projections.SaveProjectionRequest
+	32, // 91: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDeclarations:output_type -> Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionWithDeclaration
+	31, // 92: Cratis.Chronicle.Contracts.Projections.Projections.GetAllDefinitions:output_type -> Cratis.Chronicle.Contracts.Projections.IEnumerable_ProjectionDefinition
+	50, // 93: Cratis.Chronicle.Contracts.Projections.Projections.GetRegistrationStatus:output_type -> Cratis.Chronicle.Contracts.Projections.RegistrationStatus
+	40, // 94: Cratis.Chronicle.Contracts.Projections.Projections.Preview:output_type -> Cratis.Chronicle.Contracts.Projections.OneOf_ProjectionPreview_ProjectionDeclarationParsingErrors
+	73, // 95: Cratis.Chronicle.Contracts.Projections.Projections.Register:output_type -> google.protobuf.Empty
+	54, // 96: Cratis.Chronicle.Contracts.Projections.Projections.Save:output_type -> Cratis.Chronicle.Contracts.Projections.SaveProjectionResult
+	91, // [91:97] is the sub-list for method output_type
+	85, // [85:91] is the sub-list for method input_type
+	85, // [85:85] is the sub-list for extension type_name
+	85, // [85:85] is the sub-list for extension extendee
+	0,  // [0:85] is the sub-list for field type_name
 }
 
 func init() { file_projections_proto_init() }
@@ -4064,7 +4148,7 @@ func file_projections_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_projections_proto_rawDesc), len(file_projections_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   61,
+			NumMessages:   62,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
