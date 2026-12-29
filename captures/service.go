@@ -28,9 +28,10 @@ func (e *ValidationError) Error() string {
 	return "chronicle: capture declaration rejected or unsupported"
 }
 
-// Service submits explicit capture declarations through authoritative CDL RPCs.
-// It is concurrency-safe, borrows its connection, never retries writes and never
-// starts a capture. Saving is not activation or proof that a source can be read.
+// Service submits explicit capture declarations through authoritative CDL RPCs
+// and manages the captures the kernel holds. It is concurrency-safe, borrows its
+// connection and never retries writes. Saving is not activation or proof that a
+// source can be read: a capture starts only through Start or Register.
 type Service struct {
 	store  metadata.StoreName
 	client contracts.CapturesClient

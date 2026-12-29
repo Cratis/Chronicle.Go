@@ -1,8 +1,11 @@
 // Copyright (c) Cratis. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
 
-// Package captures authors explicit capture declarations for the kernel. There
-// is no automatic discovery, registration or local capture worker. The kernel
+// Package captures authors explicit capture declarations for the kernel and
+// manages the captures it holds: Service validates, saves, registers, starts,
+// stops, deletes, lists and observes them, and reads what they appended. There
+// is no automatic discovery or local capture worker, so register a prepared
+// Definition with Service.Register, which is safe to repeat on every start-up. The kernel
 // currently runs only API sources and root append rules; validation reports
 // unsupported language features before activation. Source authorization is
 // authorable but cannot be submitted through the CDL-only transport.
@@ -43,6 +46,18 @@ type Definition struct {
 
 // ID returns this declaration's identity; repeated saves update this capture.
 func (d Definition) ID() uuid.UUID { return d.id }
+
+// WithID returns a copy held under a stable identity. Build assigns a fresh random
+// one, so a definition built on every start-up would be a new capture each time;
+// give it a fixed UUID to have Service.Register find and reconcile the same
+// capture. A nil UUID returns ErrInvalidConfiguration.
+func (d Definition) WithID(id uuid.UUID) (Definition, error) {
+	if id == uuid.Nil {
+		return Definition{}, invalid("capture identity required")
+	}
+	d.id = id
+	return d, nil
+}
 
 // Declaration returns the frozen CDL text. No credentials are embedded in it.
 func (d Definition) Declaration() string { return d.text }
