@@ -168,6 +168,7 @@ func Example_registerExternalServices() {
 	var store *chronicle.EventStore // connected with chronicle.Connect in an application
 	ctx := context.Background()
 	fmt.Println(registerCustomersApi(ctx, store, "token"), registerLedger(ctx, store), registerOrdersApi(ctx, store))
+	fmt.Println(registerOrdersApiWithSecrets(ctx, store, "key", "secret", "customer", "token"), registerManagedIdentityServices(ctx, store), manageSecrets(ctx, store, "key", "tenant-key", "token"))
 }
 
 // external-service-declare-sink:start
