@@ -13,6 +13,7 @@ package captures
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -129,6 +130,9 @@ func (b *Builder) Build(name string) (Definition, error) {
 	write(2, "source "+b.source.kind)
 	switch b.source.kind {
 	case "api":
+		if b.source.invalidAPI || (b.source.pages > 0 && b.source.paging == "") {
+			return Definition{}, invalid("invalid API source response, paging or pages setting (pages needs a paging choice)")
+		}
 		write(4, "api "+b.source.name)
 		for _, entry := range []struct{ key, value string }{{"route", b.source.route}, {"poll", b.source.poll}} {
 			if entry.value != "" {
@@ -138,9 +142,24 @@ func (b *Builder) Build(name string) (Definition, error) {
 				write(4, entry.key+" "+entry.value)
 			}
 		}
+		if b.source.response != "" {
+			write(4, "response "+b.source.response)
+		}
+		if b.source.paging != "" {
+			write(4, "paging "+b.source.paging)
+		}
+		if b.source.pages > 0 {
+			write(4, "pages "+strconv.Itoa(b.source.pages))
+		}
 	case "webhook":
+		if b.source.hasAPISettings() {
+			return Definition{}, invalid("response, paging and pages are API source settings")
+		}
 		write(4, "path "+b.source.name)
 	case "message":
+		if b.source.hasAPISettings() {
+			return Definition{}, invalid("response, paging and pages are API source settings")
+		}
 		write(4, "topic "+b.source.name)
 	default:
 		return Definition{}, invalid("invalid source")
