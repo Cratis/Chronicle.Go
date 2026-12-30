@@ -308,10 +308,10 @@ Registering a read model that names an external service as its sink needs Chroni
 19.281.0 to 19.280.3 refuse the registration with `PermissionDenied` ("Access to the System event store requires
 administrator privileges"), because they applied the database provenance check to the external service. The Go
 client's live specs (`internal/integration/external_service*_test.go`) run in the normal integration job against the
-pinned 19.281.0 kernel.
+pinned 19.283.0 kernel.
 
-Per-operation idempotency (`Idempotent()`, `NotIdempotent()`, `GRPCUpsertWithIdempotency`, `ReplayDerived`) needs the
-Chronicle release that added the `Idempotency` field of an operation and the `Derived` replay value. A kernel without
+Per-operation idempotency (`Idempotent()`, `NotIdempotent()`, `GRPCUpsertWithIdempotency`, `ReplayDerived`) needs Chronicle 19.283.0 or later,
+the release that added the `Idempotency` field of an operation and the `Derived` replay value. A kernel without
 it does not know the field or the `Derived` value and does not refuse replay over a write that is not idempotent.
 This client sends `Derived` unless you state `AllowReplay()` or `DisallowReplay()`, so against an older kernel state the
 replay policy explicitly.
