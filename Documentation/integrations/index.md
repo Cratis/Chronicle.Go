@@ -139,6 +139,8 @@ the persisted ID and display name. `externalservices.Define` plus
   `Database` carries `Host`, `Port`, `Name`, `Username`, `Password` and copied
   `Options`. Port zero leaves the provider default; otherwise use 1–65535.
 - `WithOption(key, value)` adds a database provider setting.
+- `WithManagedIdentity(scope)` and `WithUserAssignedManagedIdentity(scope, clientID)` authorize with the kernel's managed
+  identity, so no secret is stored; `WithSecretHeader` and `WithSecretValue` on an operation use a [stored secret](../secrets.md).
 - `AllowWrites()` and the typed per-verb `HTTPPutUpsert`, `HTTPPostUpsert`, `HTTPPatchUpsert`, `HTTPDeleteRemove`,
   `HTTPPostRemove`, `HTTPGetRead` and `HTTPPostRead` declarations (or `HTTPUpsert`, `HTTPRemove`, `HTTPRead`), the gRPC
   `GRPCUpsertWithIdempotency`, `GRPCRemoveWithIdempotency` and `GRPCRead` operations, and `Idempotent()` and

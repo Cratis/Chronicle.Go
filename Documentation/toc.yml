@@ -90,6 +90,8 @@
       href: integrations/external-service-sinks.md
     - name: Webhook authentication evidence
       href: integrations/authentication-evidence.md
+    - name: Secrets
+      href: secrets.md
 - name: Rehearsals and branches
   href: rehearsals.md
 - name: Testing with scenarios

@@ -11,6 +11,7 @@ import (
 	chronicle "github.com/cratis/chronicle.go"
 	"github.com/cratis/chronicle.go/externalservices"
 	"github.com/cratis/chronicle.go/readmodels"
+	"github.com/cratis/chronicle.go/secrets"
 )
 
 type customerRecord struct{ ID, Name string }
@@ -69,6 +70,85 @@ func registerOrdersApi(ctx context.Context, store *chronicle.EventStore) error {
 }
 
 // external-services-register-http-idempotency:end
+
+// external-services-register-http-secrets:start
+func registerOrdersApiWithSecrets(ctx context.Context, store *chronicle.EventStore, apiKey, clientSecret, customerID, customerToken string) error {
+	// Store the secrets first: registering a service that names a secret that is not stored is refused.
+	if err := store.Secrets().Set(ctx, "orders-api-key", apiKey, secrets.ScopeEventStore); err != nil {
+		return err
+	}
+	if err := store.Secrets().Set(ctx, "orders-client-secret", clientSecret, secrets.ScopeEventStore); err != nil {
+		return err
+	}
+	if err := store.Secrets().Set(ctx, "customer-"+customerID+"-token", customerToken, secrets.ScopeEventStore); err != nil {
+		return err
+	}
+	return store.ExternalServices().Register(ctx, "OrdersApi",
+		externalservices.HTTP("https://orders.example.com"),
+		externalservices.AllowWrites(),
+		externalservices.HTTPPutUpsert("PutOrder", "/orders/{key}",
+			// The header value comes from the stored secret when the request is built.
+			externalservices.WithSecretHeader("X-Api-Key", "orders-api-key"),
+			// {key} is the key of the instance, so every order is written with its own customer's token.
+			externalservices.WithSecretHeader("X-Customer-Token", "customer-{key}-token"),
+			// A body property takes its value from a secret the same way.
+			externalservices.WithSecretValue("client_secret", "orders-client-secret")),
+		externalservices.HTTPDeleteRemove("DeleteOrder", "/orders/{key}",
+			externalservices.WithoutBody(),
+			externalservices.WithSecretHeader("X-Api-Key", "orders-api-key")))
+}
+
+// external-services-register-http-secrets:end
+
+// external-services-managed-identity:start
+func registerManagedIdentityServices(ctx context.Context, store *chronicle.EventStore) error {
+	// The Kernel acquires the token with its own identity, for the scope the operator approved.
+	if err := store.ExternalServices().Register(ctx, "OrdersApi",
+		externalservices.HTTP("https://orders.example.com"),
+		externalservices.WithManagedIdentity("api://<orders-application-id>/.default")); err != nil {
+		return err
+	}
+
+	// A user-assigned identity names its client id.
+	return store.ExternalServices().Register(ctx, "BillingApi",
+		externalservices.HTTP("https://billing.example.com"),
+		externalservices.WithUserAssignedManagedIdentity("api://<billing-application-id>/.default", "<managed-identity-client-id>"))
+}
+
+// external-services-managed-identity:end
+
+// secrets-set-and-remove:start
+func manageSecrets(ctx context.Context, store *chronicle.EventStore, apiKey, tenantAPIKey, token string) error {
+	// A secret of the event store: every namespace of it sees the secret.
+	if err := store.Secrets().Set(ctx, "orders-api-key", apiKey, secrets.ScopeEventStore); err != nil {
+		return err
+	}
+
+	// A secret of one namespace, the namespace of the event store the client uses, takes precedence over one of the event store.
+	if err := store.Secrets().Set(ctx, "orders-api-key", tenantAPIKey, secrets.ScopeNamespace); err != nil {
+		return err
+	}
+
+	// A global secret is visible to every event store, so only an administrator can set it.
+	if err := store.Secrets().Set(ctx, "shared-webhook-token", token, secrets.ScopeGlobal); err != nil {
+		return err
+	}
+
+	// Only names and scopes come back; there is no way to read a value.
+	listed, err := store.Secrets().List(ctx)
+	if err != nil {
+		return err
+	}
+	for _, secret := range listed {
+		fmt.Printf("%s (%s)\n", secret.Name, secret.Scope)
+	}
+
+	removed, err := store.Secrets().Remove(ctx, "orders-api-key", secrets.ScopeNamespace)
+	_ = removed
+	return err
+}
+
+// secrets-set-and-remove:end
 
 // external-services-register-grpc:start
 func registerLedger(ctx context.Context, store *chronicle.EventStore) error {
@@ -130,6 +210,9 @@ func TestExternalServiceSnippetsMatchCompiledExamples(t *testing.T) {
 		"sinks/external-service/disallow-replay":                       "external-service-disallow-replay",
 		"sinks/external-service/allow-replay":                          "external-service-allow-replay",
 		"external-services/write-operations/register-http-idempotency": "external-services-register-http-idempotency",
+		"external-services/write-operations/register-http-secrets":     "external-services-register-http-secrets",
+		"external-services/managed-identity":                           "external-services-managed-identity",
+		"secrets/set-and-remove":                                       "secrets-set-and-remove",
 	} {
 		checkProjectionSnippets(t, "example_external_service_sink_test.go", "Documentation/client-snippets/"+snippet+".md", []string{marker})
 	}

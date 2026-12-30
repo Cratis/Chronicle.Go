@@ -78,17 +78,64 @@ externalservices.HTTPPatchUpsert("PatchMember", "/groups/{group}/members/{member
     externalservices.Idempotent(),
     externalservices.WithRenamedProperty("display_name", "DisplayName"),
     externalservices.WithOmittedProperty("Id"),
-    externalservices.WithEnvironmentValue("password", "MEMBER_PASSWORD")),
+    externalservices.WithSecretValue("password", "member-password")),
 externalservices.HTTPGetRead("ListMembers", "/groups/{group}/members",
     externalservices.WithResponsePath("items"),
     externalservices.WithResponseMatch("id", "{member}")),
 ```
 
-`WithMergePatchBody()` sends a JSON Merge Patch and `WithBodyValue` adds a fixed value. `WithEnvironmentValue` names
-an environment variable of the Chronicle server that the value is read from when the request is built, so a secret
-is never stored in the registration or an event. A patch is computed from what differs between the state the
+`WithMergePatchBody()` sends a JSON Merge Patch and `WithBodyValue` adds a fixed value. A value that is a secret is
+not given here: `WithSecretValue` names a [stored secret](#secrets-an-operation-uses) instead. A patch is computed from what differs between the state the
 service holds and the desired state, over the top level properties, so sending it again changes nothing; that is why
 the example states `Idempotent()`, as a `PATCH` is not idempotent by its verb.
+
+#### Secrets an operation uses
+
+An operation names the [stored secrets](../secrets.md) it uses, so a credential is neither in the registration nor in
+an event. The kernel looks the value up when it builds the request:
+
+```go
+func registerOrdersApiWithSecrets(ctx context.Context, store *chronicle.EventStore, apiKey, clientSecret, customerID, customerToken string) error {
+    // Store the secrets first: registering a service that names a secret that is not stored is refused.
+    if err := store.Secrets().Set(ctx, "orders-api-key", apiKey, secrets.ScopeEventStore); err != nil {
+        return err
+    }
+    if err := store.Secrets().Set(ctx, "orders-client-secret", clientSecret, secrets.ScopeEventStore); err != nil {
+        return err
+    }
+    if err := store.Secrets().Set(ctx, "customer-"+customerID+"-token", customerToken, secrets.ScopeEventStore); err != nil {
+        return err
+    }
+    return store.ExternalServices().Register(ctx, "OrdersApi",
+        externalservices.HTTP("https://orders.example.com"),
+        externalservices.AllowWrites(),
+        externalservices.HTTPPutUpsert("PutOrder", "/orders/{key}",
+            // The header value comes from the stored secret when the request is built.
+            externalservices.WithSecretHeader("X-Api-Key", "orders-api-key"),
+            // {key} is the key of the instance, so every order is written with its own customer's token.
+            externalservices.WithSecretHeader("X-Customer-Token", "customer-{key}-token"),
+            // A body property takes its value from a secret the same way.
+            externalservices.WithSecretValue("client_secret", "orders-client-secret")),
+        externalservices.HTTPDeleteRemove("DeleteOrder", "/orders/{key}",
+            externalservices.WithoutBody(),
+            externalservices.WithSecretHeader("X-Api-Key", "orders-api-key")))
+}
+```
+
+- `WithSecretHeader(header, secretName)` sends a header with the value of a secret, and
+  `WithSecretValue(serviceName, secretName)` adds a body property with it. Both are for HTTP operations; a gRPC
+  operation cannot declare secrets.
+- The secret name accepts `{key}`, or a placeholder for a part of a composite key, as in `customer-{key}-token`, so
+  every instance can use its own secret. A narrower secret of the same name (namespace) wins over an event store
+  one, and that over a global one.
+- Registering a service that names a plain secret name that is not stored in a scope the event store sees is refused,
+  naming the secret, so store it first. A name with a placeholder is checked when it is first used.
+- A header or body property cannot have both a fixed value and a secret.
+- **`WithEnvironmentValue` is removed.** The kernel no longer accepts the `{env:NAME}` value (it refuses a
+  registration that carries one), so the Go option that wrote it is gone too. This client had it for two days; it
+  needs a minor release while Go is v0.x. Store the value as a secret and use `WithSecretValue`.
+
+Needs a Chronicle release with the secret store (19.283.0 or later).
 
 ### gRPC
 
@@ -138,6 +185,31 @@ Three things have similar names:
 Stating an operation idempotent says that the service honors the key, or that the write is naturally repeatable, such
 as a `PUT` that replaces the whole resource. It does not change what Chronicle sends. A `POST` that creates a new
 resource every time and ignores the key is not idempotent, however it is declared.
+
+### Authorize with a managed identity
+
+A service can be authorized with the managed or workload identity of the kernel, so no secret is stored for it:
+
+```go
+func registerManagedIdentityServices(ctx context.Context, store *chronicle.EventStore) error {
+    // The Kernel acquires the token with its own identity, for the scope the operator approved.
+    if err := store.ExternalServices().Register(ctx, "OrdersApi",
+        externalservices.HTTP("https://orders.example.com"),
+        externalservices.WithManagedIdentity("api://<orders-application-id>/.default")); err != nil {
+        return err
+    }
+
+    // A user-assigned identity names its client id.
+    return store.ExternalServices().Register(ctx, "BillingApi",
+        externalservices.HTTP("https://billing.example.com"),
+        externalservices.WithUserAssignedManagedIdentity("api://<billing-application-id>/.default", "<managed-identity-client-id>"))
+}
+```
+
+The kernel acquires the token, and only for an identity, scope and host the operator approved in its
+`ExternalServices:ManagedIdentity` configuration; a registration for anything else is refused. `WithManagedIdentity`
+replaces other authorization on the service and is replaced by it (last one wins). Needs a Chronicle release with
+managed identity for external services (19.283.0 or later).
 
 ### Permission
 
@@ -243,6 +315,11 @@ Chronicle release that added the `Idempotency` field of an operation and the `De
 it does not know the field or the `Derived` value and does not refuse replay over a write that is not idempotent.
 This client sends `Derived` unless you state `AllowReplay()` or `DisallowReplay()`, so against an older kernel state the
 replay policy explicitly.
+
+Stored secrets, `WithSecretHeader`, `WithSecretValue` and managed identity need the Chronicle release that added the
+secret store and managed identity for external services (19.283.0 or later). Credentials of an external service are
+encrypted at rest by the kernel with its encryption certificate; the client sends them as before and reads nothing
+back, so nothing changes in how you register a service.
 
 ## Limits of the first cut
 

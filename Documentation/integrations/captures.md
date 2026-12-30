@@ -54,6 +54,44 @@ The mutable builder belongs to one authoring operation, not concurrent callers.
 `Define(*captures.Builder) error` and call `captures.Prepare(name, capturer)`.
 Preparation invokes it once without discovery, activation scopes or I/O.
 
+### Wrapped lists and paging
+
+A service often wraps its list in an envelope and returns it a page at a time. An API source says where the list is and
+how to reach the next page; the settings travel as source lines of the declaration (`response`, `paging`, `pages`):
+
+```go
+source := captures.API("InvoicingApi", "/invoices", "10m").
+    SelectFromResponse("data.items").
+    PagedByNextToken("meta.cursor", "after").
+    MaxPages(20)
+```
+
+renders
+
+```text
+    api InvoicingApi
+    route /invoices
+    poll 10m
+    response data.items
+    paging token meta.cursor as after
+    pages 20
+```
+
+- `SelectFromResponse(path)` is the dot-separated path to the list (or a single instance) in each response, such as
+  `data.items`. Without it the response itself is the list.
+- `PagedByNextURL(path)` follows the next page's URL found at a path (`paging url <path>`), `PagedByNextToken(path, parameter)`
+  a next-page token sent as a query parameter (`paging token <path> as <parameter>`) and `PagedByLinkHeader()` the
+  `rel="next"` target of the `Link` header (`paging link`). The last paging choice wins. The kernel stops when there is no
+  next page.
+- `MaxPages(n)` follows at most `n` pages, up to the kernel's `Captures:MaximumPages`. Reaching it with pages remaining
+  fails the poll instead of reading a truncated list. It needs a paging choice.
+- A source is an immutable value: each method returns a changed copy. `Build` refuses a blank or multi-line path, a
+  non-positive page count, `MaxPages` without paging, and these settings on a webhook or message source.
+- They apply to HTTP external services; a gRPC method returns its messages as they are.
+
+Needs a Chronicle release with captures response and paging settings (19.283.0 or later); an older kernel does not
+know the source lines and refuses the declaration when validating it.
+
 ## Validate and save
 
 For a definition with source authorization, both `Validate` and `Save` return
@@ -128,6 +166,7 @@ logging every field. Transport and command-envelope failures remain inspectable.
 | Surface | Meaning |
 | --- | --- |
 | `API(service, route, poll)` | External HTTP service name, optional route and poll interval; kernel units are `s`, `m`, `h`, `d` |
+| `Source.SelectFromResponse(path)`, `PagedByNextURL(path)`, `PagedByNextToken(path, parameter)`, `PagedByLinkHeader()`, `MaxPages(n)` | API source response path and paging, see [Wrapped lists and paging](#wrapped-lists-and-paging) |
 | `Webhook(path, options...)`, `MessageTopic(topic)` | Source declarations; not runnable on the pinned kernel |
 | `WithBasicAuth(username, password)`, `WithBearerToken(token)`, `WithOAuth(authority, clientID, clientSecret)` | **Deprecated.** Inbound webhook authorization authoring only; authorized definitions cannot be submitted |
 | `Key(path)` | Stable identity property used for diffing |
