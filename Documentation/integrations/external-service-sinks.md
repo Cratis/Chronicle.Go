@@ -240,8 +240,9 @@ pinned 19.281.0 kernel.
 
 Per-operation idempotency (`Idempotent()`, `NotIdempotent()`, `GRPCUpsertWithIdempotency`, `ReplayDerived`) needs the
 Chronicle release that added the `Idempotency` field of an operation and the `Derived` replay value. A kernel without
-it ignores the field and treats an unstated replay as `Allowed`, and does not refuse replay over a write that is not
-idempotent; this client sends `Derived` unless you state `AllowReplay()` or `DisallowReplay()`.
+it does not know the field or the `Derived` value and does not refuse replay over a write that is not idempotent.
+This client sends `Derived` unless you state `AllowReplay()` or `DisallowReplay()`, so against an older kernel state the
+replay policy explicitly.
 
 ## Limits of the first cut
 
