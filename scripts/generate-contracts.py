@@ -17,14 +17,17 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def fetch_input(item, manifest, destination):
+def fetch_input(item, manifest, destination, local_source=None):
     name, expected = item
     if Path(name).is_absolute() or '..' in Path(name).parts:
         raise ValueError('unsafe input path')
-    url = (f"https://raw.githubusercontent.com/{manifest['repository']}/"
-           f"{manifest['commit']}/{manifest['sourcePath']}/{name}")
-    with urllib.request.urlopen(url, timeout=30) as response:
-        data = response.read(8 * 1024 * 1024 + 1)
+    if local_source is not None:
+        data = (Path(local_source) / name).read_bytes()
+    else:
+        url = (f"https://raw.githubusercontent.com/{manifest['repository']}/"
+               f"{manifest['commit']}/{manifest['sourcePath']}/{name}")
+        with urllib.request.urlopen(url, timeout=30) as response:
+            data = response.read(8 * 1024 * 1024 + 1)
     if hashlib.sha256(data).hexdigest() != expected['sha256']:
         raise ValueError(f'upstream checksum mismatch: {name}')
     if name.endswith('.proto'):
@@ -36,7 +39,7 @@ def fetch_input(item, manifest, destination):
     target.write_bytes(data)
 
 
-def generate(staging, manifest):
+def generate(staging, manifest, local_source=None):
     if not re.fullmatch(r'[0-9a-f]{40}', manifest['commit']):
         raise ValueError('source must be pinned to a full commit')
     tools = manifest['tools']
@@ -45,7 +48,7 @@ def generate(staging, manifest):
         raise ValueError(f"buf {tools['buf']} required; found {version}")
     inputs = staging / 'proto'
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        list(pool.map(lambda item: fetch_input(item, manifest, inputs), manifest['files'].items()))
+        list(pool.map(lambda item: fetch_input(item, manifest, inputs, local_source), manifest['files'].items()))
     env = os.environ.copy()
     env.update(GOBIN=str(staging / 'bin'), GOWORK='off', GOTOOLCHAIN='local')
     for module, tool in [('google.golang.org/protobuf', 'protoc-gen-go'),
@@ -74,13 +77,14 @@ def owned_files(directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='compare without changing generated files')
+    parser.add_argument('--local-source', help='read the pinned inputs from this Source/Kernel/Protobuf directory instead of the release commit (checksums and packages are still verified)')
     args = parser.parse_args()
     manifest = json.loads((ROOT / 'contracts-source.json').read_text())
     work = ROOT / '.ai-work/contracts-generation'
     work.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=work) as temporary:
         staging = Path(temporary)
-        generate(staging, manifest)
+        generate(staging, manifest, args.local_source)
         output, target = staging / 'contracts', ROOT / 'contracts'
         new, old = owned_files(output), owned_files(target)
         changed = sorted(path for path in new | old if not (output / path).exists()

@@ -37,7 +37,8 @@ func TestExternalServiceSinkIsRegisteredWithItsServiceOperationsAndReplay(t *tes
 		remove  string
 		replay  contracts.ExternalServiceReplay
 	}{
-		"allowed":    {[]readmodels.ModelOption{readmodels.WithExternalServiceSink("Customers", "PutCustomer", "GetCustomer")}, "", contracts.ExternalServiceReplay_Allowed},
+		"derived":    {[]readmodels.ModelOption{readmodels.WithExternalServiceSink("Customers", "PutCustomer", "GetCustomer")}, "", contracts.ExternalServiceReplay_Derived},
+		"allowed":    {[]readmodels.ModelOption{readmodels.WithExternalServiceSink("Customers", "PutCustomer", "GetCustomer", readmodels.AllowReplay())}, "", contracts.ExternalServiceReplay_Allowed},
 		"disallowed": {[]readmodels.ModelOption{readmodels.WithExternalServiceSink("Customers", "PutCustomer", "GetCustomer", readmodels.WithRemoveOperation("DeleteCustomer"), readmodels.DisallowReplay())}, "DeleteCustomer", contracts.ExternalServiceReplay_Disallowed},
 	} {
 		t.Run(name, func(t *testing.T) {

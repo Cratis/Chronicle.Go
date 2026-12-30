@@ -67,7 +67,7 @@ The check also detects stale or unexpected generated files; it does not require 
 Run the real-kernel tests against the pinned development image:
 
 ```sh
-docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.281.0-development
+docker run --rm --name chronicle-go -p 35000:35000 cratis/chronicle:19.283.0-development
 # In another terminal, after https://localhost:35000/health reports Healthy:
 CHRONICLE_INTEGRATION_CONNECTION_STRING=chronicle://localhost:35000 \
 CHRONICLE_INTEGRATION_CONTAINER=chronicle-go \
@@ -85,8 +85,20 @@ unary gRPC server (messages from a descriptor set, no generated code) on the hos
 external service, then assert upserts (with `Idempotency-Key` and `X-Correlation-Id`), removals, read-back without a
 redundant write and non-replayable observers for projections and reducers. The kernel must reach the host: it uses
 `host.docker.internal` (Docker Desktop; on Linux add `--add-host=host.docker.internal:host-gateway`) or
-`CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The CI integration service sets `--add-host=host.docker.internal:host-gateway`; the specs need kernel 19.281.0 or later
+`CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The CI integration service sets `--add-host=host.docker.internal:host-gateway`; the specs need kernel 19.283.0 or later
 (see [the sink guide](Documentation/integrations/external-service-sinks.md#kernel-requirement)).
+
+The external-service specs (idempotency, stored secrets, secret headers, managed identity and paged captures) need
+Chronicle 19.283.0 or later, which the integration image is pinned to. Against a kernel on the host:
+
+```sh
+CHRONICLE_INTEGRATION_CONNECTION_STRING=chronicle://localhost:35000 \
+CHRONICLE_INTEGRATION_EXTERNAL_HOST=localhost \
+  go test -tags=integration -count=1 -run 'ExternalService|Secret' ./internal/integration
+```
+
+A kernel running on the host reaches the spec servers as `localhost`; a container needs `host.docker.internal`
+(see `dockerize.sh` in Chronicle for building a local image instead).
 
 ### Pinned capture parser checks
 

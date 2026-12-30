@@ -44,7 +44,7 @@ type ExternalCustomer struct {
 }
 
 type externalCall struct {
-	Method, Path, Idempotency, Correlation, Body string
+	Method, Path, Idempotency, Correlation, Body, APIKey string
 }
 
 // externalCustomerService is the external service: it stores customers by key and records every call.
@@ -80,9 +80,9 @@ func (s *externalCustomerService) serve(w http.ResponseWriter, r *http.Request) 
 	key := strings.TrimPrefix(r.URL.Path, "/customers/")
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.calls = append(s.calls, externalCall{r.Method, r.URL.Path, r.Header.Get("Idempotency-Key"), r.Header.Get("X-Correlation-Id"), string(body)})
+	s.calls = append(s.calls, externalCall{r.Method, r.URL.Path, r.Header.Get("Idempotency-Key"), r.Header.Get("X-Correlation-Id"), string(body), r.Header.Get("X-Api-Key")})
 	switch r.Method {
-	case http.MethodPut:
+	case http.MethodPut, http.MethodPost:
 		s.state[key] = string(body)
 		w.WriteHeader(http.StatusNoContent)
 	case http.MethodDelete:
@@ -142,6 +142,12 @@ func (s *externalCustomerService) last(method, key string) (externalCall, bool) 
 // startup does, using a client of its own that has no declarations.
 func registerExternalCustomerService(t *testing.T, f *kernelFixture, url string) {
 	t.Helper()
+	registerExternalCustomerServiceWith(t, f, url, externalservices.HTTPPutUpsert("PutCustomer", "/customers/{key}"))
+}
+
+// registerExternalCustomerServiceWith registers the service with the given upsert operation named PutCustomer.
+func registerExternalCustomerServiceWith(t *testing.T, f *kernelFixture, url string, upsert externalservices.Option) {
+	t.Helper()
 	store, err := f.client(chronicle.NewRegistry()).EventStore(f.ctx, f.storeName)
 	if err != nil {
 		t.Fatal(err)
@@ -149,9 +155,9 @@ func registerExternalCustomerService(t *testing.T, f *kernelFixture, url string)
 	if err = store.ExternalServices().Register(f.ctx, "CustomersApi",
 		externalservices.HTTP(url),
 		externalservices.AllowWrites(),
-		externalservices.HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"),
-		externalservices.HTTPRemove("DeleteCustomer", http.MethodDelete, "/customers/{key}", externalservices.WithoutBody()),
-		externalservices.HTTPRead("GetCustomer", http.MethodGet, "/customers/{key}", externalservices.WithoutBody())); err != nil {
+		upsert,
+		externalservices.HTTPDeleteRemove("DeleteCustomer", "/customers/{key}", externalservices.WithoutBody()),
+		externalservices.HTTPGetRead("GetCustomer", "/customers/{key}")); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -329,4 +335,78 @@ func TestKernelExternalServiceSinkDisallowReplayIsNonReplayable(t *testing.T) {
 			})
 		}
 	}
+}
+
+// TestKernelExternalServiceSinkReplayFollowsTheIdempotencyOfTheWriteOperations needs a kernel that knows per-operation
+// idempotency. Run it against a kernel built from Chronicle after the idempotency change (see the README of this
+// package); an older kernel ignores the field and the default replay stays allowed.
+func TestKernelExternalServiceSinkReplayFollowsTheIdempotencyOfTheWriteOperations(t *testing.T) {
+	post := externalservices.HTTPPostUpsert("PutCustomer", "/customers/{key}")
+	postIdempotent := externalservices.HTTPPostUpsert("PutCustomer", "/customers/{key}", externalservices.Idempotent())
+	putNotIdempotent := externalservices.HTTPPutUpsert("PutCustomer", "/customers/{key}", externalservices.NotIdempotent())
+	put := externalservices.HTTPPutUpsert("PutCustomer", "/customers/{key}")
+	for _, tc := range []struct {
+		name       string
+		upsert     externalservices.Option
+		method     string
+		replay     []readmodels.ExternalServiceSinkOption
+		replayable bool
+		refused    bool
+	}{
+		{"derived over put is replayable", put, http.MethodPut, nil, true, false},
+		{"derived over post is not replayable", post, http.MethodPost, nil, false, false},
+		{"derived over put stated not idempotent is not replayable", putNotIdempotent, http.MethodPut, nil, false, false},
+		{"derived over post stated idempotent is replayable", postIdempotent, http.MethodPost, nil, true, false},
+		{"allowed over put is replayable", put, http.MethodPut, []readmodels.ExternalServiceSinkOption{readmodels.AllowReplay()}, true, false},
+		{"allowed over post stated idempotent is replayable", postIdempotent, http.MethodPost, []readmodels.ExternalServiceSinkOption{readmodels.AllowReplay()}, true, false},
+		{"none over put is not replayable", put, http.MethodPut, []readmodels.ExternalServiceSinkOption{readmodels.DisallowReplay()}, false, false},
+		{"none over post is not replayable", post, http.MethodPost, []readmodels.ExternalServiceSinkOption{readmodels.DisallowReplay()}, false, false},
+		{"allowed over post is refused", post, http.MethodPost, []readmodels.ExternalServiceSinkOption{readmodels.AllowReplay()}, false, true},
+		{"allowed over put stated not idempotent is refused", putNotIdempotent, http.MethodPut, []readmodels.ExternalServiceSinkOption{readmodels.AllowReplay()}, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newKernelFixture(t)
+			service := newExternalCustomerService(t)
+			registerExternalCustomerServiceWith(t, f, service.url, tc.upsert)
+			registry, _ := externalSinkRegistry(t, false, tc.replay...)
+			store, err := f.client(registry).EventStore(f.ctx, f.storeName)
+			if err != nil {
+				if tc.refused {
+					requireRefusalNamingTheOperation(t, err)
+					return
+				}
+				t.Fatal(err)
+			}
+			_, err = store.WaitForRegistration(f.ctx)
+			if tc.refused {
+				requireRefusalNamingTheOperation(t, err)
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			key := uuid.NewString()
+			appendSuccessfully(t, f.ctx, store, events.SourceID(key), ExternalCustomerRegistered{Name: "Ada"})
+			service.await(t, "upsert", func() bool { return service.count(tc.method, key) >= 1 })
+			observers := contracts.NewObserversClient(f.conn)
+			info, err := observers.GetObserverInformation(f.ctx, &contracts.GetObserverInformationRequest{EventStore: string(f.storeName), Namespace: string(store.Namespace()), EventSequenceId: "event-log", ObserverId: "external-customers-projection"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if info.IsReplayable != tc.replayable {
+				t.Fatalf("replayable = %v, want %v", info.IsReplayable, tc.replayable)
+			}
+		})
+	}
+}
+
+func requireRefusalNamingTheOperation(t *testing.T, err error) {
+	t.Helper()
+	if err == nil {
+		t.Fatal("replay allowed over a write that is not idempotent was accepted")
+	}
+	if !strings.Contains(err.Error(), "PutCustomer") {
+		t.Fatalf("the refusal does not name the operation: %v", err)
+	}
+	t.Logf("refusal: %v", err)
 }

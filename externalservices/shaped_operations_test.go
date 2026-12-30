@@ -30,7 +30,7 @@ func TestAnOperationShapesTheRequestAndSelectsTheInstance(t *testing.T) {
 			externalservices.WithRenamedProperty("display_name", "DisplayName"),
 			externalservices.WithOmittedProperty("Id"),
 			externalservices.WithBodyValue("source", "chronicle"),
-			externalservices.WithEnvironmentValue("password", "MEMBER_PASSWORD")),
+			externalservices.WithSecretValue("password", "member-password")),
 		externalservices.HTTPRead("ListMembers", http.MethodGet, "/groups/{group}/members",
 			externalservices.WithResponsePath("items"),
 			externalservices.WithResponseMatch("id", "{member}")),
@@ -42,7 +42,7 @@ func TestAnOperationShapesTheRequestAndSelectsTheInstance(t *testing.T) {
 	if !reflect.DeepEqual(patch.GetBodyMap(), map[string]string{"display_name": "DisplayName"}) || !reflect.DeepEqual(patch.GetBodyOmit(), []string{"Id"}) {
 		t.Fatalf("renames and omissions: %v %v", patch.GetBodyMap(), patch.GetBodyOmit())
 	}
-	if !reflect.DeepEqual(patch.GetBodyValues(), map[string]string{"source": "chronicle", "password": "{env:MEMBER_PASSWORD}"}) {
+	if !reflect.DeepEqual(patch.GetBodyValues(), map[string]string{"source": "chronicle"}) || !reflect.DeepEqual(patch.GetBodySecrets(), map[string]string{"password": "member-password"}) {
 		t.Fatalf("values: %v", patch.GetBodyValues())
 	}
 	if list.GetResponsePath() != "items" || !reflect.DeepEqual(list.GetResponseMatch(), map[string]string{"id": "{member}"}) {

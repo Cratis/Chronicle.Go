@@ -153,8 +153,11 @@ func readModelDefinitionFor(d readmodels.Descriptor) *contracts.ReadModelDefinit
 }
 
 func externalServiceReplay(replay readmodels.ExternalServiceReplay) contracts.ExternalServiceReplay {
-	if replay == readmodels.ReplayDisallowed {
+	switch replay {
+	case readmodels.ReplayDisallowed:
 		return contracts.ExternalServiceReplay_Disallowed
+	case readmodels.ReplayAllowed:
+		return contracts.ExternalServiceReplay_Allowed
 	}
-	return contracts.ExternalServiceReplay_Allowed
+	return contracts.ExternalServiceReplay_Derived
 }

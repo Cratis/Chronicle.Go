@@ -98,6 +98,9 @@ managed:
       path: recommendations.proto
       value: github.com/cratis/chronicle.go/contracts/recommendations
     - file_option: go_package
+      path: secrets.proto
+      value: github.com/cratis/chronicle.go/contracts/secrets
+    - file_option: go_package
       path: security.proto
       value: github.com/cratis/chronicle.go/contracts/security
     - file_option: go_package

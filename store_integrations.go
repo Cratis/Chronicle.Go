@@ -12,6 +12,7 @@ import (
 	"github.com/cratis/chronicle.go/events"
 	"github.com/cratis/chronicle.go/eventstoresubscriptions"
 	"github.com/cratis/chronicle.go/externalservices"
+	"github.com/cratis/chronicle.go/secrets"
 	"github.com/cratis/chronicle.go/webhooks"
 )
 
@@ -113,4 +114,11 @@ func (s *EventStore) registerExternalSubscriptions(ctx context.Context, g *gener
 		}
 		return nil
 	})
+}
+
+// Secrets returns the write-only secret store of the kernel for this store and namespace. Operations of an external
+// service name the secrets they use; a value can be set and replaced but never read back.
+func (s *EventStore) Secrets() *secrets.Service {
+	service, _ := secrets.New(s.name, s.namespace, &clientTransport{client: s.client, store: s}) // Validated coordinates.
+	return service
 }

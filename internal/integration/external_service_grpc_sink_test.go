@@ -215,8 +215,8 @@ func TestKernelGrpcExternalServiceSinkWritesRemovesAndReadsBack(t *testing.T) {
 		externalservices.GRPC(ledger.url),
 		externalservices.WithDescriptorSet(descriptors),
 		externalservices.AllowWrites(),
-		externalservices.GRPCUpsert("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.WithBodyField("account")),
-		externalservices.GRPCRemove("DeleteAccount", "ledger.Accounts/Delete", "accountId"),
+		externalservices.GRPCUpsertWithIdempotency("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.OperationIdempotent, externalservices.WithBodyField("account")),
+		externalservices.GRPCRemoveWithIdempotency("DeleteAccount", "ledger.Accounts/Delete", "accountId", externalservices.OperationIdempotent),
 		externalservices.GRPCRead("GetAccount", "ledger.Accounts/Get", "accountId")); err != nil {
 		t.Fatal(err)
 	}
