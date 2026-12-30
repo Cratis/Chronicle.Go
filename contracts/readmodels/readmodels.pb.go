@@ -28,6 +28,7 @@ type ExternalServiceReplay int32
 const (
 	ExternalServiceReplay_Allowed    ExternalServiceReplay = 0
 	ExternalServiceReplay_Disallowed ExternalServiceReplay = 1
+	ExternalServiceReplay_Derived    ExternalServiceReplay = 2
 )
 
 // Enum value maps for ExternalServiceReplay.
@@ -35,10 +36,12 @@ var (
 	ExternalServiceReplay_name = map[int32]string{
 		0: "Allowed",
 		1: "Disallowed",
+		2: "Derived",
 	}
 	ExternalServiceReplay_value = map[string]int32{
 		"Allowed":    0,
 		"Disallowed": 1,
+		"Derived":    2,
 	}
 )
 
@@ -2514,11 +2517,12 @@ const file_readmodels_proto_rawDesc = "" +
 	"EventStore\x12\x1c\n" +
 	"\tNamespace\x18\x02 \x01(\tR\tNamespace\x120\n" +
 	"\x13ReadModelIdentifier\x18\x03 \x01(\tR\x13ReadModelIdentifier\x12(\n" +
-	"\x0fEventSequenceId\x18\x04 \x01(\tR\x0fEventSequenceId*4\n" +
+	"\x0fEventSequenceId\x18\x04 \x01(\tR\x0fEventSequenceId*A\n" +
 	"\x15ExternalServiceReplay\x12\v\n" +
 	"\aAllowed\x10\x00\x12\x0e\n" +
 	"\n" +
-	"Disallowed\x10\x01*;\n" +
+	"Disallowed\x10\x01\x12\v\n" +
+	"\aDerived\x10\x02*;\n" +
 	"\x13ReadModelChangeType\x12\t\n" +
 	"\x05Added\x10\x00\x12\f\n" +
 	"\bModified\x10\x01\x12\v\n" +

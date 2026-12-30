@@ -181,6 +181,55 @@ func (ExternalServiceOperationBody) EnumDescriptor() ([]byte, []int) {
 	return file_externalservices_proto_rawDescGZIP(), []int{2}
 }
 
+type ExternalServiceOperationIdempotency int32
+
+const (
+	ExternalServiceOperationIdempotency_Unspecified   ExternalServiceOperationIdempotency = 0
+	ExternalServiceOperationIdempotency_Idempotent    ExternalServiceOperationIdempotency = 1
+	ExternalServiceOperationIdempotency_NotIdempotent ExternalServiceOperationIdempotency = 2
+)
+
+// Enum value maps for ExternalServiceOperationIdempotency.
+var (
+	ExternalServiceOperationIdempotency_name = map[int32]string{
+		0: "Unspecified",
+		1: "Idempotent",
+		2: "NotIdempotent",
+	}
+	ExternalServiceOperationIdempotency_value = map[string]int32{
+		"Unspecified":   0,
+		"Idempotent":    1,
+		"NotIdempotent": 2,
+	}
+)
+
+func (x ExternalServiceOperationIdempotency) Enum() *ExternalServiceOperationIdempotency {
+	p := new(ExternalServiceOperationIdempotency)
+	*p = x
+	return p
+}
+
+func (x ExternalServiceOperationIdempotency) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ExternalServiceOperationIdempotency) Descriptor() protoreflect.EnumDescriptor {
+	return file_externalservices_proto_enumTypes[3].Descriptor()
+}
+
+func (ExternalServiceOperationIdempotency) Type() protoreflect.EnumType {
+	return &file_externalservices_proto_enumTypes[3]
+}
+
+func (x ExternalServiceOperationIdempotency) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ExternalServiceOperationIdempotency.Descriptor instead.
+func (ExternalServiceOperationIdempotency) EnumDescriptor() ([]byte, []int) {
+	return file_externalservices_proto_rawDescGZIP(), []int{3}
+}
+
 type ExternalServiceOperationRole int32
 
 const (
@@ -214,11 +263,11 @@ func (x ExternalServiceOperationRole) String() string {
 }
 
 func (ExternalServiceOperationRole) Descriptor() protoreflect.EnumDescriptor {
-	return file_externalservices_proto_enumTypes[3].Descriptor()
+	return file_externalservices_proto_enumTypes[4].Descriptor()
 }
 
 func (ExternalServiceOperationRole) Type() protoreflect.EnumType {
-	return &file_externalservices_proto_enumTypes[3]
+	return &file_externalservices_proto_enumTypes[4]
 }
 
 func (x ExternalServiceOperationRole) Number() protoreflect.EnumNumber {
@@ -227,7 +276,7 @@ func (x ExternalServiceOperationRole) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ExternalServiceOperationRole.Descriptor instead.
 func (ExternalServiceOperationRole) EnumDescriptor() ([]byte, []int) {
-	return file_externalservices_proto_rawDescGZIP(), []int{3}
+	return file_externalservices_proto_rawDescGZIP(), []int{4}
 }
 
 type GrpcSchemaSource int32
@@ -260,11 +309,11 @@ func (x GrpcSchemaSource) String() string {
 }
 
 func (GrpcSchemaSource) Descriptor() protoreflect.EnumDescriptor {
-	return file_externalservices_proto_enumTypes[4].Descriptor()
+	return file_externalservices_proto_enumTypes[5].Descriptor()
 }
 
 func (GrpcSchemaSource) Type() protoreflect.EnumType {
-	return &file_externalservices_proto_enumTypes[4]
+	return &file_externalservices_proto_enumTypes[5]
 }
 
 func (x GrpcSchemaSource) Number() protoreflect.EnumNumber {
@@ -273,7 +322,7 @@ func (x GrpcSchemaSource) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use GrpcSchemaSource.Descriptor instead.
 func (GrpcSchemaSource) EnumDescriptor() ([]byte, []int) {
-	return file_externalservices_proto_rawDescGZIP(), []int{4}
+	return file_externalservices_proto_rawDescGZIP(), []int{5}
 }
 
 type ValidationResultSeverity int32
@@ -312,11 +361,11 @@ func (x ValidationResultSeverity) String() string {
 }
 
 func (ValidationResultSeverity) Descriptor() protoreflect.EnumDescriptor {
-	return file_externalservices_proto_enumTypes[5].Descriptor()
+	return file_externalservices_proto_enumTypes[6].Descriptor()
 }
 
 func (ValidationResultSeverity) Type() protoreflect.EnumType {
-	return &file_externalservices_proto_enumTypes[5]
+	return &file_externalservices_proto_enumTypes[6]
 }
 
 func (x ValidationResultSeverity) Number() protoreflect.EnumNumber {
@@ -325,7 +374,7 @@ func (x ValidationResultSeverity) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ValidationResultSeverity.Descriptor instead.
 func (ValidationResultSeverity) EnumDescriptor() ([]byte, []int) {
-	return file_externalservices_proto_rawDescGZIP(), []int{5}
+	return file_externalservices_proto_rawDescGZIP(), []int{6}
 }
 
 type AddExternalServiceRequest struct {
@@ -985,20 +1034,21 @@ func (x *ExternalServiceEndpoint) GetWrites() *ExternalServiceWrites {
 }
 
 type ExternalServiceOperation struct {
-	state           protoimpl.MessageState       `protogen:"open.v1"`
-	Role            ExternalServiceOperationRole `protobuf:"varint,1,opt,name=Role,proto3,enum=Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRole" json:"Role,omitempty"`
-	Method          string                       `protobuf:"bytes,2,opt,name=Method,proto3" json:"Method,omitempty"`
-	Route           string                       `protobuf:"bytes,3,opt,name=Route,proto3" json:"Route,omitempty"`
-	Headers         map[string]string            `protobuf:"bytes,4,rep,name=Headers,proto3" json:"Headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Body            ExternalServiceOperationBody `protobuf:"varint,5,opt,name=Body,proto3,enum=Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationBody" json:"Body,omitempty"`
-	KeyField        string                       `protobuf:"bytes,6,opt,name=KeyField,proto3" json:"KeyField,omitempty"`
-	BodyField       string                       `protobuf:"bytes,7,opt,name=BodyField,proto3" json:"BodyField,omitempty"`
-	HeaderValuesSet map[string]bool              `protobuf:"bytes,8,rep,name=HeaderValuesSet,proto3" json:"HeaderValuesSet,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	BodyMap         map[string]string            `protobuf:"bytes,9,rep,name=BodyMap,proto3" json:"BodyMap,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	BodyOmit        []string                     `protobuf:"bytes,10,rep,name=BodyOmit,proto3" json:"BodyOmit,omitempty"`
-	BodyValues      map[string]string            `protobuf:"bytes,11,rep,name=BodyValues,proto3" json:"BodyValues,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	ResponsePath    string                       `protobuf:"bytes,12,opt,name=ResponsePath,proto3" json:"ResponsePath,omitempty"`
-	ResponseMatch   map[string]string            `protobuf:"bytes,13,rep,name=ResponseMatch,proto3" json:"ResponseMatch,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	state           protoimpl.MessageState              `protogen:"open.v1"`
+	Role            ExternalServiceOperationRole        `protobuf:"varint,1,opt,name=Role,proto3,enum=Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRole" json:"Role,omitempty"`
+	Method          string                              `protobuf:"bytes,2,opt,name=Method,proto3" json:"Method,omitempty"`
+	Route           string                              `protobuf:"bytes,3,opt,name=Route,proto3" json:"Route,omitempty"`
+	Headers         map[string]string                   `protobuf:"bytes,4,rep,name=Headers,proto3" json:"Headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Body            ExternalServiceOperationBody        `protobuf:"varint,5,opt,name=Body,proto3,enum=Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationBody" json:"Body,omitempty"`
+	KeyField        string                              `protobuf:"bytes,6,opt,name=KeyField,proto3" json:"KeyField,omitempty"`
+	BodyField       string                              `protobuf:"bytes,7,opt,name=BodyField,proto3" json:"BodyField,omitempty"`
+	HeaderValuesSet map[string]bool                     `protobuf:"bytes,8,rep,name=HeaderValuesSet,proto3" json:"HeaderValuesSet,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	BodyMap         map[string]string                   `protobuf:"bytes,9,rep,name=BodyMap,proto3" json:"BodyMap,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	BodyOmit        []string                            `protobuf:"bytes,10,rep,name=BodyOmit,proto3" json:"BodyOmit,omitempty"`
+	BodyValues      map[string]string                   `protobuf:"bytes,11,rep,name=BodyValues,proto3" json:"BodyValues,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	ResponsePath    string                              `protobuf:"bytes,12,opt,name=ResponsePath,proto3" json:"ResponsePath,omitempty"`
+	ResponseMatch   map[string]string                   `protobuf:"bytes,13,rep,name=ResponseMatch,proto3" json:"ResponseMatch,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Idempotency     ExternalServiceOperationIdempotency `protobuf:"varint,14,opt,name=Idempotency,proto3,enum=Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationIdempotency" json:"Idempotency,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1122,6 +1172,13 @@ func (x *ExternalServiceOperation) GetResponseMatch() map[string]string {
 		return x.ResponseMatch
 	}
 	return nil
+}
+
+func (x *ExternalServiceOperation) GetIdempotency() ExternalServiceOperationIdempotency {
+	if x != nil {
+		return x.Idempotency
+	}
+	return ExternalServiceOperationIdempotency_Unspecified
 }
 
 type ExternalServiceResponse struct {
@@ -1958,8 +2015,7 @@ const file_externalservices_proto_rawDesc = "" +
 	"\x04Http\x18\x02 \x01(\v2F.Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfigurationR\x04Http\x12f\n" +
 	"\bDatabase\x18\x03 \x01(\v2J.Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfigurationR\bDatabase\x12O\n" +
 	"\x06Schema\x18\x04 \x01(\v27.Cratis.Chronicle.Contracts.ExternalServices.GrpcSchemaR\x06Schema\x12Z\n" +
-	"\x06Writes\x18\x05 \x01(\v2B.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWritesR\x06Writes\"\x97\n" +
-	"\n" +
+	"\x06Writes\x18\x05 \x01(\v2B.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWritesR\x06Writes\"\x8b\v\n" +
 	"\x18ExternalServiceOperation\x12]\n" +
 	"\x04Role\x18\x01 \x01(\x0e2I.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRoleR\x04Role\x12\x16\n" +
 	"\x06Method\x18\x02 \x01(\tR\x06Method\x12\x14\n" +
@@ -1976,7 +2032,8 @@ const file_externalservices_proto_rawDesc = "" +
 	"BodyValues\x18\v \x03(\v2U.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValuesEntryR\n" +
 	"BodyValues\x12\"\n" +
 	"\fResponsePath\x18\f \x01(\tR\fResponsePath\x12~\n" +
-	"\rResponseMatch\x18\r \x03(\v2X.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatchEntryR\rResponseMatch\x1a:\n" +
+	"\rResponseMatch\x18\r \x03(\v2X.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatchEntryR\rResponseMatch\x12r\n" +
+	"\vIdempotency\x18\x0e \x01(\x0e2P.Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationIdempotencyR\vIdempotency\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aB\n" +
@@ -2090,7 +2147,12 @@ const file_externalservices_proto_rawDesc = "" +
 	"\x05Empty\x10\x01\x12\t\n" +
 	"\x05Patch\x10\x02\x12\x0e\n" +
 	"\n" +
-	"MergePatch\x10\x03*@\n" +
+	"MergePatch\x10\x03*Y\n" +
+	"#ExternalServiceOperationIdempotency\x12\x0f\n" +
+	"\vUnspecified\x10\x00\x12\x0e\n" +
+	"\n" +
+	"Idempotent\x10\x01\x12\x11\n" +
+	"\rNotIdempotent\x10\x02*@\n" +
 	"\x1cExternalServiceOperationRole\x12\n" +
 	"\n" +
 	"\x06Upsert\x10\x00\x12\n" +
@@ -2128,108 +2190,110 @@ func file_externalservices_proto_rawDescGZIP() []byte {
 	return file_externalservices_proto_rawDescData
 }
 
-var file_externalservices_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_externalservices_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
 var file_externalservices_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_externalservices_proto_goTypes = []any{
-	(AuthorizationType)(0),                 // 0: Cratis.Chronicle.Contracts.ExternalServices.AuthorizationType
-	(ExternalServiceEndpointType)(0),       // 1: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpointType
-	(ExternalServiceOperationBody)(0),      // 2: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationBody
-	(ExternalServiceOperationRole)(0),      // 3: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRole
-	(GrpcSchemaSource)(0),                  // 4: Cratis.Chronicle.Contracts.ExternalServices.GrpcSchemaSource
-	(ValidationResultSeverity)(0),          // 5: Cratis.Chronicle.Contracts.ExternalServices.ValidationResultSeverity
-	(*AddExternalServiceRequest)(nil),      // 6: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest
-	(*AddExternalServicesRequest)(nil),     // 7: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServicesRequest
-	(*BasicAuthorization)(nil),             // 8: Cratis.Chronicle.Contracts.ExternalServices.BasicAuthorization
-	(*BearerTokenAuthorization)(nil),       // 9: Cratis.Chronicle.Contracts.ExternalServices.BearerTokenAuthorization
-	(*CommandResult)(nil),                  // 10: Cratis.Chronicle.Contracts.ExternalServices.CommandResult
-	(*DatabaseEndpointConfiguration)(nil),  // 11: Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration
-	(*ExternalServiceDefinition)(nil),      // 12: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceDefinition
-	(*ExternalServiceEndpoint)(nil),        // 13: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint
-	(*ExternalServiceOperation)(nil),       // 14: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation
-	(*ExternalServiceResponse)(nil),        // 15: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse
-	(*ExternalServiceWrites)(nil),          // 16: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites
-	(*GetExternalServicesRequest)(nil),     // 17: Cratis.Chronicle.Contracts.ExternalServices.GetExternalServicesRequest
-	(*GrpcSchema)(nil),                     // 18: Cratis.Chronicle.Contracts.ExternalServices.GrpcSchema
-	(*HttpEndpointConfiguration)(nil),      // 19: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration
-	(*OAuthAuthorization)(nil),             // 20: Cratis.Chronicle.Contracts.ExternalServices.OAuthAuthorization
-	(*ObserveExternalServicesRequest)(nil), // 21: Cratis.Chronicle.Contracts.ExternalServices.ObserveExternalServicesRequest
-	(*OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization)(nil), // 22: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization
-	(*QueryResult_IEnumerable_ExternalServiceResponse)(nil),                      // 23: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse
-	(*RemoveExternalServiceRequest)(nil),                                         // 24: Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServiceRequest
-	(*RemoveExternalServicesRequest)(nil),                                        // 25: Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServicesRequest
-	(*ValidationResult)(nil),                                                     // 26: Cratis.Chronicle.Contracts.ExternalServices.ValidationResult
-	nil,                                                                          // 27: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.HeadersEntry
-	nil,                                                                          // 28: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.OptionsEntry
-	nil,                                                                          // 29: Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration.OptionsEntry
-	nil,                                                                          // 30: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeadersEntry
-	nil,                                                                          // 31: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeaderValuesSetEntry
-	nil,                                                                          // 32: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyMapEntry
-	nil,                                                                          // 33: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValuesEntry
-	nil,                                                                          // 34: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatchEntry
-	nil,                                                                          // 35: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeadersEntry
-	nil,                                                                          // 36: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.OptionsEntry
-	nil,                                                                          // 37: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeaderValuesSetEntry
-	nil,                                                                          // 38: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.OperationsEntry
-	nil,                                                                          // 39: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.HeadersEntry
-	(*bcl.Guid)(nil),                                                             // 40: bcl.Guid
+	(AuthorizationType)(0),                   // 0: Cratis.Chronicle.Contracts.ExternalServices.AuthorizationType
+	(ExternalServiceEndpointType)(0),         // 1: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpointType
+	(ExternalServiceOperationBody)(0),        // 2: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationBody
+	(ExternalServiceOperationIdempotency)(0), // 3: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationIdempotency
+	(ExternalServiceOperationRole)(0),        // 4: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRole
+	(GrpcSchemaSource)(0),                    // 5: Cratis.Chronicle.Contracts.ExternalServices.GrpcSchemaSource
+	(ValidationResultSeverity)(0),            // 6: Cratis.Chronicle.Contracts.ExternalServices.ValidationResultSeverity
+	(*AddExternalServiceRequest)(nil),        // 7: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest
+	(*AddExternalServicesRequest)(nil),       // 8: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServicesRequest
+	(*BasicAuthorization)(nil),               // 9: Cratis.Chronicle.Contracts.ExternalServices.BasicAuthorization
+	(*BearerTokenAuthorization)(nil),         // 10: Cratis.Chronicle.Contracts.ExternalServices.BearerTokenAuthorization
+	(*CommandResult)(nil),                    // 11: Cratis.Chronicle.Contracts.ExternalServices.CommandResult
+	(*DatabaseEndpointConfiguration)(nil),    // 12: Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration
+	(*ExternalServiceDefinition)(nil),        // 13: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceDefinition
+	(*ExternalServiceEndpoint)(nil),          // 14: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint
+	(*ExternalServiceOperation)(nil),         // 15: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation
+	(*ExternalServiceResponse)(nil),          // 16: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse
+	(*ExternalServiceWrites)(nil),            // 17: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites
+	(*GetExternalServicesRequest)(nil),       // 18: Cratis.Chronicle.Contracts.ExternalServices.GetExternalServicesRequest
+	(*GrpcSchema)(nil),                       // 19: Cratis.Chronicle.Contracts.ExternalServices.GrpcSchema
+	(*HttpEndpointConfiguration)(nil),        // 20: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration
+	(*OAuthAuthorization)(nil),               // 21: Cratis.Chronicle.Contracts.ExternalServices.OAuthAuthorization
+	(*ObserveExternalServicesRequest)(nil),   // 22: Cratis.Chronicle.Contracts.ExternalServices.ObserveExternalServicesRequest
+	(*OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization)(nil), // 23: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization
+	(*QueryResult_IEnumerable_ExternalServiceResponse)(nil),                      // 24: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse
+	(*RemoveExternalServiceRequest)(nil),                                         // 25: Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServiceRequest
+	(*RemoveExternalServicesRequest)(nil),                                        // 26: Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServicesRequest
+	(*ValidationResult)(nil),                                                     // 27: Cratis.Chronicle.Contracts.ExternalServices.ValidationResult
+	nil,                                                                          // 28: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.HeadersEntry
+	nil,                                                                          // 29: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.OptionsEntry
+	nil,                                                                          // 30: Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration.OptionsEntry
+	nil,                                                                          // 31: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeadersEntry
+	nil,                                                                          // 32: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeaderValuesSetEntry
+	nil,                                                                          // 33: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyMapEntry
+	nil,                                                                          // 34: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValuesEntry
+	nil,                                                                          // 35: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatchEntry
+	nil,                                                                          // 36: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeadersEntry
+	nil,                                                                          // 37: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.OptionsEntry
+	nil,                                                                          // 38: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeaderValuesSetEntry
+	nil,                                                                          // 39: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.OperationsEntry
+	nil,                                                                          // 40: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.HeadersEntry
+	(*bcl.Guid)(nil),                                                             // 41: bcl.Guid
 }
 var file_externalservices_proto_depIdxs = []int32{
 	1,  // 0: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.EndpointType:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpointType
 	0,  // 1: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.AuthorizationType:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AuthorizationType
-	27, // 2: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.HeadersEntry
-	28, // 3: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.Options:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.OptionsEntry
-	16, // 4: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.Writes:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites
-	12, // 5: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServicesRequest.ExternalServices:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceDefinition
-	40, // 6: Cratis.Chronicle.Contracts.ExternalServices.CommandResult.CorrelationId:type_name -> bcl.Guid
-	26, // 7: Cratis.Chronicle.Contracts.ExternalServices.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ValidationResult
-	29, // 8: Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration.Options:type_name -> Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration.OptionsEntry
-	13, // 9: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceDefinition.Endpoint:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint
+	28, // 2: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.HeadersEntry
+	29, // 3: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.Options:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.OptionsEntry
+	17, // 4: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest.Writes:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites
+	13, // 5: Cratis.Chronicle.Contracts.ExternalServices.AddExternalServicesRequest.ExternalServices:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceDefinition
+	41, // 6: Cratis.Chronicle.Contracts.ExternalServices.CommandResult.CorrelationId:type_name -> bcl.Guid
+	27, // 7: Cratis.Chronicle.Contracts.ExternalServices.CommandResult.ValidationResults:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ValidationResult
+	30, // 8: Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration.Options:type_name -> Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration.OptionsEntry
+	14, // 9: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceDefinition.Endpoint:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint
 	1,  // 10: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Type:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpointType
-	19, // 11: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Http:type_name -> Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration
-	11, // 12: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Database:type_name -> Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration
-	18, // 13: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Schema:type_name -> Cratis.Chronicle.Contracts.ExternalServices.GrpcSchema
-	16, // 14: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Writes:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites
-	3,  // 15: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.Role:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRole
-	30, // 16: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeadersEntry
+	20, // 11: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Http:type_name -> Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration
+	12, // 12: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Database:type_name -> Cratis.Chronicle.Contracts.ExternalServices.DatabaseEndpointConfiguration
+	19, // 13: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Schema:type_name -> Cratis.Chronicle.Contracts.ExternalServices.GrpcSchema
+	17, // 14: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpoint.Writes:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites
+	4,  // 15: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.Role:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationRole
+	31, // 16: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeadersEntry
 	2,  // 17: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.Body:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationBody
-	31, // 18: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeaderValuesSet:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeaderValuesSetEntry
-	32, // 19: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyMap:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyMapEntry
-	33, // 20: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValues:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValuesEntry
-	34, // 21: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatch:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatchEntry
-	1,  // 22: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.EndpointType:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpointType
-	0,  // 23: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.AuthorizationType:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AuthorizationType
-	35, // 24: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeadersEntry
-	36, // 25: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.Options:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.OptionsEntry
-	37, // 26: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeaderValuesSet:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeaderValuesSetEntry
-	38, // 27: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.Operations:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.OperationsEntry
-	4,  // 28: Cratis.Chronicle.Contracts.ExternalServices.GrpcSchema.Source:type_name -> Cratis.Chronicle.Contracts.ExternalServices.GrpcSchemaSource
-	22, // 29: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.Authorization:type_name -> Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization
-	39, // 30: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.HeadersEntry
-	8,  // 31: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization.Value0:type_name -> Cratis.Chronicle.Contracts.ExternalServices.BasicAuthorization
-	9,  // 32: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization.Value1:type_name -> Cratis.Chronicle.Contracts.ExternalServices.BearerTokenAuthorization
-	20, // 33: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization.Value2:type_name -> Cratis.Chronicle.Contracts.ExternalServices.OAuthAuthorization
-	40, // 34: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse.CorrelationId:type_name -> bcl.Guid
-	26, // 35: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ValidationResult
-	15, // 36: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse.Data:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse
-	5,  // 37: Cratis.Chronicle.Contracts.ExternalServices.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ValidationResultSeverity
-	14, // 38: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.OperationsEntry.value:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation
-	6,  // 39: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalService:input_type -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest
-	7,  // 40: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServicesRequest
-	17, // 41: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.GetExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.GetExternalServicesRequest
-	21, // 42: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.ObserveExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.ObserveExternalServicesRequest
-	24, // 43: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalService:input_type -> Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServiceRequest
-	25, // 44: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServicesRequest
-	10, // 45: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalService:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
-	10, // 46: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
-	23, // 47: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.GetExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse
-	23, // 48: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.ObserveExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse
-	10, // 49: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalService:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
-	10, // 50: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
-	45, // [45:51] is the sub-list for method output_type
-	39, // [39:45] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	32, // 18: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeaderValuesSet:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.HeaderValuesSetEntry
+	33, // 19: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyMap:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyMapEntry
+	34, // 20: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValues:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.BodyValuesEntry
+	35, // 21: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatch:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.ResponseMatchEntry
+	3,  // 22: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation.Idempotency:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperationIdempotency
+	1,  // 23: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.EndpointType:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceEndpointType
+	0,  // 24: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.AuthorizationType:type_name -> Cratis.Chronicle.Contracts.ExternalServices.AuthorizationType
+	36, // 25: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeadersEntry
+	37, // 26: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.Options:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.OptionsEntry
+	38, // 27: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeaderValuesSet:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse.HeaderValuesSetEntry
+	39, // 28: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.Operations:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.OperationsEntry
+	5,  // 29: Cratis.Chronicle.Contracts.ExternalServices.GrpcSchema.Source:type_name -> Cratis.Chronicle.Contracts.ExternalServices.GrpcSchemaSource
+	23, // 30: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.Authorization:type_name -> Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization
+	40, // 31: Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.Headers:type_name -> Cratis.Chronicle.Contracts.ExternalServices.HttpEndpointConfiguration.HeadersEntry
+	9,  // 32: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization.Value0:type_name -> Cratis.Chronicle.Contracts.ExternalServices.BasicAuthorization
+	10, // 33: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization.Value1:type_name -> Cratis.Chronicle.Contracts.ExternalServices.BearerTokenAuthorization
+	21, // 34: Cratis.Chronicle.Contracts.ExternalServices.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization.Value2:type_name -> Cratis.Chronicle.Contracts.ExternalServices.OAuthAuthorization
+	41, // 35: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse.CorrelationId:type_name -> bcl.Guid
+	27, // 36: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse.ValidationResults:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ValidationResult
+	16, // 37: Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse.Data:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceResponse
+	6,  // 38: Cratis.Chronicle.Contracts.ExternalServices.ValidationResult.Severity:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ValidationResultSeverity
+	15, // 39: Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceWrites.OperationsEntry.value:type_name -> Cratis.Chronicle.Contracts.ExternalServices.ExternalServiceOperation
+	7,  // 40: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalService:input_type -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServiceRequest
+	8,  // 41: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.AddExternalServicesRequest
+	18, // 42: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.GetExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.GetExternalServicesRequest
+	22, // 43: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.ObserveExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.ObserveExternalServicesRequest
+	25, // 44: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalService:input_type -> Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServiceRequest
+	26, // 45: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalServices:input_type -> Cratis.Chronicle.Contracts.ExternalServices.RemoveExternalServicesRequest
+	11, // 46: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalService:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
+	11, // 47: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.AddExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
+	24, // 48: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.GetExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse
+	24, // 49: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.ObserveExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.QueryResult_IEnumerable_ExternalServiceResponse
+	11, // 50: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalService:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
+	11, // 51: Cratis.Chronicle.Contracts.ExternalServices.ExternalServices.RemoveExternalServices:output_type -> Cratis.Chronicle.Contracts.ExternalServices.CommandResult
+	46, // [46:52] is the sub-list for method output_type
+	40, // [40:46] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_externalservices_proto_init() }
@@ -2242,7 +2306,7 @@ func file_externalservices_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_externalservices_proto_rawDesc), len(file_externalservices_proto_rawDesc)),
-			NumEnums:      6,
+			NumEnums:      7,
 			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
