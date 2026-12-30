@@ -88,6 +88,22 @@ redundant write and non-replayable observers for projections and reducers. The k
 `CHRONICLE_INTEGRATION_EXTERNAL_HOST`. The CI integration service sets `--add-host=host.docker.internal:host-gateway`; the specs need kernel 19.281.0 or later
 (see [the sink guide](Documentation/integrations/external-service-sinks.md#kernel-requirement)).
 
+`TestKernelExternalServiceSinkReplayFollowsTheIdempotencyOfTheWriteOperations` covers per-operation idempotency (derived
+replay, replay allowed over a non-idempotent write refused with the kernel's message) and needs the kernel release
+that carries it. Until the integration image is pinned to that release, build the kernel from a Chronicle checkout that
+has the change and run the specs against it:
+
+```sh
+# In the Chronicle checkout: publish the server (nice -n 10, one heavy command at a time) and start it
+# against a MongoDB, then in this repository:
+CHRONICLE_INTEGRATION_CONNECTION_STRING=chronicle://localhost:35000 \
+CHRONICLE_INTEGRATION_EXTERNAL_HOST=localhost \
+  go test -tags=integration -count=1 -run 'ExternalService' ./internal/integration
+```
+
+A kernel running on the host reaches the spec servers as `localhost`; a container needs `host.docker.internal`
+(see `dockerize.sh` in Chronicle for building a local image instead).
+
 ### Pinned capture parser checks
 
 The optional capture AST test uses the real Screenplay 4.16.0 parser to check
