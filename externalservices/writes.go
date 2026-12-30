@@ -95,10 +95,28 @@ func WithBodyValue(serviceName, value string) HTTPOperationOption {
 	}
 }
 
-// WithEnvironmentValue adds a property to the request body whose value the kernel reads from its own environment
-// variable when the request is built, so a secret is neither stored in the registration nor recorded in an event.
-func WithEnvironmentValue(serviceName, environmentVariable string) HTTPOperationOption {
-	return WithBodyValue(serviceName, "{env:"+environmentVariable+"}")
+// WithSecretHeader sends the header with the value of a stored secret (see Secrets), looked up when the request is
+// built, so the value is neither in the registration nor in an event. secretName accepts {key}, or a placeholder for a
+// part of a composite key, such as "customer-{key}-token". The header must not also have a fixed value
+// (WithOperationHeader). Registering a service that names a secret that is not stored is refused.
+func WithSecretHeader(header, secretName string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		if o.HeaderSecrets == nil {
+			o.HeaderSecrets = map[string]string{}
+		}
+		o.HeaderSecrets[header] = secretName
+	}
+}
+
+// WithSecretValue adds a property to the request body whose value is a stored secret (see Secrets), looked up when
+// the request is built. secretName accepts the same placeholders as WithSecretHeader. It is for HTTP operations only.
+func WithSecretValue(serviceName, secretName string) HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		if o.BodySecrets == nil {
+			o.BodySecrets = map[string]string{}
+		}
+		o.BodySecrets[serviceName] = secretName
+	}
 }
 
 // WithResponsePath says where in the response the instance is, or the list that holds it, as a dot separated path

@@ -134,6 +134,7 @@ func WithOption(key, value string) Option {
 // WithBasicAuth selects HTTP Basic credentials, replacing previous authorization.
 func WithBasicAuth(username, password string) Option {
 	return func(c *configuration) {
+		c.http.ManagedIdentity = nil
 		c.http.Authorization = &contracts.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization{Value0: &contracts.BasicAuthorization{Username: username, Password: password}}
 	}
 }
@@ -177,6 +178,7 @@ func WithReflection() Option {
 // WithBearerToken selects bearer authorization, replacing previous authorization.
 func WithBearerToken(token string) Option {
 	return func(c *configuration) {
+		c.http.ManagedIdentity = nil
 		c.http.Authorization = &contracts.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization{Value1: &contracts.BearerTokenAuthorization{Token: token}}
 	}
 }
@@ -184,7 +186,27 @@ func WithBearerToken(token string) Option {
 // WithOAuth selects kernel-owned client-credentials OAuth.
 func WithOAuth(authority, clientID, clientSecret string) Option {
 	return func(c *configuration) {
+		c.http.ManagedIdentity = nil
 		c.http.Authorization = &contracts.OneOf_BasicAuthorization_BearerTokenAuthorization_OAuthAuthorization{Value2: &contracts.OAuthAuthorization{Authority: authority, ClientId: clientID, ClientSecret: clientSecret}}
+	}
+}
+
+// WithManagedIdentity authorizes with the system-assigned managed or workload identity of the kernel, so no secret is
+// stored for the service. The kernel acquires the token for scope, such as "api://orders/.default", and only for an
+// identity, scope and host the operator approved in the kernel's ExternalServices:ManagedIdentity configuration.
+// It replaces previous authorization, and later authorization replaces it. An empty scope makes Define fail.
+// Needs a kernel with managed identity for external services; an older kernel ignores the field and sends nothing.
+func WithManagedIdentity(scope string) Option { return withManagedIdentity(scope, "") }
+
+// WithUserAssignedManagedIdentity is WithManagedIdentity for the user-assigned identity with this client id.
+func WithUserAssignedManagedIdentity(scope, clientID string) Option {
+	return withManagedIdentity(scope, clientID)
+}
+
+func withManagedIdentity(scope, clientID string) Option {
+	return func(c *configuration) {
+		c.http.Authorization = nil
+		c.http.ManagedIdentity = &contracts.ManagedIdentityAuthorization{Scope: scope, ClientId: clientID}
 	}
 }
 
@@ -217,6 +239,9 @@ func Define(name string, options ...Option) (Definition, error) {
 			if strings.TrimSpace(key) == "" || strings.ContainsAny(key+value, "\r\n") {
 				return Definition{}, invalid("invalid HTTP header")
 			}
+		}
+		if c.http.ManagedIdentity != nil && strings.TrimSpace(c.http.ManagedIdentity.Scope) == "" {
+			return Definition{}, invalid("managed identity needs a scope")
 		}
 		c.endpoint.Http = c.http
 		if c.descriptorSet != nil {
