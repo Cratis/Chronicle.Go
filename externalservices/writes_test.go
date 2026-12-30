@@ -55,8 +55,8 @@ func TestHTTPOperationsAreCarriedByNameWithRoleMethodRouteHeadersAndBody(t *test
 func TestGRPCOperationsAreCarriedWithMethodKeyFieldAndBodyField(t *testing.T) {
 	definition, err := externalservices.Define("Ledger", externalservices.GRPC("https://ledger.example.com"),
 		externalservices.AllowWrites(),
-		externalservices.GRPCUpsert("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.WithBodyField("account")),
-		externalservices.GRPCRemove("DeleteAccount", "ledger.Accounts/Delete", "accountId"),
+		externalservices.GRPCUpsertWithIdempotency("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.OperationIdempotent, externalservices.WithBodyField("account")),
+		externalservices.GRPCRemoveWithIdempotency("DeleteAccount", "ledger.Accounts/Delete", "accountId", externalservices.OperationNotIdempotent),
 		externalservices.GRPCRead("GetAccount", "ledger.Accounts/Get", "accountId"))
 	if err != nil {
 		t.Fatal(err)
@@ -103,15 +103,17 @@ func TestWriteConfigurationThatTheKernelWouldRefuseFailsAtDefinition(t *testing.
 		"blank operation name":      {externalservices.HTTP("https://a.example.com"), externalservices.HTTPUpsert(" ", "PUT", "/c/{key}")},
 		"duplicate name":            {externalservices.HTTP("https://a.example.com"), externalservices.HTTPUpsert("P", "PUT", "/c/{key}"), externalservices.HTTPRead("P", "GET", "/c/{key}")},
 		"header injection":          {externalservices.HTTP("https://a.example.com"), externalservices.HTTPUpsert("P", "PUT", "/c/{key}", externalservices.WithOperationHeader("A", "b\r\nC: d"))},
+		"idempotency out of range":  {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "a.B/C", "id", externalservices.Idempotency(0))},
+		"idempotency on a read":     {externalservices.HTTP("https://a.example.com"), externalservices.HTTPGetRead("R", "/c/{key}", externalservices.Idempotent())},
 		"nil http option":           {externalservices.HTTP("https://a.example.com"), externalservices.HTTPUpsert("P", "PUT", "/c/{key}", nil)},
-		"grpc without slash":        {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsert("P", "ledger.Accounts", "id")},
-		"grpc two slashes":          {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsert("P", "a/b/c", "id")},
-		"grpc trailing slash":       {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsert("P", "ledger.Accounts/", "id")},
-		"grpc without key":          {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsert("P", "ledger.Accounts/Put", " ")},
+		"grpc without slash":        {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "ledger.Accounts", "id", externalservices.OperationIdempotent)},
+		"grpc two slashes":          {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "a/b/c", "id", externalservices.OperationIdempotent)},
+		"grpc trailing slash":       {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "ledger.Accounts/", "id", externalservices.OperationIdempotent)},
+		"grpc without key":          {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "ledger.Accounts/Put", " ", externalservices.OperationIdempotent)},
 		"http op on grpc":           {externalservices.GRPC("https://a.example.com"), externalservices.HTTPUpsert("P", "PUT", "/c/{key}")},
-		"grpc op on http":           {externalservices.HTTP("https://a.example.com"), externalservices.GRPCUpsert("P", "a.B/C", "id")},
+		"grpc op on http":           {externalservices.HTTP("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "a.B/C", "id", externalservices.OperationIdempotent)},
 		"writes on a database":      {externalservices.PostgreSQL(externalservices.Database{Host: "h", Name: "n"}), externalservices.AllowWrites()},
-		"nil grpc option":           {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsert("P", "a.B/C", "id", nil)},
+		"nil grpc option":           {externalservices.GRPC("https://a.example.com"), externalservices.GRPCUpsertWithIdempotency("P", "a.B/C", "id", externalservices.OperationIdempotent, nil)},
 		"operation then switch":     {externalservices.HTTP("https://a.example.com"), externalservices.HTTPUpsert("P", "PUT", "/c/{key}"), externalservices.GRPC("https://a.example.com")},
 	}
 	for name, options := range cases {
@@ -124,5 +126,93 @@ func TestWriteConfigurationThatTheKernelWouldRefuseFailsAtDefinition(t *testing.
 				t.Fatalf("the error leaks the route: %v", err)
 			}
 		})
+	}
+}
+
+func operationsOf(t *testing.T, options ...externalservices.Option) map[string]*contracts.ExternalServiceOperation {
+	t.Helper()
+	return httpService(t, append([]externalservices.Option{externalservices.AllowWrites()}, options...)...).GetOperations()
+}
+
+func TestTypedHTTPBuildersCarryTheVerbAndLeaveTheIdempotencyToIt(t *testing.T) {
+	operations := operationsOf(t,
+		externalservices.HTTPPutUpsert("Put", "/c/{key}"),
+		externalservices.HTTPPostUpsert("Post", "/c/{key}"),
+		externalservices.HTTPPatchUpsert("Patch", "/c/{key}"),
+		externalservices.HTTPDeleteRemove("Delete", "/c/{key}", externalservices.WithoutBody()),
+		externalservices.HTTPPostRemove("PostRemove", "/c/{key}/remove"),
+		externalservices.HTTPGetRead("Get", "/c/{key}"),
+		externalservices.HTTPPostRead("PostRead", "/c/read/{key}"))
+	want := map[string]struct {
+		role   contracts.ExternalServiceOperationRole
+		method string
+	}{
+		"Put": {contracts.ExternalServiceOperationRole_Upsert, "PUT"}, "Post": {contracts.ExternalServiceOperationRole_Upsert, "POST"},
+		"Patch": {contracts.ExternalServiceOperationRole_Upsert, "PATCH"}, "Delete": {contracts.ExternalServiceOperationRole_Remove, "DELETE"},
+		"PostRemove": {contracts.ExternalServiceOperationRole_Remove, "POST"}, "Get": {contracts.ExternalServiceOperationRole_Read, "GET"},
+		"PostRead": {contracts.ExternalServiceOperationRole_Read, "POST"},
+	}
+	for name, expected := range want {
+		operation := operations[name]
+		if operation.GetRole() != expected.role || operation.GetMethod() != expected.method || operation.GetIdempotency() != contracts.ExternalServiceOperationIdempotency_Unspecified {
+			t.Errorf("%s: %v", name, operation)
+		}
+	}
+	if operations["Get"].GetBody() != contracts.ExternalServiceOperationBody_Empty {
+		t.Error("a GET read has no body")
+	}
+}
+
+func TestHTTPOperationsStateIdempotencyOverTheVerb(t *testing.T) {
+	operations := operationsOf(t,
+		externalservices.HTTPPostUpsert("Post", "/c/{key}", externalservices.Idempotent()),
+		externalservices.HTTPPutUpsert("Put", "/c/{key}", externalservices.NotIdempotent()),
+		externalservices.HTTPUpsert("Generic", http.MethodPatch, "/g/{key}", externalservices.Idempotent(), externalservices.WithPatchBody()),
+		externalservices.HTTPDeleteRemove("Delete", "/c/{key}", externalservices.NotIdempotent(), externalservices.Idempotent()))
+	for name, want := range map[string]contracts.ExternalServiceOperationIdempotency{
+		"Post": contracts.ExternalServiceOperationIdempotency_Idempotent, "Put": contracts.ExternalServiceOperationIdempotency_NotIdempotent,
+		"Generic": contracts.ExternalServiceOperationIdempotency_Idempotent, "Delete": contracts.ExternalServiceOperationIdempotency_Idempotent,
+	} {
+		if got := operations[name].GetIdempotency(); got != want {
+			t.Errorf("%s: %v, want %v", name, got, want)
+		}
+	}
+}
+
+func TestGRPCWritesCarryTheStatedIdempotency(t *testing.T) {
+	definition, err := externalservices.Define("Ledger", externalservices.GRPC("https://ledger.example.com"), externalservices.AllowWrites(),
+		externalservices.GRPCUpsertWithIdempotency("Put", "ledger.Accounts/Put", "id", externalservices.OperationIdempotent),
+		externalservices.GRPCRemoveWithIdempotency("Delete", "ledger.Accounts/Delete", "id", externalservices.OperationNotIdempotent),
+		externalservices.GRPCRead("Get", "ledger.Accounts/Get", "id"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	operations := definition.KernelDefinition().GetEndpoint().GetWrites().GetOperations()
+	if operations["Put"].GetIdempotency() != contracts.ExternalServiceOperationIdempotency_Idempotent ||
+		operations["Delete"].GetIdempotency() != contracts.ExternalServiceOperationIdempotency_NotIdempotent ||
+		operations["Get"].GetIdempotency() != contracts.ExternalServiceOperationIdempotency_Unspecified {
+		t.Fatalf("unexpected idempotency: %v", operations)
+	}
+}
+
+func TestTheDeprecatedGRPCDeclarationsLeaveIdempotencyUnstated(t *testing.T) {
+	definition, err := externalservices.Define("Ledger", externalservices.GRPC("https://ledger.example.com"), externalservices.AllowWrites(),
+		externalservices.GRPCUpsert("Put", "ledger.Accounts/Put", "id"),       //nolint:staticcheck // the deprecated declaration is the subject
+		externalservices.GRPCRemove("Delete", "ledger.Accounts/Delete", "id")) //nolint:staticcheck // the deprecated declaration is the subject
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, operation := range definition.KernelDefinition().GetEndpoint().GetWrites().GetOperations() {
+		if operation.GetIdempotency() != contracts.ExternalServiceOperationIdempotency_Unspecified {
+			t.Errorf("%s states %v", name, operation.GetIdempotency())
+		}
+	}
+}
+
+func TestAnUnknownGRPCIdempotencyIsRefusedNamingTheOperation(t *testing.T) {
+	_, err := externalservices.Define("Ledger", externalservices.GRPC("https://ledger.example.com"),
+		externalservices.GRPCUpsertWithIdempotency("PutAccount", "ledger.Accounts/Put", "id", externalservices.Idempotency(0)))
+	if !errors.Is(err, faults.ErrInvalidConfiguration) || !strings.Contains(err.Error(), "PutAccount") {
+		t.Fatalf("expected a refusal naming the operation, got %v", err)
 	}
 }

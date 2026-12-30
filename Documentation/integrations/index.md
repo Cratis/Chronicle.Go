@@ -139,8 +139,10 @@ the persisted ID and display name. `externalservices.Define` plus
   `Database` carries `Host`, `Port`, `Name`, `Username`, `Password` and copied
   `Options`. Port zero leaves the provider default; otherwise use 1–65535.
 - `WithOption(key, value)` adds a database provider setting.
-- `AllowWrites()` and the `HTTPUpsert`, `HTTPRemove`, `HTTPRead`, `GRPCUpsert`, `GRPCRemove` and
-  `GRPCRead` operations make an HTTP or gRPC service the storage of a read model or reducer.
+- `AllowWrites()` and the typed per-verb `HTTPPutUpsert`, `HTTPPostUpsert`, `HTTPPatchUpsert`, `HTTPDeleteRemove`,
+  `HTTPPostRemove`, `HTTPGetRead` and `HTTPPostRead` declarations (or `HTTPUpsert`, `HTTPRemove`, `HTTPRead`), the gRPC
+  `GRPCUpsertWithIdempotency`, `GRPCRemoveWithIdempotency` and `GRPCRead` operations, and `Idempotent()` and
+  `NotIdempotent()` to state whether repeating a write is safe make an HTTP or gRPC service the storage of a read model or reducer.
   See [Store a read model in an external service](external-service-sinks.md).
 
 Only the final selected endpoint kind is serialized. HTTP authentication does

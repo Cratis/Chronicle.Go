@@ -6,7 +6,6 @@ package chronicle_test
 import (
 	"context"
 	"fmt"
-	"net/http"
 	"testing"
 
 	chronicle "github.com/cratis/chronicle.go"
@@ -21,9 +20,9 @@ func ExampleWithExternalServiceSink() {
 	service, err := externalservices.Define("CustomersApi",
 		externalservices.HTTP("https://customers.example.com"),
 		externalservices.AllowWrites(),
-		externalservices.HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"),
-		externalservices.HTTPRemove("DeleteCustomer", http.MethodDelete, "/customers/{key}", externalservices.WithoutBody()),
-		externalservices.HTTPRead("GetCustomer", http.MethodGet, "/customers/{key}", externalservices.WithoutBody()))
+		externalservices.HTTPPutUpsert("PutCustomer", "/customers/{key}"),
+		externalservices.HTTPDeleteRemove("DeleteCustomer", "/customers/{key}", externalservices.WithoutBody()),
+		externalservices.HTTPGetRead("GetCustomer", "/customers/{key}"))
 	if err != nil {
 		panic(err)
 	}
@@ -48,20 +47,36 @@ func registerCustomersApi(ctx context.Context, store *chronicle.EventStore, toke
 		externalservices.HTTP("https://customers.example.com"),
 		externalservices.WithBearerToken(token),
 		externalservices.AllowWrites(),
-		externalservices.HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"),
-		externalservices.HTTPRemove("DeleteCustomer", http.MethodDelete, "/customers/{key}", externalservices.WithoutBody()),
-		externalservices.HTTPRead("GetCustomer", http.MethodGet, "/customers/{key}", externalservices.WithoutBody()))
+		externalservices.HTTPPutUpsert("PutCustomer", "/customers/{key}"),
+		externalservices.HTTPDeleteRemove("DeleteCustomer", "/customers/{key}", externalservices.WithoutBody()),
+		externalservices.HTTPGetRead("GetCustomer", "/customers/{key}"))
 }
 
 // external-services-register-http:end
+
+// external-services-register-http-idempotency:start
+func registerOrdersApi(ctx context.Context, store *chronicle.EventStore) error {
+	return store.ExternalServices().Register(ctx, "OrdersApi",
+		externalservices.HTTP("https://orders.example.com"),
+		externalservices.AllowWrites(),
+
+		// A POST is not idempotent by its verb; the service honors the Idempotency-Key header, so say so.
+		externalservices.HTTPPostUpsert("CreateOrder", "/orders/{key}", externalservices.Idempotent()),
+
+		// A DELETE is idempotent by its verb; this service appends to an audit trail, so it is not.
+		externalservices.HTTPDeleteRemove("CancelOrder", "/orders/{key}", externalservices.NotIdempotent()),
+		externalservices.HTTPGetRead("GetOrder", "/orders/{key}"))
+}
+
+// external-services-register-http-idempotency:end
 
 // external-services-register-grpc:start
 func registerLedger(ctx context.Context, store *chronicle.EventStore) error {
 	return store.ExternalServices().Register(ctx, "Ledger",
 		externalservices.GRPC("https://ledger.example.com"),
 		externalservices.AllowWrites(),
-		externalservices.GRPCUpsert("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.WithBodyField("account")),
-		externalservices.GRPCRemove("DeleteAccount", "ledger.Accounts/Delete", "accountId"),
+		externalservices.GRPCUpsertWithIdempotency("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.OperationIdempotent, externalservices.WithBodyField("account")),
+		externalservices.GRPCRemoveWithIdempotency("DeleteAccount", "ledger.Accounts/Delete", "accountId", externalservices.OperationIdempotent),
 		externalservices.GRPCRead("GetAccount", "ledger.Accounts/Get", "accountId"))
 }
 
@@ -72,7 +87,7 @@ func registerLedger(ctx context.Context, store *chronicle.EventStore) error {
 func Example_registerExternalServices() {
 	var store *chronicle.EventStore // connected with chronicle.Connect in an application
 	ctx := context.Background()
-	fmt.Println(registerCustomersApi(ctx, store, "token"), registerLedger(ctx, store))
+	fmt.Println(registerCustomersApi(ctx, store, "token"), registerLedger(ctx, store), registerOrdersApi(ctx, store))
 }
 
 // external-service-declare-sink:start
@@ -84,6 +99,17 @@ func declareCustomerSink(registry *chronicle.Registry) error {
 }
 
 // external-service-declare-sink:end
+
+// external-service-allow-replay:start
+func declareReplayableCustomerSink(registry *chronicle.Registry) error {
+	_, err := chronicle.RegisterReadModel[customerRecord](registry,
+		readmodels.WithExternalServiceSink("CustomersApi", "PutCustomer", "GetCustomer",
+			readmodels.WithRemoveOperation("DeleteCustomer"),
+			readmodels.AllowReplay()))
+	return err
+}
+
+// external-service-allow-replay:end
 
 // external-service-disallow-replay:start
 func declareNonReplayableCustomerSink(registry *chronicle.Registry) error {
@@ -98,15 +124,20 @@ func declareNonReplayableCustomerSink(registry *chronicle.Registry) error {
 
 func TestExternalServiceSnippetsMatchCompiledExamples(t *testing.T) {
 	for snippet, marker := range map[string]string{
-		"external-services/write-operations/register-http": "external-services-register-http",
-		"external-services/write-operations/register-grpc": "external-services-register-grpc",
-		"sinks/external-service/declare-sink":              "external-service-declare-sink",
-		"sinks/external-service/disallow-replay":           "external-service-disallow-replay",
+		"external-services/write-operations/register-http":             "external-services-register-http",
+		"external-services/write-operations/register-grpc":             "external-services-register-grpc",
+		"sinks/external-service/declare-sink":                          "external-service-declare-sink",
+		"sinks/external-service/disallow-replay":                       "external-service-disallow-replay",
+		"sinks/external-service/allow-replay":                          "external-service-allow-replay",
+		"external-services/write-operations/register-http-idempotency": "external-services-register-http-idempotency",
 	} {
 		checkProjectionSnippets(t, "example_external_service_sink_test.go", "Documentation/client-snippets/"+snippet+".md", []string{marker})
 	}
 	registry := chronicle.NewRegistry()
 	if err := declareNonReplayableCustomerSink(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := declareReplayableCustomerSink(chronicle.NewRegistry()); err != nil {
 		t.Fatal(err)
 	}
 	if err := declareCustomerSink(chronicle.NewRegistry()); err != nil {

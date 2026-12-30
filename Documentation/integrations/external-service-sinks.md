@@ -26,9 +26,27 @@ err := store.ExternalServices().Register(ctx, "CustomersApi",
     externalservices.HTTP("https://customers.example.com"),
     externalservices.WithBearerToken(token),
     externalservices.AllowWrites(),
-    externalservices.HTTPUpsert("PutCustomer", http.MethodPut, "/customers/{key}"),
-    externalservices.HTTPRemove("DeleteCustomer", http.MethodDelete, "/customers/{key}", externalservices.WithoutBody()),
-    externalservices.HTTPRead("GetCustomer", http.MethodGet, "/customers/{key}", externalservices.WithoutBody()))
+    externalservices.HTTPPutUpsert("PutCustomer", "/customers/{key}"),
+    externalservices.HTTPDeleteRemove("DeleteCustomer", "/customers/{key}", externalservices.WithoutBody()),
+    externalservices.HTTPGetRead("GetCustomer", "/customers/{key}"))
+```
+
+There is one declaration per verb, so the verb and the [idempotency](#idempotent-operations) it implies are one decision:
+
+| Role | Declarations |
+| --- | --- |
+| Upsert | `HTTPPutUpsert` (idempotent), `HTTPPostUpsert` and `HTTPPatchUpsert` (not idempotent unless stated) |
+| Remove | `HTTPDeleteRemove` (idempotent), `HTTPPostRemove` (not idempotent unless stated) |
+| Read | `HTTPGetRead` (no body), `HTTPPostRead` (a read is always safe to repeat) |
+
+`HTTPUpsert`, `HTTPRemove` and `HTTPRead`, which take the method as an argument, keep working and follow the same rule:
+what is not stated follows the verb. Each declaration takes the same options. Where the verb is not the whole story,
+state it with `externalservices.Idempotent()` or `externalservices.NotIdempotent()`; the last one given wins, and a
+read refuses both because it states nothing:
+
+```go
+externalservices.HTTPPostUpsert("CreateOrder", "/orders/{key}", externalservices.Idempotent()),
+externalservices.HTTPDeleteRemove("CancelOrder", "/orders/{key}", externalservices.NotIdempotent()),
 ```
 
 - The method is `GET`, `PUT`, `POST`, `PATCH` or `DELETE`.
@@ -45,8 +63,8 @@ A resource addressed by several values uses a placeholder for each part of the c
 the query string:
 
 ```go
-externalservices.HTTPRead("GetMember", http.MethodGet, "/groups/{group}/members/{member}"),
-externalservices.HTTPRemove("DeleteMember", http.MethodDelete, "/groups/{group}/members/{member}?force=true", externalservices.WithoutBody()),
+externalservices.HTTPGetRead("GetMember", "/groups/{group}/members/{member}"),
+externalservices.HTTPDeleteRemove("DeleteMember", "/groups/{group}/members/{member}?force=true", externalservices.WithoutBody()),
 ```
 
 #### Shaping the request and finding the instance
@@ -55,12 +73,13 @@ An operation can rename or leave out read model properties, add values, send a p
 and say where in the response the instance is:
 
 ```go
-externalservices.HTTPUpsert("PatchMember", http.MethodPatch, "/groups/{group}/members/{member}",
+externalservices.HTTPPatchUpsert("PatchMember", "/groups/{group}/members/{member}",
     externalservices.WithPatchBody(),
+    externalservices.Idempotent(),
     externalservices.WithRenamedProperty("display_name", "DisplayName"),
     externalservices.WithOmittedProperty("Id"),
     externalservices.WithEnvironmentValue("password", "MEMBER_PASSWORD")),
-externalservices.HTTPRead("ListMembers", http.MethodGet, "/groups/{group}/members",
+externalservices.HTTPGetRead("ListMembers", "/groups/{group}/members",
     externalservices.WithResponsePath("items"),
     externalservices.WithResponseMatch("id", "{member}")),
 ```
@@ -68,7 +87,8 @@ externalservices.HTTPRead("ListMembers", http.MethodGet, "/groups/{group}/member
 `WithMergePatchBody()` sends a JSON Merge Patch and `WithBodyValue` adds a fixed value. `WithEnvironmentValue` names
 an environment variable of the Chronicle server that the value is read from when the request is built, so a secret
 is never stored in the registration or an event. A patch is computed from what differs between the state the
-service holds and the desired state, over the top level properties.
+service holds and the desired state, over the top level properties, so sending it again changes nothing; that is why
+the example states `Idempotent()`, as a `PATCH` is not idempotent by its verb.
 
 ### gRPC
 
@@ -76,8 +96,8 @@ service holds and the desired state, over the top level properties.
 err := store.ExternalServices().Register(ctx, "Ledger",
     externalservices.GRPC("https://ledger.example.com"),
     externalservices.AllowWrites(),
-    externalservices.GRPCUpsert("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.WithBodyField("account")),
-    externalservices.GRPCRemove("DeleteAccount", "ledger.Accounts/Delete", "accountId"),
+    externalservices.GRPCUpsertWithIdempotency("PutAccount", "ledger.Accounts/Put", "accountId", externalservices.OperationIdempotent, externalservices.WithBodyField("account")),
+    externalservices.GRPCRemoveWithIdempotency("DeleteAccount", "ledger.Accounts/Delete", "accountId", externalservices.OperationIdempotent),
     externalservices.GRPCRead("GetAccount", "ledger.Accounts/Get", "accountId"))
 ```
 
@@ -88,6 +108,36 @@ err := store.ExternalServices().Register(ctx, "Ledger",
 - The kernel reads the message types through server reflection, or from a descriptor set you give the
   service (`WithDescriptorSet`, `WithDescriptorSetFile`).
 - On a read, gRPC `NotFound` means there is no state yet.
+- A method has no verb to say whether repeating it is safe, so a gRPC write **states** it:
+  `GRPCUpsertWithIdempotency` and `GRPCRemoveWithIdempotency` take `externalservices.OperationIdempotent` or
+  `externalservices.OperationNotIdempotent`, and there is no default. `GRPCUpsert` and `GRPCRemove` are deprecated
+  and still work, but an operation declared with them is treated as **not** idempotent, so a sink that uses it
+  cannot be replayed.
+
+### Idempotent operations
+
+Replaying a read model into a service is only safe when sending a write again leaves the same result. That is a
+property of the **operation**, so it is declared on each write operation (`upsert` and `remove`; a `read` is always
+safe to repeat and states nothing).
+
+| Operation | Idempotent when |
+| --- | --- |
+| HTTP, stated | `Idempotent()` or `NotIdempotent()` was given. What is stated always wins |
+| HTTP, not stated | The verb is `GET`, `HEAD`, `OPTIONS`, `PUT` or `DELETE` (RFC 9110). `POST` and `PATCH` are not |
+| gRPC, stated | The `externalservices.Idempotency` value passed |
+| gRPC, not stated | Never: it is treated as not idempotent. The declarations ask you to state it |
+
+Three things have similar names:
+
+| | What it is | Who decides |
+| --- | --- | --- |
+| **Idempotent operation** | A statement about one write operation: repeating it leaves the same result | You, per operation, when you register the service |
+| **Idempotency key** | The mechanism: the `Idempotency-Key` header (HTTP) or `idempotency-key` metadata (gRPC) Chronicle sends with every write, the same for the same write each time, so a service can recognize a repeat | Chronicle always sends it; the service chooses whether to honor it |
+| **Replay policy** | Whether a sink may be replayed: derived, allowed or none | You, on the read model; it can only *narrow* what the operations allow |
+
+Stating an operation idempotent says that the service honors the key, or that the write is naturally repeatable, such
+as a `PUT` that replaces the whole resource. It does not change what Chronicle sends. A `POST` that creates a new
+resource every time and ignores the key is not idempotent, however it is declared.
 
 ### Permission
 
@@ -118,12 +168,24 @@ model to a projection or a reducer as usual; the sink works for both.
 
 ## Replay
 
-Replay is configured on the sink.
+Replay is a policy of the sink, and it can only **narrow** what the operations allow; it never widens it. Whether a
+write can be repeated is declared on each write operation, see [Idempotent operations](#idempotent-operations).
 
 | Setting | Meaning |
 | --- | --- |
-| Default (`ReplayAllowed`) | The kernel may replay the observer. Every write is sent again with the **same idempotency key**, so a service that honours the key can ignore the repeat. While it replays, the state is folded from empty state and not read from the service. |
-| `readmodels.DisallowReplay()` | The observer is **non-replayable**, for projections and reducers alike. The kernel refuses to begin or resume a replay of it. `Descriptor.Replayable()` reports `false`. |
+| Not stated (`ReplayDerived`, the default) | Replay is allowed when every write operation the sink uses, `Then` services included, is idempotent, and otherwise the observer is non-replayable. |
+| `readmodels.AllowReplay()` (`ReplayAllowed`) | The kernel may replay the observer. Every write is sent again with the **same idempotency key**, so a service that honours the key can ignore the repeat. While it replays, the state is folded from empty state and not read from the service. **Refused** when the read model is registered if a write operation is not idempotent. |
+| `readmodels.DisallowReplay()` (`ReplayDisallowed`) | The observer is **non-replayable**, for projections and reducers alike. The kernel refuses to begin or resume a replay of it. `Descriptor.Replayable()` reports `false`. |
+
+`AllowReplay()` adds nothing the operations do not already allow; use it to make the intent explicit and have the
+kernel check it. When it is refused, registering the read model fails with the kernel's message, which names the
+operation: mark that operation idempotent if the service honors the key, or declare replay none with
+`DisallowReplay()`. The error carries the gRPC status `FailedPrecondition` and its text is not rewritten. The
+decision is made against the services as registered, so a service registered again with a changed operation changes
+what the default derives.
+
+`Descriptor.Replayable()` reports `false` only for `DisallowReplay()`. With the default, whether the observer can be
+replayed depends on the operations as registered, which only the kernel knows.
 
 Choose `DisallowReplay()` when the service cannot tolerate re-sent writes, or when its
 state must never be rebuilt from history.

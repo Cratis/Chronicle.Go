@@ -25,7 +25,7 @@ func TestExternalServiceSinkNamesTheServiceAndOperations(t *testing.T) {
 		t.Fatalf("sink: %+v", d.Sink())
 	}
 	sink, ok := d.ExternalServiceSink()
-	want := readmodels.ExternalServiceSink{Service: "Customers", Upsert: "PutCustomer", Read: "GetCustomer", Replay: readmodels.ReplayAllowed}
+	want := readmodels.ExternalServiceSink{Service: "Customers", Upsert: "PutCustomer", Read: "GetCustomer", Replay: readmodels.ReplayDerived}
 	if !ok || sink != want || !d.Replayable() {
 		t.Fatalf("sink %+v ok %v replayable %v", sink, ok, d.Replayable())
 	}
@@ -39,6 +39,26 @@ func TestExternalServiceSinkCarriesRemoveAndReplay(t *testing.T) {
 	sink, _ := d.ExternalServiceSink()
 	if sink.Remove != "Delete" || sink.Replay != readmodels.ReplayDisallowed || d.Replayable() {
 		t.Fatalf("sink %+v", sink)
+	}
+}
+
+func TestExternalServiceSinkReplayIsDerivedUnlessStated(t *testing.T) {
+	for name, tc := range map[string]struct {
+		options    []readmodels.ExternalServiceSinkOption
+		replay     readmodels.ExternalServiceReplay
+		replayable bool
+	}{
+		"not stated": {nil, readmodels.ReplayDerived, true},
+		"allowed":    {[]readmodels.ExternalServiceSinkOption{readmodels.AllowReplay()}, readmodels.ReplayAllowed, true},
+		"disallowed": {[]readmodels.ExternalServiceSinkOption{readmodels.DisallowReplay()}, readmodels.ReplayDisallowed, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := person(t, readmodels.WithExternalServiceSink("Customers", "Put", "Get", tc.options...)).Descriptor()
+			sink, _ := d.ExternalServiceSink()
+			if sink.Replay != tc.replay || d.Replayable() != tc.replayable {
+				t.Fatalf("replay %v replayable %v", sink.Replay, d.Replayable())
+			}
+		})
 	}
 }
 

@@ -19,12 +19,18 @@ import (
 const ExternalService SinkType = "ExternalService"
 
 // ExternalServiceReplay says whether the kernel may replay an observer whose
-// read model is stored in an external service.
+// read model is stored in an external service. It is a policy that can only narrow what the write
+// operations allow: whether repeating a write leaves the same result is declared on each operation,
+// see the externalservices package.
 type ExternalServiceReplay uint8
 
 const (
+	// ReplayDerived is the default and means replay is not stated: the kernel allows it when every write operation the
+	// sink uses is idempotent, and otherwise makes the observer non-replayable.
+	ReplayDerived ExternalServiceReplay = iota
 	// ReplayAllowed lets the kernel replay the observer. Every write is sent again with the same idempotency key.
-	ReplayAllowed ExternalServiceReplay = iota
+	// The kernel refuses the registration when a write operation the sink uses is not idempotent.
+	ReplayAllowed
 	// ReplayDisallowed makes the observer non-replayable, for projections and reducers alike.
 	ReplayDisallowed
 )
@@ -40,7 +46,7 @@ type ExternalServiceSink struct {
 	Remove string
 	// Read names the operation that reads the previous state back. Required.
 	Read string
-	// Replay says whether the observer can be replayed. The zero value allows it.
+	// Replay says whether the observer can be replayed. The zero value, ReplayDerived, follows the write operations.
 	Replay ExternalServiceReplay
 }
 
@@ -64,7 +70,14 @@ func WithRemoveOperation(name string) ExternalServiceSinkOption {
 	return func(s *ExternalServiceSink) { s.Remove = name }
 }
 
-// DisallowReplay makes the observer non-replayable. Replay stays allowed without it.
+// AllowReplay states that the observer can be replayed. It adds nothing the write operations do not already allow:
+// the kernel refuses the registration when a write operation the sink uses is not idempotent. Without it replay is
+// derived from the operations.
+func AllowReplay() ExternalServiceSinkOption {
+	return func(s *ExternalServiceSink) { s.Replay = ReplayAllowed }
+}
+
+// DisallowReplay makes the observer non-replayable. Without it replay is derived from the write operations.
 func DisallowReplay() ExternalServiceSinkOption {
 	return func(s *ExternalServiceSink) { s.Replay = ReplayDisallowed }
 }
@@ -106,7 +119,7 @@ func (s ExternalServiceSink) validate() error {
 		return invalid("external service sink requires an upsert operation")
 	case blank(s.Read):
 		return invalid("external service sink requires a read operation, the service is the storage")
-	case s.Replay != ReplayAllowed && s.Replay != ReplayDisallowed:
+	case s.Replay > ReplayDisallowed:
 		return invalid("unknown external service replay setting")
 	}
 	return nil
@@ -150,10 +163,11 @@ func (d Descriptor) ExternalServiceSink() (ExternalServiceSink, bool) {
 }
 
 // Replayable reports whether the kernel may replay the observer of this model.
-// It is false only for a model stored in an external service that disallows replay.
+// It is false for a model stored in an external service that disallows replay. When replay is derived the answer
+// depends on the idempotency of the write operations, which only the kernel knows, so it reports true here.
 func (d Descriptor) Replayable() bool {
 	sink, external := d.ExternalServiceSink()
-	return !external || sink.Replay == ReplayAllowed
+	return !external || sink.Replay != ReplayDisallowed
 }
 
 func (d Descriptor) refuseListing(what string) error {

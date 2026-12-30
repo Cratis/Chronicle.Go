@@ -118,6 +118,44 @@ func WithResponseMatch(responseProperty, valueOrPlaceholder string) HTTPOperatio
 	}
 }
 
+// Idempotent states that repeating the operation leaves the same result: the service honors the idempotency key
+// Chronicle sends, or the write is naturally repeatable. It overrides what the verb implies and is refused on a read.
+func Idempotent() HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		o.Idempotency = contracts.ExternalServiceOperationIdempotency_Idempotent
+	}
+}
+
+// NotIdempotent states that repeating the operation can change the result again, such as a PUT that appends. It
+// overrides what the verb implies and is refused on a read.
+func NotIdempotent() HTTPOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		o.Idempotency = contracts.ExternalServiceOperationIdempotency_NotIdempotent
+	}
+}
+
+// Idempotency is what the author of a write operation states about repeating it. It is a statement about the
+// operation, not about the Idempotency-Key header: the header is the mechanism Chronicle sends with every write, and
+// stating an operation idempotent says the service honors it or that the write is naturally repeatable.
+type Idempotency uint8
+
+const (
+	// OperationIdempotent means repeating the operation leaves the same result, so a replay can go through it.
+	OperationIdempotent Idempotency = iota + 1
+	// OperationNotIdempotent means repeating the operation can change the result again, so a replay cannot go through it.
+	OperationNotIdempotent
+)
+
+func (i Idempotency) contract() (contracts.ExternalServiceOperationIdempotency, bool) {
+	switch i {
+	case OperationIdempotent:
+		return contracts.ExternalServiceOperationIdempotency_Idempotent, true
+	case OperationNotIdempotent:
+		return contracts.ExternalServiceOperationIdempotency_NotIdempotent, true
+	}
+	return contracts.ExternalServiceOperationIdempotency_Unspecified, false
+}
+
 // WithBodyField puts the read model in this field of the gRPC request message instead of making it the request
 // message itself.
 func WithBodyField(field string) GRPCOperationOption {
@@ -151,6 +189,43 @@ func HTTPRead(name, method, route string, options ...HTTPOperationOption) Option
 	return httpOperationOption(name, contracts.ExternalServiceOperationRole_Read, method, route, options)
 }
 
+// HTTPPutUpsert declares an upsert sent with PUT, which is idempotent unless NotIdempotent says otherwise.
+func HTTPPutUpsert(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPUpsert(name, http.MethodPut, route, options...)
+}
+
+// HTTPPostUpsert declares an upsert sent with POST, which is not idempotent unless Idempotent says the service
+// honors the idempotency key.
+func HTTPPostUpsert(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPUpsert(name, http.MethodPost, route, options...)
+}
+
+// HTTPPatchUpsert declares an upsert sent with PATCH, which is not idempotent unless Idempotent says so.
+func HTTPPatchUpsert(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPUpsert(name, http.MethodPatch, route, options...)
+}
+
+// HTTPDeleteRemove declares a remove sent with DELETE, which is idempotent unless NotIdempotent says otherwise.
+func HTTPDeleteRemove(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPRemove(name, http.MethodDelete, route, options...)
+}
+
+// HTTPPostRemove declares a remove sent with POST, which is not idempotent unless Idempotent says so.
+func HTTPPostRemove(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPRemove(name, http.MethodPost, route, options...)
+}
+
+// HTTPGetRead declares a read sent with GET. A read is always safe to repeat and states no idempotency.
+func HTTPGetRead(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPRead(name, http.MethodGet, route, append([]HTTPOperationOption{WithoutBody()}, options...)...)
+}
+
+// HTTPPostRead declares a read sent with POST, for a service that takes the key in the body. A read is always safe
+// to repeat and states no idempotency.
+func HTTPPostRead(name, route string, options ...HTTPOperationOption) Option {
+	return HTTPRead(name, http.MethodPost, route, options...)
+}
+
 func httpOperationOption(name string, role contracts.ExternalServiceOperationRole, method, route string, options []HTTPOperationOption) Option {
 	operation := &contracts.ExternalServiceOperation{Role: role, Method: strings.ToUpper(strings.TrimSpace(method)), Route: route}
 	failed := false
@@ -172,12 +247,43 @@ func httpOperationOption(name string, role contracts.ExternalServiceOperationRol
 // GRPCUpsert declares the unary method that writes a read model to a gRPC service. method is
 // package.Service/Method, keyField is the field of the request message that carries the key of the instance. The read
 // model is the request message, or the field WithBodyField names.
+//
+// Deprecated: the operation is treated as not idempotent, so a sink that uses it cannot be replayed. Use
+// GRPCUpsertWithIdempotency to state whether repeating the call leaves the same result.
 func GRPCUpsert(name, method, keyField string, options ...GRPCOperationOption) Option {
 	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Upsert, method, keyField, options)
 }
 
+// GRPCUpsertWithIdempotency declares the unary method that writes a read model to a gRPC service and states whether
+// repeating it leaves the same result. A method has no verb to say it, so there is no default: a replay can only go
+// through idempotent writes. Prefer it over GRPCUpsert.
+func GRPCUpsertWithIdempotency(name, method, keyField string, idempotency Idempotency, options ...GRPCOperationOption) Option {
+	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Upsert, method, keyField, append(options, withIdempotency(idempotency)))
+}
+
+// GRPCRemoveWithIdempotency declares the unary method that removes a read model from a gRPC service and states
+// whether repeating it leaves the same result. Prefer it over GRPCRemove.
+func GRPCRemoveWithIdempotency(name, method, keyField string, idempotency Idempotency, options ...GRPCOperationOption) Option {
+	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Remove, method, keyField, append(options, withIdempotency(idempotency)))
+}
+
+func withIdempotency(idempotency Idempotency) GRPCOperationOption {
+	return func(o *contracts.ExternalServiceOperation) {
+		value, stated := idempotency.contract()
+		if !stated {
+			// Left unspecified so validation can name the operation.
+			o.Idempotency = contracts.ExternalServiceOperationIdempotency(-1)
+			return
+		}
+		o.Idempotency = value
+	}
+}
+
 // GRPCRemove declares the unary method that removes a read model from a gRPC service. Without one a removal fails the
 // partition with an explicit reason.
+//
+// Deprecated: the operation is treated as not idempotent, so a sink that uses it cannot be replayed. Use
+// GRPCRemoveWithIdempotency to state whether repeating the call leaves the same result.
 func GRPCRemove(name, method, keyField string, options ...GRPCOperationOption) Option {
 	return grpcOperationOption(name, contracts.ExternalServiceOperationRole_Remove, method, keyField, options)
 }
@@ -249,6 +355,12 @@ func (d declaredOperation) validate(endpoint operationKind) error {
 		return invalid(fmt.Sprintf("operation %q is an HTTP operation on a gRPC service", d.name))
 	}
 	o := d.operation
+	if o.Idempotency < 0 || o.Idempotency > contracts.ExternalServiceOperationIdempotency_NotIdempotent {
+		return invalid(fmt.Sprintf("operation %q needs Idempotent or NotIdempotent as its idempotency", d.name))
+	}
+	if o.Role == contracts.ExternalServiceOperationRole_Read && o.Idempotency != contracts.ExternalServiceOperationIdempotency_Unspecified {
+		return invalid(fmt.Sprintf("operation %q is a read, which is always safe to repeat and states no idempotency", d.name))
+	}
 	if d.kind == grpcOperation {
 		slash := strings.Index(o.Method, "/")
 		if slash <= 0 || slash == len(o.Method)-1 || strings.Contains(o.Method[slash+1:], "/") {
