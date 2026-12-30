@@ -44,7 +44,7 @@ type ExternalCustomer struct {
 }
 
 type externalCall struct {
-	Method, Path, Idempotency, Correlation, Body string
+	Method, Path, Idempotency, Correlation, Body, APIKey string
 }
 
 // externalCustomerService is the external service: it stores customers by key and records every call.
@@ -80,7 +80,7 @@ func (s *externalCustomerService) serve(w http.ResponseWriter, r *http.Request) 
 	key := strings.TrimPrefix(r.URL.Path, "/customers/")
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.calls = append(s.calls, externalCall{r.Method, r.URL.Path, r.Header.Get("Idempotency-Key"), r.Header.Get("X-Correlation-Id"), string(body)})
+	s.calls = append(s.calls, externalCall{r.Method, r.URL.Path, r.Header.Get("Idempotency-Key"), r.Header.Get("X-Correlation-Id"), string(body), r.Header.Get("X-Api-Key")})
 	switch r.Method {
 	case http.MethodPut, http.MethodPost:
 		s.state[key] = string(body)
